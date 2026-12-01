@@ -2,7 +2,7 @@
 
 Setup, the way a change moves, what a test looks like, and what a PR should contain. Task-sized edits (a room, a foe, a key) are in [HOWTO.md](./HOWTO.md). Module roles are in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-This branch is a proposal. Do not treat a merge here as a decision in [SPEC.md](../../SPEC.md).
+Do not treat a merge here as a decision in [SPEC.md](../../SPEC.md); design changes still go through the spec.
 
 ## Setup
 
@@ -18,7 +18,7 @@ npm run dev
 | Check | Command |
 |---|---|
 | Types and production bundle | `npm run build` |
-| Pages subpath | `npm run build -- --base /Untitled-Browser-Game/pilots/pixel-knight-neon/` |
+| Pages subpath | `npm run build -- --base /pixelknight/` |
 | Types only | `npm run typecheck` |
 | Logic tests | `npm test` |
 | One suite | `node --experimental-strip-types --test tests/pk-region.test.mjs` |
@@ -32,12 +32,12 @@ Append `?gl=1` on the dev URL to force the WebGL2 backend. Without it, `createGa
 
 ## Workflow
 
-1. Branch from `pilot/pixel-knight-neon`. Do not commit gameplay and docs that you do not own onto someone else's branch.
+1. Branch from `main`. Do not commit gameplay and docs that you do not own onto someone else's branch.
 2. Read the how-to for the task. Change the data module first (`src/content/areas.ts`, `src/content/foes.ts`, `src/content/shop.ts`, …; the old root modules re-export them). Touch `src/game.ts` only for wiring the table does not already perform.
 3. Add a test. Run the one file, then `npm test`.
 4. Run `npm run typecheck` and `npm run check:boundaries` before you push. `npm run build` is the full check. `npm test` runs the boundary check too.
 5. If you cited a new path in `docs/pixel-knight/` or `AGENTS.md`, run `node docs/pixel-knight/check-links.mjs`.
-6. Open a pull request into `pilot/pixel-knight-neon`. Do not force-push.
+6. Open a pull request into `main`. Do not force-push.
 
 Commit subjects are short and imperative (`Add a saltglass lore page`). A spec-only commit starts with `spec:`.
 
@@ -98,4 +98,4 @@ A new PNG copied from that pack needs a line in `CREDITS.md` and a load path thr
 
 ## Secrets and git
 
-Never commit a credential. Never force-push. If a published Pages URL is part of a bug report, the public path is `/Untitled-Browser-Game/pilots/pixel-knight-neon/`.
+Never commit a credential. Never force-push. If a published Pages URL is part of a bug report, the public path is `/pixelknight/`.

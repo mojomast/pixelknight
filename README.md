@@ -1,4 +1,4 @@
-# Untitled Browser Game
+# Pixel Knight
 
 A top-down, 2.5D action-adventure that runs in the browser. Built with three.js, TypeScript and Vite.
 
@@ -17,20 +17,20 @@ npm run build     # typecheck + production build into dist/
 npm run preview   # serve the production build locally
 ```
 
-Controls (placeholder on `main`): WASD or arrow keys to move.
+Controls: WASD or arrow keys to move.
 
-This branch is **Pilot E, a proposal**: [Pixel Knight 2.5D](docs/pilots/pixel-knight.md). It does not decide the game. Controls for the slice are in that doc.
+The game is Pixel Knight (Pilot E2). Design notes are in [Pixel Knight 2.5D](docs/pilots/pixel-knight.md); controls and systems are described there.
 
 ## Layout
 
 ```
 index.html          page shell and the HUD
 src/                game modules (loop, player, enemies, world, sprites, post)
-public/px/          sprite sheets used by this pilot
+public/px/          sprite sheets used by the game
 assets-src/         source files (.blend etc.) that are not shipped
 ```
 
 ## Deploy
 
-Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/deploy.yml`. The site is served at `/pixelknight/`.
 One-time setup: in the GitHub repo, go to Settings → Pages → Source and pick **GitHub Actions**.
