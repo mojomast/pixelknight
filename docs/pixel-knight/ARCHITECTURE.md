@@ -16,7 +16,7 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 | `render` | the three.js adapters under `src/adapters/` and the three.js root modules | three.js scene, sprites, materials, particles, post-processing. | `render`, `ports`, `core`, `content` |
 | `platform` | `src/adapters/` (other) and `input.ts`, `pad.ts`, `audio.ts` | Keyboard, gamepad, touch, Web Audio, `localStorage`. | `platform`, `ports`, `core`, `content` |
 | `ui` | `src/adapters/dom/` and the DOM root modules | HUD, dialogue, journal, menus, minimap, shop and end screens. | `ui`, `ports`, `core`, `content` |
-| `mixed` | `player.ts`, `enemy.ts`, `projectiles.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
+| `mixed` | `enemy.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
 | `app` | `game.ts`, `main.ts` | The composition root: builds the adapters, wires them to the core and runs the frame loop. | anything |
 
 `core`, `content` and `ports` are pure: no `three`, no browser globals, no `Math.random` outside `rng.ts`, and no TS-only runtime syntax so the `node --experimental-strip-types` tests can load them.
@@ -315,12 +315,13 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/ports/storage.ts` | ports | Key/value storage interface and memory double | `KeyValueStore`, `createMemoryStore` |
 | `src/ports/audio.ts` | ports | Audio cue interface and null sink | `AudioCues`, `AudioStingerKind`, `createNullAudio` |
 | `src/ports/input.ts` | ports | Input interface, button snapshot and null source | `InputSource`, `Buttons`, `createNullInput` |
+| `src/ports/view.ts` | ports | What player rules may write to a sprite (visibility, walk, flash, squash, glow); `SpriteRig` satisfies it | `ActorView`, `ScalarSlot`, `ColorSlot` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
-| `src/player.ts` | mixed | Knight locomotion and swings | `createPlayer`, `updatePlayer`, `hurtPlayer`, `coneHit` |
+| `src/player.ts` | core | Knight locomotion and swings; writes to an `ActorView`, never to three.js | `createPlayer`, `updatePlayer`, `hurtPlayer`, `coneHit` |
 | `src/enemy.ts` | mixed | Foe state machine | `createEnemy`, `updateEnemy`, `strikeEnemy`, `wakeBoss`, `EnemyKind` |
 | `src/projectiles.ts` | render | Javelin and bolt drawing | `ProjectileManager` |
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
@@ -392,7 +393,7 @@ These are the places where three.js types and game rules share a file. A later p
 
 3. **`src/enemy.ts` `Enemy`, `updateEnemy`, `strikeEnemy`.** The AI state (`state`, `teleKind`, `poise`, `hp`) and the rendered objects (`rig`, `lane`, `disc`, `model`) are one struct. Slice S8.
 
-4. **`src/player.ts` `Player` and `updatePlayer`.** Movement, the swing buffer, and `SpriteRig` are one object. `coneHit` is already pure geometry. Slice S8.
+4. **`src/player.ts` `Player` and `updatePlayer`.** Resolved (slice S8b): `Player<V extends ActorView>` holds the view behind the `ActorView` port in `src/ports/view.ts`, so player rules are `core` and run in Node.
 
 5. **`src/vfx.ts` telegraphs.** `createLane`, `createDangerDisc`, and `createRing` return meshes that `strike` tests also treat as the hurt shape. Slice S8.
 

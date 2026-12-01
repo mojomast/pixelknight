@@ -24,11 +24,11 @@ Paths in *italics* don't exist yet; the slice that creates them is in section 4.
 | --- | --- | --- | --- |
 | `content` | `src/content/` | Plain data tables: areas, quests, foes, stock, side quests, set pieces, story lines. JSON-serialisable, no functions. | `content`, plus `import type` from `core` |
 | `core` | `src/core/` and the pure root modules | Rules and state: combat maths, ability gates, quest and side-quest state, economy, map fog, settings model, save serialisation, RNG, projectile flight. | `core`, `content`, plus `import type` from `ports` |
-| `ports` | `src/ports/` | Interfaces the core needs from the platform: `KeyValueStore`, clock, audio cues, input actions, view. Types only, plus tiny in-memory test doubles. | `ports`, `core`, `content` |
+| `ports` | `src/ports/` | Interfaces the core needs from the platform: `KeyValueStore`, `AudioCues`, `InputSource`, `ActorView`. Types only, plus tiny in-memory test doubles. | `ports`, `core`, `content` |
 | `render` | *src/adapters/three/* and the three.js root modules | three.js scene, sprites, materials, particles, post-processing. | `render`, `ports`, `core`, `content` |
 | `platform` | `src/adapters/` (other) and `input.ts`, `pad.ts`, `audio.ts` | Keyboard, gamepad, touch, Web Audio, `localStorage`. | `platform`, `ports`, `core`, `content` |
 | `ui` | `src/adapters/dom/` and the DOM root modules | HUD, dialogue, journal, menus, minimap, shop and end screens. | `ui`, `ports`, `core`, `content` |
-| `mixed` | `player.ts`, `enemy.ts`, `projectiles.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. Each is due to be split into a core system plus a view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
+| `mixed` | `enemy.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. Each is due to be split into a core system plus a view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
 | `app` | `game.ts`, `main.ts` | The composition root: builds the adapters, wires them to the core and runs the frame loop. | anything |
 
 The `core`, `content` and `ports` layers are **pure**: they may not import `three`, may not use browser globals (`window`, `document`, `localStorage`, `navigator`, `performance`, `requestAnimationFrame`, `AudioContext`, `fetch`, `location`), and may not call `Math.random` (only `rng.ts` may, to make a seed).
@@ -71,7 +71,7 @@ Every slice keeps gameplay the same. Each comes with an approved test that fails
 | S5 | Clock: enemy strafing uses simulation time (`Enemy.aliveT`), not `performance.now()` | `enemy.ts` uses `performance` | Done |
 | S6 | HUD icon URLs come from a ui-side helper, not the three.js asset module | `hud.ts -> assets.ts` | Done |
 | S7 | Audio and input ports: `src/ports/audio.ts` (the cue methods `game.ts` calls) and `src/ports/input.ts` (actions and edges), with null implementations for headless runs | n/a | Done |
-| S8 | Split `mixed` entities: player movement and enemy AI become core systems over plain records; three.js views subscribe. S8a (projectiles) is done: `src/core/projectilesim.ts` owns flight, expiry, walls and deflection, and `projectiles.ts` only draws | shrinks `mixed` | S8a done, rest later |
+| S8 | Split `mixed` entities into core rules plus a view. S8a: `src/core/projectilesim.ts` owns projectile flight, expiry, walls and deflection, and `projectiles.ts` only draws. S8b: `player.ts` writes to an engine-neutral `ActorView` (`src/ports/view.ts`) instead of the three.js `SpriteRig`, so player rules are `core`. Left: enemy AI vs telegraph meshes (`enemy.ts`) and encounter choice vs mesh building (`rooms.ts`) | shrinks `mixed` | S8a, S8b done; enemy and rooms later |
 | S9 | Carve `game.ts` into systems (combat resolution, quest and pickup flow, room transitions, save) behind small interfaces | n/a | Later |
 | S10 | Fixed-step simulation (accumulator with render interpolation), after a playtest confirms the feel | n/a | Later |
 

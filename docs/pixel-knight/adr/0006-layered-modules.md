@@ -19,5 +19,5 @@ The older root modules stay where they are. The approved wiring tests import `sr
 
 - A new file has an obvious home, and the check rejects an unclassified file or a forbidden import.
 - `core`, `content` and `ports` stay pure, so the `node --experimental-strip-types` tests can load them and a port can reuse the rules.
-- The `mixed` layer is a holding pen: `player.ts`, `enemy.ts`, `rooms.ts` and `projectiles.ts` still fuse simulation with their three.js view, and no new file may join it. `src/core/projectilesim.ts` already shows the split.
+- The `mixed` layer is a holding pen: `enemy.ts` and `rooms.ts` still fuse simulation with their three.js view, and no new file may join it. `src/core/projectilesim.ts` (projectiles) and `src/ports/view.ts` (the player's `ActorView`) show the two ways out.
 - When a slice lands, its `DEBT` line is deleted in the same change, and [ARCHITECTURE.md](../ARCHITECTURE.md) and [MODULARITY.md](../MODULARITY.md) are updated so the codemap stays true.
