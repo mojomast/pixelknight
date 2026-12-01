@@ -6,6 +6,8 @@ import { SIDE_QUESTS } from '../sidequests.ts';
 import { SET_PIECES } from '../setpieces.ts';
 import { BARK_SPOTS, SPEAKERS } from '../story.ts';
 import { RELICS } from '../relics.ts';
+import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from '../areadress.ts';
+import { THEMES } from '../sound/score.ts';
 
 export const CONTENT_SCHEMA_VERSION = 1;
 
@@ -64,7 +66,23 @@ export function validateContent(b: ContentBundle): string[] {
   checkDuplicates(b.foes.map((foe) => foe.kind), 'foe', issues);
   checkDuplicates(b.relics.map((relic) => relic.id), 'relic', issues);
 
+  const mapCells = new Set<string>();
   for (const area of b.areas) {
+    if (typeof area.subtitle !== 'string' || area.subtitle.length === 0) {
+      issues.push(`area ${area.id}: missing card`);
+    }
+    if (area.theme !== undefined && !Object.hasOwn(THEMES, area.theme)) {
+      issues.push(`area ${area.id} theme ${area.theme}: unknown theme`);
+    }
+    if (typeof area.intensity !== 'number' || !Number.isFinite(area.intensity) || area.intensity < 0 || area.intensity > 1) {
+      issues.push(`area ${area.id}: missing intensity`);
+    }
+    const cell = `${area.col},${area.row}`;
+    if (mapCells.has(cell)) {
+      issues.push(`duplicate map cell ${area.col},${area.row}`);
+    } else {
+      mapCells.add(cell);
+    }
     for (const link of area.links) {
       const target = areasById.get(link.to);
       if (!target) {
@@ -75,6 +93,16 @@ export function validateContent(b: ContentBundle): string[] {
         issues.push(`one-way link ${area.id} -> ${link.to}`);
       }
     }
+  }
+
+  for (const key of Object.keys(AREA_DRESS)) {
+    if (!areaIds.has(key)) issues.push(`AREA_DRESS key ${key}: unknown area`);
+  }
+  for (const key of Object.keys(AREA_KITS)) {
+    if (!areaIds.has(key)) issues.push(`AREA_KITS key ${key}: unknown area`);
+  }
+  for (const key of Object.keys(AREA_SQUADS)) {
+    if (!areaIds.has(key)) issues.push(`AREA_SQUADS key ${key}: unknown area`);
   }
 
   for (const quest of b.quests) {
