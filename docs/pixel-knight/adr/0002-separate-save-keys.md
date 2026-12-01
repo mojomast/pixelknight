@@ -26,6 +26,8 @@ Each concern has its own `localStorage` key and its own parser that returns a de
 
 `parseExtra` only accepts known shop ids, side-quest ids, and set-piece ids. `createGame` writes the codex with `serialize` and the extra save with `serializeExtra`. `finishRun` banks remaining run shards into meta, then zeros the wallet. It does not rewrite the codex from the wallet.
 
+**Update (layered modules):** reads and writes now go through the `KeyValueStore` port (`src/ports/storage.ts`) and the `localStore` adapter (`src/adapters/storage-local.ts`); the keys and parsers above did not move.
+
 ## Consequences
 
 - A bad extra save cannot reset upgrades or lore. Tests in `tests/pk-hook.test.mjs` and `tests/pk-hook3.test.mjs` pin `SAVE_KEY` and `EXTRA_KEY`.

@@ -16,3 +16,5 @@ GitHub Pages serves this pilot at `/Untitled-Browser-Game/pilots/pixel-knight-ne
 - A new sprite is a file under `public/px/` plus a `loadImage` call that goes through `pxUrl`. A hardcoded `/px/...` URL will fail on Pages.
 - UI that only needs a URL, including `bindHud` in `src/hud.ts`, imports `pxUrl` from the same module that imports `three/webgpu`. That coupling is listed in the architecture doc. Do not "fix" it by inlining an absolute path.
 - Procedural audio in `src/audio.ts` has no files to prefix. Music for an area is a `Theme` in `src/sound/score.ts`.
+
+**Update (layered modules):** the path builder is `pxPath` (`src/core/assetpath.ts`). `src/assets.ts` keeps a renderer-side `pxUrl`, and the DOM helper is `pxUrl` (`src/adapters/dom/pxurl.ts`), so `src/hud.ts` no longer imports the renderer module.

@@ -78,7 +78,11 @@ Pages for this pilot: `/Untitled-Browser-Game/pilots/pixel-knight-neon/`. Asset 
 |---|---|
 | `src/main.ts` | Boots `bindHud` and `createGame` |
 | `src/game.ts` | Loop, saves, combat wiring, room changes |
-| `src/region.ts` | Area graph (`AREAS`) |
+| `src/core/` | Pure rules, shared types, actions, content check, projectile sim |
+| `src/content/` | Data tables: areas, foes, quests, relics, shop, side quests, set pieces, story, lore, tune, difficulties (old modules re-export) |
+| `src/ports/` | `KeyValueStore`, `AudioCues`, `InputSource` interfaces and null/in-memory doubles |
+| `src/adapters/` | Platform implementations: `storage-local`, `dom/pxurl`, three.js, input, audio |
+| `src/region.ts` | Area graph (`AREAS`, re-exported from `src/content/areas.ts`) |
 | `src/rooms.ts` | Mesh build and foe spawn |
 | `src/player.ts`, `src/enemy.ts` | Knight and foes |
 | `src/quest.ts`, `src/sidequests.ts`, `src/shop.ts`, `src/setpieces.ts` | Quest, side quests, shop, arenas |

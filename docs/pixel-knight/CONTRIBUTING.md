@@ -22,6 +22,7 @@ npm run dev
 | Types only | `npm run typecheck` |
 | Logic tests | `npm test` |
 | One suite | `node --experimental-strip-types --test tests/pk-region.test.mjs` |
+| Layer boundaries | `npm run check:boundaries` |
 | Doc paths | `node docs/pixel-knight/check-links.mjs` |
 | Local production server | `npm run preview` |
 
@@ -32,9 +33,9 @@ Append `?gl=1` on the dev URL to force the WebGL2 backend. Without it, `createGa
 ## Workflow
 
 1. Branch from `pilot/pixel-knight-neon`. Do not commit gameplay and docs that you do not own onto someone else's branch.
-2. Read the how-to for the task. Change the data module first (`src/region.ts`, `src/bestiary.ts`, `src/shop.ts`, …). Touch `src/game.ts` only for wiring the table does not already perform.
+2. Read the how-to for the task. Change the data module first (`src/content/areas.ts`, `src/content/foes.ts`, `src/content/shop.ts`, …; the old root modules re-export them). Touch `src/game.ts` only for wiring the table does not already perform.
 3. Add a test. Run the one file, then `npm test`.
-4. Run `npm run typecheck` before you push. `npm run build` is the full check.
+4. Run `npm run typecheck` and `npm run check:boundaries` before you push. `npm run build` is the full check. `npm test` runs the boundary check too.
 5. If you cited a new path in `docs/pixel-knight/` or `AGENTS.md`, run `node docs/pixel-knight/check-links.mjs`.
 6. Open a pull request into `pilot/pixel-knight-neon`. Do not force-push.
 

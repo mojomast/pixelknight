@@ -16,4 +16,6 @@ Seeded runs were first a short chain of room kinds. Ability gates (Phase Step, R
 - A new room is a row in `AREAS` plus a matching reverse link. `tests/pk-region.test.mjs` fails if `auditReachability()` is not empty, if two areas share a cell, or if a door has no opposite.
 - The critical path grants `phase`, then `climb`, then `grapple`, once each. `tests/pk-quest.test.mjs` locks that order.
 - Exactly one area has `boss: true` (`sanctum`). A second final-boss room has to update that assertion on purpose. See the boss how-to.
-- `src/region.ts` type-imports `RoomKind` from `src/rooms.ts`, and `src/rooms.ts` value-imports `AREAS`. That cycle is recorded in the architecture coupling list.
+- `src/region.ts` used to type-import `RoomKind` from `src/rooms.ts` while `src/rooms.ts` value-imported `AREAS`, a cycle. `RoomKind` now lives in `src/core/types.ts`, so the cycle is gone.
+
+**Update (layered modules):** the `AREAS` rows now live in `src/content/areas.ts`, and `src/region.ts` re-exports them; `RoomKind` moved to `src/core/types.ts`.

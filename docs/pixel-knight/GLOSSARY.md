@@ -2,6 +2,20 @@
 
 Words as the code uses them. File names are the place to search. This pilot does not lock [SPEC.md](../../SPEC.md).
 
+**Layer.** One of the eight bands every file under `src/` belongs to: `content`, `core`, `ports`, `render`, `platform`, `ui`, `mixed`, `app`. The folder (or `LEGACY_LAYER` for an old root module) sets it, and `scripts/check-boundaries.mjs` enforces who may import whom. See [MODULARITY.md](./MODULARITY.md#2-target-layers).
+
+**Core.** The engine-neutral layer in `src/core/` plus the pure root modules. Rules, state and serialisation. It may import `core` and `content`, and `import type` from `ports`. No `three`, no browser globals, no `Math.random` outside `src/rng.ts`.
+
+**Content.** The data layer in `src/content/`: plain JSON-serialisable tables such as `AREAS`, `BESTIARY`, `QUESTS`, `RELICS`, `STOCK`, `SIDE_QUESTS`, `SET_PIECES`, `LORE`, `TUNE` and `DIFFICULTIES`. The old root modules re-export these tables. Content may import `content` and `import type` from `core`.
+
+**Port.** An interface the core needs from the platform, in `src/ports/`. The three today are `KeyValueStore` (`src/ports/storage.ts`), `AudioCues` (`src/ports/audio.ts`) and `InputSource` (`src/ports/input.ts`). A port is types, plus a tiny null or in-memory double; an adapter implements it.
+
+**Adapter.** A platform implementation of a port or of a browser/engine concern. Web storage is `localStore` (`src/adapters/storage-local.ts`), the DOM asset helper is `pxUrl` (`src/adapters/dom/pxurl.ts`), and the three.js, audio and input modules are the other adapters.
+
+**Composition root.** The `app` layer, `src/game.ts` and `src/main.ts`. It builds the adapters, wires them to the core, and runs the frame loop. Only `app` may import from every layer.
+
+**Boundary debt.** A known cross-layer import listed in `DEBT` in `scripts/check-boundaries.mjs`, tagged with the refactor slice that will remove it. The check fails on a new violation and on an entry that no longer happens (`STALE DEBT`), so the list only shrinks. The list is empty as of this pass.
+
 **Area.** One node in `AREAS` (`src/region.ts`): an `AreaId` such as `courtyard` or `gale-aerie`, a grid cell (`col`, `row`), links, and a `RoomKind`. `AREA_COUNT` is `AREAS.length`. The achievement constant `AREA_TOTAL` in `src/achievements.ts` is a separate number and is not read from `AREAS`.
 
 **Room kind.** `RoomKind` in `src/rooms.ts`: `courtyard`, `crypt`, `forge`, `puzzle`, `sanctuary`, `elite`, `boss`, or `well`. The kind picks the mesh template inside `buildRoom`. Several areas can share a kind. The area id picks the title, gates, and squad.
