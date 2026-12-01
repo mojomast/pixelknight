@@ -1,8 +1,9 @@
-import type { AABB } from './collision';
-import { moveCircle } from './collision';
-import type { SpriteRig } from './billboard';
-import type { BuildStats } from './relics';
-import { TUNE, WEAPONS, type WeaponId } from './tune';
+import type { AABB } from './collision.ts';
+import { moveCircle } from './collision.ts';
+import type { ActorView } from './ports/view.ts';
+import type { BuildStats } from './relics.ts';
+import { TUNE, WEAPONS } from './tune.ts';
+import type { WeaponId } from './tune.ts';
 
 export type Buffers = { attack: number; heavy: number; dodge: number; spin: number; javelin: number };
 
@@ -26,7 +27,7 @@ export type Attack = {
   finisher: string;
 };
 
-export type Player = {
+export type Player<V extends ActorView = ActorView> = {
   x: number;
   z: number;
   r: number;
@@ -75,10 +76,10 @@ export type Player = {
   hopT: number;
   /** Seconds left in the landing squash after a hop. */
   landT: number;
-  rig: SpriteRig;
+  rig: V;
 };
 
-export function createPlayer(rig: SpriteRig, stats: BuildStats): Player {
+export function createPlayer<V extends ActorView>(rig: V, stats: BuildStats): Player<V> {
   const maxHp = TUNE.playerHp + stats.maxHpBonus;
   return {
     x: 0,
