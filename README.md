@@ -19,7 +19,7 @@ npm run preview   # serve the production build locally
 
 Controls: WASD or arrow keys to move.
 
-The game is Pixel Knight (Pilot E2). Design notes are in [Pixel Knight 2.5D](docs/pilots/pixel-knight.md); controls and systems are described there.
+The game is Pixel Knight (Pilot E2). Design notes are in [Pixel Knight 2.5D](docs/pilots/pixel-knight-neon.md); controls and systems are described there.
 
 ## Layout
 
