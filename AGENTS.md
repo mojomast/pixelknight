@@ -57,7 +57,7 @@ node docs/pixel-knight/check-links.mjs   # docs path check
 npm run check:boundaries                 # layer rules (also part of npm test)
 ```
 
-Requires Node 20+. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
+Requires Node 22.6+ because `npm test` uses `--experimental-strip-types`. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
 
 Pages for this repo: `/pixelknight/`. Asset URLs go through `pxUrl` in `src/assets.ts` (`import.meta.env.BASE_URL`). Vite `base` defaults to `./` in `vite.config.ts`.
 

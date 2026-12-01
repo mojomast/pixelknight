@@ -6,7 +6,7 @@ Do not treat a merge here as a decision in [SPEC.md](../../SPEC.md); design chan
 
 ## Setup
 
-Node 20 or newer.
+Node 22.6 or newer because `npm test` uses `--experimental-strip-types`.
 
 ```sh
 npm install

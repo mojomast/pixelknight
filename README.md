@@ -8,7 +8,7 @@ AI agents (and humans catching up): current status and next steps are in [AGENTS
 
 ## Getting started
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.6 or newer because `npm test` uses `--experimental-strip-types`.
 
 ```sh
 npm install
