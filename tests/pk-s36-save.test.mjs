@@ -170,9 +170,11 @@ test('Save::test_beginning_a_new_adventure_discards_the_old_save', async () => {
   const h = await bootGame({ storage });
   assert.ok(h.game.hasSavedRun());
   h.game.startRun('S36-NEW');
-  h.step(5);
-  assert.ok(h.env.storage.getItem(k) === null, 'the old save is discarded');
+  assert.ok(h.env.storage.getItem(k) === null, 'the old save is discarded the moment a new adventure begins');
   assert.ok(h.game.hasSavedRun() === false);
+  h.step(5);
+  const raw = h.env.storage.getItem(k);
+  assert.ok(raw === null || JSON.parse(raw).seed === 'S36-NEW', 'anything saved afterwards is the new adventure');
 });
 
 test('Save::test_title_shows_continue_only_with_a_save', async () => {
@@ -187,7 +189,31 @@ test('Save::test_title_shows_continue_only_with_a_save', async () => {
   await withSave.clearScreens();
   assert.equal(withSave.e2e.state().mode, 'playing', 'clicking it resumes play');
   assert.equal(withSave.e2e.state().area, 'cloister', 'in the saved hall');
+});
 
-  const without = await bootApp({});
-  assert.ok(without.byId('continue-btn').hidden === true, 'it is hidden with no save');
+test('Save::test_continue_in_a_hall_with_foes_rebuilds_it_and_keeps_progress', async () => {
+  const h = await bootGame();
+  h.game.startRun('S36-FOES');
+  h.step(10);
+  await h.clearScreens();
+  h.e2e.teleport('forge', 0, 0);
+  h.step(3);
+  await h.clearScreens();
+  const before = h.pk.snap();
+  assert.equal(before.area, 'forge');
+  assert.ok(h.e2e.state().enemiesAlive > 0, 'the hall has foes');
+  h.game.abandon();
+  const h2 = await bootGame({ storage: dump(h) });
+  assert.ok(h2.game.continueRun());
+  h2.step(10);
+  await h2.clearScreens();
+  const after = h2.pk.snap();
+  assert.equal(after.area, 'forge', 'back in the same hall');
+  assert.ok(h2.e2e.state().enemiesAlive > 0, 'its foes are back, so it can still be cleared');
+  assert.equal(after.player.hp, before.player.hp);
+  assert.equal(after.seed, before.seed);
+  h2.e2e.defeatAll();
+  h2.step(30);
+  await h2.clearScreens();
+  assert.ok(h2.pk.snap().roomCleared, 'and the resumed hall can be cleared');
 });

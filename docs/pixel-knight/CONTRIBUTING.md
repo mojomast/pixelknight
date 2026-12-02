@@ -72,6 +72,7 @@ Name tests `Suite::test_what_it_locks`. Put the new case in the suite that alrea
 | `src/pacing.ts` | `tests/pk-pace.test.mjs` |
 | `src/storyflow.ts` save key | `tests/pk-hook.test.mjs` |
 | `src/extrasave.ts` | `tests/pk-hook3.test.mjs` |
+| `src/runsave.ts` | `tests/pk-s36-save.test.mjs`, `tests/pk-s36-title.test.mjs` |
 | A call that only exists inside `createGame` | a `readFileSync` assertion, same style as `tests/pk-wire.test.mjs` |
 
 **Do not weaken a test.** Do not delete an assertion, skip a case, or widen an expected value to make red turn green. Two locks bite often:
