@@ -1,13 +1,16 @@
 /**
  * R4 (#31): where the 13 relics are found. Authored placements replace the random 1-of-3 offers.
  *
- * PLACEHOLDER DATA. Every row below is the default Board Runner proposed on card #31 (questions Q1 to Q8);
- * the owners decide the real table. Changing the table is a data edit here, nothing else. The validator in
- * src/core/contentcheck.ts keeps it honest: every relic is placed exactly once, in a hall or in a shop.
+ * Owner answers (Kyle, 2026-12-02 06:44 ET, card #31): a hall relic appears only after the hall is cleared;
+ * two shops (Mira at the Lantern Sanctuary, a second shelf at Silent Clapper Chapel); prices greed_crown 90 and
+ * thermal_shock 130; Lantern Sanctuary is heal or shards; relics last one adventure; the four arena-reward relics stay.
+ * PLACEHOLDER still: pickup positions and the remaining hall assignments (one data edit to change). The validator in
+ * src/core/contentcheck.ts keeps it honest: every relic is placed exactly once, in a hall, a shop, or an arena reward.
  *
  * A hall placement is a free pickup that appears once the hall is cleared. A shop stocks relics for shards.
- * Four relics are ALREADY authored as arena rewards in src/content/setpieces.ts (rookery: phantom_cloak, belfry: storm_coil,
+ * Four relics are authored as arena rewards in src/content/setpieces.ts (rookery: phantom_cloak, belfry: storm_coil,
  * gauntlet: heavy_gauntlets, bell-spire: mirror_sigil); they stay as they are and count as those relics' one placement.
+ * Shop split: Mira (hub, earlier) sells greed_crown; the chapel (bell wing, later) sells thermal_shock.
  */
 import type { RelicId } from './relics.ts';
 
@@ -36,10 +39,18 @@ export const RELIC_SHOPS: readonly RelicShop[] = [
     area: 'sanctuary',
     stock: [
       { relic: 'greed_crown', price: 90 },
+    ],
+  },
+  {
+    area: 'bell-chapel',
+    stock: [
       { relic: 'thermal_shock', price: 130 },
     ],
   },
 ];
 
-/** Q6 placeholder: what the Moonwell's "Break the Seal" pays now that it no longer offers a relic. */
+/** What the Moonwell's "Break the Seal" pays now that it no longer offers a relic. Tunable default. */
 export const WELL_SEAL_SHARDS = 30;
+
+/** What the Lantern Sanctuary (and other sanctuary hearths) pay if you pick shards instead of a heal. Tunable default; same number as the Moonwell seal so the two rest rewards stay consistent. */
+export const SANCTUARY_SHARDS = 30;

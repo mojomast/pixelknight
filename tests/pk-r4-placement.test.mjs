@@ -71,8 +71,8 @@ test('Validator::rejects a relic placed nowhere and a hall that places a relic t
 
 test('Shop::the merchant stocks the table relics beside the consumables at the table prices', () => {
   const items = Shop.relicStock('sanctuary');
-  assert.deepEqual(items.map((i) => i.id), ['relic:greed_crown', 'relic:thermal_shock']);
-  assert.deepEqual(items.map((i) => i.price), [90, 130]);
+  assert.deepEqual(items.map((i) => i.id), ['relic:greed_crown']);
+  assert.deepEqual(items.map((i) => i.price), [90]);
   for (const it of items) {
     assert.equal(it.kind, 'relic');
     assert.equal(it.max, 1);
@@ -83,9 +83,22 @@ test('Shop::the merchant stocks the table relics beside the consumables at the t
   }
   assert.deepEqual(Shop.relicStock('courtyard'), [], 'no relics in a hall without a shop');
   const all = Shop.shopStock('sanctuary');
-  assert.equal(all.length, Shop.STOCK.length + 2);
+  assert.equal(all.length, Shop.STOCK.length + 1);
   assert.deepEqual(all.slice(0, Shop.STOCK.length), [...Shop.STOCK], 'the consumables come first and are unchanged');
   assert.deepEqual(Shop.shopStock('courtyard'), [...Shop.STOCK]);
+  const chapel = Shop.relicStock('bell-chapel');
+  assert.deepEqual(chapel.map((i) => i.id), ['relic:thermal_shock']);
+  assert.deepEqual(chapel.map((i) => i.price), [130]);
+  const chapelAll = Shop.shopStock('bell-chapel');
+  assert.equal(chapelAll.length, Shop.STOCK.length + 1);
+  assert.deepEqual(chapelAll.slice(0, Shop.STOCK.length), [...Shop.STOCK]);
+  assert.equal(Shop.merchantAt('sanctuary')?.name, Shop.MERCHANT.name, 'Mira keeps the sanctuary shelf');
+  assert.equal(Shop.merchantAt('bell-chapel')?.area, 'bell-chapel');
+  assert.equal(Shop.merchantAt('bell-chapel')?.speaker, 'lamp_lighter');
+  assert.equal(Shop.merchantAt('courtyard'), undefined);
+  assert.equal(Shop.MERCHANTS.length, 2);
+  assert.equal(P.SANCTUARY_SHARDS, 30, 'sanctuary shard payout matches the Moonwell seal (tunable default)');
+  assert.equal(P.WELL_SEAL_SHARDS, 30);
 });
 
 test('Shop::buying a relic spends its price, sells out at one, and refuses without funds', () => {
@@ -118,4 +131,10 @@ test('Docs::the placement table and shops are documented where a designer will l
   assert.ok(arch.includes('src/content/relicplacements.ts'), 'ARCHITECTURE cites the table');
   const roguelite = text('docs/pixel-knight/ROGUELITE-SURFACE.md');
   assert.match(roguelite, /relicplacements/);
+  const g = text('docs/pixel-knight/GLOSSARY.md');
+  assert.match(g, /Silent Clapper Chapel|bell-chapel/);
+  assert.match(g, /one adventure|per adventure|do not carry over|no carry-over/i);
+  assert.match(g, /heal or shards/i);
+  const howto = text('docs/pixel-knight/HOWTO.md');
+  assert.match(howto, /bell-chapel|Chapel Shelf|second (shelf|shop|stall)/i);
 });

@@ -4,13 +4,18 @@
  * owns persistence and maps each item's `effect` key to a gameplay action.
  */
 
-import { STOCK } from './content/shop.ts';
-import type { ShopItem } from './content/shop.ts';
+import { MERCHANTS, STOCK } from './content/shop.ts';
+import type { Merchant, ShopItem } from './content/shop.ts';
 import { RELIC_SHOPS } from './content/relicplacements.ts';
 import { RELICS } from './content/relics.ts';
 
-export { STOCK, MERCHANT } from './content/shop.ts';
+export { STOCK, MERCHANT, MERCHANTS } from './content/shop.ts';
 export type { Merchant, ShopItem, ShopKind } from './content/shop.ts';
+
+/** The stall that stands in this area, if any. */
+export function merchantAt(areaId: string): Merchant | undefined {
+  return MERCHANTS.find((merchant) => merchant.area === areaId);
+}
 
 export type Wallet = {
   shards: number;

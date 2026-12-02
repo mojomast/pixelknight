@@ -120,3 +120,26 @@ export const MERCHANT: Merchant = {
     'I cannot extend credit, but the hearth is still free.',
   ],
 };
+
+
+/** Every stall in the world. `MERCHANT` is Mira's Lantern Sanctuary shelf and stays the first entry so existing tests keep their meaning. The chapel shelf is a second stall (same keeper, different area and stock). */
+export const MERCHANTS: readonly Merchant[] = [
+  MERCHANT,
+  {
+    speaker: 'lamp_lighter',
+    area: 'bell-chapel',
+    name: "Mira's Chapel Shelf",
+    greet: [
+      'The chapel shelf is open, knight. Same trade, a little farther from home.',
+      'What do you need for the bell-road?',
+    ],
+    thanks: [
+      'May that purchase keep your lantern burning.',
+      'A fair trade. Come back after the next hall.',
+    ],
+    broke: [
+      'Not enough shards yet. Clear another hall and return.',
+      'I cannot extend credit, but the chapel is still a place to rest.',
+    ],
+  },
+];

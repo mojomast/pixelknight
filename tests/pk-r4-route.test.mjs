@@ -82,15 +82,25 @@ test('Route::a hall that places nothing gives no relic when cleared', async () =
   assert.deepEqual(h.pk.snap().relics, []);
 });
 
-test('Sanctuary::the Lantern Sanctuary offers no relic any more', async () => {
+test('Sanctuary::the Lantern Sanctuary offers heal or shards, never a relic', async () => {
   const h = await boot('R4-SANCT');
   await visit(h, 'sanctuary', 0, -1.2);
   h.step(10);
   const offers = h.hud('showSanctuaryOffer');
   assert.ok(offers.length >= 1, 'the sanctuary still offers its blessing');
   const options = offers[0].args[0];
+  assert.deepEqual(options.map((o) => o.id).sort(), ['heal', 'shards'], 'heal or shards');
   assert.ok(options.every((o) => o.id !== 'relic'), 'no relic option');
-  assert.deepEqual(h.pk.snap().relics, []);
+  const before = h.pk.snap();
+  const shardIdx = options.findIndex((o) => o.id === 'shards');
+  h.game.pickModal(shardIdx);
+  h.step(4);
+  const after = h.pk.snap();
+  assert.equal(after.runShards, before.runShards + P.SANCTUARY_SHARDS, 'picking shards pays the tunable default (30, same as the Moonwell seal)');
+  assert.equal(after.player.maxHp, before.player.maxHp, 'shards do not add Max HP');
+  assert.equal(after.roomRewardClaimed, true);
+  assert.equal(after.modalMode, 'none');
+  assert.deepEqual(after.relics, []);
 });
 
 test('Moonwell::breaking the seal pays shards and a clean clear, never a relic', async () => {
@@ -118,8 +128,8 @@ test('Shop::Mira lists the table relics, a relic buys once for its price, and no
   const doc = h.env.document;
   const items = () => [...doc.querySelectorAll('.shopui-item')];
   const labels = items().map((el) => el.textContent);
-  assert.ok(labels.some((t) => t.includes('Greed Crown') && t.includes('90')), 'Greed Crown at 90 is on the shelf');
-  assert.ok(labels.some((t) => t.includes('Thermal Shock') && t.includes('130')), 'Thermal Shock at 130 is on the shelf');
+  assert.ok(labels.some((t) => t.includes('Greed Crown') && t.includes('90')), 'Greed Crown at 90 is on Mira\'s shelf');
+  assert.ok(!labels.some((t) => t.includes('Thermal Shock')), 'Thermal Shock is at the chapel, not at Mira\'s shelf');
   assert.ok(labels.some((t) => t.includes('Hearth Tonic')), 'the consumables are still there');
   items().find((el) => el.textContent.includes('Greed Crown')).click();
   h.step(3);
@@ -132,3 +142,52 @@ test('Shop::Mira lists the table relics, a relic buys once for its price, and no
   assert.equal(h.pk.snap().walletShards, shards - 90, 'a second click on a sold-out relic charges nothing');
   assert.deepEqual(h.pk.snap().relics.filter((r) => r === 'greed_crown').length, 1);
 });
+
+test('Shop::the chapel shelf lists Thermal Shock at 130 and sells it once', async () => {
+  const h = await boot('R4-CHAPEL');
+  for (const area of ['forge', 'cloister', 'crypt']) await clearHall(h, area);
+  const shards = h.pk.snap().walletShards;
+  assert.ok(shards >= 130, 'precondition: enough shards for Thermal Shock, have ' + shards);
+  assert.ok(await h.talkIn('bell-chapel', () => h.count('ShopPanel.open') > 0), 'the chapel shelf opens');
+  const items = () => [...h.env.document.querySelectorAll('.shopui-item')];
+  const labels = items().map((el) => el.textContent);
+  assert.ok(labels.some((t) => t.includes('Thermal Shock') && t.includes('130')), 'Thermal Shock at 130 is on the chapel shelf');
+  assert.ok(!labels.some((t) => t.includes('Greed Crown')), 'Greed Crown stays at Mira\'s shelf');
+  items().find((el) => el.textContent.includes('Thermal Shock')).click();
+  h.step(3);
+  const bought = h.pk.snap();
+  assert.ok(bought.relics.includes('thermal_shock'), 'the relic is carried');
+  assert.equal(bought.walletShards, shards - 130, 'and its price was spent');
+  h.step(30);
+  items().find((el) => el.textContent.includes('Thermal Shock'))?.click();
+  h.step(3);
+  assert.equal(h.pk.snap().walletShards, shards - 130, 'a second click charges nothing');
+  assert.equal(h.pk.snap().relics.filter((r) => r === 'thermal_shock').length, 1);
+});
+
+test('Relics::a new adventure starts with no relics, even if a previous one left them in the extra save', async () => {
+  const h = await boot('R4-CARRY-1');
+  const place = P.RELIC_PLACEMENTS[0];
+  await clearHall(h, place.area);
+  h.e2e.teleport(place.area, place.x, place.z);
+  h.step(4);
+  assert.ok(h.pk.snap().relics.includes(place.relic), 'precondition: a relic was taken');
+  h.game.abandon();
+  const storage = Object.fromEntries(h.env.storage.map);
+  const h2 = await bootGame({ storage });
+  h2.game.startRun('R4-CARRY-2');
+  h2.step(10);
+  await h2.clearScreens();
+  assert.deepEqual(h2.pk.snap().relics, [], 'relics do not carry over between adventures');
+});
+
+test('Relics::a relic id left in the extra save is not equipped on a new adventure', async () => {
+  const X = await import('../src/extrasave.ts');
+  const seeded = { ...X.emptyExtra(), items: ['cinder_edge', 'storm_coil'] };
+  const h = await bootGame({ storage: { [X.EXTRA_KEY]: X.serializeExtra(seeded) } });
+  h.game.startRun('R4-CARRY-3');
+  h.step(10);
+  await h.clearScreens();
+  assert.deepEqual(h.pk.snap().relics, [], 'extra.items must not equip relics on a new adventure');
+});
+
