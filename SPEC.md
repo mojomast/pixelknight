@@ -54,9 +54,9 @@ The draft loop is a starting point to argue with, not a decision.
 **Big shape questions** (answer these first, they drive everything else):
 
 - **Progression:** **Decided:** hand-built linear world with ability gating. No seeded runs, no run resets as the core loop.
-- **Combat feel:** **Decided:** melee-led hack-and-slash. *Still open:* weight and speed (weighty and deliberate vs fast and twitchy) — this is the first thing the mechanics pass must settle, because it drives hit-stop, i-frames and enemy tells.
+- **Combat feel:** **Decided:** melee-led hack-and-slash. **Decided:** weight and speed are settled by an **A/B prototype**, not by argument — two tuned variants of the same room against the same foe, played back to back, then the winning numbers are written down. Until that runs, every frame count is a placeholder.
 - **What does the player do that isn't fighting** (puzzles, NPCs, crafting, secrets)? ___
-- **Length:** **Decided:** 45–60 minutes to first completion, built for replay. *Still open:* what replay actually is — NG+, score attack, speedrun timer, unlockable difficulty, branching routes.
+- **Length:** **Decided:** 45–60 minutes to first completion, built for replay. **Decided:** replay is *build-driven* — a **gear-farming loop** plus a **large skill tree with respec**, so a second run is a different character rather than a harder one. **Deferred:** NG+ and repeat cycles, until the core loop is settled.
 
 ## Roles and ownership
 
@@ -126,7 +126,9 @@ Tick a question once it's answered and the answer is written into its section.
 
 **Open questions**
 
-- [ ] What does "built for replay" mean concretely — score attack, speedrun timer, unlockable difficulty, or branching routes? (Follows directly from the length decision.) **Decided 2026-12-02:** NG+ and repeat cycles are **not** the answer — out of scope for v1, deferred to post-v1. The rest of the list is still open.
+- [x] What does "built for replay" mean concretely? **Decided 2026-12-02:** gear farming plus a large respec-able skill tree — replay is a different *build*, not a harder run. NG+ and repeat cycles are deferred to post-v1, not out.
+- [ ] The A/B combat-weight prototype: which two variants, what is held constant, and what measurement settles it (time-to-kill, survivability under the same encounter, or recorded feel verdicts)?
+- [x] Playtest of the current build: **deferred** until the mechanics have something worth testing (owners, 2026-12-02).
 - [ ] What is the moment-to-moment mechanics loop between fights — the hack-and-slash verb set beyond fight → loot → gate?
 - [ ] Asset packets: which assetrizz categories, in what order, and what is the acceptance bar for a generated sprite (silhouette, frames, palette match)?
 
