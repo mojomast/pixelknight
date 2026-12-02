@@ -14,7 +14,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 test('Content::test_bundle_holds_every_table_and_is_json_safe', () => {
   const b = C.buildContentBundle();
   assert.equal(b.schemaVersion, C.CONTENT_SCHEMA_VERSION);
-  assert.equal(C.CONTENT_SCHEMA_VERSION, 1);
+  assert.equal(C.CONTENT_SCHEMA_VERSION, 2); // #52 C1: text keys added (schema 1 -> 2)
   for (const k of ['areas', 'quests', 'foes', 'stock', 'merchant', 'sideQuests', 'setPieces', 'speakers', 'relics', 'barkSpots']) {
     assert.ok(k in b, 'bundle has ' + k);
   }
