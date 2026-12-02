@@ -1,6 +1,6 @@
 # Research notes: Kimi bee swarm pass (2026-11-30)
 
-[Bees] for Kyle. These notes feed the briefs for the Kimi bee pass on `pilot/pixel-knight-neon` and
+[Bees] for Kyle. These notes feed the briefs for the Kimi bee pass on the Pixel Knight neon pilot (now `main`) and
 `pilot/little-fox-neon`. They are proposals, not **Decided** lines in SPEC.md.
 
 ## 1. Area pacing and metroidvania structure
