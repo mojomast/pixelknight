@@ -55,7 +55,7 @@ export type RoomExit = {
   gateBaseX: number;
   gateDir: number;
   solid: AABB;
-  dir: 'n' | 'e' | 's' | 'w' | 'legacy';
+  dir: 'n' | 'e' | 's' | 'w';
   gate: string;
   toId: string;
   hint: string;
@@ -91,7 +91,6 @@ export type RoomBlueprint = {
   kind: RoomKind;
   title: string;
   reward: RoomReward;
-  choices: { kind: RoomKind; title: string; reward: RoomReward; rewardLabel: string }[];
   areaId?: string;
   squad?: 'default' | 'empty' | 'seneschal' | 'bulwark' | 'lancer' | 'chanter';
   portals?: { dir: 'n' | 'e' | 's' | 'w'; toId: string; toTitle: string; gate: string; hint: string }[];
@@ -134,8 +133,6 @@ export type BuiltRoom = {
   emberHex: number;
 };
 
-export const TOTAL_ROOMS = 5;
-
 export function roomTitle(kind: RoomKind): string {
   switch (kind) {
     case 'courtyard': return 'Sunlit Courtyard';
@@ -159,50 +156,6 @@ export function roomRewardMeta(kind: RoomKind): { reward: RoomReward; label: str
     case 'well': return { reward: 'relic', label: 'Moonwell · Boon or Ambush' };
     default: return { reward: 'relic', label: 'Combat · Relic Shrine' };
   }
-}
-
-/** Generate the next room blueprint & 2 branching exit choices deterministically from the seed. */
-export function makeBlueprint(index: number, kind: RoomKind, rng: SeededRng, ashWarden = false): RoomBlueprint {
-  const { reward } = roomRewardMeta(kind);
-  const choices: RoomBlueprint['choices'] = [];
-  const nextIndex = index + 1;
-
-  if (nextIndex === TOTAL_ROOMS - 1) {
-    const meta = roomRewardMeta('boss');
-    choices.push({
-      kind: 'boss',
-      title: ashWarden ? 'Ash Warden' : roomTitle('boss'),
-      reward: meta.reward,
-      rewardLabel: ashWarden ? 'Final Boss · Ash Warden' : meta.label,
-    });
-  } else if (nextIndex < TOTAL_ROOMS - 1) {
-    let pool: RoomKind[];
-    if (nextIndex === 1) pool = ['crypt', 'puzzle', 'forge', 'well'];
-    else if (nextIndex === 2) pool = ['forge', 'sanctuary', 'crypt', 'well'];
-    else pool = ['elite', 'sanctuary', 'forge', 'well'];
-
-    const picked = rng.shuffle(pool).slice(0, 2);
-    // Ensure Sanctuary is often offered mid-run for strategic healing
-    if (nextIndex === 2 && !picked.includes('sanctuary')) {
-      picked[1] = 'sanctuary';
-    }
-    if (nextIndex === 3 && !picked.includes('elite')) {
-      picked[0] = 'elite';
-    }
-    for (const k of picked) {
-      const m = roomRewardMeta(k);
-      choices.push({ kind: k, title: roomTitle(k), reward: m.reward, rewardLabel: m.label });
-    }
-  }
-
-  return {
-    index,
-    total: TOTAL_ROOMS,
-    kind,
-    title: roomTitle(kind),
-    reward,
-    choices,
-  };
 }
 
 type LandmarkSet = { group: Group; half: number };
@@ -598,70 +551,8 @@ export function buildRoom(
   addWall(-halfW - 0.4, 0, 0.8, halfD * 2 + 1.6);
   addWall(halfW + 0.4, 0, 0.8, halfD * 2 + 1.6);
 
-  // North wall with 0, 1, or 2 exit doorways
-  const doorWood = tiledStandard(bank.wood, 1, 2, 0x8d5a32, 0.72, 0.08, 0.8);
-  const addExitDoor = (side: RoomExit['side'], doorX: number, choice: RoomBlueprint['choices'][number]) => {
-    const gateW = 2.6;
-    const gateMesh = new Mesh(new BoxGeometry(gateW, 2.35, 0.34), doorWood);
-    gateMesh.position.set(doorX, 1.18, -halfD - 0.1);
-    gateMesh.castShadow = true;
-    gateMesh.receiveShadow = true;
-    group.add(gateMesh);
-
-    const padHex =
-      choice.reward === 'boss' ? 0xff4428
-        : choice.reward === 'heal' ? 0x44f0a8
-          : choice.kind === 'elite' ? 0xd268ff
-            : 0xffc844;
-    const pad = createPortalPad(padHex, 1.25);
-    pad.position.set(doorX, 0.07, -halfD + 0.95);
-    pad.visible = false;
-    group.add(pad);
-
-    exits.push({
-      side,
-      x: doorX,
-      z: -halfD + 0.7,
-      nextKind: choice.kind,
-      nextTitle: choice.title,
-      rewardLabel: choice.rewardLabel,
-      reward: choice.reward,
-      pad,
-      gateMesh,
-      gateBaseX: doorX,
-      gateDir: side === 'west' ? -1 : 1,
-      solid: { minX: doorX - gateW / 2, maxX: doorX + gateW / 2, minZ: -halfD - 0.55, maxZ: -halfD + 0.35 },
-      dir: 'legacy',
-      gate: 'open',
-      toId: '',
-      hint: choice.rewardLabel,
-      gateAxis: 'x',
-    });
-  };
-
-  if (blueprint.choices.length === 0) {
-    // Boss room: solid north wall
-    addWall(0, -halfD - 0.4, halfW * 2 + 1.6, 0.8);
-  } else if (blueprint.choices.length === 1) {
-    const gap = 1.4;
-    const segW = halfW - gap + 0.8;
-    addWall(-(gap + segW / 2), -halfD - 0.4, segW, 0.8);
-    addWall(gap + segW / 2, -halfD - 0.4, segW, 0.8);
-    addExitDoor('center', 0, blueprint.choices[0]);
-  } else {
-    // Two north doorways at x = -5.2 and x = +5.2 (gap width 2.8 each)
-    const d1 = -5.2;
-    const d2 = 5.2;
-    const gapH = 1.4;
-    const leftW = halfW + d1 - gapH + 0.8;
-    addWall(-halfW - 0.8 + leftW / 2, -halfD - 0.4, leftW, 0.8);
-    const midW = (d2 - gapH) - (d1 + gapH);
-    addWall(0, -halfD - 0.4, midW, 0.8);
-    const rightW = halfW - d2 - gapH + 0.8;
-    addWall(halfW + 0.8 - rightW / 2, -halfD - 0.4, rightW, 0.8);
-    addExitDoor('west', d1, blueprint.choices[0]);
-    addExitDoor('east', d2, blueprint.choices[1]);
-  }
+  // North wall
+  addWall(0, -halfD - 0.4, halfW * 2 + 1.6, 0.8);
   }
 
   // Helpers for pillars, water pools, lava channels, props, torches, god-rays

@@ -49,7 +49,7 @@ Around that, the slice has the Phase 0 beats: move, hit, get hit, die, restart, 
 | `WebGPURenderer` from `three/webgpu`. `await renderer.init()` before the loop. `?gl=1` sets `forceWebGL`. | `src/game.ts` |
 | Automatic WebGL2 fallback when no WebGPU adapter exists. The HUD prints which backend came up. | `src/game.ts` |
 | TSL `MeshBasicNodeMaterial` (`colorNode`, `positionNode`, `alphaTest`) for sprites and flipbook effects. | `src/billboard.ts`, `src/vfx.ts` |
-| TSL `MeshStandardNodeMaterial.colorNode` for tiled floors and walls. `Texture.repeat` was not reliable on the node material, so the tile count is a UV scale. | `src/world.ts` |
+| TSL `MeshStandardNodeMaterial.colorNode` for tiled floors and walls. `Texture.repeat` was not reliable on the node material, so the tile count is a UV scale. | `src/rooms.ts` |
 | `RenderPipeline` (the r187 name for the old post-processing graph). `outputNode` swaps the grade; `needsUpdate` is set when it swaps. | `src/post.ts` |
 | `pixelationPass` from `three/addons/tsl/display/PixelationPassNode.js`. | `src/post.ts` |
 | `barrelUV`, `barrelMask`, `scanlines`, `vignette` from `three/addons/tsl/display/CRT.js`. A short horizontal bleed is sampled by hand. | `src/post.ts` |
@@ -64,7 +64,7 @@ SPEC still has these blank, and this pilot does not fill them in:
 - **Characters: full 3D models, or 2D sprites in a 3D world?** The slice is the sprite answer. The knight reads at the size of the crates, turns when he moves, and throws a shadow. A 3D-model pilot can sit beside this and the two can be compared on the same kind of room.
 - **Art style: low-poly, voxel, toon-shaded, or sprites in 3D?** This is "sprites in 3D", with a pixelation grade so the 3D floor sits closer to the sprite texels. Turn the grade to Clean (P twice) to see the same scene without that disguise.
 - **Camera.** Fixed angled perspective, no player orbit. Height, distance, and field of view are in `src/tune.ts`. Orthographic is not tried.
-- **World building.** Hand-placed boxes in `src/world.ts`, not tiles from a level editor and not a Blender scene. The floors use tiled pixel textures.
+- **World building.** Hand-placed boxes in `src/rooms.ts`, not tiles from a level editor and not a Blender scene. The floors use tiled pixel textures.
 - **Input.** Keyboard and mouse. No gamepad in this slice.
 - **Audio.** A few synthesized Web Audio bleeps. The asset library had no audio files.
 

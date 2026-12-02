@@ -25,7 +25,7 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 
 `index.html` is the HUD shell (the `#hud` tree and its CSS). `src/main.ts` calls `bindHud` (`src/hud.ts`) and then `createGame` (`src/game.ts`). `createGame` returns the `Game` object `main.ts` closes over: `startRun`, `startDaily`, `restart`, grade and quality setters, meta purchases, pause, and the touch stick.
 
-`createGame` is one function. `enterArea`, `loadRoom`, `sim`, `frame`, `startRun`, `finishRun`, `applyShopEffect`, `updateArena`, and `castGrapple` are closures inside it. Search for the name. They are not exported.
+`createGame` is one function. `enterArea`, `buildTitleRoom`, `sim`, `frame`, `startRun`, `finishRun`, `applyShopEffect`, `updateArena`, and `castGrapple` are closures inside it. Search for the name. They are not exported.
 
 ## Game loop
 
@@ -41,9 +41,9 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 
 ## Run state
 
-`startRun` (and `startDaily`, which passes `getDailySeed()`) closes menus, resets score, combo, verbs, visited, cleared, and shortcuts, keeps trinket ids in the wallet, may play `showIntro`, and calls `enterArea('courtyard', null)`. The title screen before that is a non-playing `loadRoom` of the courtyard.
+`startRun` (and `startDaily`, which passes `getDailySeed()`) closes menus, resets score, combo, verbs, visited, cleared, and shortcuts, keeps trinket ids in the wallet, may play `showIntro`, and calls `enterArea('courtyard', null)`. The title screen before that is a non-playing `buildTitleRoom` of the courtyard.
 
-`enterArea` looks up `areaById`, calls `audio.setArea`, `makeBlueprint`, and `buildRoom`, then pushes grant, shrine, secret, and `GEAR_PLACEMENTS` extras. `addStoryToRoom` places NPC markers and `LORE` pages. `rulesFor` copies the oath, the modifiers, and `foeBudget` onto `RoomRules`.
+`enterArea` looks up `areaById`, calls `audio.setArea`, draws `advanceLegacyRoomRolls` to keep the seed stream stable, and calls `buildRoom`, then pushes grant, shrine, secret, and `GEAR_PLACEMENTS` extras. `addStoryToRoom` places NPC markers and `LORE` pages. `rulesFor` copies the oath, the modifiers, and `foeBudget` onto `RoomRules`.
 
 `tickQuest` uses `questIndex`. A cleared miniboss or the sanctum boss flows through `finishRun`. A win banks leftover run shards with `recordRunResult`, zeros the wallet, and `presentEnding` runs `showEnding`, `showCredits`, and `showStats`. The `ngplus` choice increments `save.cycle` and calls `startRun` again. Death uses `tryRevive` back to `checkpoint` until the revives are gone.
 
@@ -332,7 +332,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/vfx.ts` | render | Flipbooks and telegraph meshes | `createLane`, `createDangerDisc`, `createRing`, `spawn` |
 | `src/billboard.ts` | render | Lit sprite rigs | `createBillboard`, `facingPose`, `decayFlash` |
 | `src/tune.ts` | core | Feel and weapon numbers (re-exports) | `TUNE`, `WEAPONS` |
-| `src/rooms.ts` | mixed | Build a room and spawn foes | `buildRoom`, `spawnFoe`, `makeBlueprint`, `disposeRoom`, `RoomKind` |
+| `src/rooms.ts` | mixed | Build a room and spawn foes | `buildRoom`, `spawnFoe`, `roomRewardMeta`, `disposeRoom`, `RoomKind` |
+| `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
 | `src/areadress.ts` | core | Per-area palette, props, Gale squads | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS` |
 | `src/propkit.ts` | render | Instanced prop meshes | `buildPropLayer` |
@@ -389,7 +390,7 @@ Tests under `tests/` import the pure modules with `node --experimental-strip-typ
 
 These are the places where three.js types and game rules share a file. A later pass that wants a modular core, or a Godot or Unity port, would cut here and leave the pure tables (`AREAS`, `QUESTS`, `BESTIARY`, `RELICS`, `STOCK`, `SIDE_QUESTS`, `SET_PIECES`, `LORE`, `TUNE`, `DIFFICULTIES`) on the far side of the cut. The slice that owns each remaining item is in [MODULARITY.md](./MODULARITY.md#4-migration-plan-small-behaviour-preserving-slices).
 
-1. **`src/game.ts` `createGame`.** The highest-cost seam. One closure owns `WebGPURenderer`, `Scene`, `PerspectiveCamera`, the sun and fog, `sim`, `damageEnemy`, `applyPlayerHurt`, `castRiposte`, `castGrapple`, `enterArea`, `loadRoom`, the save writes, and `post.pipeline.render`. Rules such as Phase Step damage and shop effects are not callable without the renderer. Slice S9.
+1. **`src/game.ts` `createGame`.** The highest-cost seam. One closure owns `WebGPURenderer`, `Scene`, `PerspectiveCamera`, the sun and fog, `sim`, `damageEnemy`, `applyPlayerHurt`, `castRiposte`, `castGrapple`, `enterArea`, `buildTitleRoom`, the save writes, and `post.pipeline.render`. Rules such as Phase Step damage and shop effects are not callable without the renderer. Slice S9.
 
 2. **`src/rooms.ts` `buildRoom` and `spawnFoe`.** Floor meshes, lava, lights, landmarks, and which foes exist are one function. `spawnFoe` takes a `Scene` and a `Bank`, builds a `SpriteRig`, and calls `createEnemy`. Slice S8.
 
