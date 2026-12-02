@@ -134,3 +134,15 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   assert.match(d, /\*\*905\*\*/);
   assert.match(doc('README.md'), /BUILD-SYSTEM\.md/);
 });
+
+test('Glossary::currency wording matches MECHANICS.md section 7 (shard is the balance, skill point is the cost of a node)', () => {
+  const g = doc('GLOSSARY.md');
+  const b = doc('BUILD-SYSTEM.md');
+  const m = doc('MECHANICS.md');
+  assert.match(m, /\*\*Shard\*\* \| the one currency, and the balance/);
+  assert.match(b, /\| \*\*Shard\*\* \| the one currency and the balance the player holds/);
+  assert.match(b, /\| \*\*Skill point\*\* \| the cost of one node, quoted in shards/);
+  assert.match(g, /\*\*Skill point\.\*\* The cost of one node, quoted in shards/);
+  assert.ok(!/the one currency that buys/.test(g + b), 'skill point is not the currency');
+  assert.match(b, /\*\*Adventure\*\*/);
+});
