@@ -52,7 +52,7 @@ Give the new id a unique `col` and `row` inside 0..8. Every link needs a reverse
 // { dir: 'w', to: 'salt-stair', gate: 'open' }
 ```
 
-`enterArea` reads the definition, calls `makeBlueprint` and `buildRoom`, and places a grant, shrine, secret, or `GEAR_PLACEMENTS` pickup. You do not add a door mesh by hand.
+`enterArea` reads the definition, draws `advanceLegacyRoomRolls` to keep the seed stream stable, and calls `buildRoom`, then places a grant, shrine, secret, or `GEAR_PLACEMENTS` pickup. You do not add a door mesh by hand.
 
 Test: extend `tests/pk-region.test.mjs`. Keep `assert.deepEqual(R.auditReachability(), [])` and the opposite-link loop. Add a case that the new id is reachable with the verbs you intended, using `reachable` from `src/quest.ts`:
 
@@ -111,7 +111,7 @@ Test: add the kind in `tests/pk-bestiary.test.mjs` (do not edit `OLD_HP`) and as
 
 There are two patterns already.
 
-**Final boss of the run.** Only `sanctum` has `boss: true`. `buildRoom` spawns `kind: 'boss'` for `RoomKind` `'boss'`. `spawnEnemy` passes `variant: 'warden'` when `rules.ashWarden` is set, which `rulesFor` sets for the Glass Vow (`oathId === 'glass'`). The other variant is `'sovereign'`. `wakeBoss` runs from `loadRoom` when the preview room is a boss, and the sanctum path is `enterArea`. A second area with `boss: true` fails `Region::test_no_softlock` (`tests/pk-region.test.mjs`), which asserts the count is 1. Keep that assertion. Point it at the single area that should end the run, or replace it with an assertion that names both areas if the design really has two. Do not delete it.
+**Final boss of the run.** Only `sanctum` has `boss: true`. `buildRoom` spawns `kind: 'boss'` for `RoomKind` `'boss'`. `spawnEnemy` passes `variant: 'warden'` when `rules.ashWarden` is set, which `rulesFor` sets for the Glass Vow (`oathId === 'glass'`). The other variant is `'sovereign'`. `wakeBoss` runs from `enterArea` for the sanctum boss. A second area with `boss: true` fails `Region::test_no_softlock` (`tests/pk-region.test.mjs`), which asserts the count is 1. Keep that assertion. Point it at the single area that should end the run, or replace it with an assertion that names both areas if the design really has two. Do not delete it.
 
 **Miniboss or phased elite.** Set `miniboss: true` on the area in `src/content/areas.ts` and spawn a normal `EnemyKind`. The Gale Harrier is `kind: 'harrier'` in `AREA_SQUADS['gale-aerie']`, with phase two in `strikeEnemy` (`e.hp <= e.maxHp * 0.5`). The Chain Seneschal is `squad: 'seneschal'`, which `buildRoom` spawns as `kind: 'seneschal'`.
 

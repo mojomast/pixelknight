@@ -74,15 +74,17 @@ import {
 import {
   buildRoom,
   disposeRoom,
-  makeBlueprint,
+  roomRewardMeta,
+  roomTitle,
   spawnFoe,
   updateRoomProps,
-  TOTAL_ROOMS,
   type BuiltRoom,
   type PushBlock,
+  type RoomBlueprint,
   type RoomKind,
   type RoomRules,
 } from './rooms';
+import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
   AREA_COUNT,
@@ -616,7 +618,6 @@ export async function createGame(hud: Hud): Promise<Game> {
   let roomCleared = false;
   let roomRewardClaimed = false;
   let roomTookDamage = false;
-  let doorSlide = 0;
   let roomsClearedCount = 0;
   let killsCount = 0;
   let killHealCounter = 0;
@@ -954,23 +955,21 @@ export async function createGame(hud: Hud): Promise<Game> {
     bossRing.mesh.visible = false;
   };
 
-  const loadRoom = (index: number, kind: RoomKind, forced?: RoomRules) => {
+  const buildTitleRoom = () => {
     resetArena();
     disposeRoom(scene, room);
     npcMarkers = [];
     loreMarkers = [];
     resetBursts();
 
-    const use = forced ?? rulesFor();
-    const bp = makeBlueprint(index, kind, rng, use.ashWarden);
-    if (kind === 'boss' && use.ashWarden) {
-      bp.title = 'Ash Warden';
-      bossName = 'Ash Warden';
-    } else if (kind === 'boss') {
-      bossName = 'Sovereign Beetle';
-    }
-    room = buildRoom(scene, bank, bp, rng, quality, use);
-    if (kind === 'well') wellPact = rollPact(rng);
+    const bp: RoomBlueprint = {
+      index: 0,
+      total: AREA_COUNT,
+      kind: 'courtyard',
+      title: roomTitle('courtyard'),
+      reward: roomRewardMeta('courtyard').reward,
+    };
+    room = buildRoom(scene, bank, bp, rng, quality, { swarm: false, thickShell: false, ashWarden: false });
 
     // Apply room atmosphere & lighting
     scene.background = new Color(room.bgHex);
@@ -990,27 +989,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     focus.x = player.x;
     focus.z = player.z;
 
-    roomCleared = kind === 'sanctuary';
+    roomCleared = false;
     roomRewardClaimed = false;
     roomTookDamage = false;
-    doorSlide = kind === 'sanctuary' ? 1 : 0;
     lavaBurnCd = 0;
 
-    if (kind === 'boss') {
-      const boss = room.enemies.find((e) => e.kind === 'boss');
-      if (boss) wakeBoss(boss);
-      audio.stinger('boss');
-    }
-
-    hud.room(index, TOTAL_ROOMS, bp.title, currentSeed, isDailyRun);
-    const banner = kind === 'boss'
-      ? (use.ashWarden ? 'The Ash Warden answers the Glass Vow.' : 'Defeat the Sovereign!')
-      : kind === 'well'
-        ? 'Drink a pact, or break the seal and fight.'
-        : room.blueprint.reward === 'heal'
-          ? 'Rest at the campfire or visit the altar.'
-          : 'Clear the chamber to unlock the gates.';
-    if (started) hud.flashRoomBanner(`ROOM ${index + 1}/${TOTAL_ROOMS} · ${bp.title}`, banner);
+    hud.room(0, AREA_COUNT, bp.title, currentSeed, isDailyRun);
     pushTags();
   };
 
@@ -1844,18 +1828,23 @@ export async function createGame(hud: Hud): Promise<Game> {
     disposeRoom(scene, room);
     resetBursts();
     const use = rulesFor(id);
-    const bp = makeBlueprint(visited.size, def.kind, rng, use.ashWarden);
-    bp.areaId = id;
-    bp.title = def.boss && use.ashWarden ? 'Ash Warden' : def.title;
-    bp.squad = def.squad;
-    bp.total = AREA_COUNT;
-    bp.portals = def.links.map((link) => ({
-      dir: link.dir,
-      toId: link.to,
-      toTitle: areaById(link.to).title,
-      gate: link.gate,
-      hint: link.gate === 'open' ? areaById(link.to).title : gateHint(link.gate),
-    }));
+    advanceLegacyRoomRolls(rng, visited.size);
+    const bp: RoomBlueprint = {
+      index: visited.size,
+      total: AREA_COUNT,
+      kind: def.kind,
+      title: def.boss && use.ashWarden ? 'Ash Warden' : def.title,
+      reward: roomRewardMeta(def.kind).reward,
+      areaId: id,
+      squad: def.squad,
+      portals: def.links.map((link) => ({
+        dir: link.dir,
+        toId: link.to,
+        toTitle: areaById(link.to).title,
+        gate: link.gate,
+        hint: link.gate === 'open' ? areaById(link.to).title : gateHint(link.gate),
+      })),
+    };
     if (def.boss && use.ashWarden) bossName = 'Ash Warden';
     else if (def.boss) bossName = 'Sovereign Beetle';
     else if (def.miniboss) bossName = id === 'gale-aerie' ? 'Gale Harrier' : 'Chain Seneschal';
@@ -1945,7 +1934,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     if (!already && quiet) cleared.add(id);
     roomsClearedCount = cleared.size;
     roomTookDamage = false;
-    doorSlide = roomCleared ? 1 : 0;
     lavaBurnCd = 0;
     phaseHits.clear();
     player.phaseVerb = verbs.has('phase');
@@ -2350,7 +2338,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       return list;
     }
     for (const ex of room.exits) {
-      if (ex.dir === 'legacy') continue;
       if (arena?.run.sealed) {
         list.push(ex.solid);
         continue;
@@ -3254,7 +3241,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         }
       }
       for (const ex of room.exits) {
-        if (ex.dir === 'legacy' || !areaId) continue;
+        if (!areaId) continue;
         if (arena?.run.sealed) {
           ex.pad.visible = false;
           ex.gateMesh.position.y = 1.18;
@@ -3292,20 +3279,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       }
     }
 
-    // Open gates & check exit portal traversal
-    if (!room.blueprint.areaId && roomCleared && roomRewardClaimed) {
-      doorSlide = Math.min(1, doorSlide + dt / 0.55);
-      for (const ex of room.exits) {
-        ex.pad.visible = true;
-        ex.gateMesh.position.x = ex.gateBaseX + ex.gateDir * doorSlide * 2.4;
-        if (doorSlide > 0.65 && Math.hypot(player.x - ex.x, player.z - ex.z) < 1.25) {
-          audio.door();
-          noteCoach('gate');
-          loadRoom(room.blueprint.index + 1, ex.nextKind);
-          return;
-        }
-      }
-    }
   };
 
   const aimPoint = (): { x: number; z: number } | null => {
@@ -4133,7 +4106,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.coach(null);
     hud.title(true, currentSeed, meta, opts);
     hud.story(save.difficulty, save.textSpeed, save.cycle);
-    loadRoom(0, 'courtyard', { swarm: false, thickShell: false, ashWarden: false });
+    buildTitleRoom();
   };
 
   const presentEnding = async (): Promise<void> => {
@@ -4289,7 +4262,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   }
 
   // Preview courtyard behind the title. The chosen oath applies once the run starts.
-  loadRoom(0, 'courtyard', { swarm: false, thickShell: false, ashWarden: false });
+  buildTitleRoom();
   applyQuality(quality);
   hud.grade(GRADE_LABEL[grade], grade);
   hud.quality(QUALITY_LABEL[quality], quality);
