@@ -15,7 +15,18 @@ import { AREAS } from '../src/region.ts';
 
 export const BANDS = { standard: [15, 30], elite: [60, 120], boss: [120, 180] };
 
-export const FOLLOW_UP = { areas: ['vault', 'gauntlet', 'rookery'], pilot: 'survivor', seeds: 6 };
+export const FOLLOW_UP = {
+  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
+  pilot: 'survivor',
+  seeds: 6,
+  seedsFor: { belfry: 24, 'bell-spire': 24 },
+};
+
+export function seedsFor(areaId) {
+  return FOLLOW_UP.seedsFor[areaId] ?? FOLLOW_UP.seeds;
+}
+
+export const WAVE_ONE_AREAS = ['belfry', 'bell-spire'];
 
 export function bandFor(area, foeCount) {
   if (foeCount === 0) return 'none';
@@ -102,6 +113,45 @@ export function summarizeFollowUp(cells, areas) {
       outside,
     };
   });
+}
+
+export function waveOneComparison(pressCells, survivorCells) {
+  return WAVE_ONE_AREAS.map((areaId) => {
+    const area = AREAS.find((entry) => entry.id === areaId);
+    const presses = pressCells.filter((cell) => cell.area === areaId && cell.pilot === 'press');
+    const survivors = survivorCells.filter((cell) => cell.area === areaId && cell.pilot === 'survivor');
+    const pressTimes = presses.map((cell) => cell.fightS).filter((value) => typeof value === 'number');
+    const survivorTimes = survivors.map((cell) => cell.fightS).filter((value) => typeof value === 'number');
+    const pressFoes = presses.length ? Math.max(...presses.map((cell) => cell.foeCount ?? 0)) : 0;
+    const survivorFoesSeen = survivors.length ? Math.max(...survivors.map((cell) => cell.foesSeen ?? 0)) : 0;
+    const pressMean = pressTimes.length ? round1(mean(pressTimes)) : null;
+    const survivorMean = survivorTimes.length ? round1(mean(survivorTimes)) : null;
+    const ratio = pressMean === null || survivorMean === null ? null : round1(survivorMean / pressMean);
+    return {
+      area: areaId,
+      band: bandFor(area, pressFoes),
+      pressFoes,
+      pressMean,
+      survivorRuns: survivors.length,
+      survivorCleared: survivorTimes.length,
+      survivorMean,
+      survivorFoesSeen,
+      ratio,
+    };
+  });
+}
+
+export function renderWaveOneTable(rows) {
+  const lines = [
+    '| area | band | #47 press foes | #47 press mean s | survivor foes seen | survivor cleared/runs | survivor mean s | survivor / press |',
+    '|---|---|---|---|---|---|---|---|',
+  ];
+  for (const row of rows) {
+    lines.push(
+      `| ${row.area} | ${row.band} | ${row.pressFoes} | ${num(row.pressMean)} | ${row.survivorFoesSeen} | ${row.survivorCleared}/${row.survivorRuns} | ${num(row.survivorMean)} | ${row.ratio === null ? '-' : row.ratio + 'x'} |`,
+    );
+  }
+  return lines.join('\n');
 }
 
 function num(value) {
@@ -200,6 +250,15 @@ function replaceFollowUp(md, table) {
   return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
 }
 
+function replaceWaveOne(md, table) {
+  const start = '<!-- waveone:start -->';
+  const end = '<!-- waveone:end -->';
+  const a = md.indexOf(start);
+  const b = md.indexOf(end);
+  if (a === -1 || b === -1 || b < a) throw new Error('FIGHT-LENGTH.md: wave-one markers not found');
+  return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
+}
+
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const seeds = Math.max(1, Number(flags.seeds ?? 3) || 3);
@@ -221,13 +280,14 @@ async function main() {
   }
 
   const survivorCells = [];
+  const followUpTotal = FOLLOW_UP.areas.reduce((total, area) => total + seedsFor(area), 0);
   for (const area of FOLLOW_UP.areas) {
-    for (let i = 1; i <= FOLLOW_UP.seeds; i++) {
+    for (let i = 1; i <= seedsFor(area); i++) {
       const seed = 'FL-' + i;
       const cell = await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot });
       survivorCells.push(cell);
       console.log(
-        `fight-length: ${area} seed ${seed} foes ${cell.foesSeen} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (follow-up ${survivorCells.length}/${FOLLOW_UP.areas.length * FOLLOW_UP.seeds})`,
+        `fight-length: ${area} seed ${seed} foes ${cell.foesSeen} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (follow-up ${survivorCells.length}/${followUpTotal})`,
       );
     }
   }
@@ -237,9 +297,11 @@ async function main() {
 
   const table = renderTable(summarize(cells, AREAS));
   const followUp = renderFollowUpTable(summarizeFollowUp(survivorCells, AREAS), survivorCells);
+  const waveOne = renderWaveOneTable(waveOneComparison(cells, survivorCells));
   let md = fs.readFileSync(docPath, 'utf8');
   md = replaceTable(md, table);
   md = replaceFollowUp(md, followUp);
+  md = replaceWaveOne(md, waveOne);
   fs.writeFileSync(docPath, md);
 
   console.log(`fight-length: wrote ${cells.length + survivorCells.length} cells and the tables`);
