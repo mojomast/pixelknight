@@ -60,3 +60,34 @@ test('Mechanics::test_does_not_touch_the_game', async () => {
   assert.equal(TUNE.dodgeIFrame, 0.22);
   assert.equal(TUNE.buffer, 0.15);
 });
+
+// frank-bot review pass on PR #20 (2026-12-02).
+test('review: one word for a playthrough, one currency word, honest fight times, a countable verb table, S36 not on main', () => {
+  const md = readFileSync(new URL('../docs/pixel-knight/MECHANICS.md', import.meta.url), 'utf8');
+  const spec = readFileSync(new URL('../SPEC.md', import.meta.url), 'utf8');
+  // (1) playthrough rule
+  assert.match(md, /\*\*adventure\*\* is player-facing, `run` survives only inside the save key/);
+  assert.match(md, /\*\*playthrough\*\* is prose in docs only/);
+  assert.ok(!/second run/.test(spec), 'SPEC.md must not say "a second run"');
+  // (2) currency: shard is the balance, skill point is the cost of a node, merchant prices in shards
+  const vocab = md.slice(md.indexOf('### The build vocabulary'));
+  const row = (w) => vocab.split('\n').find((l) => l.startsWith(`| **${w}**`)) ?? '';
+  assert.match(row('Shard'), /the one currency, and the balance/);
+  assert.match(row('Shard'), /merchant prices in shards/);
+  assert.match(row('Shard'), /"Meta shard" is retired/);
+  assert.match(row('Skill point'), /the cost of one node, quoted in shards/);
+  assert.ok(!/the one currency that buys it/.test(md), 'skill point is no longer described as the currency');
+  // (3) fight times
+  const s2 = md.slice(md.indexOf('## 2.'), md.indexOf('## 3.'));
+  assert.match(s2, /3\.5–8\.9 s \(mean 6\.9 s/);
+  assert.match(s2, /single-belfry\) takes 14\.6 s and the boss 7\.4 s/);
+  assert.ok(!/3\.5–15 s/.test(md) && !/7\.8 s/.test(md));
+  // (4) the verb table has as many rows as the doc says
+  const s1 = md.slice(md.indexOf('## 1.'), md.indexOf('## 2.'));
+  const rows = s1.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| Verb') && !l.startsWith('|---')).length;
+  assert.equal(rows, 12);
+  assert.match(s1, /twelve-verb set above/);
+  assert.ok(!/eleven/.test(md));
+  // (5) S36 is a proposal, not on main
+  assert.match(md, /S36 \(#36\) proposes the key `pixel-knight-neon-run-v1`; it is not on `main` yet/);
+});
