@@ -1,4 +1,4 @@
-export type ShopKind = 'consumable' | 'boon' | 'trinket';
+export type ShopKind = 'consumable' | 'boon' | 'trinket' | 'relic';
 
 export type ShopItem = {
   id: string;

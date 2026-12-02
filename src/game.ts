@@ -131,7 +131,7 @@ import {
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
-import { buy, emptyWallet, MERCHANT, STOCK } from './shop.ts';
+import { buy, emptyWallet, MERCHANT, shopStock, STOCK } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
 import {
   accept,
@@ -1609,6 +1609,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     cycle: save.cycle,
     merchantName: MERCHANT.name,
     greeting: shopGreeting,
+    stock: shopStock(MERCHANT.area),
   });
   const openShop = (): void => {
     if (!started || runOver || modalMode !== 'none' || shop.isOpen()) return;
@@ -1622,20 +1623,40 @@ export async function createGame(hud: Hud): Promise<Game> {
     if (lastShopBuyId === id && elapsed - lastShopBuyAt < 0.25) return;
     lastShopBuyId = id;
     lastShopBuyAt = elapsed;
-    const result = buy(extra.wallet, id, save.cycle);
+    const item = shopStock(MERCHANT.area).find((entry) => entry.id === id);
+    const def = item?.kind === 'relic'
+      ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
+      : undefined;
+    if (def && ownedRelics.includes(def.id)) {
+      merchantBark(['You already carry that relic.']);
+      return;
+    }
+    const result = buy(extra.wallet, id, save.cycle, shopStock(MERCHANT.area));
     if (!result.ok) {
       if (result.reason === 'funds') merchantBark(MERCHANT.broke);
       else merchantBark(['That shelf space is already empty.']);
       return;
     }
-    const item = STOCK.find((entry) => entry.id === id);
     if (!item) return;
     extra.wallet = result.state;
     runShards = extra.wallet.shards;
-    if (item.kind === 'trinket' && !extra.items.includes(item.id)) {
-      extra = { ...extra, items: [...extra.items, item.id] };
+    if (item.kind === 'relic') {
+      if (def) {
+        ownedRelics = [...ownedRelics, def.id];
+        syncBuild();
+        player.maxShield = buildStats.roomShields;
+        player.shield = Math.max(player.shield, buildStats.roomShields);
+        hud.relics(ownedRelics);
+        audio.relic();
+        particles.emitBurst(player.x, 1.1, player.z, 26, 'loot', 0xffd255, 4.5);
+        floatAt(player.x, 1.9, player.z, `+ ${def.name}`, 'relic');
+      }
+    } else {
+      if (item.kind === 'trinket' && !extra.items.includes(item.id)) {
+        extra = { ...extra, items: [...extra.items, item.id] };
+      }
+      applyShopEffect(effectPlan(item.effect));
     }
-    applyShopEffect(effectPlan(item.effect));
     saveExtra();
     autoSave.mark('shop');
     shop.update(shopData());

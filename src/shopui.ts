@@ -1,5 +1,5 @@
 import { STOCK, priceFor } from './shop.ts';
-import type { Wallet } from './shop.ts';
+import type { ShopItem, Wallet } from './shop.ts';
 
 /**
  * DOM presentation for the sanctuary shop. The game owns all simulation and
@@ -13,6 +13,7 @@ export type ShopPanelData = {
   cycle: number;
   merchantName: string;
   greeting: string;
+  stock?: readonly ShopItem[];
 };
 
 export type ShopPanelOptions = {
@@ -163,6 +164,7 @@ export class ShopPanel {
   private readonly onCloseClick: () => void;
 
   private data: ShopPanelData | null = null;
+  private currentStock: readonly ShopItem[] = STOCK;
   private itemButtons: HTMLButtonElement[] = [];
   private selected = 0;
   private openFlag = false;
@@ -243,6 +245,7 @@ export class ShopPanel {
       this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
     this.data = data;
+    this.currentStock = data.stock ?? STOCK;
     this.openFlag = true;
     this.overlay.hidden = false;
     this.overlay.setAttribute('aria-hidden', 'false');
@@ -255,6 +258,7 @@ export class ShopPanel {
   update(data: ShopPanelData): void {
     if (this.disposed) return;
     this.data = data;
+    this.currentStock = data.stock ?? STOCK;
     this.render();
   }
 
@@ -283,7 +287,7 @@ export class ShopPanel {
     else if (dy !== 0) step = Math.sign(dy) * this.columnCount();
     if (step === 0) return;
 
-    const available = STOCK.map((_, index) => index).filter((index) => !this.isSoldOut(index));
+    const available = this.currentStock.map((_, index) => index).filter((index) => !this.isSoldOut(index));
     if (available.length === 0) {
       this.selected = -1;
       this.closeButton.focus({ preventScroll: true });
@@ -295,8 +299,8 @@ export class ShopPanel {
     }
 
     let candidate = this.selected;
-    for (let count = 0; count < STOCK.length; count += 1) {
-      candidate = (candidate + step + STOCK.length) % STOCK.length;
+    for (let count = 0; count < this.currentStock.length; count += 1) {
+      candidate = (candidate + step + this.currentStock.length) % this.currentStock.length;
       if (!this.isSoldOut(candidate)) {
         this.select(candidate, true);
         return;
@@ -307,7 +311,7 @@ export class ShopPanel {
   /** Ask the wiring layer to buy the selected item; the model remains authoritative. */
   press(): void {
     if (!this.openFlag || this.selected < 0 || this.isSoldOut(this.selected)) return;
-    const item = STOCK[this.selected];
+    const item = this.currentStock[this.selected];
     if (item) this.onBuy(item.id);
   }
 
@@ -336,7 +340,7 @@ export class ShopPanel {
   }
 
   private isSoldOut(index: number): boolean {
-    const item = STOCK[index];
+    const item = this.currentStock[index];
     if (!item || !this.data) return true;
     return (this.data.wallet.bought[item.id] ?? 0) >= item.max;
   }
@@ -395,13 +399,13 @@ export class ShopPanel {
     this.wallet.textContent = `${data.wallet.shards} Ember shards`;
 
     if (this.selected < 0 || this.isSoldOut(this.selected)) {
-      this.selected = STOCK.findIndex((_, index) => !this.isSoldOut(index));
+      this.selected = this.currentStock.findIndex((_, index) => !this.isSoldOut(index));
     }
 
     const fragment = document.createDocumentFragment();
     const buttons: HTMLButtonElement[] = [];
-    for (let index = 0; index < STOCK.length; index += 1) {
-      const item = STOCK[index]!;
+    for (let index = 0; index < this.currentStock.length; index += 1) {
+      const item = this.currentStock[index]!;
       const owned = data.wallet.bought[item.id] ?? 0;
       const price = priceFor(item, data.cycle, owned);
       const soldOut = owned >= item.max;
@@ -420,7 +424,7 @@ export class ShopPanel {
       const nameWrap = element('div', 'shopui-name-wrap');
       nameWrap.append(
         element('strong', 'shopui-name', item.name),
-        element('span', 'shopui-kind', item.kind),
+        element('span', 'shopui-kind', item.kind === 'relic' ? 'RELIC' : item.kind),
       );
       top.append(icon, nameWrap);
 
