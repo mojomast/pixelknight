@@ -56,7 +56,7 @@ test('Shrine::test_shrine_refills_revives_to_two', async () => {
   assert.equal(h.pk.snap().revives, 1, 'one revive was spent');
 
   h.e2e.defeatAll();
-  h.step(2);
+  h.step(40); // the default combat feel has longer hit-stop, so give the kills time to land
   h.e2e.teleport('courtyard', SHRINE.x, SHRINE.z);
   h.step(5);
   await h.clearScreens();
