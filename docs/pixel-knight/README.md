@@ -11,6 +11,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | See how modules connect, including the engine seams | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | Know which layer a file belongs to, what it may import, and how a Godot or Unity port would go | [MODULARITY.md](./MODULARITY.md) |
 | Look up a word (shard, relic, phase, climb, grapple) | [GLOSSARY.md](./GLOSSARY.md) |
+| Know how oaths and the shard shop become one build system | [BUILD-SYSTEM.md](./BUILD-SYSTEM.md) |
 | See why a structural choice is already in the code | [WebGPU fallback](./adr/0001-webgpu-webgl2-fallback.md), [save keys](./adr/0002-separate-save-keys.md), [area graph](./adr/0003-data-driven-areas.md), [node:test](./adr/0004-node-test-pure-modules.md), [asset URLs](./adr/0005-subpath-safe-assets.md), [layered modules](./adr/0006-layered-modules.md) |
 | See why the docs are split this way | [research-docs.md](./research-docs.md) |
 | Agent commands and hard rules | [AGENTS.md](../../AGENTS.md) |
