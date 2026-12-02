@@ -33,7 +33,7 @@ The tree has three open branches and one archetype-gated branch. It holds today'
 
 24 nodes, **1,330** skill points in total (the first 17 nodes, **905** points, are today's shop). A node needs its listed prerequisite first: the previous rank of its line, and for the new nodes `iron.aegis-2` needs `iron.aegis-1`, `edge.knock-1` needs `edge.keen-1`, `edge.finisher-1` needs `edge.keen-2`, `edge.coldeye-1` needs `edge.keen-3`, `wind.longstep-1` needs `wind.swift-2`, `wind.spin-1` needs `wind.swift-3`, `wind.bounce-1` needs `wind.quiver-3`. `vow.steady-1` can be bought only while the archetype is Glass Vow. Effects of the new nodes: second shield per room, finishers +1 damage, status crits +25 %, knockback +20 %, dodge i-frames +10 %, Spin cooldown -15 %, javelins bounce once more. These seven nodes are a proposal the owner can change.
 
-Size: **decided** (Kyle, 2026-12-02): a large tree of about 24 nodes. Skill points are the banked profile currency (the field `meta.shards`), so skills and points carry over between adventures.
+Size is **decided** (Kyle, 2026-12-02 2:39 AM ET): a large tree of about 24 nodes, up from 17 (905 points) to 24 (1,330 points), shipped in the R3 wiring PR (#27). Skill points are the banked profile currency (the field `meta.shards`), so skills and points carry over between adventures.
 
 ## 4. Respec
 
