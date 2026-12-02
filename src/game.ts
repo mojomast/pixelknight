@@ -4319,6 +4319,24 @@ export async function createGame(hud: Hud): Promise<Game> {
     __pk: {
       injectPad: (pad: { buttons: boolean[]; axes: number[] } | null) => input.setInjected(pad),
       audit: () => reachProblems,
+      ...(params.get('e2e') === '1' ? {
+        enemies: () => (room?.enemies ?? []).map((e) => ({
+          kind: e.kind,
+          alive: e.alive,
+          awake: e.awake,
+          x: e.x,
+          z: e.z,
+          r: e.r,
+          hp: e.hp,
+          hpMax: e.maxHp,
+          feel: {
+            state: e.feel.state,
+            stateT: e.feel.stateT,
+            flinchCd: e.feel.flinchCd,
+            decision: e.feel.decision,
+          },
+        })),
+      } : {}),
       snap: () => ({
         backend,
         isComputeParticles: particles.isCompute,
