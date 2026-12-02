@@ -1,8 +1,8 @@
 # Pixel Knight Neon docs
 
-Contributor map for the Pixel Knight pilot on `pilot/pixel-knight-neon`. The game is a browser metroidvania on three.js r187 (`WebGPURenderer`, WebGL2 fallback), TypeScript strict, Vite, and `node:test`. GitHub Pages serves it at `/Untitled-Browser-Game/pilots/pixel-knight-neon/`.
+Contributor map for the Pixel Knight game on `main`. The game is a browser metroidvania on three.js r187 (`WebGPURenderer`, WebGL2 fallback), TypeScript strict, Vite, and `node:test`. GitHub Pages serves it at `/pixelknight/`.
 
-Nothing here locks [SPEC.md](../../SPEC.md). The design proposal is [docs/pilots/pixel-knight-neon.md](../pilots/pixel-knight-neon.md).
+Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/pixel-knight-neon.md](../pilots/pixel-knight-neon.md).
 
 | You want to… | Read |
 |---|---|
