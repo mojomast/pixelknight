@@ -2,7 +2,7 @@
 //   node --experimental-strip-types --test tests/pk-d47-fight-length.test.mjs
 // Fight length over every area: the M5 sweep harness learns 'area:<id>' encounters (each area's own roster,
 // the shipped DEFAULT_WEIGHT feel), measures from the first exchange of damage to the clear, and a summary
-// classifies each area against M1's proposed bands (standard 15-30 s, elite 60-120 s, boss 120-180 s).
+// classifies each area against M1's proposed bands (standard 15-30 s, elite 60-120 s, boss 120-180 s; card #55 adds puzzle 5-15 s).
 // Measurement only: no tuning values change.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ test('FightLength::the M5 encounters are unchanged and every area has an area en
     assert.ok(e.capSeconds >= (a.boss ? 240 : 150), a.id + ' cap leaves room above the top of its band');
   }
   assert.throws(() => areaEncounter('atlantis'), /unknown area/);
-  assert.deepEqual(FL.BANDS, { standard: [15, 30], elite: [60, 120], boss: [120, 180] });
+  assert.deepEqual(FL.BANDS, { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] });
 });
 
 test('FightLength::an area cell reports foe count, engage time and fight time; an empty room reports no fight', async () => {
