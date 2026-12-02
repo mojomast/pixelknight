@@ -2,7 +2,7 @@
 
 The HD-2D look is a chain of full-screen passes on top of the scene render. This page says what each pass costs at each quality tier, what the tilt-shift depth of field (DoF) cost before and after card #51, and the rule a new effect has to fit inside. Pipeline structure: [ARCHITECTURE.md](ARCHITECTURE.md) (Rendering pipeline, Frame budget).
 
-**These are software-rasteriser times.** The box that produced them has no GPU, so every frame ran on SwiftShader (ANGLE) through the WebGL2 backend. Read each time as a ratio against the other rows of the same table, not as a hardware number: a real integrated GPU will rank the passes differently in absolute terms. Texture fetches and ALU work scale with pixels on both, which is why the ratios are still a fair guide to which pass to cut.
+**These are software-rasteriser times.** The box that produced them has no GPU, so every frame ran on SwiftShader (ANGLE) through the WebGL2 backend. Read each time as a ratio against the other rows of the same table; they are ratios, not hardware numbers: a real integrated GPU will rank the passes differently in absolute terms. Texture fetches and ALU work scale with pixels on both, which is why the ratios are still a fair guide to which pass to cut.
 
 ## Method
 
@@ -15,6 +15,24 @@ The HD-2D look is a chain of full-screen passes on top of the scene render. This
 ## Results
 
 <!-- table:start -->
+| tier | active passes | frame before ms | frame after ms | change |
+|---|---|---:|---:|---:|
+| low | scene, lut | 15.8 | 17.9 | 13.0% |
+| medium | scene, dof, bloom, lut | 51.9 | 35.4 | -31.7% |
+| high | scene, dof, bloom, lut | 50.7 | 36.5 | -28.0% |
+| ultra | scene, dof, bloom, lut, gtao | 54.5 | 38.6 | -29.1% |
+
+| pass | before ms | after ms | before x scene | after x scene |
+|---|---:|---:|---:|---:|
+| scene | 10.2 | 10.2 | 1.00x | 1.00x |
+| dof | 32.4 | 18.5 | 3.18x | 1.81x |
+| bloom | 5.5 | 5.5 | 0.54x | 0.54x |
+| lut | 5.7 | 5.7 | 0.56x | 0.56x |
+| gtao | 3.9 | 3.9 | 0.38x | 0.38x |
+
+DoF cost reduced by 42.9%, from 9 texture fetches per pixel to 4.7 on average at focus 0.5 (PSNR 52.2 dB against the baseline).
+
+Repeat runs of the whole measurement (3): DoF reduction 41.3%, 42.9%, 44.2%; the table above is the median run.
 <!-- table:end -->
 
 How to read it:
