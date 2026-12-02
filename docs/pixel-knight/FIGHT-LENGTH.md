@@ -59,9 +59,9 @@ Outside the band:
 - saltglass-cache: -3.9 s
 <!-- table:end -->
 
-## Follow-up: vault, gauntlet and rookery (card #54)
+## Follow-up: vault, gauntlet, rookery, belfry and bell-spire (cards #54, #56)
 
-Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area. Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Raw cells: [results.jsonl](fight-length/results.jsonl).
+Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area, except belfry and bell-spire, which have 24 (see the card #56 section below). Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Raw cells: [results.jsonl](fight-length/results.jsonl).
 
 <!-- followup:start -->
 | area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
@@ -82,3 +82,10 @@ Not measured:
 - rookery FL-4: capped at 150 s (left: moth:patrol:2/3@-10.5,3.5, seneschal:patrol:18/18@-1.5,-8.7)
 - rookery FL-6: capped at 150 s (left: moth:patrol:3/3@11.8,-0.6, moth:patrol:3/3@-3.2,8.3)
 <!-- followup:end -->
+
+## Re-measured: belfry and bell-spire (card #56)
+
+TODO prose after the run.
+
+<!-- waveone:start -->
+<!-- waveone:end -->
