@@ -31,6 +31,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bootGame } from './game.mjs';
+import { AREAS } from '../../src/region.ts';
 
 const FPS = 60;
 const PAD = () => ({ buttons: Array(17).fill(false), axes: [0, 0, 0, 0] });
@@ -51,6 +52,24 @@ export const ENCOUNTERS = {
   'boss-sanctum': { kind: 'boss', area: 'sanctum', start: { x: 0, z: 5 }, capSeconds: 180 },
 };
 
+/** An area's own roster, with the shipped cap for its band. */
+export function areaEncounter(id) {
+  const area = AREAS.find((a) => a.id === id);
+  if (!area) throw new Error('unknown area ' + id);
+  return {
+    kind: 'area',
+    area: id,
+    start: { x: 0, z: area.boss ? 5 : 3 },
+    capSeconds: area.boss ? 240 : 150,
+  };
+}
+
+function resolveEncounter(name) {
+  const enc = ENCOUNTERS[name] ?? (name.startsWith('area:') ? areaEncounter(name.slice(5)) : undefined);
+  if (!enc) throw new Error('unknown encounter ' + name);
+  return enc;
+}
+
 /** 32-bit FNV-1a of a string; used to derive the Math.random stream and the start offset. */
 export function hashSeed(text) {
   let h = 0x811c9dc5;
@@ -63,7 +82,7 @@ export function hashSeed(text) {
  * `weight` is a full or partial CombatWeight row (missing levers stay at 1, today's value).
  */
 export async function runCell({ weight = {}, encounter, seed, pilot = 'press' }) {
-  if (!ENCOUNTERS[encounter]) throw new Error('unknown encounter ' + encounter);
+  resolveEncounter(encounter);
   const arg = JSON.stringify({ weight, encounter, seed: String(seed), pilot });
   const out = execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', fileURLToPath(import.meta.url), arg], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const line = out.trim().split('\n').filter((l) => l.startsWith('{"cell":')).at(-1);
@@ -72,7 +91,7 @@ export async function runCell({ weight = {}, encounter, seed, pilot = 'press' })
 }
 
 async function runHere({ weight, encounter, seed, pilot }) {
-  const enc = ENCOUNTERS[encounter];
+  const enc = resolveEncounter(encounter);
   const W = await import('../../src/content/combatweight.ts');
   Object.assign(W.COMBAT_WEIGHT.A, { ...W.NEUTRAL_WEIGHT, ...weight });
   const h0 = hashSeed(seed);
@@ -102,6 +121,8 @@ async function runHere({ weight, encounter, seed, pilot }) {
   let cadenceT = 0;
   let frames = 0;
   let ttk = null;
+  let foeCount = 0;
+  let engageS = null;
   let timeToDie = null;
   let landed = 0;
   let dodgeFrames = 0;
@@ -117,6 +138,7 @@ async function runHere({ weight, encounter, seed, pilot }) {
     const all = snapFoes();
     // A sleeping gargoyle is scenery until woken; the game does not count it as a live foe either.
     const live = all.filter((e) => e.alive && e.state !== 'sleep');
+    if (frames === 0) foeCount = live.length;
     if (live.length === 0) { ttk = frames / FPS; break; }
     const st = h.e2e.state();
     if (st.hp <= 0 || st.area !== enc.area || st.mode === 'over') { timeToDie = frames / FPS; break; }
@@ -174,9 +196,10 @@ async function runHere({ weight, encounter, seed, pilot }) {
     h.step(1);
     if (h.count('updatePlayer') === sims && h.e2e.state().mode === 'playing') hitstopFrames += 1;
     const nowHp = h.e2e.state().hp;
+    const fh = foeHp(snapFoes());
+    if (engageS === null && (nowHp < hp || fh < lastFoeHp)) engageS = frames / FPS;
     if (nowHp < hp) { hitsTaken += 1; damageTaken += hp - nowHp; }
     hp = nowHp;
-    const fh = foeHp(snapFoes());
     if (fh < lastFoeHp) landed += 1;
     lastFoeHp = fh;
     if (pending) {
@@ -188,6 +211,7 @@ async function runHere({ weight, encounter, seed, pilot }) {
   const r2 = (v) => Math.round(v * 100) / 100;
   const mean = latencies.length ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null;
   const survived = timeToDie === null;
+  const fightS = ttk !== null && engageS !== null ? r2(ttk - engageS) : null;
   return {
     encounter,
     kind: enc.kind,
@@ -196,6 +220,9 @@ async function runHere({ weight, encounter, seed, pilot }) {
     pilot,
     weight: { ...player.weight },
     ttk: ttk === null ? null : r2(ttk),
+    foeCount,
+    engageS: engageS === null ? null : r2(engageS),
+    fightS,
     duration: r2(frames / FPS),
     capped: ttk === null && survived,
     hitsTaken,
