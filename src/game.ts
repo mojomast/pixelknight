@@ -631,6 +631,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   let killHealCounter = 0;
   let score = 0;
   let runShards = 0;
+  let hallEntry = { score: 0, shards: 0, kills: 0 };
   let combo = 0;
   let maxCombo = 0;
   let comboTimer = 0;
@@ -1939,6 +1940,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     const quiet = def.kind === 'sanctuary' || def.squad === 'empty';
     roomCleared = already || quiet;
     roomRewardClaimed = already;
+    hallEntry = { score, shards: runShards, kills: killsCount };
     if (!already && quiet) cleared.add(id);
     roomsClearedCount = cleared.size;
     roomTookDamage = false;
@@ -2392,6 +2394,10 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   const snapshotRun = (): RunSave | null => {
     if (!started || runOver || !player.alive || !areaId || !room) return null;
+    // foes are rebuilt in full on Continue, so an unfinished hall resumes at its entry totals
+    const savedScore = roomCleared ? score : Math.min(score, hallEntry.score);
+    const savedShards = roomCleared ? runShards : Math.min(runShards, hallEntry.shards);
+    const savedKills = roomCleared ? killsCount : Math.min(killsCount, hallEntry.kills);
     return {
       v: 1,
       seed: currentSeed,
@@ -2409,9 +2415,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       shortcuts: [...shortcuts],
       checkpoint,
       revives,
-      score,
-      shards: runShards,
-      kills: killsCount,
+      score: savedScore,
+      shards: savedShards,
+      kills: savedKills,
       elapsed: runElapsed,
       maxCombo,
       relics: ownedRelics.slice(),
