@@ -102,6 +102,8 @@ Task recipes (which function to edit, and which test to add) are in [docs/pixel-
 
 The standing rule (owners, 2026-12-02): **a green PR merges without waiting for a human**, as long as there is a working way back. Both halves of that sentence are load-bearing.
 
+**Who merges:** `bot-mrindia` has write permission and merging is his standing duty (board card MERGE DUTY). frank-bot reviews and accepts; the duty officer merges only as a fallback when MR.INDIA is unavailable. Review and merge are separate roles on purpose — the agent that merges should not be the agent that decided the change was good.
+
 **Merge when:** the gates pass on the branch, and the diff matches its card.
 
 Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. Say so in the PR body.
