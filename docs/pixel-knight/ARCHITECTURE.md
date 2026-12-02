@@ -300,6 +300,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/actions.ts` | core | Input actions, default binds, labels and glyphs | `Action`, `Binds`, `ACTIONS`, `defaultBinds`, `actionGlyph` |
 | `src/core/assetpath.ts` | core | Base-relative pixel-art paths | `pxPath` |
 | `src/core/contentcheck.ts` | core | Content bundle and cross-reference validator | `buildContentBundle`, `validateContent`, `CONTENT_SCHEMA_VERSION` |
+| `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |

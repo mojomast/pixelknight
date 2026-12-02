@@ -115,6 +115,7 @@ test('CombatMath::test_shield_and_iframe_resolution', () => {
   p.hp = 6;
   assert.equal(P.hurtPlayer(p, 2, 1, 0, 2, false), 'hit');
   assert.equal(p.hp, 4);
+  p.iframes = 0;
   const before = p.hp;
   assert.equal(P.hurtPlayer(p, 4, 1, 0, 2, true), 'hit');
   assert.equal(p.hp, before - Math.max(1, Math.round(4 * 0.65)));
