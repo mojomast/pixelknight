@@ -3,26 +3,32 @@
 // Player rules depend on an engine-neutral ActorView, not the three.js SpriteRig, so they run headless.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { typecheck, moduleGraph } from './harness/typeprobe.mjs';
 
-const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const B = await import('../scripts/check-boundaries.mjs');
 const slot = (v = 0) => ({ value: v });
 const color = () => { const c = { r: 0, g: 0, b: 0, set(r, g, b) { c.r = r; c.g = g; c.b = b; return c; } }; return { value: c }; };
 const fakeRig = () => ({ mesh: { visible: false }, walking: slot(), flash: slot(), scaleX: slot(1), scaleY: slot(1), emissive: color() });
 
+// Behaviour (O2: checked by the TypeScript compiler, not by matching source text): ActorView
+// is exported by the view port and declares mesh, walking, flash, scaleX, scaleY and emissive
+// (a probe naming each key compiles, and one naming a missing key does not); the port pulls in
+// no other module.
 test('PlayerView::test_port_declares_the_actor_view', () => {
-  const v = src('src/ports/view.ts');
-  assert.match(v, /export (type|interface) ActorView\b/);
-  for (const f of ['mesh', 'walking', 'flash', 'scaleX', 'scaleY', 'emissive']) assert.match(v, new RegExp('\\b' + f + '\\b'), 'ActorView has ' + f);
-  assert.doesNotMatch(v, /from\s+['"]/, 'the port imports nothing');
+  const FIELDS = ['mesh', 'walking', 'flash', 'scaleX', 'scaleY', 'emissive'];
+  const probe = (keys) => "import type { ActorView } from '../../src/ports/view.ts';\nexport const keys: Array<keyof ActorView> = " + JSON.stringify(keys) + ';\n';
+  assert.deepEqual(typecheck({ roots: [], extra: { 'tests/harness/probe-view.ts': probe(FIELDS) } }), [], 'ActorView has ' + FIELDS.join(', '));
+  assert.ok(typecheck({ roots: [], extra: { 'tests/harness/probe-view.ts': probe(['notAField']) } }).length > 0, 'the probe rejects a missing field');
+  assert.deepEqual(moduleGraph('src/ports/view.ts'), { files: ['ports/view.ts'], packages: [] }, 'the port imports nothing');
 });
 
+// Behaviour: everything player.ts pulls in (as the compiler resolves it, transitively) is in
+// the engine-neutral core, content or ports layers: no SpriteRig (billboard.ts) and no three.js.
 test('PlayerView::test_player_module_is_engine_neutral', () => {
-  const p = src('src/player.ts');
-  assert.doesNotMatch(p, /from\s+'\.\/billboard/, 'no SpriteRig import');
-  for (const m of p.matchAll(/from\s+'([^']+)'/g)) {
-    assert.match(m[1], /^\.\/(collision|relics|tune|meta|rng)(\.ts)?$|^\.\/(core|ports|content)\//, 'player.ts imports only core-layer modules: ' + m[1]);
-  }
+  const g = moduleGraph('src/player.ts');
+  assert.ok(!g.files.includes('billboard.ts'), 'no SpriteRig import');
+  assert.deepEqual(g.packages, [], 'no packages such as three.js');
+  for (const f of g.files) assert.ok(['core', 'content', 'ports'].includes(B.layerOf(f)), 'player.ts imports only core-layer modules: ' + f);
 });
 
 test('PlayerView::test_player_simulates_headless', async () => {

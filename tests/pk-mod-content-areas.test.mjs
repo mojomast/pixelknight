@@ -3,9 +3,8 @@
 // The area table (AREAS) move to src/content/ as plain data; the old module re-exports the very same objects.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { plainDataProblems } from './harness/plain.mjs';
 
-const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const B = await import('../scripts/check-boundaries.mjs');
 const CASES = [["areas.ts", "region.ts", ["AREAS"]]];
 
@@ -21,16 +20,19 @@ test('ContentMove::test_tables_live_in_content_and_old_modules_reexport', async 
   }
 });
 
-test('ContentMove::test_content_files_are_data_only', () => {
+// Behaviour (O2: checked on the loaded modules, not their source text): every export of each
+// content file is plain data all the way down (no functions, classes, Maps or other
+// instances), the old module's export is that very content object rather than its own
+// definition, and the layer checker confirms content files import only other content files.
+test('ContentMove::test_content_files_are_data_only', async () => {
   for (const [file, oldMod, names] of CASES) {
-    const code = B.stripCode(src('src/content/' + file));
-    assert.doesNotMatch(code, /\bfunction\b|=>|\bclass\b|\bnew\s/, file + ' holds data, not code');
-    for (const m of code.matchAll(/(import|export)(\s+type)?\s[^;]*?from\s+['"]([^'"]+)['"]/g)) {
-      assert.ok(m[2] || m[3].startsWith('./'), file + ': value imports only from other content files');
-    }
-    const old = src('src/' + oldMod);
-    for (const n of names) assert.doesNotMatch(old, new RegExp('export const ' + n + '\\b'), oldMod + ' no longer defines ' + n);
+    const C = await import('../src/content/' + file);
+    for (const [k, v] of Object.entries(C)) assert.deepEqual(plainDataProblems(v, file + ':' + k), [], file + ' holds data, not code');
+    assert.equal(B.layerOf('content/' + file), 'content');
+    const O = await import('../src/' + oldMod);
+    for (const n of names) assert.equal(O[n], C[n], oldMod + ' no longer defines its own ' + n);
   }
+  assert.deepEqual(B.ALLOWED.content, ['content'], 'content may only import content');
   assert.deepEqual(B.scan(new URL('..', import.meta.url).pathname).violations, []);
 });
 

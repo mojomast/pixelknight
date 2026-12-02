@@ -1,8 +1,9 @@
 // Quest line for Pixel Knight Neon: reachable in order, and the waypoint picks the right door. Run:
 //   node --experimental-strip-types --test tests/pk-quest.test.mjs
+// O2: the tracker wiring runs the real page headless (tests/harness/) instead of reading the game source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { bootApp } from './harness/game.mjs';
 
 const Q = await import('../src/quest.ts');
 const R = await import('../src/region.ts');
@@ -82,11 +83,44 @@ test('Quest::test_map_marks_target', () => {
   assert.equal(R.mapCells(new Set(['courtyard']), 'courtyard').filter((c) => c.quest).length, 0, 'old call unchanged');
 });
 
-test('Quest::test_game_wires_tracker', () => {
-  const g = readFileSync(new URL('../src/game.ts', import.meta.url), 'utf8');
-  for (const call of ['tickQuest()', 'hud.quest(', 'hud.questToast(', 'hud.questMarker(', 'nextExit(', 'meta.questBest']) assert.ok(g.includes(call), `game.ts lacks ${call}`);
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  for (const id of ['quest', 'quest-toast', 'quest-marker', 'map-quest']) assert.ok(html.includes(`id="${id}"`), `index.html lacks #${id}`);
-  const meta = readFileSync(new URL('../src/meta.ts', import.meta.url), 'utf8');
-  assert.ok(meta.includes('questBest') && meta.includes('questHeard'));
+// Behaviour: the quest tracker is live in the page. Starting a run fills #quest / #map-quest and
+// raises #quest-toast for step 1; the waypoint (#quest-marker) comes from nextExit(); finishing a
+// step toasts QUEST COMPLETE and moves the tracker on; progress is kept in meta (questBest,
+// questHeard) and survives a reload of the meta store.
+test('Quest::test_game_wires_tracker', async () => {
+  const h = await bootApp();
+  for (const id of ['quest', 'quest-toast', 'quest-marker', 'map-quest']) assert.ok(h.byId(id), `index.html lacks #${id}`);
+  h.click('play-btn');
+  h.step(10);
+  await h.clearScreens();
+  h.step(30);
+  const Qs = Q.QUESTS;
+  assert.equal(h.byId('quest').hidden, false, 'hud.quest shows the tracker');
+  assert.match(h.byId('map-quest').textContent, new RegExp('Quest 1/' + Qs.length + ': ' + Qs[0].title));
+  assert.equal(h.byId('quest-toast-kicker').textContent, 'QUEST 1/' + Qs.length, 'hud.questToast announces step 1');
+  assert.equal(h.byId('quest-toast-title').textContent, Qs[0].title);
+  assert.ok(h.called('nextExit').some((c) => c.args[0] === 'courtyard' && c.args[1] === Qs[0].target), 'waypoint asks nextExit for the route');
+  assert.equal(h.byId('quest-marker').hidden, false, 'hud.questMarker points at the next door');
+
+  const r = h.e2e.autoStep();
+  h.step(30);
+  await h.clearScreens();
+  h.step(30);
+  assert.deepEqual([r.before, r.after], [0, 1], 'step 1 completes');
+  assert.match(h.byId('quest-toast-kicker').textContent, new RegExp('^QUEST COMPLETE · ' + Qs[0].title));
+  assert.match(h.byId('map-quest').textContent, new RegExp('Quest 2/' + Qs.length + ': ' + Qs[1].title));
+
+  const meta = JSON.parse(h.env.storage.getItem('pixel_knight_neon_meta_v1'));
+  assert.ok(meta.questBest >= 1, 'meta.questBest records progress');
+  assert.ok(Array.isArray(meta.questHeard) && meta.questHeard.includes(Qs[0].id), 'meta.questHeard records voiced steps');
+
+  const M = await import('../src/meta.ts');
+  const mem = new Map();
+  const store = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  M.saveMeta({ ...M.defaultMeta(), questBest: 3, questHeard: ['drowned-bell'] }, store);
+  const back = M.loadMeta(store);
+  assert.equal(back.questBest, 3);
+  assert.deepEqual(back.questHeard, ['drowned-bell']);
+  assert.equal(M.defaultMeta().questBest, 0);
+  assert.deepEqual(M.defaultMeta().questHeard, []);
 });

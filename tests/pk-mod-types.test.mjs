@@ -3,27 +3,36 @@
 // Shared types and input actions move to engine-neutral core modules; old modules re-export them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { typecheck, moduleGraph, unionOrder } from './harness/typeprobe.mjs';
 
-const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const B = await import('../scripts/check-boundaries.mjs');
 const ROOT = new URL('..', import.meta.url).pathname;
 
+const UNIONS = [
+  ['RoomKind', ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well']],
+  ['QualityTier', ['low', 'medium', 'high', 'ultra']],
+  ['Grade', ['hd2d', 'pixel', 'crt', 'clean']],
+  ['TouchAction', ['attack', 'heavy', 'dodge', 'spin', 'javelin', 'riposte', 'pause']],
+];
+const SAME = 'type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;';
+
+// Behaviour (O2: checked with the TypeScript compiler, not by matching source text): each
+// shared union is exported by core/types.ts with exactly the same members (a compiler probe
+// proves type equality, and one with a member missing fails); the member order is read from
+// the compiler's parse of the declaration; core/types.ts pulls in no other module.
 test('Types::test_core_types_module_owns_shared_unions', () => {
-  assert.ok(existsSync(new URL('../src/core/types.ts', import.meta.url)), 'src/core/types.ts exists');
-  const t = src('src/core/types.ts');
-  for (const [name, members] of [
-    ['RoomKind', ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well']],
-    ['QualityTier', ['low', 'medium', 'high', 'ultra']],
-    ['Grade', ['hd2d', 'pixel', 'crt', 'clean']],
-    ['TouchAction', ['attack', 'heavy', 'dodge', 'spin', 'javelin', 'riposte', 'pause']],
-  ]) {
-    const m = t.match(new RegExp('export type ' + name + '\\s*=([^;]+);'));
-    assert.ok(m, 'core/types.ts defines ' + name);
-    const got = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
-    assert.deepEqual(got, members, name + ' keeps the same members in the same order');
-  }
-  assert.doesNotMatch(t, /from\s+['"]/, 'core/types.ts imports nothing');
+  const lit = (ms) => ms.map((m) => JSON.stringify(m)).join(' | ');
+  const probe = (cases) => [
+    "import type { " + cases.map(([n]) => n).join(', ') + " } from '../../src/core/types.ts';",
+    SAME,
+    ...cases.map(([n, ms]) => 'export const ok' + n + ': Same<' + n + ', ' + lit(ms) + '> = true;'),
+    '',
+  ].join('\n');
+  assert.deepEqual(typecheck({ roots: [], extra: { 'tests/harness/probe-types.ts': probe(UNIONS) } }), [], 'core/types.ts defines the shared unions');
+  assert.ok(typecheck({ roots: [], extra: { 'tests/harness/probe-types.ts': probe([['Grade', ['hd2d', 'pixel', 'crt']]]) } }).length > 0, 'the probe rejects a changed union');
+  const order = unionOrder('src/core/types.ts');
+  for (const [name, members] of UNIONS) assert.deepEqual(order[name], members, name + ' keeps the same members in the same order');
+  assert.deepEqual(moduleGraph('src/core/types.ts'), { files: ['core/types.ts'], packages: [] }, 'core/types.ts imports nothing');
 });
 
 test('Types::test_core_actions_module_is_pure_and_unchanged', async () => {
@@ -40,12 +49,24 @@ test('Types::test_core_actions_module_is_pure_and_unchanged', async () => {
   assert.equal(typeof A.actionGlyph, 'function', 'actionGlyph lives with the actions');
 });
 
-test('Types::test_old_modules_still_export_the_same_names', () => {
-  assert.match(src('src/pad.ts'), /export\s*\{[^}]*\bACTIONS\b[^}]*\}\s*from\s*'\.\/core\/actions(\.ts)?'/, 'pad.ts re-exports ACTIONS');
-  assert.match(src('src/pad.ts'), /export\s+type\s*\{[^}]*\bAction\b[^}]*\bBinds\b[^}]*\}\s*from\s*'\.\/core\/actions(\.ts)?'|export\s+type\s*\{[^}]*\bBinds\b[^}]*\bAction\b[^}]*\}\s*from\s*'\.\/core\/actions(\.ts)?'/, 'pad.ts re-exports Action and Binds');
-  for (const [file, name] of [['src/rooms.ts', 'RoomKind'], ['src/particles.ts', 'QualityTier'], ['src/post.ts', 'Grade'], ['src/input.ts', 'TouchAction']]) {
-    assert.match(src(file), new RegExp('export\\s+type\\s*\\{[^}]*\\b' + name + '\\b[^}]*\\}\\s*from\\s*\'\\./core/types(\\.ts)?\''), file + ' re-exports ' + name);
-  }
+// Behaviour: the old modules hand out the very same names. pad.ts exports the same ACTIONS
+// array object as core/actions; a compiler probe proves pad.ts's Action and Binds, rooms.ts
+// RoomKind, particles.ts QualityTier, post.ts Grade and input.ts TouchAction are the core types.
+test('Types::test_old_modules_still_export_the_same_names', async () => {
+  const PD = await import('../src/pad.ts');
+  const A = await import('../src/core/actions.ts');
+  assert.equal(PD.ACTIONS, A.ACTIONS, 'pad.ts re-exports ACTIONS');
+  const pairs = [['pad', 'Action', 'actions'], ['pad', 'Binds', 'actions'], ['rooms', 'RoomKind', 'types'], ['particles', 'QualityTier', 'types'], ['post', 'Grade', 'types'], ['input', 'TouchAction', 'types']];
+  const probe = [
+    SAME,
+    ...pairs.flatMap(([mod, n, core], i) => [
+      "import type { " + n + " as Old" + i + " } from '../../src/" + mod + ".ts';",
+      "import type { " + n + " as New" + i + " } from '../../src/core/" + core + ".ts';",
+      'export const same' + i + ': Same<Old' + i + ', New' + i + '> = true;',
+    ]),
+    '',
+  ].join('\n');
+  assert.deepEqual(typecheck({ roots: [], extra: { 'tests/harness/probe-reexports.ts': probe } }), [], 'old modules re-export the core types');
 });
 
 test('Types::test_boundary_debt_for_shared_types_is_gone', () => {
