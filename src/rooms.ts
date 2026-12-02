@@ -40,7 +40,7 @@ export type RoomRules = {
   extraFoes?: number;
 };
 
-export type RoomReward = 'relic' | 'heal' | 'shards' | 'boss';
+export type RoomReward = 'heal' | 'shards' | 'boss';
 
 export type RoomExit = {
   side: 'west' | 'east' | 'center';
@@ -111,7 +111,7 @@ export type BuiltRoom = {
   altar: SpriteRig | null;
   campfire: SpriteRig | null;
   interactPos: { x: number; z: number; kind: 'altar' | 'campfire' | 'well' } | null;
-  extras: { x: number; z: number; kind: 'grant' | 'shrine' | 'secret' | 'upgrade'; verb?: string; secret?: 'health' | 'stamina'; upgrade?: 'dash-strike' | 'charm-slot'; id: string }[];
+  extras: { x: number; z: number; kind: 'grant' | 'shrine' | 'secret' | 'upgrade' | 'relic'; verb?: string; secret?: 'health' | 'stamina'; upgrade?: 'dash-strike' | 'charm-slot'; relic?: string; id: string }[];
   wave: number;
   ambush: boolean;
   props: SpriteRig[];
@@ -148,13 +148,13 @@ export function roomTitle(kind: RoomKind): string {
 
 export function roomRewardMeta(kind: RoomKind): { reward: RoomReward; label: string } {
   switch (kind) {
-    case 'puzzle': return { reward: 'relic', label: 'Crate Vault · Relic + Heal' };
-    case 'sanctuary': return { reward: 'heal', label: 'Campfire · Heal or Relic' };
-    case 'forge': return { reward: 'relic', label: 'Magma Arena · Relic + Shards' };
-    case 'elite': return { reward: 'relic', label: 'Elite Trial · Relic + 35 Shards' };
+    case 'puzzle': return { reward: 'heal', label: 'Crate Vault · Heal' };
+    case 'sanctuary': return { reward: 'heal', label: 'Campfire · Heal' };
+    case 'forge': return { reward: 'shards', label: 'Magma Arena · Shards' };
+    case 'elite': return { reward: 'shards', label: 'Elite Trial · 35 Shards' };
     case 'boss': return { reward: 'boss', label: 'Final Boss · Sovereign' };
-    case 'well': return { reward: 'relic', label: 'Moonwell · Boon or Ambush' };
-    default: return { reward: 'relic', label: 'Combat · Relic Shrine' };
+    case 'well': return { reward: 'shards', label: 'Moonwell · Boon or Seal' };
+    default: return { reward: 'shards', label: 'Combat · Shards' };
   }
 }
 
@@ -522,7 +522,7 @@ export function buildRoom(
       nextKind: 'courtyard',
       nextTitle: spec.toTitle,
       rewardLabel: spec.hint,
-      reward: 'relic',
+      reward: 'shards',
       pad,
       gateMesh,
       gateBaseX: alongX ? 0 : wallX,

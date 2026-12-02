@@ -322,8 +322,9 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
 | `src/content/relics.ts` | content | Relic cards (`RELICS`) | `RELICS`, `RelicDef`, `RelicId`, `RelicTag` |
+| `src/content/relicplacements.ts` | content | Authored relic placements and shop stock (owner answers 2026-12-02 on card #31; pickup positions still PLACEHOLDER) | `RELIC_PLACEMENTS`, `RELIC_SHOPS`, `RELIC_TABLE_STATUS`, `WELL_SEAL_SHARDS`, `RelicPlacement`, `RelicShop`, `RelicShopItem` |
 | `src/content/setpieces.ts` | content | Arena waves (`SET_PIECES`) | `SET_PIECES`, `SetPiece`, `Wave` |
-| `src/content/shop.ts` | content | Mira's stock and merchant row | `STOCK`, `MERCHANT`, `ShopItem`, `ShopKind` |
+| `src/content/shop.ts` | content | Mira's stock and merchant rows (Lantern Sanctuary and Silent Clapper Chapel) | `STOCK`, `MERCHANT`, `MERCHANTS`, `ShopItem`, `ShopKind` |
 | `src/content/sidequests.ts` | content | Optional quest rows (`SIDE_QUESTS`) | `SIDE_QUESTS`, `SideQuest`, `SideKind` |
 | `src/content/story.ts` | content | Speakers, scripts, area cards and barks | `SPEAKERS`, `SCRIPTS`, `AREA_CARDS`, `BARKS`, `BARK_SPOTS` |
 | `src/content/tune.ts` | content | Feel and weapon numbers (`TUNE`) | `TUNE`, `Tune` |
@@ -355,14 +356,14 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/roomsize.ts` | core | Half-extents from size and kind | `roomExtent` |
 | `src/materials.ts` | render | TSL water, lava, god rays | `createWaterMaterial`, `createLavaMaterial`, `createGodRayShaft` |
 | `src/quest.ts` | core | Main quest and waypoints (re-exports) | `QUESTS`, `questIndex`, `nextExit`, `reachable`, `auditQuests` |
-| `src/relics.ts` | core | Relic cards and `BuildStats` (re-exports) | `RELICS`, `rollRelicOffers`, `computeBuildStats`, `hasSynergy` |
+| `src/relics.ts` | core | Relic cards and `BuildStats` (re-exports) | `RELICS`, `computeBuildStats`, `hasSynergy` |
 | `src/meta.ts` | core | Sanctuary purse and options | `loadMeta`, `saveMeta`, `buyUpgrade`, `META_UPGRADES`, `recordRunResult` |
 | `src/build.ts` | core | Build system: archetypes, skill tree, respec, legacy migration | `ARCHETYPES`, `SKILL_TREE`, `buySkill`, `respec`, `migrateLegacy`, `legacyUpgradesOf` |
 | `src/gear.ts` | core | Gale Dash and Heart Locket | `GEAR_PLACEMENTS`, `grantGear`, `hasGear` |
 | `src/pacing.ts` | core | Intensity, difficulty, NG+ (re-exports `DIFFICULTIES`) | `INTENSITY`, `DIFFICULTIES`, `ngPlus`, `foeBudget`, `REST_AREAS` |
 | `src/runmods.ts` | core | Oaths, modifiers, Moonwell, letter | `OATHS`, `MODIFIERS`, `rollPact`, `letterGrade`, `loadSetup` |
 | `src/rng.ts` | core | Mulberry32 seeded RNG (`getDailySeed` unused since R2) | `SeededRng`, `getDailySeed`, `makeRandomSeed` |
-| `src/shop.ts` | core | Mira's stock and wallet (re-exports) | `STOCK`, `MERCHANT`, `buy`, `priceFor` |
+| `src/shop.ts` | core | Mira's stock, wallet, and `merchantAt` (re-exports) | `STOCK`, `MERCHANT`, `MERCHANTS`, `merchantAt`, `buy`, `priceFor`, `shopStock` |
 | `src/shopui.ts` | ui | Shop panel DOM | `ShopPanel` |
 | `src/sidequests.ts` | core | Optional quests (re-exports) | `SIDE_QUESTS`, `accept`, `onEvent`, `turnIn`, `sideStatus` |
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |

@@ -154,7 +154,7 @@ export const GEAR_PLACEMENTS = {
 
 **Sanctuary rank (paid with meta shards).** Add a `MetaUpgradeKey` and a row in `META_UPGRADES` (`src/meta.ts`). `buyUpgrade` and `upgradeCost` already handle any row. Fold the rank into `computeBuildStats`. The title screen lists `META_UPGRADES` from `bindHud`.
 
-**Run relic.** Add a `RelicId` and a `RELICS` row (`tag`, `name`, `blurb`) in `src/content/relics.ts`. `rollRelicOffers` will offer it. Teach `computeBuildStats` in `src/relics.ts` what the id does, or it is a blank card.
+**Run relic.** Add a `RelicId` and a `RELICS` row (`tag`, `name`, `blurb`) in `src/content/relics.ts`. Place it in `RELIC_PLACEMENTS` or a shop in `src/content/relicplacements.ts` (or as an existing arena reward); the validator rejects a relic placed nowhere. Relics last one adventure and do not carry over. Teach `computeBuildStats` in `src/relics.ts` what the id does, or it is a blank card.
 
 Test: for a gate, assert `reachable` with and without the verb (`tests/pk-content.test.mjs` does this for `saltglass-cache`). For gear, assert `grantGear` is idempotent and that `computeBuildStats` changes the field you hooked up. Import `src/gear.ts` and `src/relics.ts`. Do not import `src/game.ts`. Run `validateContent` and `npm run check:boundaries` after content edits.
 
@@ -217,7 +217,7 @@ Test: `tests/pk-side.test.mjs`. Drive `emptySide`, `accept`, `onEvent`, and `tur
 
 ## Add a shop item
 
-`STOCK` in `src/content/shop.ts` is pure data. `buy` and `priceFor` handle funds, the per-id `max`, the 1.4 repeat multiplier, and the 1.25 NG+ multiplier. Mira stays `MERCHANT` unless you are moving the shelf (`area: 'sanctuary'`, `speaker: 'lamp_lighter'`).
+`STOCK` in `src/content/shop.ts` is pure data. `buy` and `priceFor` handle funds, the per-id `max`, the 1.4 repeat multiplier, and the 1.25 NG+ multiplier. Mira's Lantern Sanctuary shelf stays `MERCHANT`. A second shelf stands at Silent Clapper Chapel (`bell-chapel`); both are rows in `MERCHANTS`, and `merchantAt(area)` looks them up. Relic stock is a row in `RELIC_SHOPS` (`src/content/relicplacements.ts`), not a hard-coded list.
 
 Map the new `effect` string in `EFFECT_PLANS` inside `src/extrasave.ts`. `applyShopEffect` in `createGame` already understands `heal`, `shield`, `maxHp`, `crit`, `dmg`, `riposte`, `speed`, `revealMap`, and `loreCompass`. Reuse one of those. A new field means extending `EffectPlan` and `applyShopEffect` together.
 

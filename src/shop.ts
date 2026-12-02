@@ -4,11 +4,18 @@
  * owns persistence and maps each item's `effect` key to a gameplay action.
  */
 
-import { STOCK } from './content/shop.ts';
-import type { ShopItem } from './content/shop.ts';
+import { MERCHANTS, STOCK } from './content/shop.ts';
+import type { Merchant, ShopItem } from './content/shop.ts';
+import { RELIC_SHOPS } from './content/relicplacements.ts';
+import { RELICS } from './content/relics.ts';
 
-export { STOCK, MERCHANT } from './content/shop.ts';
+export { STOCK, MERCHANT, MERCHANTS } from './content/shop.ts';
 export type { Merchant, ShopItem, ShopKind } from './content/shop.ts';
+
+/** The stall that stands in this area, if any. */
+export function merchantAt(areaId: string): Merchant | undefined {
+  return MERCHANTS.find((merchant) => merchant.area === areaId);
+}
 
 export type Wallet = {
   shards: number;
@@ -42,9 +49,34 @@ export function priceFor(item: ShopItem, cycle: number, boughtCount: number): nu
   return Math.round(item.price * Math.pow(1.4, repeats) * Math.pow(1.25, ngCycle));
 }
 
+export function relicStock(areaId: string): ShopItem[] {
+  const shop = RELIC_SHOPS.find((entry) => entry.area === areaId);
+  if (!shop) return [];
+  const items: ShopItem[] = [];
+  for (const entry of shop.stock) {
+    const def = RELICS.find((relic) => relic.id === entry.relic);
+    if (!def) continue;
+    items.push({
+      id: `relic:${entry.relic}`,
+      name: def.name,
+      desc: def.desc,
+      price: entry.price,
+      max: 1,
+      kind: 'relic',
+      icon: '✧',
+      effect: `relic:${entry.relic}`,
+    });
+  }
+  return items;
+}
+
+export function shopStock(areaId: string): readonly ShopItem[] {
+  return [...STOCK, ...relicStock(areaId)];
+}
+
 /** Attempt one purchase without changing the supplied wallet or its ledger. */
-export function buy(w: Wallet, id: string, cycle: number): BuyResult {
-  const item = STOCK.find((entry) => entry.id === id);
+export function buy(w: Wallet, id: string, cycle: number, stock: readonly ShopItem[] = STOCK): BuyResult {
+  const item = stock.find((entry) => entry.id === id);
   if (!item) return { ok: false, state: w, reason: 'unknown' };
 
   const boughtCount = wholeNonNegative(w.bought[id] ?? 0);

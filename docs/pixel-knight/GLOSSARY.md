@@ -36,7 +36,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Ember Shards, run wallet, meta purse.** Two currencies share the word shard. `gainShards` in `createGame` adds to `extra.wallet.shards` (key `pixel-knight-neon-extra-v1`). `buy` in `src/shop.ts` spends that wallet. `finishRun` calls `recordRunResult`, which adds the leftover run shards onto `meta.shards` (`pixel_knight_neon_meta_v1`), then sets the wallet back to 0. `buyUpgrade` spends `meta.shards` on `META_UPGRADES`. Shards spent at Mira's shelf never reach the meta purse, because they were already subtracted.
 
-**Relic.** A run pickup from `RELICS` / `RelicId` in `src/relics.ts`. `rollRelicOffers` draws three. `computeBuildStats` folds the owned ids plus meta upgrades and world gear into `BuildStats`. `hasSynergy` marks a card that shares a `RelicTag` with something already owned. There are thirteen definitions, including `mirror_sigil`.
+**Relic.** A run pickup from `RELICS` / `RelicId` in `src/relics.ts`. A relic is found where `RELIC_PLACEMENTS` puts it, bought from a shop in `RELIC_SHOPS`, or earned as an arena reward. Relics last one adventure and do not carry over. `computeBuildStats` folds the owned ids plus meta upgrades and world gear into `BuildStats`. `hasSynergy` marks a card that shares a `RelicTag` with something already owned. There are thirteen definitions, including `mirror_sigil`.
 
 **Trinket.** `ShopKind` `'trinket'` on a `ShopItem` in `src/shop.ts` (Chart of Halls, Lore Compass). `startRun` copies owned trinket ids from `extra.items` back into `wallet.bought`, so they survive the wallet reset. Consumables and boons do not.
 
@@ -100,7 +100,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Arena, set piece.** `SET_PIECES` and `ArenaRun` in `src/setpieces.ts`. `update(dt, alive)` emits `intro`, `wave`, or `clear`. `updateArena` in `createGame` seals doors, spawns the wave, and grants `reward.shards` / `reward.item`. Leaving or dying resets the attempt.
 
-**Merchant, shelf.** `MERCHANT` in `src/shop.ts`: Mira (`lamp_lighter`) in `sanctuary`. `STOCK` is the eight items. `ShopPanel` is the DOM. `priceFor` raises the price with repeat buys and NG+ cycle.
+**Merchant, shelf.** `MERCHANTS` in `src/shop.ts`: Mira (`lamp_lighter`) keeps two shelves, one in the Lantern Sanctuary (`sanctuary`, `MERCHANT`) and a second at Silent Clapper Chapel (`bell-chapel`). `merchantAt(area)` returns the stall in that hall. Each shelf stocks the ordinary `STOCK` plus the relics `RELIC_SHOPS` lists for that area. `ShopPanel` is the DOM. `priceFor` raises the price with repeat buys and NG+ cycle. The Lantern Sanctuary hearth is a choice of heal or shards (`SANCTUARY_SHARDS`, a tunable default, 30, the same number as the Moonwell seal).
 
 **NG+.** `save.cycle` on the codex. The results screen's `ngplus` choice increments it and calls `startRun`. `ngPlus` in `src/pacing.ts` scales foe HP and damage, adds an elite chance, and sets `remix`.
 
