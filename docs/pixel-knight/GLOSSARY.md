@@ -100,7 +100,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Arena, set piece.** `SET_PIECES` and `ArenaRun` in `src/setpieces.ts`. `update(dt, alive)` emits `intro`, `wave`, or `clear`. `updateArena` in `createGame` seals doors, spawns the wave, and grants `reward.shards` / `reward.item`. Leaving or dying resets the attempt.
 
-**Merchant, shelf.** `MERCHANTS` in `src/shop.ts`: Mira (`lamp_lighter`) keeps two shelves, one in the Lantern Sanctuary (`sanctuary`, `MERCHANT`) and a second at Silent Clapper Chapel (`bell-chapel`). `merchantAt(area)` returns the stall in that hall. Each shelf stocks the ordinary `STOCK` plus the relics `RELIC_SHOPS` lists for that area. `ShopPanel` is the DOM. `priceFor` raises the price with repeat buys and NG+ cycle. The Lantern Sanctuary hearth is a choice of heal or shards (`SANCTUARY_SHARDS`, a tunable default, 30, the same number as the Moonwell seal).
+**Merchant, shelf.** `MERCHANTS` in `src/shop.ts`: Mira (`lamp_lighter`) keeps two shelves, one in the Lantern Sanctuary (`sanctuary`, `MERCHANT`) and a second at Silent Clapper Chapel (`bell-chapel`). `merchantAt(area)` returns the shelf in that hall. Each shelf stocks the ordinary `STOCK` plus the relics `RELIC_SHOPS` lists for that area. `ShopPanel` is the DOM. `priceFor` raises the price with repeat buys and NG+ cycle. The Lantern Sanctuary hearth is a choice of heal or shards (`SANCTUARY_SHARDS`, a tunable default, 30, the same number as the Moonwell seal).
 
 **NG+.** `save.cycle` on the codex. The results screen's `ngplus` choice increments it and calls `startRun`. `ngPlus` in `src/pacing.ts` scales foe HP and damage, adds an elite chance, and sets `remix`.
 
