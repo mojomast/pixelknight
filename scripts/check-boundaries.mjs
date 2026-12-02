@@ -35,7 +35,7 @@ export const LEGACY_LAYER = {
   // pure rules and state
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
   'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
-  'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
+  'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
   'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',

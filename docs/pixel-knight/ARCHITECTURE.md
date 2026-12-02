@@ -356,6 +356,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/quest.ts` | core | Main quest and waypoints (re-exports) | `QUESTS`, `questIndex`, `nextExit`, `reachable`, `auditQuests` |
 | `src/relics.ts` | core | Relic cards and `BuildStats` (re-exports) | `RELICS`, `rollRelicOffers`, `computeBuildStats`, `hasSynergy` |
 | `src/meta.ts` | core | Sanctuary purse and options | `loadMeta`, `saveMeta`, `buyUpgrade`, `META_UPGRADES`, `recordRunResult` |
+| `src/build.ts` | core | Build system: archetypes, skill tree, respec, legacy migration | `ARCHETYPES`, `SKILL_TREE`, `buySkill`, `respec`, `migrateLegacy`, `legacyUpgradesOf` |
 | `src/gear.ts` | core | Gale Dash and Heart Locket | `GEAR_PLACEMENTS`, `grantGear`, `hasGear` |
 | `src/pacing.ts` | core | Intensity, difficulty, NG+ (re-exports `DIFFICULTIES`) | `INTENSITY`, `DIFFICULTIES`, `ngPlus`, `foeBudget`, `REST_AREAS` |
 | `src/runmods.ts` | core | Oaths, modifiers, Moonwell, letter | `OATHS`, `MODIFIERS`, `rollPact`, `letterGrade`, `loadSetup` |

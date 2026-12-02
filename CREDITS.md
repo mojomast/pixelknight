@@ -16,6 +16,8 @@ Tangent-space normal maps for sprites and tiles are derived procedurally at load
 
 The Gale Aerie, Windrelight Loft, and Saltglass Cache reuse this same MIT `pixel_32` set (wisp, beetle, golem, lantern trees, crystals, and rocks), recolored in-game. The new foes add procedural meshes on those billboards; no extra assetrizz files were copied for this wing.
 
+Packets for new or replacement art follow [docs/pixel-knight/ASSET-PIPELINE.md](docs/pixel-knight/ASSET-PIPELINE.md); each packet manifest must state its licence.
+
 ## Audio
 
 Procedural synthesized Web Audio cues in `src/audio.ts` (swings, crits, deflects, javelin, elemental shatters, door, boss roar, room fanfare, ambient dungeon drone).

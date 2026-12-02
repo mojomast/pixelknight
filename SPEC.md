@@ -54,9 +54,9 @@ The draft loop is a starting point to argue with, not a decision.
 **Big shape questions** (answer these first, they drive everything else):
 
 - **Progression:** **Decided:** hand-built linear world with ability gating. No seeded runs, no run resets as the core loop.
-- **Combat feel:** **Decided:** melee-led hack-and-slash. **Decided:** weight and speed are settled by an **A/B prototype**, not by argument — two tuned variants of the same room against the same foe, played back to back, then the winning numbers are written down. Until that runs, every frame count is a placeholder.
+- **Combat feel:** **Decided:** melee-led hack-and-slash. **Decided:** weight and speed are settled by an **A/B prototype**, not by argument — two tuned variants of the same room against the same foe, played back to back, then the winning numbers are written down. Until that runs, every frame count is a placeholder. Mechanics pass (verbs, feel targets, damage model, encounters, loop, replay, progression): [docs/pixel-knight/MECHANICS.md](docs/pixel-knight/MECHANICS.md) (recommendations, owner decisions listed at its end).
 - **What does the player do that isn't fighting** (puzzles, NPCs, crafting, secrets)? ___
-- **Length:** **Decided:** 45–60 minutes to first completion, built for replay. **Decided:** replay is *build-driven* — a **gear-farming loop** plus a **large skill tree with respec**, so a second run is a different character rather than a harder one. **Deferred:** NG+ and repeat cycles, until the core loop is settled.
+- **Length:** **Decided:** 45–60 minutes to first completion, built for replay. **Decided:** replay is *build-driven* — a **gear-farming loop** plus a **large skill tree with respec**, so a second playthrough is a different character rather than a harder one. **Deferred:** NG+ and repeat cycles, until the core loop is settled.
 
 ## Roles and ownership
 
