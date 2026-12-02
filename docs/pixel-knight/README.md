@@ -15,6 +15,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | See why the docs are split this way | [research-docs.md](./research-docs.md) |
 | Agent commands and hard rules | [AGENTS.md](../../AGENTS.md) |
 | Art license | [CREDITS.md](../../CREDITS.md) |
+| Make or request sprite art | [ASSET-PIPELINE.md](./ASSET-PIPELINE.md) |
 
 Diátaxis, in this folder: contributing is the setup path, the how-to is for a task, the architecture and glossary are the reference, the ADRs explain decisions.
 
