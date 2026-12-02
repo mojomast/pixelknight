@@ -146,7 +146,7 @@ With roguelite runs ruled out, power must grow within one 45–60 minute adventu
 |---|---|---|---|
 | Ability | Phase, Climb, Hook, Gale Dash (gate and combat verbs) | placed once each, as today | one new verb every 5–7 rooms; none after the three-quarter point |
 | Gear | relic-like items that change a stat or a verb (13 relics today become placed gear) | authored placement, return-trip rooms, merchant | about one per 2 areas, 13 over 26 areas |
-| Build | archetype at the start, skills bought on a tree priced in skill points, respec any time at a sanctuary | shards buy skills (M3, row 4) | enough shards by the end of one playthrough to fill about one third of the tree, so a second playthrough tries another path |
+| Build | archetype at the start, skills bought on a tree priced in skill points, respec only at a shrine | skill points buy skills (M3, row 4); leftover shards are banked as skill points | enough skill points by the end of one playthrough to fill about one third of the tree, so a second playthrough tries another path |
 
 Growth ceilings (so foe tuning has a target to match): max HP 6 → 9 at most from secrets, plus up to +3 from the tree; sword damage multiplier no higher than 1.5× by the end; foe HP scales per region by a matching 1.5×.
 
@@ -161,11 +161,11 @@ R3 may not invent a parallel vocabulary. These words are fixed:
 | Word | Means | Notes |
 |---|---|---|
 | **Adventure** | one pass through the game, from the title screen to the credits | the only word for it in player-facing text. `run` appears only in the save key `pixel-knight-neon-run-v1` (and code identifiers). **Playthrough** is prose for docs, never UI |
-| **Archetype** | where a build starts, chosen once per profile | the four oaths (Unbound, Glass Vow, Swarm Pact, Greed Pact) become four archetypes |
-| **Shard** | the one currency, and the balance the player holds | the merchant prices in shards; the tree is paid for in shards. "Meta shard" is retired: there is one kind of shard balance. Health and stamina shards are secrets, not currency |
+| **Archetype** | where a build starts, chosen on the title screen between adventures | the four oaths (Unbound, Glass Vow, Swarm Pact, Greed Pact) become four archetypes; it never changes inside an adventure or in a respec |
+| **Shard** | the adventure currency: what the merchant prices in, gathered while playing | the merchant prices in shards. "Meta shard" is retired: shards left when an adventure ends are banked as skill points (1 shard = 1 skill point, owner can change the rate). The health and stamina secrets are not currency and are renamed Heartstone and Windstone (proposed names, owner to confirm) |
 | **Skill** | a node on the tree | the meta shard shop becomes the tree |
-| **Skill point** | the cost of one node, quoted in shards | a unit of price, not a second balance: a node that costs 25 skill points costs 25 shards |
-| **Respec** | refund of spent skill points at a sanctuary, at a documented cost | the refund goes back to the shard balance |
+| **Skill point** | the banked profile currency that buys skills and pays the respec fee | separate from shards: the tree and the merchant use different balances. It carries over between adventures and never resets |
+| **Respec** | refund of spent skills at a shrine, at a documented cost | only at a shrine; the refund (minus the fee) goes back to skill points |
 | **Gear** | items placed in the world (the 13 relics, the 2 world gear pieces) | |
 
 Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offer*, and *run* as a word for the game (use *adventure*).
@@ -185,6 +185,8 @@ Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offe
 1. **A or B, or the mix in section 2?** Recommended: B-end responsiveness (latency 60–75 ms), hit-stop 1.5×, i-frames 0.30 s, damage 1×. Please play the `?weight=b` and `?weight=a` builds back to back first.
 2. **Fight length.** Are 15–30 s per standard room, 60–120 s per elite and 120–180 s for the boss right? It means raising foe HP or counts in a later card.
 3. **Dodge i-frames 0.30 s.** OK as a target, to be hand-tested?
-4. **Do the bought skills and the shard balance reset on a new playthrough, or does the profile keep them?** Section 6 assumes they live on the profile and one playthrough fills about a third of the tree; if they reset, "large tree" has no meaning.
-5. **One currency or two?** M3 makes the tree the shard sink (nodes are priced in skill points, one skill point = one shard); the shop (R4) also needs money. Recommended: shards are the only currency and the tree and the merchant draw from one balance (R3's "exactly one currency" check). The alternative is a second in-world coin.
-6. **Quit to title and Begin adventure** (S36, #36): Quit now saves; Begin adventure discards a saved adventure with no confirm. Add a confirm?
+4. **Decided 2026-12-02 (Kyle, 2:38 AM ET): the profile keeps them.** Skills and skill points carry over between adventures, "banked as another currency".
+5. **Decided 2026-12-02 (Kyle, 2:38 AM ET): two currencies.** The tree and the merchant use separate currencies: shards for the merchant, skill points for the tree and the respec fee. This reverses the earlier one-balance recommendation. Leftover shards bank into skill points at 1 : 1 when an adventure ends (default, owner can change).
+6. **Decided 2026-12-02 (Kyle, 2:38 AM ET): yes, confirm.** Begin adventure asks before it overwrites a saved adventure (S36, #36, PR #19).
+7. **Decided 2026-12-02 (Kyle, 2:38 AM ET): respec only at a shrine.** The archetype changes only between adventures, on the title screen.
+8. **Decided 2026-12-02 (Kyle, 2:39 AM ET): a large tree, about 24 nodes; rename the health and stamina secrets; keep the current title subtitle.** Proposed names Heartstone and Windstone; the owner confirms them in the R3 PR.

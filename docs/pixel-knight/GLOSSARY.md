@@ -48,13 +48,13 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Build.** The derived `BuildStats` from relics, meta ranks, and gear. `syncBuild` in `createGame` recomputes it and then layers shop bonuses and the active curse. The build vocabulary is defined in the Archetype, Skill point, Skill tree, Respec and Gear (build vocabulary) entries below and in [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 
-**Archetype.** Where a build starts: `unbound`, `glass`, `swarm`, or `greed`. The four oaths become the four archetypes in `ARCHETYPES` (`src/build.ts`), with identical numbers read from `OATHS`; an archetype is chosen when a profile starts and changed only by a respec. See [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
+**Archetype.** Where a build starts: `unbound`, `glass`, `swarm`, or `greed`. The four oaths become the four archetypes in `ARCHETYPES` (`src/build.ts`), with identical numbers read from `OATHS`; an archetype is chosen on the title screen and changed only between adventures. See [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 
-**Skill point.** The cost of one node, quoted in shards: a price unit, not a second balance, so a node that costs 25 skill points costs 25 shards. The balance itself is the one shard currency. `buySkill` spends it from a profile and `respecFee` prices a respec in `src/build.ts`.
+**Skill point.** The banked profile currency that buys skills and pays the respec fee. It is separate from shards, the adventure currency the merchant prices in, and it carries over between adventures; leftover shards bank into skill points. `buySkill` spends it from a profile and `respecFee` prices a respec in `src/build.ts`.
 
 **Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
 
-**Respec.** A refund of every spent skill at a sanctuary, for a 10 % fee rounded up and taken from the refund, so the balance never goes negative. `respec` in `src/build.ts` clears the skills and may set a new archetype, and `RESPEC_FEE_RATE` holds the rate.
+**Respec.** A refund of every spent skill at a shrine, for a 10 % fee rounded up and taken from the refund, so the balance never goes negative. `respec` in `src/build.ts` clears the skills and does not touch the archetype, and `RESPEC_FEE_RATE` holds the rate.
 
 **Gear (build vocabulary).** Items placed in the world: the 13 relics, Gale Dash and the Heart Locket. Card R4 owns their placement, and the build vocabulary is defined in these entries and in [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 
