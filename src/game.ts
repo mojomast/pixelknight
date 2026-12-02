@@ -27,6 +27,7 @@ import { combatLevel, type CombatInput } from './sound/cues';
 import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from './billboard';
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear, type AABB } from './collision';
+import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
 import { hasAnyStatus, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
@@ -2139,10 +2140,9 @@ export async function createGame(hud: Hud): Promise<Game> {
     won = didWin;
     if (didWin) {
       roomsClearedCount = AREA_COUNT;
-      const winBonus = Math.round(1200 * runScoreMult());
-      const shardBonus = Math.round(45 * runShardMult());
-      score += winBonus;
-      gainShards(shardBonus);
+      const payout = winPayout({ scoreMult: runScoreMult(), shardMult: runShardMult() });
+      score += payout.score;
+      gainShards(payout.shards);
       audio.win();
       particles.emitBurst(player.x, 1.2, player.z, 48, 'loot', 0xffd255, 5.5);
     } else {
@@ -2457,45 +2457,43 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     // Elemental status application BEFORE crit evaluation
     const wasChilled = enemy.chillT > 0;
-    let triggerThermal = false;
-
-    const fromSip = boon === 'ember_sip' && (optsHit.source === 'melee' || optsHit.source === 'spin');
-    if (optsHit.source === 'melee' || optsHit.source === 'ember' || fromSip) {
-      if (buildStats.hasBurn || optsHit.source === 'ember' || fromSip) {
-        enemy.burnT = Math.max(enemy.burnT, fromSip && !buildStats.hasBurn ? 2.1 : 3.3);
-        if (wasChilled && buildStats.hasThermalShock) triggerThermal = true;
-      }
-    }
-    if (optsHit.source === 'javelin' || optsHit.source === 'spin') {
-      if (buildStats.hasChill) {
-        enemy.chillT = 4.2;
-        spawn(ices, enemy.x, 0.8, enemy.z, 0.28);
-        particles.emitBurst(enemy.x, 0.8, enemy.z, 10, 'ice', 0x6ce2ff, 3.2);
-      }
-    }
-    if (optsHit.source === 'lightning') {
-      enemy.shockT = 2.8;
-      if (wasChilled && buildStats.hasThermalShock) triggerThermal = true;
+    const statusResult = applyHitStatus(enemy, { source: optsHit.source }, buildStats, boon);
+    enemy.burnT = statusResult.burnT;
+    enemy.chillT = statusResult.chillT;
+    enemy.shockT = statusResult.shockT;
+    let triggerThermal = statusResult.triggerThermal;
+    if ((optsHit.source === 'javelin' || optsHit.source === 'spin') && buildStats.hasChill) {
+      spawn(ices, enemy.x, 0.8, enemy.z, 0.28);
+      particles.emitBurst(enemy.x, 0.8, enemy.z, 10, 'ice', 0x6ce2ff, 3.2);
     }
 
     // Critical calculation (base crit + guaranteed Phantom Cloak crit + Executioner's Fang status crit!)
     const statused = hasAnyStatus(enemy);
-    const critRoll = player.guaranteedCrit
-      || optsHit.source === 'deflect'
-      || (statused && buildStats.statusCritMult > 1)
-      || Math.random() < buildStats.baseCritChance;
+    const critRoll = rollCrit({
+      guaranteedCrit: player.guaranteedCrit,
+      source: optsHit.source,
+      statused,
+      statusCritMult: buildStats.statusCritMult,
+      baseCritChance: buildStats.baseCritChance,
+      random: Math.random(),
+    });
 
-    let dmg = baseDamage;
-    if (enemy.kind === 'lancer' && (enemy.state === 'recover' || optsHit.heavy)) dmg += 2;
-    if (optsHit.isDashStrike && (enemy.kind === 'shade' || enemy.kind === 'moth')) dmg += 1;
-    if (enemy.kind === 'moth' && optsHit.source === 'javelin') dmg += 1;
-    if (optsHit.charged && (enemy.kind === 'golem' || enemy.kind === 'boss' || enemy.kind === 'seneschal')) dmg += 1;
-    if (enemy.kind === 'gargoyle' && enemy.state === 'recover' && optsHit.heavy) dmg = Math.max(dmg + 1, Math.round(dmg * 1.5));
-    if (enemy.broken) dmg = Math.max(dmg + 1, Math.round(dmg * 1.5));
-    if (optsHit.source !== 'lava') dmg = Math.max(1, Math.round(dmg * oathById(oathId).damageMult * shopDamageMult));
+    const dmg = hitDamage({
+      baseDamage,
+      enemyKind: enemy.kind,
+      enemyState: enemy.state,
+      broken: enemy.broken,
+      isDashStrike: Boolean(optsHit.isDashStrike),
+      source: optsHit.source,
+      charged: Boolean(optsHit.charged),
+      heavy: Boolean(optsHit.heavy),
+      oathDamageMult: oathById(oathId).damageMult,
+      shopDamageMult,
+      crit: critRoll,
+      statused,
+      statusCritMult: buildStats.statusCritMult,
+    });
     if (critRoll && optsHit.source !== 'lava' && optsHit.source !== 'shatter') {
-      const mult = statused && buildStats.statusCritMult > 1 ? buildStats.statusCritMult : 1.5;
-      dmg = Math.max(baseDamage + 1, Math.round(baseDamage * mult));
       player.guaranteedCrit = false;
     }
 
@@ -2604,19 +2602,15 @@ export async function createGame(hud: Hud): Promise<Game> {
     advanceSide({ type: 'kill', kind: enemy.kind });
     arenaFoes.delete(enemy);
     runStats.killsByKind[enemy.kind] = (runStats.killsByKind[enemy.kind] ?? 0) + 1;
-    const baseScore = enemy.kind === 'boss' ? 1000
-      : enemy.isElite ? 450
-        : enemy.kind === 'golem' ? 280
-          : enemy.kind === 'shade' || enemy.kind === 'moth' ? 180
-            : 150;
-    const shardBase = enemy.kind === 'boss' ? 35
-      : enemy.isElite ? 18
-        : enemy.kind === 'golem' ? 9
-          : enemy.kind === 'shade' || enemy.kind === 'moth' ? 6
-            : 5;
-    const shardGain = Math.round(shardBase * runShardMult());
-    score += Math.round(baseScore * comboMult() * runScoreMult());
-    gainShards(shardGain);
+    const payout = deathPayout({
+      kind: enemy.kind,
+      isElite: enemy.isElite,
+      shardMult: runShardMult(),
+      scoreMult: runScoreMult(),
+      comboMult: comboMult(),
+    });
+    score += payout.score;
+    gainShards(payout.shards);
 
     spawn(sparks, enemy.x, 1.0, enemy.z, 0.38);
     spawn(smokes, enemy.x, 0.3, enemy.z, 0.44);
@@ -2656,14 +2650,17 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const applyPlayerHurt = (amount: number, dirX: number, dirZ: number, knock: number) => {
-    const priced = modifiers.includes('bloodPrice') ? amount + 1 : amount;
-    let dealt = priced;
-    if (player.alive && player.iframes <= 0 && player.shield <= 0) {
-      damageFraction += priced * Math.min(3, runMods.foeDamage);
-      dealt = Math.floor(damageFraction);
-      damageFraction -= dealt;
-      if (dealt <= 0) return true;
-    }
+    const incoming = priceIncoming(amount, {
+      bloodPrice: modifiers.includes('bloodPrice'),
+      alive: player.alive,
+      iframes: player.iframes,
+      shield: player.shield,
+      foeDamage: runMods.foeDamage,
+      damageFraction,
+    });
+    damageFraction = incoming.damageFraction;
+    const dealt = incoming.dealt;
+    if (player.alive && player.iframes <= 0 && player.shield <= 0 && dealt <= 0) return true;
     const outcome = hurtPlayer(player, dealt, dirX, dirZ, knock, opts.assistMode);
     if (outcome === 'perfect') {
       perfectDodges += 1;
