@@ -13,6 +13,7 @@ import {
 } from 'three/webgpu';
 import {
   Fn,
+  If,
   abs,
   clamp,
   float,
@@ -33,6 +34,13 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { pixelationPass } from 'three/addons/tsl/display/PixelationPassNode.js';
 import { barrelMask, barrelUV, scanlines, vignette } from 'three/addons/tsl/display/CRT.js';
 import type { Grade, QualityTier } from './core/types.ts';
+import {
+  DOF_BAND_INNER,
+  DOF_BAND_OUTER,
+  DOF_KERNEL,
+  DOF_Y_STRETCH,
+  type DofKernel,
+} from './core/dofkernel.ts';
 
 export type { Grade } from './core/types.ts';
 
@@ -55,7 +63,7 @@ export const QUALITY_LABEL: Record<QualityTier, string> = {
  * warm amber torchlight highlights, deep teal-indigo shadows, gentle filmic S-curve
  * contrast, and vibrant midtones — the signature HD-2D palette grade.
  */
-function buildHd2dLut(size = 16): Data3DTexture {
+export function buildHd2dLut(size = 16): Data3DTexture {
   const data = new Uint8Array(size * size * size * 4);
   let ptr = 0;
   for (let b = 0; b < size; b++) {
@@ -109,42 +117,44 @@ function buildHd2dLut(size = 16): Data3DTexture {
 /**
  * Fast HD-2D Tilt-Shift Depth-of-Field node in TSL:
  * Keeps a razor-sharp horizontal band centered on the hero (`focusY ~ 0.50`) and
- * smoothly blurs the top & bottom edges using an 8-tap golden-angle bokeh kernel
- * modulated by scene depth — recreating Octopath Traveler's miniature diorama feel
- * at a fraction of the cost of a multi-pass full-res gather.
+ * smoothly blurs the top & bottom edges using a bokeh kernel modulated by scene
+ * depth — recreating Octopath Traveler's miniature diorama feel at a fraction of
+ * the cost of a multi-pass full-res gather. The kernel is data from
+ * src/core/dofkernel.ts: 6 taps plus an early-out in the focus band.
  */
-function createTiltShiftDof(
+export function createTiltShiftDof(
   colorTex: ReturnType<ReturnType<typeof pass>['getTextureNode']>,
   blurAmountU: UniformNode<'float'>,
   focusYU: UniformNode<'float'>,
+  kernel: DofKernel = DOF_KERNEL,
 ) {
-  const taps: [number, number][] = [
-    [1.0, 0.0],
-    [-0.737, 0.675],
-    [0.087, -0.996],
-    [0.609, 0.793],
-    [-0.985, -0.174],
-    [0.848, -0.53],
-    [-0.259, 0.966],
-    [-0.454, -0.891],
-  ];
-
   return Fn(() => {
     const uvCoord = screenUV;
     const base = colorTex.sample(uvCoord);
     const distY = abs(uvCoord.y.sub(focusYU));
-    // Sharp central focus band (0.14 half-height), feathered smoothly to screen edges
-    const coc = smoothstep(0.14, 0.48, distY).mul(blurAmountU);
+    const coc = smoothstep(DOF_BAND_INNER, DOF_BAND_OUTER, distY).mul(blurAmountU);
 
-    const acc = vec3(base.rgb.mul(0.24)).toVar();
-    const weight = float(0.24).toVar();
-    for (let i = 0; i < taps.length; i++) {
-      const [tx, ty] = taps[i];
-      const ring = i < 4 ? 0.55 : 1.0;
-      const offset = vec2(tx * ring, ty * ring * 1.45).mul(coc);
-      const sampleUv = clamp(uvCoord.add(offset), vec2(0.001, 0.001), vec2(0.999, 0.999));
-      acc.addAssign(colorTex.sample(sampleUv).rgb.mul(0.095));
-      weight.addAssign(0.095);
+    const acc = vec3(base.rgb.mul(kernel.center)).toVar();
+    const weight = float(kernel.center).toVar();
+
+    if (kernel.skipBelowCoc > 0) {
+      If(coc.greaterThan(kernel.skipBelowCoc), () => {
+        for (let i = 0; i < kernel.taps.length; i++) {
+          const tap = kernel.taps[i];
+          const offset = vec2(tap.x, tap.y * DOF_Y_STRETCH).mul(coc);
+          const sampleUv = clamp(uvCoord.add(offset), vec2(0.001, 0.001), vec2(0.999, 0.999));
+          acc.addAssign(colorTex.sample(sampleUv).level(float(0)).rgb.mul(tap.w));
+          weight.addAssign(tap.w);
+        }
+      });
+    } else {
+      for (let i = 0; i < kernel.taps.length; i++) {
+        const tap = kernel.taps[i];
+        const offset = vec2(tap.x, tap.y * DOF_Y_STRETCH).mul(coc);
+        const sampleUv = clamp(uvCoord.add(offset), vec2(0.001, 0.001), vec2(0.999, 0.999));
+        acc.addAssign(colorTex.sample(sampleUv).rgb.mul(tap.w));
+        weight.addAssign(tap.w);
+      }
     }
     return vec4(acc.div(weight), base.a);
   })();
@@ -160,6 +170,7 @@ export function createPost(
   renderer: WebGPURenderer,
   scene: Scene,
   camera: Camera,
+  opts: { dofKernel?: DofKernel } = {},
 ): PostController {
   const scenePass = pass(scene, camera);
   const sceneColor = scenePass.getTextureNode('output');
@@ -184,7 +195,7 @@ export function createPost(
   const bloomPass = bloom(sceneColor, bloomStrengthU, 0.48, 0.82);
 
   // 3. Tilt-Shift Depth-of-Field (HD-2D diorama focus band)
-  const dofColor = createTiltShiftDof(sceneColor, tiltBlurU, focusYU);
+  const dofColor = createTiltShiftDof(sceneColor, tiltBlurU, focusYU, opts.dofKernel ?? DOF_KERNEL);
 
   // 4. 3D Color Grading LUT (applied after tone mapping & sRGB via renderOutput)
   const lutTex = buildHd2dLut(16);

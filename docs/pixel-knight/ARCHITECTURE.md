@@ -97,6 +97,10 @@ Floors, water, lava, and god rays come from `buildRoom` (`src/rooms.ts`) and `sr
 
 `ParticleSystem` (`src/particles.ts`) runs `renderer.compute()` on WebGPU and an instanced fallback on WebGL2. `createPost` (`src/post.ts`) builds a `RenderPipeline`: bloom, a tilt-shift depth of field, `lut3D`, `pixelationPass`, and CRT nodes. Quality `ultra` adds half-resolution GTAO via `ao` from `GTAONode.js`. `frame` presents with `post.pipeline.render()`, not `renderer.render`.
 
+### Frame budget (card #51)
+
+The HD-2D chain is the scene pass, then tilt-shift DoF, bloom, the colour LUT and a vignette; `ultra` adds half-resolution GTAO and `low` keeps only the LUT and vignette. The DoF kernel is data in `src/core/dofkernel.ts` (focus band constants, tap offsets, an early-out for sub-pixel blur), and `createTiltShiftDof` in `src/post.ts` builds the shader from it. The measured cost of every pass at every quality tier, the DoF before and after, the screenshots at one focus depth and the rule a new effect has to fit inside are in [POST-BUDGET.md](POST-BUDGET.md). Re-measure with `npm run measure:post` (`scripts/perf/measure-post.mjs`). The box has no GPU, so those times are software-rasteriser ratios, not hardware numbers.
+
 ## Input
 
 `Input` (`src/input.ts`) implements the `InputSource` port (`src/ports/input.ts`). It listens to keyboard, mouse, the HTML5 gamepad, and the touch stick (`setStick`, `touchAction`). `edges()` returns the `Buttons` snapshot declared by the port. `wish()` is the move vector. `radial` and `pulseRumble` live in `src/pad.ts`. Actions, default binds and glyph labels come from `src/core/actions.ts` and are re-exported by `src/pad.ts`.
@@ -314,6 +318,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/assetpath.ts` | core | Base-relative pixel-art paths | `pxPath` |
 | `src/core/contentcheck.ts` | core | Content bundle and cross-reference validator | `buildContentBundle`, `validateContent`, `CONTENT_SCHEMA_VERSION` |
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
+| `src/core/dofkernel.ts` | core | Tilt-shift DoF kernel as data: focus band constants, the 8-tap baseline, the shipped 6-tap kernel, cost helpers | `DOF_KERNEL`, `DOF_BASELINE`, `dofCoc`, `dofFetches`, `dofAvgFetches` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
