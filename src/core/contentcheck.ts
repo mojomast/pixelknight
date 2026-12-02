@@ -6,6 +6,7 @@ import { SIDE_QUESTS } from '../sidequests.ts';
 import { SET_PIECES } from '../setpieces.ts';
 import { BARK_SPOTS, SPEAKERS } from '../story.ts';
 import { RELICS } from '../relics.ts';
+import { RELIC_PLACEMENTS, RELIC_SHOPS } from '../content/relicplacements.ts';
 import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from '../areadress.ts';
 import { THEMES } from '../sound/score.ts';
 
@@ -23,6 +24,8 @@ export type ContentBundle = {
   speakers: typeof SPEAKERS;
   relics: typeof RELICS;
   barkSpots: typeof BARK_SPOTS;
+  relicPlacements: typeof RELIC_PLACEMENTS;
+  relicShops: typeof RELIC_SHOPS;
 };
 
 export function buildContentBundle(): ContentBundle {
@@ -38,6 +41,8 @@ export function buildContentBundle(): ContentBundle {
     speakers: SPEAKERS,
     relics: RELICS,
     barkSpots: BARK_SPOTS,
+    relicPlacements: RELIC_PLACEMENTS,
+    relicShops: RELIC_SHOPS,
   };
 }
 
@@ -53,12 +58,86 @@ function checkDuplicates(values: readonly string[], label: string, issues: strin
   }
 }
 
+function addRelicPlace(locations: Map<string, string[]>, relic: string, place: string): void {
+  const list = locations.get(relic) ?? [];
+  if (!list.includes(place)) list.push(place);
+  locations.set(relic, list);
+}
+
+function checkRelicPlacements(
+  b: ContentBundle,
+  areasById: Map<string, (typeof AREAS)[number]>,
+  areaIds: Set<string>,
+  relicIds: Set<string>,
+  issues: string[],
+): Map<string, string[]> {
+  const locations = new Map<string, string[]>();
+  const byArea = new Map<string, Map<string, number>>();
+
+  for (const p of b.relicPlacements) {
+    if (!areaIds.has(p.area)) {
+      issues.push(`relic placement ${p.relic} area ${p.area}: unknown area`);
+    } else if (areasById.get(p.area)?.boss === true) {
+      issues.push(`area ${p.area} is a boss hall: it cannot hold a relic pickup`);
+    }
+    if (!relicIds.has(p.relic)) {
+      issues.push(`relic placement ${p.relic} in ${p.area}: unknown relic`);
+    }
+    addRelicPlace(locations, p.relic, p.area);
+
+    const areaCounts = byArea.get(p.area) ?? new Map<string, number>();
+    areaCounts.set(p.relic, (areaCounts.get(p.relic) ?? 0) + 1);
+    byArea.set(p.area, areaCounts);
+  }
+
+  for (const [area, areaCounts] of byArea) {
+    for (const [relic, count] of areaCounts) {
+      if (count > 1) issues.push(`area ${area} places relic ${relic} twice`);
+    }
+  }
+
+  for (const shop of b.relicShops) {
+    if (!areaIds.has(shop.area)) {
+      issues.push(`relic shop ${shop.area}: unknown area`);
+    }
+    for (const item of shop.stock) {
+      if (!relicIds.has(item.relic)) {
+        issues.push(`relic shop ${shop.area} relic ${item.relic}: unknown relic`);
+      }
+      if (!Number.isInteger(item.price) || item.price <= 0) {
+        issues.push(`relic shop ${shop.area} price ${item.price} for ${item.relic}: must be a positive whole number`);
+      }
+      addRelicPlace(locations, item.relic, `shop:${shop.area}`);
+    }
+  }
+
+  return locations;
+}
+
+function checkRelicLocations(
+  b: ContentBundle,
+  locations: Map<string, string[]>,
+  issues: string[],
+): void {
+  for (const [relic, where] of locations) {
+    if (where.length >= 2) {
+      issues.push(`relic ${relic} is placed more than once (${where.join(', ')})`);
+    }
+  }
+  for (const relic of b.relics) {
+    if (!locations.has(relic.id)) {
+      issues.push(`relic ${relic.id} is placed nowhere`);
+    }
+  }
+}
+
 export function validateContent(b: ContentBundle): string[] {
   const issues: string[] = [];
   const areasById = new Map<string, (typeof AREAS)[number]>();
   for (const area of b.areas) areasById.set(area.id, area);
   const areaIds = new Set(areasById.keys());
   const foeIds = new Set<string>(b.foes.map((foe) => foe.kind));
+  const relicIds = new Set<string>(b.relics.map((relic) => relic.id));
   const speakerIds = new Set(Object.keys(b.speakers));
 
   checkDuplicates(b.areas.map((area) => area.id), 'area', issues);
@@ -154,6 +233,9 @@ export function validateContent(b: ContentBundle): string[] {
       issues.push(`bark spot area ${spot.area}: unknown area`);
     }
   }
+
+  const relicLocations = checkRelicPlacements(b, areasById, areaIds, relicIds, issues);
+  checkRelicLocations(b, relicLocations, issues);
 
   return issues;
 }

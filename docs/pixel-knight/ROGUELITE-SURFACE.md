@@ -12,7 +12,7 @@ Decided 2026-12-02 by SLOPTIMUS PRIME and frosty.
 |---|---|---|---|---|
 | 1 | Seeds and run resets | `seed` in 16 files; `src/rng.ts` drives foe, relic and Moonwell rolls | **Convert** | No player-facing seed and no "new run" reset as the core loop. Keep the seeded RNG plumbing: the tests and the A/B harness depend on determinism. |
 | 2 | Oaths (Glass Vow, Swarm, Greed, +1) | Oath selection at run start; `Oath Brand` in the meta shop | **Convert** | Become **build archetypes** — four ways to start a character, chosen once per save rather than once per run. |
-| 3 | 1-of-3 relic offers per cleared room | 13 relics, offered after each room | **Convert** | **Authored placements** per region, plus shops. Random offers fight an authored difficulty curve, and fixed placement is what makes gear farming legible. |
+| 3 | 1-of-3 relic offers per cleared room | 13 relics, offered after each room | **Convert** | **Built:** authored placements in `src/content/relicplacements.ts` plus a shop stock, validated by `validateContent`. The table is placeholder data pending owner answers on card #31. |
 | 4 | Shard meta shop | `META_UPGRADES`: 7 lines, 17 ranks, ~350–450 shards per run | **Convert** | Shards become **skill points** for the skill tree. This is the "massive skill tree" in embryo; converting beats rewriting. |
 | 5 | `ngPlus` | 3 files | **Keep dormant** | Leave the code in place, unreachable, until the core loop is settled. Deletion would only mean re-implementing it later. |
 | 6 | Shrine revives and ×0.9 revive score | 8 files, 6 shrines, 2 revives refilled at each | **Convert** | Shrines become **checkpoints**. The revive score multiplier goes, because there is no scoring decision to justify it. |

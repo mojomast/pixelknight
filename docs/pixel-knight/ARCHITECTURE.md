@@ -322,6 +322,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
 | `src/content/relics.ts` | content | Relic cards (`RELICS`) | `RELICS`, `RelicDef`, `RelicId`, `RelicTag` |
+| `src/content/relicplacements.ts` | content | Authored relic placements and shop stock, PLACEHOLDER table pending the owners on card #31 | `RELIC_PLACEMENTS`, `RELIC_SHOPS`, `RELIC_TABLE_STATUS`, `WELL_SEAL_SHARDS`, `RelicPlacement`, `RelicShop`, `RelicShopItem` |
 | `src/content/setpieces.ts` | content | Arena waves (`SET_PIECES`) | `SET_PIECES`, `SetPiece`, `Wave` |
 | `src/content/shop.ts` | content | Mira's stock and merchant row | `STOCK`, `MERCHANT`, `ShopItem`, `ShopKind` |
 | `src/content/sidequests.ts` | content | Optional quest rows (`SIDE_QUESTS`) | `SIDE_QUESTS`, `SideQuest`, `SideKind` |
@@ -355,7 +356,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/roomsize.ts` | core | Half-extents from size and kind | `roomExtent` |
 | `src/materials.ts` | render | TSL water, lava, god rays | `createWaterMaterial`, `createLavaMaterial`, `createGodRayShaft` |
 | `src/quest.ts` | core | Main quest and waypoints (re-exports) | `QUESTS`, `questIndex`, `nextExit`, `reachable`, `auditQuests` |
-| `src/relics.ts` | core | Relic cards and `BuildStats` (re-exports) | `RELICS`, `rollRelicOffers`, `computeBuildStats`, `hasSynergy` |
+| `src/relics.ts` | core | Relic cards and `BuildStats` (re-exports) | `RELICS`, `computeBuildStats`, `hasSynergy` |
 | `src/meta.ts` | core | Sanctuary purse and options | `loadMeta`, `saveMeta`, `buyUpgrade`, `META_UPGRADES`, `recordRunResult` |
 | `src/build.ts` | core | Build system: archetypes, skill tree, respec, legacy migration | `ARCHETYPES`, `SKILL_TREE`, `buySkill`, `respec`, `migrateLegacy`, `legacyUpgradesOf` |
 | `src/gear.ts` | core | Gale Dash and Heart Locket | `GEAR_PLACEMENTS`, `grantGear`, `hasGear` |
