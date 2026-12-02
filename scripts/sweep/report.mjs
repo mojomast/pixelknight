@@ -86,10 +86,7 @@ export function leverTable(records, lever, { metrics, encounter, pilot } = {}) {
       cells.push(
         formatSummary(
           summarize(
-            matching.map((record) => {
-              const sample = metricValue(record, metric);
-              return isNumber(sample) ? Math.round(sample) : sample;
-            }),
+            matching.map((record) => metricValue(record, metric)),
           ),
         ),
       );

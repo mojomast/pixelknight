@@ -9,13 +9,15 @@ const D = await import('../scripts/sweep/design.mjs');
 const S = await import('../scripts/sweep/stats.mjs');
 
 // A synthetic sweep: ttk depends strongly on damage (down) and windup (up), not at all on dodgeIFrame;
-// hitsTaken depends on dodgeIFrame for the dodger pilot only. Seed noise is small and deterministic.
+// hitsTaken depends on dodgeIFrame for the dodger pilot only. Noise is a small deterministic offset
+// per seed (the same for every cell of that seed), so factorial contrasts are exact.
 function synth() {
   const rnd = S.mulberry32(11);
   const cells = D.battery({ encounters: ['trio-cloister', 'boss-sanctum'], seeds: D.seedList(4) });
+  const offset = Object.fromEntries(D.seedList(4).map((s) => [s, (rnd() - 0.5) * 0.2]));
   return cells.map((c) => {
     const w = c.weight;
-    const noise = (rnd() - 0.5) * 0.2;
+    const noise = offset[c.seed];
     const ttk = 10 * w.windup / w.damage + (c.encounter === 'boss-sanctum' ? 20 : 0) + noise;
     const hits = c.pilot === 'dodger' ? Math.max(0, Math.round(4 / w.dodgeIFrame + noise)) : 4;
     const result = { ttk, duration: ttk, hitsTaken: hits, damageTaken: hits, survived: true, hpLeft: 0.5, latencyMs: 80 * w.windup, maxHurtChainS: 0.3 * w.hitstop, timeToDie: null };
@@ -45,9 +47,12 @@ test('M5Report::test_lever_table', () => {
   assert.equal(rows[0], '| damage | n | ttk | hitsTaken |');
   assert.match(rows[1], /^\|(-+\|)+$/);
   assert.equal(rows.length, 2 + 5);
-  assert.match(rows[2], /^\| 0\.5 \| 4 \| 20\.\d\d ± /);
-  assert.match(rows[4], /^\| 1 \| 3 \| 10\.\d\d ± .* \(1 missing\) \|/, 'baseline row; the crashed record counts as missing');
-  assert.match(rows[6], /^\| 2 \| 4 \| 5\.\d\d ± /);
+  assert.match(rows[2], /^\| 0\.5 \| 4 \| (19\.9\d|20\.\d\d) ± /);
+  assert.match(rows[4], /^\| 1 \| 3 \| (9\.9\d|10\.\d\d) ± .* \(1 missing\) \|/, 'baseline row; the crashed record counts as missing');
+  assert.match(rows[6], /^\| 2 \| 4 \| (4\.9\d|5\.\d\d) ± /);
+  // Values are summarised as they are, not rounded (hpLeft is 0.5 in every synthetic cell).
+  const hp = Rep.leverTable(recs, 'damage', { metrics: ['hpLeft'], encounter: 'trio-cloister', pilot: 'press' }).trim().split('\n');
+  assert.match(hp[2], /^\| 0\.5 \| 4 \| 0\.50 ± 0\.00 /, 'fractional metrics keep their value');
 });
 
 // rankLevers(records, metric, { encounter?, pilot?, iters = 1000, seed = 1 }): main effects of the

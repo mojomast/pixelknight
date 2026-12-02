@@ -87,7 +87,8 @@ test('M5Stats::test_factorial_effects', () => {
 // effectCI(groups, factors, { iters, seed }): bootstrap over seeds. `groups` maps a seed to its
 // rows (same shape as factorialEffects). Each iteration resamples seeds with replacement
 // (mulberry32(seed)), pools their rows and recomputes the effects. Returns, for every main effect
-// and interaction, { effect (on all rows), lo, hi, significant: lo > 0 || hi < 0 }.
+// and interaction, { effect (on all rows), lo, hi, significant: lo > 1e-9 || hi < -1e-9 } (the 1e-9
+// tolerance keeps float rounding of an exactly-zero contrast from counting as an effect).
 test('M5Stats::test_effect_ci_over_seeds', () => {
   const groups = {};
   const rnd = S.mulberry32(3);
