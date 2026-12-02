@@ -32,7 +32,7 @@ import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
-import { buyMetaSkill, ensureSkills, respecMeta, SKILL_TREE } from './build.ts';
+import { buyMetaSkill, ensureSkills, respecFee, respecMeta, SKILL_TREE, spentPoints } from './build.ts';
 import {
   loadMeta,
   loadOpts,
@@ -696,7 +696,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   let arenaEntryZ = 0;
 
   // Modal state (Relic or Sanctuary choice)
-  let modalMode: 'none' | 'relic' | 'sanctuary' | 'well' = 'none';
+  let modalMode: 'none' | 'relic' | 'sanctuary' | 'shrine' | 'well' = 'none';
   let relicOffers: RelicDef[] = [];
   let sanctuaryOptions: SanctuaryOption[] = [];
   let modalSelected = 0;
@@ -2015,6 +2015,34 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.showSanctuaryOffer(sanctuaryOptions, 0);
   };
 
+  const openShrineModal = () => {
+    const spent = spentPoints({ skills: meta.skills ?? [] });
+    const fee = respecFee(spent);
+    const refund = spent - fee;
+    const desc = spent === 0
+      ? 'Nothing to respec: you have no skills.'
+      : `Refund every skill: +${refund} skill points come back (fee ${fee}). You will be weaker until you spend them again on the title's Sanctuary tab; Quit to title saves this adventure.`;
+    sanctuaryOptions = [
+      {
+        id: 'respec',
+        title: 'Respec',
+        badge: 'SHRINE · SKILLS',
+        icon: 'icons/chalice.png',
+        desc,
+      },
+      {
+        id: 'leave',
+        title: 'Leave',
+        badge: 'SHRINE',
+        icon: 'icons/chalice.png',
+        desc: 'Keep your skills as they are.',
+      },
+    ];
+    modalMode = 'shrine';
+    modalSelected = 0;
+    hud.showShrineOffer(sanctuaryOptions, 0);
+  };
+
   const openWellModal = () => {
     if (!wellPact || modalMode !== 'none') return;
     const cards: WellCard[] = [
@@ -2076,6 +2104,15 @@ export async function createGame(hud: Hud): Promise<Game> {
         floatAt(player.x, 1.8, player.z, oathId === 'greed' ? `+${healAmount(1)} HP` : `+${healAmount(3)} HP · +1 MAX HP`, 'heal');
       } else {
         openRelicModal();
+      }
+    } else if (modalMode === 'shrine') {
+      const opt = sanctuaryOptions[idx];
+      if (!opt) return;
+      modalMode = 'none';
+      hud.hideModal();
+      if (opt.id === 'respec' && (meta.skills?.length ?? 0) > 0) {
+        const { refund } = respecSkills();
+        floatAt(player.x, 1.8, player.z, `+${refund} SKILL POINTS`, 'relic');
       }
     } else if (modalMode === 'well') {
       const choice = idx === 0 ? 'drink' : 'ambush';
@@ -3829,6 +3866,13 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     const talkedToNpc = player.alive && !runOver && edges.interact ? talkToNpc() : false;
+    if (!talkedToNpc && player.alive && !runOver && edges.interact && modalMode === 'none' && room) {
+      for (const extra of room.extras) {
+        if (extra.kind !== 'shrine' || Math.hypot(player.x - extra.x, player.z - extra.z) > 1.45) continue;
+        openShrineModal();
+        break;
+      }
+    }
     if (player.alive && !runOver) {
       if (edges.swapWeapon) {
         player.weapon = player.weapon === 'sword' ? 'halberd' : 'sword';
@@ -4007,18 +4051,32 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const buySkill = (id: string): boolean => {
+    const before = buildStats.maxHpBonus;
     const result = buyMetaSkill(meta, oathId, id, localStore);
     if (result.ok) {
       audio.relic();
       syncBuild();
+      if (started) {
+        const after = buildStats.maxHpBonus;
+        const delta = after - before;
+        player.maxHp = Math.max(1, player.maxHp + delta);
+        player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
+      }
       hud.refreshMeta(meta, opts);
     }
     return result.ok;
   };
 
   const respecSkills = (): { refund: number; fee: number } => {
+    const before = buildStats.maxHpBonus;
     const result = respecMeta(meta, localStore);
     syncBuild();
+    if (started) {
+      const after = buildStats.maxHpBonus;
+      const delta = after - before;
+      player.maxHp = Math.max(1, player.maxHp + delta);
+      player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
+    }
     hud.refreshMeta(meta, opts);
     return result;
   };

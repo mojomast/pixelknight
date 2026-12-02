@@ -42,7 +42,7 @@ export type RecapData = {
 };
 
 export type SanctuaryOption = {
-  id: 'heal' | 'relic';
+  id: 'heal' | 'relic' | 'respec' | 'leave';
   title: string;
   badge: string;
   icon: string;
@@ -126,6 +126,7 @@ export type Hud = {
   refreshSetup: (oath: OathId, modifiers: readonly ModifierId[]) => void;
   showRelicOffer: (offers: RelicDef[], owned: readonly RelicId[], selected: number) => void;
   showSanctuaryOffer: (options: SanctuaryOption[], selected: number) => void;
+  showShrineOffer: (options: SanctuaryOption[], selected: number) => void;
   showWellOffer: (cards: WellCard[], selected: number) => void;
   hideModal: () => void;
   setModalSelection: (index: number) => void;
@@ -881,6 +882,18 @@ export function bindHud(cb: HudCallbacks): Hud {
 
     showSanctuaryOffer: (options, selected) => {
       showCards('LANTERN SANCTUARY · CHOOSE A BLESSING', options.map((opt, idx) => ({
+        className: `choice-card pad-target${idx === selected ? ' selected' : ''}`,
+        html: `
+          <div class="card-top"><span class="card-key">${idx + 1}</span><span class="card-socket">${esc(opt.badge)}</span></div>
+          <img src="${pxUrl(opt.icon)}" alt="" />
+          <h3>${esc(opt.title)}</h3>
+          <p>${esc(opt.desc)}</p>
+        `,
+      })));
+    },
+
+    showShrineOffer: (options, selected) => {
+      showCards('SHRINE · RESPEC SKILLS', options.map((opt, idx) => ({
         className: `choice-card pad-target${idx === selected ? ' selected' : ''}`,
         html: `
           <div class="card-top"><span class="card-key">${idx + 1}</span><span class="card-socket">${esc(opt.badge)}</span></div>
