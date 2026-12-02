@@ -39,8 +39,9 @@ export async function harnessImport(rel) {
   return import(new URL(rel, import.meta.url).href);
 }
 
-export async function bootGame({ e2e = true, storage } = {}) {
-  const env = setup({ e2e, storage });
+/** `query` adds URL parameters (for example 'weight=a') after the e2e flag. */
+export async function bootGame({ e2e = true, storage, query = '' } = {}) {
+  const env = setup({ e2e, storage, query });
   const { createGame } = await import('../../src/game.ts');
   const game = await createGame(recordingHud());
   return driver(env, game);
@@ -51,20 +52,21 @@ export async function bootGame({ e2e = true, storage } = {}) {
  * (src/hud.ts) to the DOM built from index.html and then calls createGame. There is no Game
  * object here; drive it through the DOM (clicks, slider input) and the e2e hook.
  */
-export async function bootApp({ e2e = true, storage } = {}) {
-  const env = setup({ e2e, storage });
+export async function bootApp({ e2e = true, storage, query = '' } = {}) {
+  const env = setup({ e2e, storage, query });
   await import('../../src/main.ts');
   for (let i = 0; i < 200 && !env.window.__pkE2E; i++) await new Promise((r) => setImmediate(r));
   if (!env.window.__pkE2E) throw new Error('harness: createGame did not finish');
   return driver(env, null);
 }
 
-function setup({ e2e, storage }) {
+function setup({ e2e, storage, query = '' }) {
   if (!registered) {
     register(new URL('./hooks.mjs', import.meta.url));
     registered = true;
   }
-  const env = installDom({ search: e2e ? '?e2e=1' : '' });
+  const parts = [...(e2e ? ['e2e=1'] : []), ...(query ? [query] : [])];
+  const env = installDom({ search: parts.length ? '?' + parts.join('&') : '' });
   // Seeded Math.random so a headless run (random seeds, loot, AI) plays the same every time.
   let seed = 0x9e3779b9;
   Math.random = () => {

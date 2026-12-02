@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check:boundaries": "node scripts/check-boundaries.mjs"
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "measure:weight": "node --experimental-strip-types --no-warnings scripts/measure-weight.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
