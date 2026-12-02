@@ -37,7 +37,7 @@ Size: **decided** (Kyle, 2026-12-02): a large tree of about 24 nodes. Skill poin
 
 ## 4. Respec
 
-Respec at a sanctuary (the two sanctuaries and the Moonwell) refunds **every** spent skill and, in the same action, lets the player pick any archetype.
+Respec at a shrine (the checkpoint shrines, not the sanctuaries) refunds **every** spent skill into skill points. It does not change the archetype: that changes only between adventures, on the title screen.
 
 - Fee: **10 %** of the points spent, rounded up. Respeccing with nothing spent is free.
 - The fee comes out of the refund, so the balance never goes negative: `refund = spent − ceil(spent × 0.10)`.

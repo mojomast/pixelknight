@@ -87,3 +87,25 @@ test('Shrine::a respec with nothing owned says so and moves no points', async ()
   h.step(2);
   assert.equal(meta(h).shards, 10, 'no points move when nothing is owned');
 });
+
+test('Shrine::a respec in the middle of an adventure never changes the oath (archetype)', async () => {
+  const storage = {
+    [META_KEY]: JSON.stringify({ ...defaultMeta(), shards: 100, skills: ['iron.vitality-1'] }),
+    pixel_knight_neon_setup_v1: JSON.stringify({ oath: 'glass', modifiers: [] }),
+  };
+  const h = await bootGame({ storage });
+  h.game.startRun('R3-SHRINE-OATH');
+  h.step(10);
+  await h.clearScreens();
+  h.e2e.teleport('courtyard', SHRINE.x, SHRINE.z);
+  h.step(5);
+  await h.clearScreens();
+  h.press(INTERACT, 3);
+  h.step(3);
+  assert.equal(h.pk.snap().modalMode, 'shrine');
+  h.game.pickModal(0); // respec
+  h.step(2);
+  assert.deepEqual(meta(h).skills, [], 'the respec happened');
+  assert.equal(JSON.parse(h.env.storage.getItem('pixel_knight_neon_setup_v1')).oath, 'glass', 'the saved oath is untouched');
+  assert.ok(!('archetype' in meta(h)), 'no archetype is written to the profile by a respec');
+});
