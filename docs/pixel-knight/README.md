@@ -7,6 +7,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | You want to… | Read |
 |---|---|
 | Run, test, and open a PR | [CONTRIBUTING.md](./CONTRIBUTING.md) |
+| Pick up a proposed first-chapter task | [FIRST-CHAPTER.md](./FIRST-CHAPTER.md) |
 | Find the file and function for a task | [HOWTO.md](./HOWTO.md) |
 | See how modules connect, including the engine seams | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | Know which layer a file belongs to, what it may import, and how a Godot or Unity port would go | [MODULARITY.md](./MODULARITY.md) |
