@@ -2910,6 +2910,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     for (let i = projectiles.list.length - 1; i >= 0; i--) {
       const p = projectiles.list[i];
+      if (!p) continue; // a revive or area change can clear the whole list mid-loop
       if (p.owner === 'player') {
         for (const enemy of room.enemies) {
           if (!enemy.alive || p.hitIds.has(enemy.id)) continue;
@@ -2920,6 +2921,7 @@ export async function createGame(hud: Hud): Promise<Game> {
             knockMult: 0.55,
             source: p.deflected ? 'deflect' : p.kind === 'ember' ? 'ember' : 'javelin',
           });
+          if (!projectiles.list.includes(p)) break; // the list was cleared by the kill; p is stale
           if (p.bounces > 0) {
             const nextTarget = room.enemies.find(
               (other) => other.alive && !p.hitIds.has(other.id) && Math.hypot(other.x - p.x, other.z - p.z) < 7.5,
