@@ -117,7 +117,7 @@ Run the gates **yourself** on the branch before merging — there is no pull-req
 **Getting back out** (in order of preference):
 
 1. `git revert -m 1 <merge-sha>` and PR the revert. This is the normal path; it is one command and it redeploys on push, because Pages deploys from `main`.
-2. Reset `main` to a known-good tag if several merges need to come out at once. After each merge the merger pushes a **new dated tag** (`merge-YYYY-MM-DD`) on the merge commit, and frank-bot moves the rolling `last-good` tag to that commit when the card is accepted; nobody moves a tag by force.
+2. Reset `main` to a known-good tag if several merges need to come out at once. After each merge the merger pushes a **new dated tag** (`merge-YYYY-MM-DD`) on the merge commit. When the card is accepted, frank-bot repoints the rolling `last-good` tag at that same commit and pushes it: a tag pointer is the one ref git will not fast-forward, so that push is the single force-push this policy allows, and it never touches a branch.
 3. Last resort: `workflow_dispatch` the deploy on an older commit or tag to restore the live site while the revert is sorted out.
 
 Two rules that keep rollback working: never force-push `main`, and never squash-merge. Either one turns a one-command revert into a history rewrite.
