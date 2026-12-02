@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Install
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Test
+        run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

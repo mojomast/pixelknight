@@ -63,7 +63,7 @@ Every slice keeps gameplay the same. Each comes with an approved test that fails
 
 | Slice | What moves | Debt removed | Status |
 | --- | --- | --- | --- |
-| S0 | Boundary check, layer manifest and this plan | n/a (baseline: 55 files, 10 known violations) | Done |
+| S0 | Boundary check, layer manifest and this plan | n/a (baseline: 77 files, 10 known violations) | Done |
 | S1 | Shared types (`RoomKind`, `QualityTier`, `Grade`, `TouchAction`, input actions) move to `src/core/types.ts` and `src/core/actions.ts`; old modules re-export them | type-only imports from `region`, `meta`, `hud` into render and platform modules | Done |
 | S2 | Content kit: `src/core/contentcheck.ts` validates every cross-reference (quest targets, links, foes, stock, side-quest givers, set-piece areas), and `scripts/export-content.mjs` writes all content as one engine-neutral JSON file with a schema version | n/a (new capability) | Done |
 | S3 | Storage port: `src/ports/storage.ts` (`KeyValueStore`), `src/adapters/storage-local.ts`, an in-memory store; `meta`, `runmods`, `coach`, `pad` and `game.ts` stop calling `localStorage` directly | `meta`/`runmods` use `localStorage` | Done |
