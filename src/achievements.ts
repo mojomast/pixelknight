@@ -1,3 +1,5 @@
+import { AREAS } from './content/areas.ts';
+
 export type RunStats = {
   time: number;
   deaths: number;
@@ -16,7 +18,7 @@ export type RunStats = {
 
 export const LORE_TOTAL = 16;
 export const SECRET_TOTAL = 7;
-export const AREA_TOTAL = 26;
+export const AREA_TOTAL = AREAS.length;
 
 /** A fresh run has no unlockable progress. */
 export function emptyStats(): RunStats {

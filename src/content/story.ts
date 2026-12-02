@@ -3,9 +3,11 @@
  *
  * Plain data tables: speakers, scripts, area cards and barks. The game,
  * dialogue UI, and Node test runner can all use them without a renderer or
- * DOM. Quest keys mirror QUESTS and card keys mirror AREAS; keeping those
- * source tables authoritative avoids importing runtime game data here.
+ * DOM. Quest keys mirror QUESTS, and the area cards are built from the AREAS
+ * rows so an area's title and subtitle live in one place.
  */
+
+import { AREAS } from './areas.ts';
 
 export type Mood = 'calm' | 'happy' | 'worried' | 'stern' | 'sad';
 
@@ -252,35 +254,11 @@ export const SCRIPTS: Record<string, readonly Line[]> = {
   ],
 };
 
-/** Titles match AREAS exactly; subtitles name the landmark or its mood. */
-export const AREA_CARDS: Record<string, AreaCard> = {
-  courtyard: { title: 'Sunlit Courtyard', subtitle: 'Allied banners stir around the old sundial' },
-  cloister: { title: 'Flooded Cloister', subtitle: 'The drowned bell tolls beneath still water' },
-  well: { title: 'Moonwell', subtitle: 'Moonlight gathers in a pact-deep pool' },
-  forge: { title: 'Magma Forge', subtitle: 'A crucible rains fire over the anvils' },
-  crypt: { title: 'Ash Crypt', subtitle: 'An ash-sealed king dreams beneath stone' },
-  rookery: { title: 'Lantern Rookery', subtitle: 'Lantern rooks watch from their high perch' },
-  belfry: { title: 'Chain Belfry', subtitle: 'Broken chains silence the great carillon' },
-  sanctum: { title: "Sovereign's Sanctum", subtitle: 'The obsidian throne waits beyond the chains' },
-  sanctuary: { title: 'Lantern Sanctuary', subtitle: 'An evergreen hearth keeps the dark at bay' },
-  vault: { title: 'Plate Vault', subtitle: 'Four sun plates guard a hidden promise' },
-  gauntlet: { title: 'Obsidian Gauntlet', subtitle: 'Blades of obsidian line the trial arcade' },
-  'cinder-foundry': { title: 'Cinder Foundry', subtitle: 'Cinder hammers fall in a fiery cascade' },
-  'cinder-cooling': { title: 'Cooling Gallery', subtitle: 'Warm crucibles rest in a verdant garden' },
-  'cinder-cache': { title: 'Ember Reliquary', subtitle: 'A hidden ember glows behind the cinders' },
-  'sunken-undercroft': { title: 'Sunken Undercroft', subtitle: 'A sunken saint keeps vigil in the nave' },
-  'sunken-mosaic': { title: 'Tide Mosaic', subtitle: 'The tide holds a mosaic beneath its glass' },
-  'sunken-cache': { title: 'Pearl Airlock', subtitle: 'Pearls mark a pocket of borrowed air' },
-  'bell-spire': { title: 'Bell Chain Spire', subtitle: 'A chain skybridge crosses the open clouds' },
-  'bell-chapel': { title: 'Silent Clapper Chapel', subtitle: 'A silent clapper hangs in candlelight' },
-  'bell-cache': { title: 'Cloudbound Rope Cache', subtitle: 'Coiled ropes rest above the drifting clouds' },
-  'ossuary-garden': { title: 'Ossuary Garden', subtitle: 'Boneflowers bloom in the quiet conservatory' },
-  'ossuary-memorial': { title: 'White Root Memorial', subtitle: 'White roots cradle the names of the lost' },
-  'ossuary-cache': { title: 'Marrow Glass Cache', subtitle: 'Marrow glass glimmers around a hidden cache' },
-  'gale-aerie': { title: 'Gale Aerie', subtitle: 'A stormglass nest hangs in the open wind' },
-  'gale-loft': { title: 'Windrelight Loft', subtitle: 'A quiet desk keeps the gale dash ready' },
-  'saltglass-cache': { title: 'Saltglass Cache', subtitle: 'Saltglass hides a locket behind the hook' },
-};
+/** Titles and subtitles come from the AREAS rows. */
+export const AREA_CARDS: Record<string, AreaCard> = {};
+for (const area of AREAS) {
+  AREA_CARDS[area.id] = { title: area.title, subtitle: area.subtitle };
+}
 
 export const BARKS: Record<string, readonly string[]> = {
   lamp_lighter: [

@@ -2,11 +2,11 @@
 
 Instructions for any AI agent (Claude, Codex, Copilot, Cursor, etc.) working in this repo. Read this first, then [SPEC.md](SPEC.md).
 
-This branch is the Pixel Knight Neon app. Humans and agents changing it should start at [docs/pixel-knight/README.md](docs/pixel-knight/README.md): architecture and file map, task cookbook, contributing, glossary, and the ADRs. The pilot notes in [docs/pilots/pixel-knight-neon.md](docs/pilots/pixel-knight-neon.md) are the design proposal. They do not lock [SPEC.md](SPEC.md).
+The Pixel Knight Neon app is the game on `main`. Humans and agents changing it should start at [docs/pixel-knight/README.md](docs/pixel-knight/README.md): architecture and file map, task cookbook, contributing, glossary, and the ADRs. The design notes in [docs/pilots/pixel-knight-neon.md](docs/pilots/pixel-knight-neon.md) describe the game. They do not lock [SPEC.md](SPEC.md).
 
 ## The project
 
-A top-down, 2.5D action-adventure that runs in the browser. Two-person team, working on GitHub at `usr-frank/Untitled-Browser-Game`.
+A top-down, 2.5D action-adventure that runs in the browser. Two-person team, working on GitHub at `mojomast/pixelknight`.
 
 - **Content lead:** usr-frank (levels, art, enemies, look and sound; helps with code sometimes)
 - **Code lead:** not yet named (the second collaborator is expected to take it; see SPEC.md)
@@ -22,28 +22,25 @@ Stack: three.js + TypeScript (strict) + Vite, deployed to GitHub Pages. These ar
 
 ## Current status (2026-12-01)
 
-This branch (`pilot/pixel-knight-neon`) is **Pilot E2 (Gemini Neon pass), a proposal** branched from `pilot/pixel-knight`, not a replacement for the Phase 0 plan on `main`. Read [docs/pilots/pixel-knight-neon.md](docs/pilots/pixel-knight-neon.md). Nothing in SPEC.md is locked by this pilot except the changelog row that points at it.
+`main` is the Pixel Knight game: **Pilot E2 (Gemini Neon pass)**. There is no greybox starter and no `pilot/*` branch in this repo. The design notes are in [docs/pilots/pixel-knight-neon.md](docs/pilots/pixel-knight-neon.md). Nothing in SPEC.md is locked by this game except the changelog row that points at it.
 
-Done on this branch:
-- Grok pass on top of the Gemini Neon slice (see [docs/pilots/RESEARCH-grok-pass.md](docs/pilots/RESEARCH-grok-pass.md)): Crypt Shade and Lantern Moth, Moonwell boon/curse room, Ash Warden when the Glass Vow is taken, Swarm Pact second waves, a Riposte meter (Q), three challenge modifiers, letter-graded results, and a pause/settings/touch HUD (volume, reduced motion, large HUD, replayable hints). Still a proposal.
-- three.js 0.187.0 (`three/webgpu` + `three/tsl` + `RenderPipeline`) with automatic WebGL2 fallback and subpath-safe builds (`npm run build -- --base /Untitled-Browser-Game/pilots/pixel-knight-neon/`).
+Done on `main`:
+- Grok pass on top of the Gemini Neon slice (see [docs/pilots/RESEARCH-grok-pass.md](docs/pilots/RESEARCH-grok-pass.md)): Crypt Shade and Lantern Moth, Moonwell boon/curse room, Ash Warden when the Glass Vow is taken, Swarm Pact second waves, a Riposte meter (Q), three challenge modifiers, letter-graded results, and a pause/settings/touch HUD (volume, reduced motion, large HUD, replayable hints).
+- three.js 0.187.0 (`three/webgpu` + `three/tsl` + `RenderPipeline`) with automatic WebGL2 fallback and subpath-safe builds (`npm run build -- --base /pixelknight/`).
 - Cutting-edge HD-2D graphics: derived tangent-space normal maps on lit shadow-casting billboard sprites, flickering shadow-casting torches, volumetric TSL god-ray shafts, procedural TSL water & lava, GPU compute ambient particles (`renderer.compute()`) with WebGL2 instanced fallback, HDR bloom, hero-tracked tilt-shift DoF, procedural 3D LUT color grading, optional MRT half-res GTAO (`Ultra`), and 4 picture styles + 4 quality presets.
-- Roguelite gameplay depth: seeded runs with Daily Seed and four Oaths. A started run walks a fixed 11-room region (ability gates, shortcuts, shrines, a seen/visited map) so the seed cannot softlock; the title screen still shows the courtyard. Room kinds still include courtyard, flooded cloister, magma forge, push-crate puzzle vault, sanctuary campfire, Moonwell, elite gauntlet, and boss sanctum. Foes include the original archetypes plus Bulwark, Lancer, Chanter, and the Chain Seneschal. 2 swappable weapon stances (Knight Broadsword & Storm Halberd) + Runic Javelin alt, light/heavy strings with finishers, a poise break, Riposte, Phase Step, Rook Climb, Grappling Hook, 12 verb-socket synergy relics, `localStorage` Sanctuary meta (including health and stamina shards), combo/score, end-of-run recap, standard-gamepad play through the menus, and accessibility options (Assist Mode, Soft Shake, High-Contrast Telegraphs, Mute, dead zone, rumble).
+- Roguelite gameplay depth: seeded runs with Daily Seed and four Oaths. A started run walks a fixed 26-area region (6-room critical path from Courtyard to Sanctum; ability gates, shortcuts, shrines, a seen/visited map) so the seed cannot softlock; the title screen still shows the courtyard. Room kinds still include courtyard, flooded cloister, magma forge, push-crate puzzle vault, sanctuary campfire, Moonwell, elite gauntlet, and boss sanctum. Foes include the original archetypes plus Bulwark, Lancer, Chanter, and the Chain Seneschal. 2 swappable weapon stances (Knight Broadsword & Storm Halberd) + Runic Javelin alt, light/heavy strings with finishers, a poise break, Riposte, Phase Step, Rook Climb, Grappling Hook, 12 verb-socket synergy relics, `localStorage` Sanctuary meta (including health and stamina shards), combo/score, end-of-run recap, standard-gamepad play through the menus, and accessibility options (Assist Mode, Soft Shake, High-Contrast Telegraphs, Mute, dead zone, rumble).
 - Expanded MIT `pixel_32` sprites/icons from `mojomast/assetrizz` under `public/px/` (see CREDITS.md).
-- Gale wing (proposal, `cloud/pk-content`): Gale Aerie, Windrelight Loft, and Saltglass Cache behind the Hook. New foes are the Rime Cantor, Aegis Charger, Gale Swooper, Salt Burrower, Glass Splitter, and the two-phase Gale Harrier. Gale Dash and the Heart Locket are meta-save pickups.
+- Gale wing: Gale Aerie, Windrelight Loft, and Saltglass Cache behind the Hook. New foes are the Rime Cantor, Aegis Charger, Gale Swooper, Salt Burrower, Glass Splitter, and the two-phase Gale Harrier. Gale Dash and the Heart Locket are meta-save pickups.
 
 Still true for the repo:
 - **GitHub Pages may not be turned on.** The repo owner must set Settings → Pages → Source to **GitHub Actions**. Until then the deploy job fails; that's expected, not a code bug.
-- The greybox starter on `main` is still the baseline. This pilot does not decide the stack or the art style.
+- The stack and art style are still open in [SPEC.md](SPEC.md); this app is the current game.
 
 ## Next up
 
-A person (Kyle, then usr-frank) should play Pilot E2 on a desktop WebGPU browser with a standard gamepad (to exercise native compute particles, `Ultra` GTAO, haptics, the 11-room region, and the Gale wing) and decide whether HD-2D sprites-in-3D, the oaths, and the ability map are worth carrying into Phase 1. Phase Step opens the wing from the Sunken Cache; the Hook opens Saltglass Cache. Do not grow this branch into Phase 1 until reviewed. The HUD still needs a physical pad and a phone-sized playtest. If the proposal is rejected, `main` stays on the Phase 0 greybox plan:
+A person (Kyle, then usr-frank) should play Pilot E2 on a desktop WebGPU browser with a standard gamepad (to exercise native compute particles, `Ultra` GTAO, haptics, the 26-area region, including the Gale wing) and decide whether HD-2D sprites-in-3D, the oaths, and the ability map are worth carrying into Phase 1. Phase Step opens the wing from the Sunken Cache; the Hook opens Saltglass Cache. The HUD still needs a physical pad and a phone-sized playtest.
 
-1. One character, one room, attack, one enemy, death and restart.
-2. Human playtest before any more systems.
-
-The slice is already split into modules under `src/` (`game.ts`, `rooms.ts`, `player.ts`, `enemy.ts`, `billboard.ts`, `post.ts`, and the rest). Keep new work in modules. The codemap is [docs/pixel-knight/ARCHITECTURE.md](docs/pixel-knight/ARCHITECTURE.md). Every file in `src/` belongs to a layer (core, content, ports, render, platform, ui, mixed, app). Rules and content must stay free of three.js and browser APIs, and `scripts/check-boundaries.mjs` enforces that in `npm test`. Read [docs/pixel-knight/MODULARITY.md](docs/pixel-knight/MODULARITY.md) before adding a file.
+The game is already split into modules under `src/` (`game.ts`, `rooms.ts`, `player.ts`, `enemy.ts`, `billboard.ts`, `post.ts`, and the rest). Keep new work in modules. The codemap is [docs/pixel-knight/ARCHITECTURE.md](docs/pixel-knight/ARCHITECTURE.md). Every file in `src/` belongs to a layer (core, content, ports, render, platform, ui, mixed, app). Rules and content must stay free of three.js and browser APIs, and `scripts/check-boundaries.mjs` enforces that in `npm test`. Read [docs/pixel-knight/MODULARITY.md](docs/pixel-knight/MODULARITY.md) before adding a file.
 
 ## Commands
 
@@ -51,7 +48,7 @@ The slice is already split into modules under `src/` (`game.ts`, `rooms.ts`, `pl
 npm install
 npm run dev        # Vite dev server
 npm run build      # tsc --noEmit && vite build into dist/
-npm run build -- --base /Untitled-Browser-Game/pilots/pixel-knight-neon/
+npm run build -- --base /pixelknight/
 npm run preview    # serve dist/ locally
 npm run typecheck  # tsc --noEmit
 npm test           # node --experimental-strip-types --test tests/*.test.mjs
@@ -60,9 +57,9 @@ node docs/pixel-knight/check-links.mjs   # docs path check
 npm run check:boundaries                 # layer rules (also part of npm test)
 ```
 
-Requires Node 20+. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
+Requires Node 22.6+ because `npm test` uses `--experimental-strip-types`. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
 
-Pages for this pilot: `/Untitled-Browser-Game/pilots/pixel-knight-neon/`. Asset URLs go through `pxUrl` in `src/assets.ts` (`import.meta.env.BASE_URL`). Vite `base` defaults to `./` in `vite.config.ts`.
+Pages for this repo: `/pixelknight/`. Asset URLs go through `pxUrl` in `src/assets.ts` (`import.meta.env.BASE_URL`). Vite `base` defaults to `./` in `vite.config.ts`.
 
 ## Rules
 
@@ -70,7 +67,7 @@ Pages for this pilot: `/Untitled-Browser-Game/pilots/pixel-knight-neon/`. Asset 
 - **Never weaken a test.** Suites live in `tests/*.test.mjs` and import `src/*.ts` with Node's type stripper. Add a `test()` when you add content. Do not delete an assertion, skip a case, or loosen an expected value so a red check goes green. `tests/pk-bestiary.test.mjs` locks the original foe HP numbers. `tests/pk-region.test.mjs` requires `auditReachability()` to return `[]` and exactly one area with `boss: true`.
 - **No secrets.** Do not commit tokens, keys, `.env` files, or private hostnames. `.github/workflows/deploy.yml` does not run a secret scanner. Run gitleaks (or read the diff yourself if it is not installed) before you push.
 - **Never force-push.**
-- **Do not decide the game.** This branch is a proposal. Placeholder numbers stay marked as placeholders. Disagreements go in [SPEC.md](SPEC.md) Open questions. Log a docs or design pass in the spec Changelog.
+- **Do not decide the game.** Placeholder numbers stay marked as placeholders. Disagreements go in [SPEC.md](SPEC.md) Open questions. Log a docs or design pass in the spec Changelog.
 
 ## Where things live
 
@@ -89,7 +86,7 @@ Pages for this pilot: `/Untitled-Browser-Game/pilots/pixel-knight-neon/`. Asset 
 | `tests/` | `node:test` suites (`pk-*.test.mjs`) |
 | `public/px/` | Shipped `pixel_32` PNGs |
 | `index.html` | Always-on HUD shell |
-| `docs/pixel-knight/` | Contributor docs for this pilot |
+| `docs/pixel-knight/` | Contributor docs for the game |
 
 Task recipes (which function to edit, and which test to add) are in [docs/pixel-knight/HOWTO.md](docs/pixel-knight/HOWTO.md). Setup and PR shape are in [docs/pixel-knight/CONTRIBUTING.md](docs/pixel-knight/CONTRIBUTING.md).
 
