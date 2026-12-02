@@ -5,6 +5,7 @@ async function main(): Promise<void> {
   let game: Game | null = null;
   const hud = bindHud({
     onStartRun: () => game?.startRun(),
+    onContinue: () => game?.continueRun(),
     onCycleGrade: () => game?.cycleGrade(),
     onCycleQuality: () => game?.cycleQuality(),
     onSetQuality: (tier) => game?.setQuality(tier),
