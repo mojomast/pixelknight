@@ -5,13 +5,20 @@ import { MERCHANT, STOCK } from '../shop.ts';
 import { SIDE_QUESTS } from '../sidequests.ts';
 import { SET_PIECES } from '../setpieces.ts';
 import { BARK_SPOTS, BARKS, SCRIPTS, SPEAKERS } from '../story.ts';
+import { RELICS, computeBuildStats } from '../relics.ts';
+import { defaultMeta } from '../meta.ts';
+import { effectPlan } from '../extrasave.ts';
 import { JOURNAL, LORE } from '../codex.ts';
-import { RELICS } from '../relics.ts';
 import { RELIC_PLACEMENTS, RELIC_SHOPS } from '../content/relicplacements.ts';
 import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from '../areadress.ts';
 import { THEMES } from '../sound/score.ts';
+import type { RoomKind } from './types.ts';
 
 export const CONTENT_SCHEMA_VERSION = 2;
+
+const AREA_KINDS = ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well'] as const satisfies readonly RoomKind[];
+type MissingAreaKind = Exclude<RoomKind, (typeof AREA_KINDS)[number]>;
+export const AREA_KINDS_EXHAUSTIVE: [MissingAreaKind] extends [never] ? true : never = true;
 
 // #41: metres a pickup must keep from an exit point; at least the 1.45 m pickup radius.
 export const RELIC_EXIT_CLEARANCE = 1.5;
@@ -177,6 +184,53 @@ export function checkRelicSpots(
   return issues;
 }
 
+export function checkStockEffects(b: ContentBundle, issues: string[]): void {
+  for (const item of b.stock) {
+    if (Object.keys(effectPlan(item.effect)).length === 0) {
+      issues.push(`stock ${item.id} effect ${item.effect}: unknown effect`);
+    }
+  }
+}
+
+export function checkSlayCounts(b: ContentBundle, issues: string[]): void {
+  for (const quest of b.sideQuests) {
+    if (quest.kind === 'slay' && (!Number.isInteger(quest.count) || quest.count < 1)) {
+      issues.push(`side quest ${quest.id} count ${quest.count}: slay count must be a whole number of at least 1`);
+    }
+  }
+}
+
+export function checkSideQuestLore(b: ContentBundle, issues: string[]): void {
+  const loreIds = b.sideQuests
+    .map((quest) => quest.reward.lore)
+    .filter((id): id is string => typeof id === 'string');
+  checkDuplicates(loreIds, 'side quest lore', issues);
+}
+
+export function checkSetPieceWaves(b: ContentBundle, issues: string[]): void {
+  for (const piece of b.setPieces) {
+    if (piece.waves.length === 0) {
+      issues.push(`set piece ${piece.id}: no waves`);
+    }
+  }
+}
+
+export function checkFoeJournal(b: ContentBundle, issues: string[]): void {
+  for (const foe of b.foes) {
+    if (!Object.hasOwn(b.journal, foe.kind)) {
+      issues.push(`foe ${foe.kind}: no journal entry`);
+    }
+  }
+}
+
+export function checkSetPieceRewards(b: ContentBundle, relicIds: Set<string>, issues: string[]): void {
+  for (const piece of b.setPieces) {
+    if (piece.reward.item !== undefined && !relicIds.has(piece.reward.item)) {
+      issues.push(`set piece ${piece.id} reward item ${piece.reward.item}: not a relic`);
+    }
+  }
+}
+
 function isBlank(s: unknown): boolean {
   return typeof s !== 'string' || s.trim().length === 0;
 }
@@ -197,9 +251,6 @@ function checkText(
   for (const foe of b.foes) {
     for (const field of ['name', 'counter'] as const) {
       if (isBlank(foe[field])) issues.push(`foe ${foe.kind}: empty ${field}`);
-    }
-    if (!Object.hasOwn(b.journal, foe.kind)) {
-      issues.push(`foe ${foe.kind}: no journal entry`);
     }
   }
 
@@ -324,6 +375,9 @@ export function validateContent(b: ContentBundle): string[] {
     if (typeof area.intensity !== 'number' || !Number.isFinite(area.intensity) || area.intensity < 0 || area.intensity > 1) {
       issues.push(`area ${area.id}: missing intensity`);
     }
+    if (!AREA_KINDS.includes(area.kind)) {
+      issues.push(`area ${area.id} kind ${area.kind}: unknown kind`);
+    }
     const cell = `${area.col},${area.row}`;
     if (mapCells.has(cell)) {
       issues.push(`duplicate map cell ${area.col},${area.row}`);
@@ -355,6 +409,21 @@ export function validateContent(b: ContentBundle): string[] {
   for (const quest of b.quests) {
     if (!areaIds.has(quest.target)) {
       issues.push(`quest ${quest.id} target ${quest.target}: unknown area`);
+    }
+    if (!speakerIds.has(quest.speaker)) {
+      issues.push(`quest ${quest.id} speaker ${quest.speaker}: unknown speaker`);
+    }
+    for (const suffix of ['start', 'done'] as const) {
+      if (!Object.hasOwn(SCRIPTS, `${quest.id}:${suffix}`)) {
+        issues.push(`quest ${quest.id}: no SCRIPTS entry ${quest.id}:${suffix}`);
+      }
+    }
+  }
+
+  const baselineBuild = JSON.stringify(computeBuildStats([], defaultMeta()));
+  for (const relic of b.relics) {
+    if (JSON.stringify(computeBuildStats([relic.id], defaultMeta())) === baselineBuild) {
+      issues.push(`relic ${relic.id}: no effect in computeBuildStats`);
     }
   }
 
@@ -412,6 +481,13 @@ export function validateContent(b: ContentBundle): string[] {
   const relicLocations = checkRelicPlacements(b, areasById, areaIds, relicIds, issues);
   checkRelicLocations(b, relicLocations, issues);
   checkText(b, areaIds, foeIds, speakerIds, issues);
+
+  checkStockEffects(b, issues);
+  checkSlayCounts(b, issues);
+  checkSideQuestLore(b, issues);
+  checkSetPieceWaves(b, issues);
+  checkFoeJournal(b, issues);
+  checkSetPieceRewards(b, relicIds, issues);
 
   return issues;
 }
