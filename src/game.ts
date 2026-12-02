@@ -144,6 +144,7 @@ import {
   type SideQuest,
 } from './sidequests.ts';
 import { ArenaRun, SET_PIECES, type SetPiece, type Wave } from './setpieces.ts';
+import { RUN_KEY, parseRun, serializeRun, type RunSave } from './runsave.ts';
 import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
@@ -212,6 +213,10 @@ type E2EHook = {
 
 export type Game = {
   startRun: (seed?: string) => void;
+  /** True when an adventure in progress is saved and can be continued. */
+  hasSavedRun: () => boolean;
+  /** Resume the saved adventure. False (and nothing changes) when there is none or it cannot be read. */
+  continueRun: () => boolean;
   cycleGrade: () => void;
   cycleQuality: () => void;
   setQuality: (tier: QualityTier) => void;
@@ -2132,6 +2137,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     saveCodex();
     runOver = true;
     won = didWin;
+    clearRun();
     if (didWin) {
       roomsClearedCount = AREA_COUNT;
       const payout = winPayout({ scoreMult: runScoreMult(), shardMult: runShardMult() });
@@ -2195,7 +2201,15 @@ export async function createGame(hud: Hud): Promise<Game> {
     grapple: promptGlyph('grapple'),
   });
 
-  const startRun = (customSeed?: string) => {
+  const beginRun = (customSeed?: string, resume: RunSave | null = null) => {
+    if (resume) {
+      oathId = resume.oath;
+      modifiers = resume.modifiers.slice();
+      saveSetup({ oath: oathId, modifiers }, localStore);
+      hud.refreshSetup(oathId, modifiers);
+    } else {
+      clearRun();
+    }
     if (shop.isOpen()) shop.close();
     if (journal.isOpen()) journal.close();
     storyGeneration += 1;
@@ -2221,10 +2235,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     bossTookDamage = false;
     calmRemaining = 0;
     hud.closeOptions();
-    currentSeed = (customSeed ?? '').trim().toUpperCase() || makeRandomSeed();
+    currentSeed = resume ? resume.seed : (customSeed ?? '').trim().toUpperCase() || makeRandomSeed();
     rng = new SeededRng(currentSeed);
 
-    ownedRelics = RELICS.filter((relic) => extra.items.includes(relic.id)).map((relic) => relic.id);
+    ownedRelics = resume
+      ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
+      : RELICS.filter((relic) => extra.items.includes(relic.id)).map((relic) => relic.id);
     sideHudDirty = true;
     boon = null;
     curse = null;
@@ -2260,12 +2276,14 @@ export async function createGame(hud: Hud): Promise<Game> {
     killHealCounter = 0;
     score = 0;
     runShards = 0;
-    const persistentBought: Record<string, number> = {};
-    for (const item of STOCK) {
-      if (item.kind === 'trinket' && extra.items.includes(item.id)) persistentBought[item.id] = 1;
+    if (!resume) {
+      const persistentBought: Record<string, number> = {};
+      for (const item of STOCK) {
+        if (item.kind === 'trinket' && extra.items.includes(item.id)) persistentBought[item.id] = 1;
+      }
+      extra.wallet = { ...emptyWallet(0), bought: persistentBought };
+      saveExtra();
     }
-    extra.wallet = { ...emptyWallet(0), bought: persistentBought };
-    saveExtra();
     combo = 0;
     maxCombo = 0;
     comboTimer = 0;
@@ -2319,8 +2337,132 @@ export async function createGame(hud: Hud): Promise<Game> {
         reducedMotion: settings.reducedMotion,
       }));
     }
-    enterArea('courtyard', null);
+    if (resume) {
+      for (const id of resume.visited) if (id !== resume.area) visited.add(id);
+      for (const id of resume.cleared) cleared.add(id);
+      for (const verb of resume.verbs) verbs.add(verb);
+      for (const id of resume.shortcuts) shortcuts.add(id);
+      for (const name of resume.bosses) defeatedBosses.add(name);
+      checkpoint = resume.checkpoint ?? 'courtyard';
+      revives = resume.revives;
+      score = resume.score;
+      runShards = resume.shards;
+      killsCount = resume.kills;
+      runElapsed = resume.elapsed;
+      maxCombo = resume.maxCombo;
+      noHitRooms = resume.noHitRooms;
+      damageTaken = resume.damageTaken;
+      perfectDodges = resume.perfectDodges;
+      riposteCasts = resume.ripostes;
+      shopDamageMult = 1 + resume.shop.dmg;
+      shopCritBonus = resume.shop.crit;
+      shopSpeedMult = 1 + resume.shop.speed;
+      shopShieldBonus = resume.shop.shield;
+      boon = resume.boon;
+      curse = resume.curse;
+      boonName = boon ? titleCase(boon) : null;
+      curseName = curse ? titleCase(curse) : null;
+      syncBuild();
+      player.maxHp = resume.maxHp;
+      player.hp = resume.hp;
+      player.maxShield = buildStats.roomShields;
+    }
+    enterArea(resume ? resume.area : 'courtyard', resume ? resume.entry : null);
+    if (resume) {
+      player.hp = Math.min(player.maxHp, resume.hp);
+      // A hall that is already clear is safe to stand in: put the knight back where they were.
+      if (room && roomCleared) {
+        player.x = MathUtils.clamp(resume.x, room.bounds.minX, room.bounds.maxX);
+        player.z = MathUtils.clamp(resume.z, room.bounds.minZ, room.bounds.maxZ);
+        focus.x = player.x;
+        focus.z = player.z;
+      }
+      pushTags();
+    }
+    hud.continueAvailable(false);
   };
+
+  const startRun = (customSeed?: string) => beginRun(customSeed);
+
+  // ---- Save and continue (card #36) -------------------------------------------------------
+  const clearRun = (): void => {
+    localStore.removeItem(RUN_KEY);
+    hud.continueAvailable(false);
+  };
+
+  const snapshotRun = (): RunSave | null => {
+    if (!started || runOver || !player.alive || !areaId || !room) return null;
+    return {
+      v: 1,
+      seed: currentSeed,
+      oath: oathId,
+      modifiers: modifiers.slice(),
+      area: areaId,
+      entry: entryDir,
+      x: player.x,
+      z: player.z,
+      hp: player.hp,
+      maxHp: player.maxHp,
+      visited: [...visited],
+      cleared: [...cleared],
+      verbs: [...verbs],
+      shortcuts: [...shortcuts],
+      checkpoint,
+      revives,
+      score,
+      shards: runShards,
+      kills: killsCount,
+      elapsed: runElapsed,
+      maxCombo,
+      relics: ownedRelics.slice(),
+      boon,
+      curse,
+      noHitRooms,
+      damageTaken,
+      perfectDodges,
+      ripostes: riposteCasts,
+      shop: { dmg: shopDamageMult - 1, crit: shopCritBonus, speed: shopSpeedMult - 1, shield: shopShieldBonus },
+      bosses: [...defeatedBosses],
+    };
+  };
+
+  /** Write the adventure (and the stores it depends on) so it can be continued later. */
+  let lastRunSave = Number.NEGATIVE_INFINITY;
+  const writeRun = (): void => {
+    const run = snapshotRun();
+    if (!run) return;
+    lastRunSave = elapsed;
+    try {
+      saveMeta(meta, localStore);
+      saveCodex();
+      saveExtra();
+      localStore.setItem(RUN_KEY, serializeRun(run));
+    } catch {
+    }
+  };
+
+  const hasSavedRun = (): boolean => parseRun(localStore.getItem(RUN_KEY)) !== null;
+
+  const continueRun = (): boolean => {
+    if (started) return false;
+    const run = parseRun(localStore.getItem(RUN_KEY));
+    if (!run) {
+      hud.continueAvailable(false);
+      return false;
+    }
+    beginRun(undefined, run);
+    return true;
+  };
+
+  const titleCase = (id: string): string => id.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+  const saveOnLeave = (): void => {
+    if (started && !runOver) writeRun();
+  };
+  window.addEventListener('pagehide', saveOnLeave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveOnLeave();
+  });
 
 
   const activeSolids = (): AABB[] => {
@@ -2910,6 +3052,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     for (let i = projectiles.list.length - 1; i >= 0; i--) {
       const p = projectiles.list[i];
+      if (!p) continue; // a revive or area change can clear the whole list mid-loop
       if (p.owner === 'player') {
         for (const enemy of room.enemies) {
           if (!enemy.alive || p.hitIds.has(enemy.id)) continue;
@@ -2920,6 +3063,7 @@ export async function createGame(hud: Hud): Promise<Game> {
             knockMult: 0.55,
             source: p.deflected ? 'deflect' : p.kind === 'ember' ? 'ember' : 'javelin',
           });
+          if (!projectiles.list.includes(p)) break; // the list was cleared by the kill; p is stale
           if (p.bounces > 0) {
             const nextTarget = room.enemies.find(
               (other) => other.alive && !p.hitIds.has(other.id) && Math.hypot(other.x - p.x, other.z - p.z) < 7.5,
@@ -3552,6 +3696,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       saveExtra();
       saveOpts(opts, localStore);
       saveIndicator.show();
+      writeRun();
+    } else if (started && !runOver && elapsed - lastRunSave > 15) {
+      writeRun();
     }
 
     particles.update(dt, elapsed);
@@ -3736,7 +3883,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (!started) {
-      if (edges.startBtn) startRun();
+      if (edges.startBtn) { if (!continueRun()) startRun(); }
       else if (edges.pick1) setOath('unbound');
       else if (edges.pick2) setOath('glass');
       else if (edges.pick3) setOath('swarm');
@@ -4082,6 +4229,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const abandon = () => {
+    saveOnLeave();
     if (shop.isOpen()) shop.close();
     paused = false;
     audio.setPaused(false);
@@ -4097,6 +4245,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.coach(null);
     hud.title(true, meta, opts);
     hud.story(save.difficulty, save.textSpeed, save.cycle);
+    hud.continueAvailable(hasSavedRun());
     buildTitleRoom();
   };
 
@@ -4258,6 +4407,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.grade(GRADE_LABEL[grade], grade);
   hud.quality(QUALITY_LABEL[quality], quality);
   hud.refreshSetup(oathId, modifiers);
+  hud.continueAvailable(hasSavedRun());
   hud.playing(false);
   hud.ready(reachProblems.length ? `Map audit: ${reachProblems.join('; ')}` : 'Ready · pick an oath, then begin');
   hud.refreshBinds(binds, 'key', true);
@@ -4408,6 +4558,8 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   return {
     startRun,
+    hasSavedRun,
+    continueRun,
     cycleGrade,
     cycleQuality,
     setQuality,

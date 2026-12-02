@@ -64,6 +64,7 @@ type OptKey = keyof Pick<
 
 export type HudCallbacks = {
   onStartRun: () => void;
+  onContinue: () => void;
   onCycleGrade: () => void;
   onCycleQuality: () => void;
   onSetQuality: (tier: QualityTier) => void;
@@ -108,6 +109,8 @@ export type Hud = {
   padConfirm: () => boolean;
   refreshBinds: (binds: Binds, device: 'key' | 'pad', standard: boolean) => void;
   title: (show: boolean, meta: MetaState, opts: AccessibilityOpts) => void;
+  /** Show the Continue button on the title (an adventure in progress is saved). */
+  continueAvailable: (on: boolean) => void;
   ready: (text: string) => void;
   grade: (text: string, id?: Grade) => void;
   quality: (text: string, id?: QualityTier) => void;
@@ -208,6 +211,10 @@ export function bindHud(cb: HudCallbacks): Hud {
   const titleWrap = document.getElementById('title')!;
   const readyEl = document.getElementById('title-ready')!;
   const playBtn = document.getElementById('play-btn')!;
+  const continueBtn = document.getElementById('continue-btn')!;
+  const beginConfirm = document.getElementById('begin-confirm')!;
+  const beginConfirmYes = document.getElementById('begin-confirm-yes')!;
+  const beginConfirmNo = document.getElementById('begin-confirm-no')!;
   const metaList = document.getElementById('meta-list')!;
   const metaShards = document.getElementById('meta-shards')!;
   const metaStats = document.getElementById('meta-stats')!;
@@ -314,7 +321,25 @@ export function bindHud(cb: HudCallbacks): Hud {
   });
   playBtn.addEventListener('click', (e) => {
     stop(e);
+    if (!continueBtn.hidden) {
+      beginConfirm.hidden = false;
+      return;
+    }
     cb.onStartRun();
+  });
+  beginConfirmYes.addEventListener('click', (e) => {
+    stop(e);
+    beginConfirm.hidden = true;
+    cb.onStartRun();
+  });
+  beginConfirmNo.addEventListener('click', (e) => {
+    stop(e);
+    beginConfirm.hidden = true;
+  });
+  continueBtn.addEventListener('click', (e) => {
+    stop(e);
+    beginConfirm.hidden = true;
+    cb.onContinue();
   });
 
   const tabs: [string, string][] = [
@@ -797,6 +822,11 @@ export function bindHud(cb: HudCallbacks): Hud {
       if (show) {
         renderMeta(meta, opts);
       }
+    },
+
+    continueAvailable: (on) => {
+      continueBtn.hidden = !on;
+      if (!on) beginConfirm.hidden = true;
     },
 
     ready: (text) => {
