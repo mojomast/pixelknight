@@ -302,6 +302,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/contentcheck.ts` | core | Content bundle and cross-reference validator | `buildContentBundle`, `validateContent`, `CONTENT_SCHEMA_VERSION` |
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
+| `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
