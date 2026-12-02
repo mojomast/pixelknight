@@ -83,7 +83,6 @@
       .bind-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
       .bind-row button { min-height: 36px; }
       .tag.risk { border-color: #ff8866; color: #ffd0c2; }
-      #seed-badge { color: #ffd982; font-variant-numeric: tabular-nums; }
       #relic-tray { display: flex; gap: 5px; margin-top: 2px; flex-wrap: wrap; max-width: 360px; }
       #relic-tray img {
         width: 32px; height: 32px; image-rendering: pixelated;
@@ -251,15 +250,10 @@
       .tab[aria-selected="true"] { background: #ffd978; color: #1a140c; border-color: #fff0be; font-weight: 800; }
       .panel[hidden] { display: none; }
 
-      .seed-bar, .row-actions, .recap-actions, .pause-actions {
+      .start-bar, .row-actions, .recap-actions, .pause-actions {
         display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center;
       }
-      .seed-bar { margin: 8px 0 12px; padding: 10px; background: #0e131e; border: 1px solid #3c4b68; }
-      #seed-input {
-        font-size: 14px; color: #ffe6a8; background: #182032;
-        border: 1px solid #e2b15a; padding: 8px 10px; width: min(220px, 70vw);
-        text-transform: uppercase; min-height: 44px;
-      }
+      .start-bar { margin: 8px 0 12px; padding: 10px; background: #0e131e; border: 1px solid #3c4b68; }
       button.primary {
         font-weight: 800; font-size: 15px; color: #14100a;
         background: linear-gradient(#ffd978, #e59e38); border: 1.5px solid #fff0be;
@@ -346,7 +340,7 @@
       .grade-letter { font-size: 64px; line-height: 1; margin: 0; color: #ffe278; font-weight: 800; }
       .win-head { color: #ffe278; margin: 4px 0 8px; font-size: 26px; }
       .loss-head { color: #ff9b90; margin: 4px 0 8px; font-size: 26px; }
-      .recap-seed, .grade-reason { font-size: 14px; color: #d5e6f6; margin: 0 0 12px; }
+      .recap-oath, .grade-reason { font-size: 14px; color: #d5e6f6; margin: 0 0 12px; }
       .recap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
       .recap-grid div { background: #0e131e; border: 1px solid #3c4d6b; padding: 8px 6px; }
       .recap-grid span { display: block; font-size: 12px; color: #c5d5e6; }
@@ -542,7 +536,6 @@
         </div>
         <div class="meta-pills">
           <span class="pill" id="room-badge">ROOM 1/5</span>
-          <span class="pill" id="seed-badge">DAILY</span>
         </div>
         <div id="run-tags"></div>
         <div id="relic-tray"></div>
@@ -584,8 +577,8 @@
         </div>
         <div id="opts-popover" hidden>
           <label class="slider-row">Difficulty
-            <select id="opt-difficulty" class="pad-target" aria-label="Difficulty for the next run">
-              <option value="story" title="Gentler foes, longer tells and generous heals for a first run.">Story</option>
+            <select id="opt-difficulty" class="pad-target" aria-label="Difficulty for the next adventure">
+              <option value="story" title="Gentler foes, longer tells and generous heals for new knights.">Story</option>
               <option value="normal" title="The intended knight's trial: fair tells, steady pressure.">Normal</option>
               <option value="hard" title="Aggressive foes and short tells for a seasoned knight.">Hard</option>
             </select>
@@ -707,7 +700,7 @@
             <p class="kicker">PILOT E2 · NEON</p>
             <h1>Pixel Knight</h1>
             <p class="subtitle">A seeded crypt of connected halls. Oaths still bind the run. New steps open old doors.</p>
-            <p id="title-run-mode" class="fine">Normal · applies to the next run</p>
+            <p id="title-run-mode" class="fine">Normal · applies to the next adventure</p>
             <p id="title-ready">Loading sprites and normal maps…</p>
           </div>
           <div class="tabs" role="tablist">
@@ -718,11 +711,8 @@
           </div>
 
           <section id="panel-venture" class="panel" role="tabpanel">
-            <div class="seed-bar">
-              <input id="seed-input" type="text" maxlength="24" placeholder="SEED" aria-label="Run seed" />
-              <button id="daily-btn" class="secondary pad-target" type="button">Daily seed</button>
-              <button id="rand-btn" class="secondary pad-target" type="button">Random</button>
-              <button id="play-btn" class="primary pad-target" type="button">Begin run</button>
+            <div class="start-bar">
+              <button id="play-btn" class="primary pad-target" type="button">Begin adventure</button>
             </div>
             <div class="row-actions">
               <button id="title-journal-btn" class="secondary pad-target" type="button">Journal</button>
@@ -740,14 +730,14 @@
                 <h2>SANCTUARY</h2>
                 <span id="meta-shards">0 Ember Shards</span>
               </div>
-              <div id="meta-stats">Runs: 0 · Wins: 0 · Best: 0</div>
+              <div id="meta-stats">Adventures: 0 · Wins: 0 · Best: 0</div>
               <div id="meta-list"></div>
             </div>
           </section>
 
           <section id="panel-codex" class="panel codex" role="tabpanel" hidden>
             <h3>The loop</h3>
-            <p>The crypt is one connected region. Clear a hall, then leave by any open door. Phase Step dashes through cyan curtains. Rook Climb hops green walls. The Hook pulls you through gold rings and yanks a foe in for a heavier riposte. Shortcuts open from the far side. Kneel at a shrine to set your checkpoint. Shards you earn stay in the Sanctuary between runs, including hidden health and stamina shards.</p>
+            <p>The crypt is one connected region. Clear a hall, then leave by any open door. Phase Step dashes through cyan curtains. Rook Climb hops green walls. The Hook pulls you through gold rings and yanks a foe in for a heavier riposte. Shortcuts open from the far side. Kneel at a shrine to set your checkpoint. Shards you earn stay in the Sanctuary between adventures, including hidden health and stamina shards.</p>
             <h3>Controls</h3>
             <ul>
               <li>Move: WASD, arrows, left stick, or the on-screen stick. Aim: mouse or right stick.</li>
@@ -766,15 +756,15 @@
             <p>Three routes finish: light-light-light (Crescent), light-light-heavy (Launch), and heavy then light (Crush). A second heavy is a Slam. A dash into a light is a Dash, and a dash into a heavy is a Dive. The combo counter and the score multiplier climb together, and oaths still scale that score. Every foe has a poise meter. Lights chip it. Heavies, charged swings, and a riposte fill it. BREAK is the punish window: they flash, the pad rumbles, and hits hurt more. A launch pops them up. The landing bounces.</p>
             <p>A Crypt Shade blinks behind you; a dash hit catches it. A Lantern Moth leaves its disc on the ground and hates the javelin. A Bulwark blocks lights from the front. A heavy, spin, javelin, or riposte gets through. A Lancer's thrust is a long lane. Sidestep, then a heavy during the recovery. A Chanter's ring must be interrupted or it silences your riposte. The Chain Seneschal yanks; riposte the yank. Golems and bosses take a charged heavy before their poise breaks.</p>
             <h3>Hints</h3>
-            <p>Short prompts appear during a run and go away once you do the action. You can see them again.</p>
+            <p>Short prompts appear during an adventure and go away once you do the action. You can see them again.</p>
             <button id="reset-coach" class="secondary pad-target" type="button">Show hints again</button>
           </section>
 
           <section id="panel-settings" class="panel" role="tabpanel" hidden>
             <div class="settings-grid">
               <label class="slider-row">Difficulty
-                <select id="set-difficulty" class="pad-target" aria-label="Difficulty for the next run">
-                  <option value="story" title="Gentler foes, longer tells and generous heals for a first run.">Story</option>
+                <select id="set-difficulty" class="pad-target" aria-label="Difficulty for the next adventure">
+                  <option value="story" title="Gentler foes, longer tells and generous heals for new knights.">Story</option>
                   <option value="normal" title="The intended knight's trial: fair tells, steady pressure.">Normal</option>
                   <option value="hard" title="Aggressive foes and short tells for a seasoned knight.">Hard</option>
                 </select>

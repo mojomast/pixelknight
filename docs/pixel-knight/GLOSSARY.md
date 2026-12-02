@@ -68,7 +68,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Quality.** `QualityTier` in `src/particles.ts`: `low`, `medium`, `high`, `ultra`. `createPost` turns `ultra` into the half-res GTAO pass. Stored as a preference, not as a run modifier.
 
-**Seed, Daily Seed.** `SeededRng` in `src/rng.ts`. `getDailySeed` returns `DAILY-YYYY-MM-DD`. `startDaily` passes that into `startRun`. The seed rolls blueprints, relic offers, and the Moonwell pact. It does not roll doors.
+**Seed.** `SeededRng` in `src/rng.ts`. Each adventure gets a fresh internal seed from `makeRandomSeed`; the player never sees or types it. `startRun(seed)` takes a fixed seed for tests and debugging. The seed rolls blueprints, relic offers, and the Moonwell pact. It does not roll doors. Daily seeds were removed in R2 (#29); `getDailySeed` is still exported from `src/rng.ts` but nothing calls it.
 
 **Codex.** `CodexSave` under `pixel-knight-neon-codex-v1` (`src/storyflow.ts`): lore ids, kill counts, visited areas, achievement ids, difficulty, NG+ cycle, intro seen, text speed, best time, finishes.
 

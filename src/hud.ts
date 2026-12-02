@@ -19,11 +19,8 @@ import { WEAPONS, type WeaponId } from './tune';
 
 export type RecapData = {
   won: boolean;
-  seed: string;
-  isDaily: boolean;
   score: number;
   bestScore: number;
-  dailyBest: number | null;
   roomsCleared: number;
   totalRooms: number;
   kills: number;
@@ -66,10 +63,7 @@ type OptKey = keyof Pick<
 >;
 
 export type HudCallbacks = {
-  onStartRun: (seed: string) => void;
-  onDailyRun: () => void;
-  onRandomSeed: () => string;
-  onRestart: () => void;
+  onStartRun: () => void;
   onCycleGrade: () => void;
   onCycleQuality: () => void;
   onSetQuality: (tier: QualityTier) => void;
@@ -97,7 +91,7 @@ export type HudCallbacks = {
 export type Hud = {
   hp: (current: number, max: number, shield: number) => void;
   boss: (name: string, current: number, max: number, show: boolean) => void;
-  room: (index: number, total: number, title: string, seed: string, isDaily: boolean) => void;
+  room: (index: number, total: number, title: string) => void;
   combo: (score: number, combo: number, mult: number, timerFrac: number, shards: number, route?: string) => void;
   weapon: (weapon: WeaponId, javelinFrac: number, spinFrac: number) => void;
   focus: (frac: number, ready: boolean) => void;
@@ -113,7 +107,7 @@ export type Hud = {
   padMove: (dx: number, dy: number) => void;
   padConfirm: () => boolean;
   refreshBinds: (binds: Binds, device: 'key' | 'pad', standard: boolean) => void;
-  title: (show: boolean, seed: string, meta: MetaState, opts: AccessibilityOpts) => void;
+  title: (show: boolean, meta: MetaState, opts: AccessibilityOpts) => void;
   ready: (text: string) => void;
   grade: (text: string, id?: Grade) => void;
   quality: (text: string, id?: QualityTier) => void;
@@ -139,7 +133,6 @@ export type Hud = {
   hideRecap: () => void;
   paused: (show: boolean) => void;
   playing: (on: boolean) => void;
-  getSeed: () => string;
   spawnFloatText: (screenX: number, screenY: number, text: string, cls?: string) => void;
   setDoorLabels: (labels: { x: number; y: number; title: string; reward: string }[]) => void;
   flashRoomBanner: (title: string, sub: string) => void;
@@ -186,7 +179,6 @@ export function bindHud(cb: HudCallbacks): Hud {
   const hpTag = document.getElementById('hp-tag')!;
   const shieldsEl = document.getElementById('shields')!;
   const roomBadge = document.getElementById('room-badge')!;
-  const seedBadge = document.getElementById('seed-badge')!;
   const runTags = document.getElementById('run-tags')!;
   const relicTray = document.getElementById('relic-tray')!;
   const scoreEl = document.getElementById('score-val')!;
@@ -215,10 +207,7 @@ export function bindHud(cb: HudCallbacks): Hud {
   const backendEl = document.getElementById('backend')!;
   const titleWrap = document.getElementById('title')!;
   const readyEl = document.getElementById('title-ready')!;
-  const seedInput = document.getElementById('seed-input') as HTMLInputElement;
   const playBtn = document.getElementById('play-btn')!;
-  const dailyBtn = document.getElementById('daily-btn')!;
-  const randBtn = document.getElementById('rand-btn')!;
   const metaList = document.getElementById('meta-list')!;
   const metaShards = document.getElementById('meta-shards')!;
   const metaStats = document.getElementById('meta-stats')!;
@@ -325,15 +314,7 @@ export function bindHud(cb: HudCallbacks): Hud {
   });
   playBtn.addEventListener('click', (e) => {
     stop(e);
-    cb.onStartRun(seedInput.value.trim());
-  });
-  dailyBtn.addEventListener('click', (e) => {
-    stop(e);
-    cb.onDailyRun();
-  });
-  randBtn.addEventListener('click', (e) => {
-    stop(e);
-    seedInput.value = cb.onRandomSeed();
+    cb.onStartRun();
   });
 
   const tabs: [string, string][] = [
@@ -563,7 +544,7 @@ export function bindHud(cb: HudCallbacks): Hud {
   const renderMeta = (meta: MetaState, opts: AccessibilityOpts) => {
     applyChrome(opts);
     metaShards.textContent = `${meta.shards} Ember Shards`;
-    metaStats.textContent = `Runs ${meta.runs} · Wins ${meta.wins} · Best ${meta.bestScore.toLocaleString()} · Max combo ${meta.bestCombo}`;
+    metaStats.textContent = `Adventures ${meta.runs} · Wins ${meta.wins} · Best ${meta.bestScore.toLocaleString()} · Max combo ${meta.bestCombo}`;
     metaList.innerHTML = '';
     for (const def of META_UPGRADES) {
       const rank = meta.upgrades[def.key] ?? 0;
@@ -640,9 +621,8 @@ export function bindHud(cb: HudCallbacks): Hud {
       }
     },
 
-    room: (index, total, title, seed, isDaily) => {
+    room: (index, total, title) => {
       roomBadge.textContent = `ROOM ${index + 1}/${total} · ${title.toUpperCase()}`;
-      seedBadge.textContent = isDaily ? `DAILY ${seed}` : seed;
     },
 
     combo: (score, combo, mult, timerFrac, shards, route = '') => {
@@ -812,10 +792,9 @@ export function bindHud(cb: HudCallbacks): Hud {
       paintBinds(binds, device, standard);
     },
 
-    title: (show, seed, meta, opts) => {
+    title: (show, meta, opts) => {
       titleWrap.hidden = !show;
       if (show) {
-        seedInput.value = seed;
         renderMeta(meta, opts);
       }
     },
@@ -862,7 +841,7 @@ export function bindHud(cb: HudCallbacks): Hud {
       for (const el of difficultyEls) el.value = difficulty;
       for (const el of textSpeedEls) el.value = textSpeed;
       const mode = DIFFICULTIES.find((entry) => entry.id === difficulty) ?? DIFFICULTIES[1]!;
-      titleRunMode.textContent = `${mode.name} · applies to the next run${cycle > 0 ? ` · NG+ ${cycle}` : ''}`;
+      titleRunMode.textContent = `${mode.name} · applies to the next adventure${cycle > 0 ? ` · NG+ ${cycle}` : ''}`;
     },
 
     optionsOpen: () => !optsPop.hidden,
@@ -945,11 +924,11 @@ export function bindHud(cb: HudCallbacks): Hud {
         : '—';
 
       recapBody.innerHTML = `
-        <p class="kicker">${data.won ? 'RUN COMPLETE' : 'RUN ENDED'}</p>
+        <p class="kicker">${data.won ? 'ADVENTURE COMPLETE' : 'ADVENTURE ENDED'}</p>
         <p class="grade-letter">${esc(data.grade)}</p>
         <h2 class="${data.won ? 'win-head' : 'loss-head'}">${data.won ? `${esc(data.bossName)} fell` : 'The knight fell'}</h2>
         <p class="grade-reason">${esc(data.gradeReason)}</p>
-        <div class="recap-seed">${data.isDaily ? 'Daily seed ' : 'Seed '}<strong>${esc(data.seed)}</strong> · ${esc(data.oathName)} · ${mods}</div>
+        <div class="recap-oath"><strong>${esc(data.oathName)}</strong> · ${mods}</div>
         <div class="recap-grid">
           <div><span>Score</span><strong>${Math.floor(data.score).toLocaleString()}</strong></div>
           <div><span>Best</span><strong>${Math.floor(data.bestScore).toLocaleString()}</strong></div>
@@ -961,19 +940,14 @@ export function bindHud(cb: HudCallbacks): Hud {
           <div><span>Clean rooms</span><strong>${data.noHitRooms}</strong></div>
           <div><span>Perfect / Riposte</span><strong>${data.perfectDodges} / ${data.ripostes}</strong></div>
         </div>
-        <div class="recap-shards">+${data.shardsEarned} Ember Shards (bank ${meta.shards}) · Pact ${pact}${data.dailyBest !== null ? ` · Daily best ${Math.floor(data.dailyBest).toLocaleString()}` : ''}</div>
+        <div class="recap-shards">+${data.shardsEarned} Ember Shards (bank ${meta.shards}) · Pact ${pact}</div>
         <div class="recap-relics">${relicHtml}</div>
         <div class="recap-actions">
-          <button type="button" id="recap-retry" class="primary pad-target">Run it back</button>
-          <button type="button" id="recap-title" class="secondary pad-target">Sanctuary</button>
+          <button type="button" id="recap-title" class="primary pad-target">Sanctuary</button>
         </div>
       `;
       recapWrap.hidden = false;
-      focusPad('recap-retry');
-      document.getElementById('recap-retry')!.addEventListener('click', (e) => {
-        stop(e);
-        cb.onRestart();
-      });
+      focusPad('recap-title');
       document.getElementById('recap-title')!.addEventListener('click', (e) => {
         stop(e);
         recapWrap.hidden = true;
@@ -994,8 +968,6 @@ export function bindHud(cb: HudCallbacks): Hud {
     playing: (on) => {
       document.body.classList.toggle('playing', on);
     },
-
-    getSeed: () => seedInput.value.trim(),
 
     spawnFloatText: (screenX, screenY, text, cls = 'dmg') => {
       const el = document.createElement('div');
