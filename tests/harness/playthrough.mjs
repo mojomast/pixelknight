@@ -12,7 +12,8 @@ export function playthrough() {
 }
 
 async function run() {
-  const h = await bootApp();
+  // Pinned to the pre-M4 numbers: this session measures port coverage and must not move with the combat feel.
+  const h = await bootApp({ query: 'weight=today' });
   h.pk.injectPad({ buttons: Array(17).fill(false), axes: [0, 0, 0, 0] });
   h.click('play-btn');
   h.step(10);
