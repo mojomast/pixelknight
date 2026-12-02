@@ -1,14 +1,10 @@
 import { createGame, type Game } from './game';
 import { bindHud } from './hud';
-import { makeRandomSeed } from './rng';
 
 async function main(): Promise<void> {
   let game: Game | null = null;
   const hud = bindHud({
-    onStartRun: (seed) => game?.startRun(seed),
-    onDailyRun: () => game?.startDaily(),
-    onRandomSeed: () => makeRandomSeed(),
-    onRestart: () => game?.restart(),
+    onStartRun: () => game?.startRun(),
     onCycleGrade: () => game?.cycleGrade(),
     onCycleQuality: () => game?.cycleQuality(),
     onSetQuality: (tier) => game?.setQuality(tier),

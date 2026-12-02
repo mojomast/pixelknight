@@ -41,7 +41,8 @@ function visibleText(el, skip = () => false) {
 
 function offenders(strings, except) {
   return strings.filter((s) => {
-    let t = s;
+    // Template placeholders are code (meta.runs), not copy.
+    let t = s.replace(/\$\{[^}]*\}/g, ' ');
     for (const e of except) t = t.split(e).join(' ');
     return WORD.test(t);
   });
@@ -104,6 +105,10 @@ test('R2::test_meta_has_no_daily_record', async () => {
   assert.equal(meta.runs, 1);
   assert.equal(meta.bestScore, 900);
   assert.ok(!('dailyBest' in JSON.parse(store.get([...store.keys()][0]))), 'no daily best saved');
+  const oldKv = { getItem: () => JSON.stringify({ ...Meta.defaultMeta(), runs: 3, dailyBest: { 'DAILY-2026-12-01': 900 } }), setItem: () => {}, removeItem: () => {} };
+  const loaded = Meta.loadMeta(oldKv);
+  assert.equal(loaded.runs, 3, 'an older save still loads');
+  assert.ok(!('dailyBest' in loaded), 'an older daily record is dropped on load');
   const S = await import('../src/settings.ts');
   assert.ok(!S.ACTIONS.includes('restart'), 'no rebindable restart action');
 });
@@ -137,4 +142,31 @@ test('R2::test_player_copy_says_adventure', async () => {
   }
   const bad = offenders([...page, ...tables, ...literals], except);
   assert.deepEqual(bad, [], 'player-facing copy still says run/seed/daily');
+});
+
+// Behaviour: seeded determinism stays for tests. startRun(seed) is the debug/test path: the seed
+// (upper-cased) reaches SeededRng, and two boots with the same seed build the same first room
+// (foes, positions, scatter inputs). With no seed, Begin adventure makes a fresh one, not a daily one.
+test('R2::test_debug_seed_is_deterministic', async () => {
+  const firstRoom = async (seed) => {
+    const h = await bootGame();
+    h.game.startRun(seed);
+    h.step(1);
+    const s = h.pk.snap();
+    return {
+      seeds: h.called('new SeededRng').map((c) => c.args[0]),
+      room: JSON.stringify({ kind: s.roomKind, area: s.area, foes: s.enemies.map((e) => [e.kind, e.x, e.z]), exits: s.exits }),
+      scatter: JSON.stringify(h.called('scatter').map((c) => c.args)),
+      snapSeed: s.seed,
+    };
+  };
+  const a = await firstRoom('r2-debug');
+  const b = await firstRoom('r2-debug');
+  assert.equal(a.seeds.at(-1), 'R2-DEBUG', 'the debug seed reaches SeededRng');
+  assert.equal(a.room, b.room, 'same seed, same first room');
+  assert.equal(a.scatter, b.scatter, 'same seed, same scatter inputs');
+  const h = await bootGame();
+  h.game.startRun();
+  const fresh = h.pk.snap().seed;
+  assert.ok(fresh && !/^DAILY-/.test(fresh), 'no-seed start uses a fresh seed, not a daily one');
 });

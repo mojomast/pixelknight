@@ -56,7 +56,7 @@ import {
 import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, rollRelicOffers, type BuildStats, type RelicDef, type RelicId } from './relics';
-import { getDailySeed, makeRandomSeed, SeededRng } from './rng';
+import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
   loadSetup,
@@ -211,8 +211,6 @@ type E2EHook = {
 
 export type Game = {
   startRun: (seed?: string) => void;
-  startDaily: () => void;
-  restart: () => void;
   cycleGrade: () => void;
   cycleQuality: () => void;
   setQuality: (tier: QualityTier) => void;
@@ -612,8 +610,8 @@ export async function createGame(hud: Hud): Promise<Game> {
   }, true);
 
   // Run state
-  let currentSeed = getDailySeed();
-  let isDailyRun = true;
+  // Each adventure gets a fresh internal seed. It is never shown; startRun(seed) is the test/debug hook.
+  let currentSeed = makeRandomSeed();
   let rng = new SeededRng(currentSeed);
   let room: BuiltRoom | null = null;
   let started = false;
@@ -998,7 +996,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     roomTookDamage = false;
     lavaBurnCd = 0;
 
-    hud.room(0, AREA_COUNT, bp.title, currentSeed, isDailyRun);
+    hud.room(0, AREA_COUNT, bp.title);
     pushTags();
   };
 
@@ -1947,7 +1945,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       if (boss) wakeBoss(boss);
     }
     if (def.boss || def.miniboss) audio.stinger('boss');
-    hud.room(Math.max(0, visited.size - 1), AREA_COUNT, bp.title, currentSeed, isDailyRun);
+    hud.room(Math.max(0, visited.size - 1), AREA_COUNT, bp.title);
     if (started) {
       hud.flashRoomBanner(bp.title, def.grant && !verbs.has(def.grant)
         ? `${verbName(def.grant)} is in this hall.`
@@ -2000,7 +1998,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         icon: 'icons/chalice.png',
         desc: oathId === 'greed'
           ? `Greed Pact: restore only +${healAmount(1)} HP and refill Aegis. No extra Max HP.`
-          : `Restore +${healAmount(3)} HP, gain +1 Max HP for this run, and refill Aegis.`,
+          : `Restore +${healAmount(3)} HP, gain +1 Max HP for this adventure, and refill Aegis.`,
       },
       {
         id: 'relic',
@@ -2145,7 +2143,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       audio.die();
       spawn(smokes, player.x, 0.2, player.z, 0.45);
     }
-    recordRunResult(meta, score, runShards, maxCombo, didWin, isDailyRun ? currentSeed : null, localStore);
+    recordRunResult(meta, score, runShards, maxCombo, didWin, localStore);
     extra.wallet = { ...extra.wallet, shards: 0 };
     saveExtra();
     hud.refreshMeta(meta, opts);
@@ -2162,11 +2160,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     });
     hud.showRecap({
       won: didWin,
-      seed: currentSeed,
-      isDaily: isDailyRun,
       score,
       bestScore: meta.bestScore,
-      dailyBest: isDailyRun ? (meta.dailyBest[currentSeed] ?? score) : null,
       roomsCleared: roomsClearedCount,
       totalRooms: AREA_COUNT,
       kills: killsCount,
@@ -2226,9 +2221,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     bossTookDamage = false;
     calmRemaining = 0;
     hud.closeOptions();
-    const clean = (customSeed ?? currentSeed).trim().toUpperCase() || getDailySeed();
-    currentSeed = clean;
-    isDailyRun = clean === getDailySeed();
+    currentSeed = (customSeed ?? '').trim().toUpperCase() || makeRandomSeed();
     rng = new SeededRng(currentSeed);
 
     ownedRelics = RELICS.filter((relic) => extra.items.includes(relic.id)).map((relic) => relic.id);
@@ -2289,7 +2282,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     audio.unlock();
     audio.setPaused(false);
     audio.startDrone();
-    hud.title(false, currentSeed, meta, opts);
+    hud.title(false, meta, opts);
     hud.hideModal();
     hud.hideRecap();
     hud.paused(false);
@@ -2329,8 +2322,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     enterArea('courtyard', null);
   };
 
-  const startDaily = () => startRun(getDailySeed());
-  const restart = () => startRun(currentSeed);
 
   const activeSolids = (): AABB[] => {
     if (!room) return [];
@@ -3526,7 +3517,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
       const aliveFoes = room.enemies.filter((e) => e.alive && (e.kind !== 'gargoyle' || e.awake)).length;
       let obj = 'Clear the room.';
-      if (!started) obj = 'Pick an oath, then begin the run.';
+      if (!started) obj = 'Pick an oath, then begin the adventure.';
       else if (paused) obj = 'Paused.';
       else if (runOver) obj = won ? `${bossName} defeated.` : 'The knight fell.';
       else if (modalMode !== 'none') obj = 'Choose with 1 / 2 / 3, or click a card.';
@@ -3745,7 +3736,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (!started) {
-      if (edges.startBtn) startRun(hud.getSeed());
+      if (edges.startBtn) startRun();
       else if (edges.pick1) setOath('unbound');
       else if (edges.pick2) setOath('glass');
       else if (edges.pick3) setOath('swarm');
@@ -3777,7 +3768,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       } else if (runOver) {
         hud.hideRecap();
         hud.playing(false);
-        hud.title(true, currentSeed, meta, opts);
+        hud.title(true, meta, opts);
       } else if (modalMode === 'none') {
         setPaused(!paused);
         if (paused) audio.uiConfirm();
@@ -3812,10 +3803,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       post.pipeline.render();
       input.endFrame();
       return;
-    }
-
-    if (edges.restart && modalMode === 'none') {
-      restart();
     }
 
     // Modal navigation (1/2/3, arrows/gamepad + confirm)
@@ -4108,7 +4095,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.hideModal();
     hud.hideRecap();
     hud.coach(null);
-    hud.title(true, currentSeed, meta, opts);
+    hud.title(true, meta, opts);
     hud.story(save.difficulty, save.textSpeed, save.cycle);
     buildTitleRoom();
   };
@@ -4274,7 +4261,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.playing(false);
   hud.ready(reachProblems.length ? `Map audit: ${reachProblems.join('; ')}` : 'Ready · pick an oath, then begin');
   hud.refreshBinds(binds, 'key', true);
-  hud.title(true, currentSeed, meta, opts);
+  hud.title(true, meta, opts);
   hud.bindAudioSettings(setMusicVolume, setSfxVolume);
   hud.bindStorySettings(setDifficulty, setTextSpeed, openJournal, openAchievements);
   hud.story(save.difficulty, save.textSpeed, save.cycle);
@@ -4356,7 +4343,6 @@ export async function createGame(hud: Hud): Promise<Game> {
         runOver,
         won,
         seed: currentSeed,
-        isDailyRun,
         roomIndex: room?.blueprint.index ?? 0,
         roomKind: room?.blueprint.kind ?? 'courtyard',
         area: areaId,
@@ -4422,8 +4408,6 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   return {
     startRun,
-    startDaily,
-    restart,
     cycleGrade,
     cycleQuality,
     setQuality,

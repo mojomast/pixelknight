@@ -19,7 +19,7 @@ export const DIFFICULTIES: readonly Difficulty[] = [
   {
     id: 'story',
     name: 'Story',
-    blurb: 'Gentler foes, longer tells and generous heals for a first run.',
+    blurb: 'Gentler foes, longer tells and generous heals for new knights.',
     foeHp: 0.8,
     foeDamage: 0.5,
     teleScale: 1.35,

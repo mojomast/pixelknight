@@ -47,7 +47,6 @@ const ACTION_LABELS: Record<Action, string> = {
   moveDown: 'Move down',
   moveLeft: 'Move left',
   moveRight: 'Move right',
-  restart: 'Restart run',
   grade: 'Cycle picture style',
   quality: 'Cycle quality',
   shake: 'Toggle soft shake',

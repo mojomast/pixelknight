@@ -29,7 +29,6 @@ export const META_UPGRADES: readonly MetaUpgradeDef[] = [
 export type MetaState = {
   shards: number;
   bestScore: number;
-  dailyBest: Record<string, number>;
   runs: number;
   wins: number;
   bestCombo: number;
@@ -67,7 +66,6 @@ export function defaultMeta(): MetaState {
   return {
     shards: 0,
     bestScore: 0,
-    dailyBest: {},
     runs: 0,
     wins: 0,
     bestCombo: 0,
@@ -109,12 +107,13 @@ export function loadMeta(store: KeyValueStore): MetaState {
   try {
     const raw = store.getItem(META_KEY);
     if (!raw) return defaultMeta();
-    const parsed = JSON.parse(raw) as Partial<MetaState>;
+    // Saves from before R2 may carry a daily-seed record; daily seeds are gone, so drop it.
+    const { dailyBest: _daily, ...parsed } = JSON.parse(raw) as Partial<MetaState> & { dailyBest?: unknown };
+    void _daily;
     const base = defaultMeta();
     return {
       ...base,
       ...parsed,
-      dailyBest: { ...base.dailyBest, ...(parsed.dailyBest ?? {}) },
       upgrades: { ...base.upgrades, ...(parsed.upgrades ?? {}) },
       healthShards: parsed.healthShards ?? 0,
       staminaShards: parsed.staminaShards ?? 0,
@@ -159,7 +158,6 @@ export function recordRunResult(
   shardsEarned: number,
   maxCombo: number,
   won: boolean,
-  dailySeed: string | null,
   store: KeyValueStore,
 ): void {
   meta.runs += 1;
@@ -167,10 +165,6 @@ export function recordRunResult(
   meta.shards += shardsEarned;
   if (score > meta.bestScore) meta.bestScore = score;
   if (maxCombo > meta.bestCombo) meta.bestCombo = maxCombo;
-  if (dailySeed) {
-    const prev = meta.dailyBest[dailySeed] ?? 0;
-    if (score > prev) meta.dailyBest[dailySeed] = score;
-  }
   saveMeta(meta, store);
 }
 
