@@ -1,3 +1,5 @@
+import { AREAS } from '../content/areas.ts';
+
 export type Theme = {
   id: string;
   bpm: number;
@@ -31,7 +33,12 @@ export const THEMES: Record<string, Theme> = {
   'saltglass-cache': { id: 'saltglass-cache', bpm: 88, root: 42, scale: [0, 2, 3, 5, 7, 8, 10], mood: 'glassy minor cache' },
 };
 
+const AREA_THEME = new Map(AREAS.map((area): [string, string | undefined] => [area.id, area.theme]));
+
 export function themeFor(areaId: string): Theme {
+  if (AREA_THEME.has(areaId)) {
+    return THEMES[AREA_THEME.get(areaId) ?? 'courtyard'] ?? THEMES.courtyard;
+  }
   return THEMES[areaId] ?? THEMES.courtyard;
 }
 

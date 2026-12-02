@@ -35,7 +35,7 @@ test('ContentMove::test_content_files_are_data_only', () => {
 });
 
 test('ContentMove::test_snapshot_unchanged', async () => {
-  const SNAP = {"AREAS":8628};
+  const SNAP = {"AREAS":10810}; // was 8628 before O4 added intensity/subtitle/rest/theme to each row
   for (const [file, , names] of CASES) {
     const C = await import('../src/content/' + file);
     for (const n of names) if (SNAP[n] !== undefined) assert.equal(JSON.stringify(C[n]).length, SNAP[n], n + ' content is byte-for-byte the same size');

@@ -3,8 +3,8 @@
  * modes and New Game Plus. Pure data + maths, so it can be unit-tested with
  * node's type stripping and swapped out without touching the scene graph.
  *
- * The area ids are hard-coded on purpose (this module must not import
- * region.ts): keep this table in step with `AREAS` in src/region.ts.
+ * Intensity and rest flags come from the `AREAS` rows in src/content/areas.ts,
+ * so this module stays in step with the map.
  *
  * Intensity is a rising sawtooth along the quest line
  * (cloister -> crypt -> rookery -> belfry -> bell-spire -> sanctum):
@@ -12,6 +12,7 @@
  * and the Sovereign's Sanctum as the unique maximum of 1.
  */
 
+import { AREAS } from './content/areas.ts';
 import { DIFFICULTIES } from './content/difficulties.ts';
 import type { Difficulty, DifficultyId } from './content/difficulties.ts';
 
@@ -49,49 +50,18 @@ import type { Difficulty, DifficultyId } from './content/difficulties.ts';
  * gale-loft       puzzle       0.07       rest: Windrelight Loft
  * saltglass-cache crypt        0.44       secret cache behind the Hook
  */
-export const INTENSITY: Readonly<Record<string, number>> = {
-  courtyard: 0.15,
-  cloister: 0.22,
-  well: 0.05,
-  forge: 0.38,
-  crypt: 0.35,
-  rookery: 0.72,
-  belfry: 0.75,
-  sanctum: 1,
-  sanctuary: 0.05,
-  vault: 0.18,
-  gauntlet: 0.78,
-  'cinder-foundry': 0.55,
-  'cinder-cooling': 0.03,
-  'cinder-cache': 0.5,
-  'sunken-undercroft': 0.38,
-  'sunken-mosaic': 0.02,
-  'sunken-cache': 0.45,
-  'bell-spire': 0.85,
-  'bell-chapel': 0.04,
-  'bell-cache': 0.48,
-  'ossuary-garden': 0.4,
-  'ossuary-memorial': 0.01,
-  'ossuary-cache': 0.52,
-  'gale-aerie': 0.68,
-  'gale-loft': 0.07,
-  'saltglass-cache': 0.44,
-};
+export const INTENSITY: Readonly<Record<string, number>> = Object.fromEntries(
+  AREAS.map((area): [string, number] => [area.id, area.intensity]),
+);
 
 /**
  * Safe rooms where the director holds threats down. Every sanctuary-kind area
  * must appear here; each is calm (intensity <= 0.3) and gets a foe budget of 0.
  * Extra shrine/puzzle rooms are included so a run regularly finds a breather.
  */
-export const REST_AREAS: readonly string[] = [
-  'sanctuary',
-  'bell-chapel',
-  'well',
-  'cinder-cooling',
-  'sunken-mosaic',
-  'ossuary-memorial',
-  'gale-loft',
-];
+export const REST_AREAS: readonly string[] = AREAS
+  .filter((area) => area.rest === true)
+  .map((area) => area.id);
 
 /**
  * Area -> short reward label. Rewards sit on the drops between teeth (abilities,
