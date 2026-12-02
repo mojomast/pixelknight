@@ -13,7 +13,7 @@ import { runCell } from '../tests/harness/sweep-encounter.mjs';
 import { DEFAULT_WEIGHT } from '../src/content/combatweight.ts';
 import { AREAS } from '../src/region.ts';
 
-export const BANDS = { standard: [15, 30], elite: [60, 120], boss: [120, 180] };
+export const BANDS = { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] };
 
 export const FOLLOW_UP = {
   areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
@@ -32,6 +32,7 @@ export function bandFor(area, foeCount) {
   if (foeCount === 0) return 'none';
   if (area.kind === 'boss') return 'boss';
   if (area.kind === 'elite') return 'elite';
+  if (area.kind === 'puzzle') return 'puzzle';
   return 'standard';
 }
 
