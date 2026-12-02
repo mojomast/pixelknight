@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { bootGame } from './harness/game.mjs';
 
 const P = await import('../src/content/relicplacements.ts');
+const C = await import('../src/core/contentcheck.ts');
 
 async function boot(seed) {
   const h = await bootGame();
@@ -41,6 +42,8 @@ test('Route::clearing a hall opens no offer and a full route collects every reli
     assert.equal(cleared.roomRewardClaimed, true, place.area + ': the doors do not wait for a relic choice');
     assert.equal(h.hud('showRelicOffer').length, 0, 'the hud never shows relic offers');
     assert.ok(!cleared.relics.includes(place.relic), place.area + ': the relic is still on the floor');
+    // #42 (Q4): the pickup is on the floor the moment the hall is cleared, before any re-entry (no teleport yet)
+    assert.ok(h.e2e.state().relicPickups.includes(place.relic), place.area + ': the relic pickup appears on the clear event, not on re-entry');
     h.e2e.teleport(place.area, place.x, place.z);
     h.step(4);
     const got = h.pk.snap().relics;
@@ -191,3 +194,26 @@ test('Relics::a relic id left in the extra save is not equipped on a new adventu
   assert.deepEqual(h.pk.snap().relics, [], 'extra.items must not equip relics on a new adventure');
 });
 
+
+// #42 / #41: the e2e state lists the room's relic pickups and its geometry, so the shipped spots can be checked
+// against the real built halls (a spot inside a pillar, lava or on an exit is unreachable on foot).
+test('Route::an uncleared hall shows no relic pickup, and every shipped spot is clear in the built hall', async () => {
+  const h = await boot('R4-SPOTS');
+  const geometry = new Map();
+  for (const place of P.RELIC_PLACEMENTS) {
+    await visit(h, place.area);
+    const st = h.e2e.state();
+    assert.equal(st.roomCleared, false, place.area + ' starts uncleared');
+    assert.deepEqual(st.relicPickups, [], place.area + ': no pickup before the clear');
+    const g = st.roomGeometry;
+    assert.ok(Array.isArray(g.solids) && g.solids.length > 0, place.area + ': solids are exposed');
+    assert.ok(Array.isArray(g.lavaZones) && Array.isArray(g.exits), place.area + ': lava zones and exits are exposed');
+    for (const e of g.exits) assert.ok(Number.isFinite(e.x) && Number.isFinite(e.z));
+    geometry.set(place.area, g);
+  }
+  assert.deepEqual(C.checkRelicSpots(P.RELIC_PLACEMENTS, (a) => geometry.get(a)), [], 'every shipped spot is reachable');
+  const first = P.RELIC_PLACEMENTS[0];
+  const g = geometry.get(first.area);
+  const pillar = { minX: first.x - 0.6, maxX: first.x + 0.6, minZ: first.z - 0.6, maxZ: first.z + 0.6 };
+  assert.ok(C.checkRelicSpots([first], () => ({ ...g, solids: [...g.solids, pillar] })).length > 0, 'a pillar on the spot is caught with the real geometry');
+});
