@@ -46,9 +46,14 @@ test('CounterTip::test_first_encounter_counter_reaches_hud_once', async () => {
   h.step(2);
   h.e2e.defeatAll();
   await h.clearScreens();
-  h.e2e.teleport('courtyard', 0, 0);
-  h.step(1);
-  assert.ok(h.pk.enemies().some((e) => e.alive && e.kind === kind), 'the same kind is met again');
+  // #40: a cleared hall stays empty, so the same kind is met again in a hall that is not yet cleared.
+  let metAgain = false;
+  for (const area of ['crypt', 'forge', 'gauntlet', 'cinder-foundry', 'sunken-undercroft', 'ossuary-garden', 'bell-cache', 'vault']) {
+    h.e2e.teleport(area, 0, 0);
+    h.step(1);
+    if (h.pk.enemies().some((e) => e.alive && e.kind === kind)) { metAgain = true; break; }
+  }
+  assert.ok(metAgain, 'the same kind is met again');
   const again = shown(900);
   assert.ok(!again.includes(kind), 'a second encounter with the same kind does not show its tip again');
   for (const k of again) assert.ok(!first.includes(k), 'no kind is tipped twice');

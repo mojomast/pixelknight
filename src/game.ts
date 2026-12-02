@@ -1914,6 +1914,16 @@ export async function createGame(hud: Hud): Promise<Game> {
     else if (def.miniboss) bossName = id === 'gale-aerie' ? 'Gale Harrier' : 'Chain Seneschal';
 
     room = buildRoom(scene, bank, bp, rng, quality, use);
+    // #40: a cleared hall stays empty on revisit, so it cannot be farmed by walking out and back in
+    if (cleared.has(id)) {
+      for (const foe of room.enemies.splice(0, room.enemies.length)) {
+        foe.model?.dispose();
+        foe.model = null;
+        scene.remove(foe.rig.mesh);
+        scene.remove(foe.lane.mesh);
+        scene.remove(foe.disc.mesh);
+      }
+    }
     if (def.kind === 'well') wellPact = rollPact(rng);
     if (def.grant && !verbs.has(def.grant)) {
       room.extras.push({ x: -6.4, z: 5.4, kind: 'grant', verb: def.grant, id: `${id}-grant` });
