@@ -212,6 +212,9 @@ export function bindHud(cb: HudCallbacks): Hud {
   const readyEl = document.getElementById('title-ready')!;
   const playBtn = document.getElementById('play-btn')!;
   const continueBtn = document.getElementById('continue-btn')!;
+  const beginConfirm = document.getElementById('begin-confirm')!;
+  const beginConfirmYes = document.getElementById('begin-confirm-yes')!;
+  const beginConfirmNo = document.getElementById('begin-confirm-no')!;
   const metaList = document.getElementById('meta-list')!;
   const metaShards = document.getElementById('meta-shards')!;
   const metaStats = document.getElementById('meta-stats')!;
@@ -318,10 +321,24 @@ export function bindHud(cb: HudCallbacks): Hud {
   });
   playBtn.addEventListener('click', (e) => {
     stop(e);
+    if (!continueBtn.hidden) {
+      beginConfirm.hidden = false;
+      return;
+    }
     cb.onStartRun();
+  });
+  beginConfirmYes.addEventListener('click', (e) => {
+    stop(e);
+    beginConfirm.hidden = true;
+    cb.onStartRun();
+  });
+  beginConfirmNo.addEventListener('click', (e) => {
+    stop(e);
+    beginConfirm.hidden = true;
   });
   continueBtn.addEventListener('click', (e) => {
     stop(e);
+    beginConfirm.hidden = true;
     cb.onContinue();
   });
 
@@ -809,6 +826,7 @@ export function bindHud(cb: HudCallbacks): Hud {
 
     continueAvailable: (on) => {
       continueBtn.hidden = !on;
+      if (!on) beginConfirm.hidden = true;
     },
 
     ready: (text) => {
