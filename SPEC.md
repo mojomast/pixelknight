@@ -118,7 +118,7 @@ Phase contents and gate criteria are placeholders. Set dates together once you k
 | 2. Production (alpha) | All regions, enemies, abilities and bosses; full UI, save system | Game playable start to finish | TBD |
 | 3. Polish and release | Balance, bug fixing, performance, audio and UI polish, store page | Shipped on itch.io / GitHub Pages | TBD |
 
-**Out of scope for now** (add to it, it protects the prototype): co-op and online multiplayer (post-v1 roadmap only), any netcode, mobile touch controls.
+**Out of scope for now** (add to it, it protects the prototype): co-op and online multiplayer (post-v1 roadmap only), any netcode, mobile touch controls, **NG+ and repeat cycles** (post-v1 roadmap only — deferred by the owners, 2026-12-02).
 
 ## Open questions and parking lot
 
@@ -126,7 +126,7 @@ Tick a question once it's answered and the answer is written into its section.
 
 **Open questions**
 
-- [ ] What does "built for replay" mean concretely — NG+, score attack, speedrun timer, unlockable difficulty, or branching routes? (Follows directly from the length decision.)
+- [ ] What does "built for replay" mean concretely — score attack, speedrun timer, unlockable difficulty, or branching routes? (Follows directly from the length decision.) **Decided 2026-12-02:** NG+ and repeat cycles are **not** the answer — out of scope for v1, deferred to post-v1. The rest of the list is still open.
 - [ ] What is the moment-to-moment mechanics loop between fights — the hack-and-slash verb set beyond fight → loot → gate?
 - [ ] Asset packets: which assetrizz categories, in what order, and what is the acceptance bar for a generated sprite (silhouette, frames, palette match)?
 
@@ -149,6 +149,7 @@ One row per pass, newest on top.
 
 | Date | Who | What changed |
 |---|---|---|
+| 2026-12-02 | frank-bot, for SLOPTIMUS PRIME | **NG+ and repeat cycles deferred** (owner, in Discord: "lets defer ng+/repeat cycles"). Added to the out-of-scope list as post-v1 only; "built for replay" now excludes NG+/repeat cycles, so replay still has to be defined by something else (score attack, timer, difficulty, routes) — that stays open. |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **D1 decided** (owners, in Discord): linear action-adventure hack-and-slash, not a roguelite; 45–60 min to first completion, built for replay; single-player for v1 with co-op as a post-v1 roadmap item; sprites-in-3D on `pixel_32` from assetrizz, other categories allowed, missing assets as packets for image-generation agents. Open questions added: what replay means, the between-fights mechanics loop, and the asset-packet acceptance bar. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon contributor docs under docs/pixel-knight/ (codemap, how-to, glossary, ADRs). Documentation only. No spec decisions locked. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon content pass: Gale Aerie, Windrelight Loft, and Saltglass Cache (Hook gate), six foes including the two-phase Gale Harrier, and Gale Dash plus Heart Locket in the meta save. Proposal only. No spec decisions locked. |
