@@ -1,13 +1,13 @@
 // Approved test (coordinator, wave 2 wiring). Run:
 //   node --experimental-strip-types --test tests/pk-hook.test.mjs
+// O2: the wiring tests run the real game headless (tests/harness/) instead of reading the game source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { bootApp, bootGame } from './harness/game.mjs';
 
 const F = await import('../src/storyflow.ts');
 const QUESTS = (await import('../src/quest.ts')).QUESTS;
 const ST = await import('../src/story.ts');
-const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const ids = QUESTS.map((q) => q.id);
 
 test('Flow::test_save_parse_is_tolerant', () => {
@@ -35,23 +35,73 @@ test('Flow::test_quest_beats_line_up_with_story', () => {
   for (let i = -1; i < ids.length; i++) for (const k of F.questBeats(i, i + 1, ids)) assert.ok(k in ST.SCRIPTS, 'script exists for ' + k);
 });
 
-test('Wire::test_game_uses_story_codex_pacing_and_endings', () => {
-  const t = src('src/game.ts');
+// Behaviour: one full run uses every story system. The intro plays, quest beats open dialogue,
+// new areas show their card, lore pickups toast, achievements toast, pacing and NG+ shape the
+// run, the ending, credits and results (with codex completion) play, the merchant barks, the
+// journal opens, and the codex save is written and parses back.
+test('Wire::test_game_uses_story_codex_pacing_and_endings', async () => {
+  const h = await bootGame();
+  h.game.startRun('STORY');
+  h.step(10);
+  await h.clearScreens();
+  assert.equal(h.count('showIntro'), 1, 'a new run plays the intro');
+  await h.collectLore('courtyard');
+  const lore = F.parseSave(h.env.storage.getItem(F.SAVE_KEY));
+  assert.ok(lore.lore.includes('courtyard-vow'), 'codex save persisted with the page');
+  assert.ok(h.called('showPickup').some((c) => c.args[0] === 'The Sundial Vow'), 'lore pickup toast');
+  const opened = h.count('JournalPanel.open');
+  h.hud('bindStorySettings').at(-1).args[2]();
+  assert.equal(h.count('JournalPanel.open'), opened + 1, 'the HUD journal hook opens the journal');
+  h.env.document.dispatchEvent(new globalThis.KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+  h.step(2);
+  assert.equal(h.count('JournalPanel.close') > 0, true, 'Escape closes the journal');
+  // Broke at the merchant: the merchant barks over the shop.
+  await h.talkIn('sanctuary', () => h.count('ShopPanel.open') > 0);
+  h.env.document.querySelector('.shopui-item').click();
+  assert.ok(h.count('showBark') > 0, 'merchant bark');
+  h.env.document.querySelector('.shopui-close, [aria-label="Close"]')?.click();
+  h.step(5);
+  await h.playToEnd();
+  assert.ok(h.e2e.state().ended, 'the quest line reaches the ending');
+  assert.ok(await h.finishEnding(), 'ending and credits lead to the results card');
+
   for (const m of ['story', 'dialogue', 'codex', 'journal', 'pacing', 'achievements', 'endscreens', 'storyflow'])
-    assert.match(t, new RegExp("from '\\./" + m + "(\\.ts)?'"), 'game imports ' + m);
-  for (const call of ['new DialoguePanel', 'questBeats(', 'showAreaCard(', 'BarkScheduler', 'showBark(', 'new JournalPanel', 'showPickup(', 'completion(',
-                      'ngPlus(', 'foeBudget(', 'evaluate(', 'showAchievementToast(', 'showEnding(', 'showCredits(', 'showStats(', 'showIntro(', 'parseSave(', 'serialize('])
-    assert.ok(t.includes(call), 'game calls ' + call);
-  assert.ok(/localStorage\.setItem\(\s*SAVE_KEY/.test(t) || t.includes('saveCodex(') , 'codex save persisted');
+    assert.ok(h.names(m).length > 0, 'game uses ' + m);
+  for (const call of ['new DialoguePanel', 'DialoguePanel.play', 'questBeats', 'showAreaCard', 'new BarkScheduler', 'new JournalPanel',
+                      'completion', 'ngPlus', 'foeBudget', 'evaluate', 'showAchievementToast', 'showEnding', 'showCredits', 'showStats', 'parseSave', 'serialize'])
+    assert.ok(h.count(call) > 0, 'game calls ' + call);
+  assert.ok(h.called('questBeats').some((c) => c.args[0] === -1 && c.args[1] === 0), 'quest beats start with step 1');
+  assert.ok(h.called('showAreaCard').some((c) => c.args[0] === ST.AREA_CARDS.cloister.title), 'entering a new area shows its card');
+
+  const saved = F.parseSave(h.env.storage.getItem(F.SAVE_KEY));
+  assert.ok(saved.areas.includes('sanctum') && saved.finished >= 1, 'codex save persisted through the ending');
 });
 
-test('Wire::test_ui_and_input', () => {
-  const html = src('index.html');
-  for (const id of ['opt-difficulty', 'opt-textspeed', 'journal-btn']) assert.ok(html.includes('id="' + id + '"'), 'index.html has #' + id);
-  for (const d of ['story', 'normal', 'hard']) assert.ok(html.includes('value="' + d + '"'), 'difficulty option ' + d);
-  const inp = src('src/input.ts');
-  assert.ok(inp.includes('journal'), 'input exposes a journal edge');
-  
-  const hud = src('src/hud.ts');
-  assert.ok(hud.length > 0);
+// Behaviour: the page's story settings and journal are live. Each difficulty option in
+// #opt-difficulty and a #opt-textspeed choice are saved by the game; #journal-btn opens the
+// journal; the gamepad journal button (an input edge) opens it during play.
+test('Wire::test_ui_and_input', async () => {
+  const h = await bootApp();
+  for (const id of ['opt-difficulty', 'opt-textspeed', 'journal-btn']) assert.ok(h.byId(id), 'index.html has #' + id);
+  const values = h.byId('opt-difficulty').options.map((o) => o.getAttribute('value'));
+  for (const d of ['story', 'normal', 'hard']) {
+    assert.ok(values.includes(d), 'difficulty option ' + d);
+    h.input('opt-difficulty', d);
+    assert.equal(F.parseSave(h.env.storage.getItem(F.SAVE_KEY)).difficulty, d, 'difficulty ' + d + ' is saved');
+  }
+  h.input('opt-textspeed', 'fast');
+  assert.equal(F.parseSave(h.env.storage.getItem(F.SAVE_KEY)).textSpeed, 'fast', 'text speed is saved');
+
+  const before = h.count('JournalPanel.open');
+  h.click('journal-btn');
+  assert.equal(h.count('JournalPanel.open'), before + 1, '#journal-btn opens the journal');
+
+  h.click('play-btn');
+  h.step(10);
+  await h.clearScreens();
+  h.step(10);
+  h.called('JournalPanel.open');
+  const inPlay = h.count('JournalPanel.open');
+  h.press(11, 2);
+  assert.equal(h.count('JournalPanel.open'), inPlay + 1, 'input exposes a journal edge (pad button 11)');
 });
