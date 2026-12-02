@@ -69,14 +69,22 @@ test('review: one word for a playthrough, one currency word, honest fight times,
   assert.match(md, /\*\*adventure\*\* is player-facing, `run` survives only inside the save key/);
   assert.match(md, /\*\*playthrough\*\* is prose in docs only/);
   assert.ok(!/second run/.test(spec), 'SPEC.md must not say "a second run"');
-  // (2) currency: shard is the balance, skill point is the cost of a node, merchant prices in shards
+  // (2) currency (owner answers 2026-12-02, Kyle 2:38 AM ET): two separate currencies. A shard is the
+  // adventure currency the merchant prices in; a skill point is the banked profile currency that buys
+  // skills and pays the respec fee. Both carry over between adventures; respec only at a shrine.
   const vocab = md.slice(md.indexOf('### The build vocabulary'));
   const row = (w) => vocab.split('\n').find((l) => l.startsWith(`| **${w}**`)) ?? '';
-  assert.match(row('Shard'), /the one currency, and the balance/);
+  assert.match(row('Shard'), /the adventure currency/);
   assert.match(row('Shard'), /merchant prices in shards/);
   assert.match(row('Shard'), /"Meta shard" is retired/);
-  assert.match(row('Skill point'), /the cost of one node, quoted in shards/);
-  assert.ok(!/the one currency that buys it/.test(md), 'skill point is no longer described as the currency');
+  assert.match(row('Shard'), /banked as skill points/);
+  assert.match(row('Skill point'), /the banked profile currency that buys skills and pays the respec fee/);
+  assert.match(row('Skill point'), /separate from shards/);
+  assert.match(row('Respec'), /only at a shrine/);
+  assert.match(row('Archetype'), /between adventures/);
+  assert.ok(!/the one currency, and the balance/.test(md), 'the one-balance wording is gone');
+  assert.ok(!/respec any time at a sanctuary/.test(md), 'respec is at a shrine only');
+  assert.ok((md.match(/\*\*Decided 2026-12-02 \(Kyle, 2:38 AM ET\)/g) ?? []).length >= 3, 'the owner answers are recorded in the decisions list');
   // (3) fight times
   const s2 = md.slice(md.indexOf('## 2.'), md.indexOf('## 3.'));
   assert.match(s2, /3\.5–8\.9 s \(mean 6\.9 s/);
