@@ -120,6 +120,8 @@ Phase contents and gate criteria are placeholders. Set dates together once you k
 
 **Out of scope for now** (add to it, it protects the prototype): co-op and online multiplayer (post-v1 roadmap only), any netcode, mobile touch controls, **NG+ and repeat cycles** (post-v1 roadmap only — deferred by the owners, 2026-12-02).
 
+**The roguelite machinery** — seeds, oaths, 1-of-3 relic offers, the shard shop, shrine revives — has its own verdict table in [docs/pixel-knight/ROGUELITE-SURFACE.md](docs/pixel-knight/ROGUELITE-SURFACE.md): all seven systems **converted rather than removed**, with oaths and the shard shop merging into one build system. Decided 2026-12-02 by the owners.
+
 ## Open questions and parking lot
 
 Tick a question once it's answered and the answer is written into its section.
@@ -151,6 +153,7 @@ One row per pass, newest on top.
 
 | Date | Who | What changed |
 |---|---|---|
+| 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **M3 decided** (owners, in Discord): all seven roguelite systems converted rather than removed — seeds lose their player-facing surface but keep determinism for tests; oaths and the shard shop merge into one build system (archetypes + skill tree + respec + gear); relic offers become authored placements plus shops; shrines become checkpoints and the ×0.9 revive score goes; `ngPlus` stays dormant; daily/challenge runs park to post-v1. Record: [docs/pixel-knight/ROGUELITE-SURFACE.md](docs/pixel-knight/ROGUELITE-SURFACE.md). |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME | **NG+ and repeat cycles deferred** (owner, in Discord: "lets defer ng+/repeat cycles"). Added to the out-of-scope list as post-v1 only; "built for replay" now excludes NG+/repeat cycles, so replay still has to be defined by something else (score attack, timer, difficulty, routes) — that stays open. |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **D1 decided** (owners, in Discord): linear action-adventure hack-and-slash, not a roguelite; 45–60 min to first completion, built for replay; single-player for v1 with co-op as a post-v1 roadmap item; sprites-in-3D on `pixel_32` from assetrizz, other categories allowed, missing assets as packets for image-generation agents. Open questions added: what replay means, the between-fights mechanics loop, and the asset-packet acceptance bar. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon contributor docs under docs/pixel-knight/ (codemap, how-to, glossary, ADRs). Documentation only. No spec decisions locked. |
