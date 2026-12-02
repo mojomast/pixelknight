@@ -97,3 +97,25 @@ Task recipes (which function to edit, and which test to add) are in [docs/pixel-
 - Small, working commits to `main` are fine. Anything that changes the design, the stack or another person's area goes in a pull request so the owner can review.
 - Make sure `npm run build` passes before pushing. Never commit `node_modules/`, `dist/` or `.claude/settings.local.json`.
 - Update the "Current status" and "Next up" sections of this file when you finish a chunk of work, so the next agent can pick up where you left off.
+
+## Merging and getting back out
+
+The standing rule (owners, 2026-12-02): **a green PR merges without waiting for a human**, as long as there is a working way back. Both halves of that sentence are load-bearing.
+
+**Merge when:** the gates pass on the branch, and the diff matches its card.
+
+Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. Say so in the PR body.
+
+`deploy.yml` runs `npm test` before it deploys, so a broken `main` blocks the deploy rather than shipping it: the live site keeps the last good build. That is a safety net, not a substitute for running the gates first.
+
+**Do not merge, ask instead, when:** the change edits `SPEC.md` scope, deletes a system or a data file, touches `.github/workflows/`, touches secrets, or when `main` is already red for an unrelated reason. Those four are the cases where "green" is not evidence that the change should exist.
+
+**How to merge:** merge commit, never squash — a merge commit reverts as a unit, and `git revert -m 1 <sha>` is a single command that restores the previous state. Delete the branch after.
+
+**Getting back out** (in order of preference):
+
+1. `git revert -m 1 <merge-sha>` and PR the revert. This is the normal path; it is one command and it redeploys on push, because Pages deploys from `main`.
+2. Reset `main` to the `last-good` tag if several merges need to come out at once: the tag is repointed to the last verified-green `main` after every successful merge.
+3. Last resort: `workflow_dispatch` the deploy on an older commit or tag to restore the live site while the revert is sorted out.
+
+Two rules that keep rollback working: never force-push `main`, and never squash-merge. Either one turns a one-command revert into a history rewrite.
