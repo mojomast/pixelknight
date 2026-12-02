@@ -73,7 +73,9 @@ import {
 } from './runmods';
 import {
   buildRoom,
+  disposeObject,
   disposeRoom,
+  markSharedResource,
   roomRewardMeta,
   roomTitle,
   spawnFoe,
@@ -496,6 +498,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     metalness: 0.2,
     flatShading: true,
   });
+  markSharedResource(
+    npcGeometry, npcMaterial, merchantMaterial, questAlertMaterial,
+    questAlertStemGeometry, questAlertDotGeometry,
+    merchantStallGeometry, merchantStallMaterial, merchantLanternGeometry, merchantLanternMaterial,
+    loreGeometry, loreMaterial, gearGeometry, gearMaterial,
+  );
   type GearMarker = { id: GearId; mesh: Mesh; phase: number };
   let gearMarkers: GearMarker[] = [];
   let relicMarkers: { id: string; mesh: Mesh; phase: number }[] = [];
@@ -1927,6 +1935,9 @@ export async function createGame(hud: Hud): Promise<Game> {
         scene.remove(foe.rig.mesh);
         scene.remove(foe.lane.mesh);
         scene.remove(foe.disc.mesh);
+        disposeObject(foe.rig.mesh);
+        disposeObject(foe.lane.mesh);
+        disposeObject(foe.disc.mesh);
       }
     }
     if (def.kind === 'well') wellPact = rollPact(rng);
