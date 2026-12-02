@@ -4,13 +4,20 @@ import { BESTIARY } from '../bestiary.ts';
 import { MERCHANT, STOCK } from '../shop.ts';
 import { SIDE_QUESTS } from '../sidequests.ts';
 import { SET_PIECES } from '../setpieces.ts';
-import { BARK_SPOTS, SPEAKERS } from '../story.ts';
-import { RELICS } from '../relics.ts';
+import { AREA_CARDS, BARK_SPOTS, SCRIPTS, SPEAKERS } from '../story.ts';
+import { RELICS, computeBuildStats } from '../relics.ts';
+import { defaultMeta } from '../meta.ts';
+import { INTENSITY } from '../pacing.ts';
 import { RELIC_PLACEMENTS, RELIC_SHOPS } from '../content/relicplacements.ts';
 import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from '../areadress.ts';
 import { THEMES } from '../sound/score.ts';
+import type { RoomKind } from './types.ts';
 
 export const CONTENT_SCHEMA_VERSION = 1;
+
+const AREA_KINDS = ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well'] as const satisfies readonly RoomKind[];
+type MissingAreaKind = Exclude<RoomKind, (typeof AREA_KINDS)[number]>;
+export const AREA_KINDS_EXHAUSTIVE: [MissingAreaKind] extends [never] ? true : never = true;
 
 // #41: metres a pickup must keep from an exit point; at least the 1.45 m pickup radius.
 export const RELIC_EXIT_CLEARANCE = 1.5;
@@ -193,6 +200,17 @@ export function validateContent(b: ContentBundle): string[] {
     if (typeof area.intensity !== 'number' || !Number.isFinite(area.intensity) || area.intensity < 0 || area.intensity > 1) {
       issues.push(`area ${area.id}: missing intensity`);
     }
+    if (!AREA_KINDS.includes(area.kind)) {
+      issues.push(`area ${area.id} kind ${area.kind}: unknown kind`);
+    }
+    if (!Object.hasOwn(AREA_CARDS, area.id)) {
+      issues.push(`area ${area.id}: missing from AREA_CARDS`);
+    } else if (AREA_CARDS[area.id].title !== area.title) {
+      issues.push(`area ${area.id} title ${area.title}: AREA_CARDS says ${AREA_CARDS[area.id].title}`);
+    }
+    if (!Object.hasOwn(INTENSITY, area.id)) {
+      issues.push(`area ${area.id}: missing from INTENSITY`);
+    }
     const cell = `${area.col},${area.row}`;
     if (mapCells.has(cell)) {
       issues.push(`duplicate map cell ${area.col},${area.row}`);
@@ -224,6 +242,21 @@ export function validateContent(b: ContentBundle): string[] {
   for (const quest of b.quests) {
     if (!areaIds.has(quest.target)) {
       issues.push(`quest ${quest.id} target ${quest.target}: unknown area`);
+    }
+    if (!speakerIds.has(quest.speaker)) {
+      issues.push(`quest ${quest.id} speaker ${quest.speaker}: unknown speaker`);
+    }
+    for (const suffix of ['start', 'done'] as const) {
+      if (!Object.hasOwn(SCRIPTS, `${quest.id}:${suffix}`)) {
+        issues.push(`quest ${quest.id}: no SCRIPTS entry ${quest.id}:${suffix}`);
+      }
+    }
+  }
+
+  const baselineBuild = JSON.stringify(computeBuildStats([], defaultMeta()));
+  for (const relic of b.relics) {
+    if (JSON.stringify(computeBuildStats([relic.id], defaultMeta())) === baselineBuild) {
+      issues.push(`relic ${relic.id}: no effect in computeBuildStats`);
     }
   }
 
