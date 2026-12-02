@@ -1,0 +1,85 @@
+# Pixel Knight: the build system (card R3, #30)
+
+Status: **design, with the pure core implemented.** This page merges the oaths and the shard shop into one build system, using the vocabulary fixed in [MECHANICS.md](./MECHANICS.md) section 7 and the verdicts in [ROGUELITE-SURFACE.md](./ROGUELITE-SURFACE.md) rows 2 and 4. The rules live in `src/build.ts`; nothing in `src/game.ts`, `src/hud.ts` or the saves changes in this slice. Where a number is a proposal it says so, and section 7 lists what the owners must confirm before the UI and gear slices are built.
+
+## 1. One system, five words
+
+| Word | Means | Replaces |
+|---|---|---|
+| **Archetype** | where a build starts: Unbound, Glass Vow, Swarm Pact, Greed Pact | the run-start oath pick |
+| **Skill** | one node on the skill tree | one rank of a meta upgrade |
+| **Skill point** | the one currency that buys skills and pays for respec | Ember Shards in the meta shop |
+| **Respec** | refund every skill for a fee, at a sanctuary | nothing (new) |
+| **Gear** | items placed in the world: the 13 relics, Gale Dash, Heart Locket | relic offers (card R4 places them) |
+
+Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offer*. The save field names (`meta.shards`, `meta.upgrades`, the oath id in the setup store) stay as they are in this slice, so no player loses progress.
+
+## 2. Archetypes
+
+The four oaths become four archetypes with **identical numbers** (damage, score and shard multipliers and the starting HP penalty are read from `OATHS` in `src/runmods.ts`, not copied). Only the framing changes: an archetype is chosen when a profile starts and changed only through a respec (section 4), instead of picked before every run. Oaths are not deleted by this slice; the archetype table is built from them.
+
+## 3. The skill tree
+
+The tree has three open branches and one archetype-gated branch. In this slice it holds exactly the shop that exists today, one node per rank, so no price and no effect changes:
+
+| Branch | Skills (rank order) | Cost per node |
+|---|---|---|
+| iron | `iron.vitality-1..3`, `iron.aegis-1` | 25, 50, 75; 55 |
+| edge | `edge.keen-1..3`, `edge.riposte-1..3` | 30, 60, 90; 28, 50, 72 |
+| wind | `wind.swift-1..3`, `wind.quiver-1..3` | 25, 50, 75; 30, 60, 90 |
+| vow (Glass Vow only) | `vow.steady-1` | 40 |
+
+17 nodes, **905** skill points in total. A node needs the previous rank of its line first. `vow.steady-1` can be bought only while the archetype is Glass Vow.
+
+Size is a decision, not a default. MECHANICS.md section 7 asks for a tree about three times what one playthrough pays. The shop pays about 350–450 points per run today, so a tree for "about a third per playthrough" is roughly 1,200 points or more, which means about 300 points of nodes that do not exist yet. Designing those nodes is the owners' call (section 7, question 1).
+
+## 4. Respec
+
+Respec at a sanctuary (the two sanctuaries and the Moonwell) refunds **every** spent skill and, in the same action, lets the player pick any archetype.
+
+- Fee: **10 %** of the points spent, rounded up. Respeccing with nothing spent is free.
+- The fee comes out of the refund, so the balance never goes negative: `refund = spent − ceil(spent × 0.10)`.
+- Fee and refund use the same constant, `RESPEC_FEE_RATE` in `src/build.ts`, and a test asserts the refund.
+- Partial respec (refund one node) is not offered in v1.
+
+## 5. Gear layering (documented, built by R4)
+
+Stats are layered in one order, so every source has a place and a tester knows where a number came from: archetype, then skills, then gear, then challenge modifiers and curses. `computeBuildStats` in `src/relics.ts` already folds ranks and gear in that spirit; the wiring slice keeps its output identical by feeding it the legacy rank record that `legacyUpgradesOf` rebuilds from the owned skills. Gear drops and the equip path are card R4's placement work; this slice adds none.
+
+## 6. Migration table
+
+Every one of the 7 old meta upgrades has a named disposition. None is "kept as is".
+
+| Old upgrade | Ranks | Disposition | Becomes | Why |
+|---|---|---|---|---|
+| Vitality (`vitality`) | 3 | converted | `iron.vitality-1..3` | +1 max HP per rank, same cost |
+| Keen Edge (`keenEdge`) | 3 | converted | `edge.keen-1..3` | +10 % crit per rank, same cost |
+| Swift Boots (`swiftBoots`) | 3 | converted | `wind.swift-1..3` | speed and dash cooldown, same cost |
+| Arcane Quiver (`arcaneQuiver`) | 3 | converted | `wind.quiver-1..3` | javelin cooldown and pierce, same cost |
+| Aegis Ward (`aegisWard`) | 1 | converted | `iron.aegis-1` | +1 shield per room, same cost |
+| Riposte Drill (`focusDrill`) | 3 | converted | `edge.riposte-1..3` | +25 % riposte charge per rank, same cost |
+| Oath Brand (`oathBrand`) | 1 | converted | `vow.steady-1` | it only ever mattered under Glass Vow, so it becomes a Glass Vow skill |
+
+Nothing is removed in this slice, so no player is refunded by migration. `migrateLegacy` turns an old rank record into owned skills one for one, and a test proves the points spent before and after are equal for every possible record.
+
+## 7. Decisions for the owners
+
+Recommended answers are first.
+
+1. **Tree size and the new nodes.** v1 keeps today's 17 skills (905 points). Do you want a larger tree now (about 1,200+ points to match "one third per playthrough"), and who designs the extra ~300 points of nodes? Recommended: ship the 17 first; add nodes in a later card once the gear placements (R4) show what builds exist.
+2. **Respec fee.** Recommended 10 % of points spent, refund of the rest. Alternatives: free, or a flat fee.
+3. **Archetype changes.** Recommended: only through a respec. The alternative is one free change per sanctuary visit.
+4. **Skill points on a new playthrough.** MECHANICS.md question 4 (reset or accumulate); this design assumes the profile keeps them.
+5. **One balance.** Today two wallets share the word shard: the run wallet that buys from the merchant, and the meta purse that buys upgrades. Recommended: one balance of skill points for the tree and the merchant (R4), as MECHANICS.md question 5 proposes. Until you answer, this slice does not touch either wallet.
+6. **Health and stamina shards** are a third use of the word shard (secrets, not currency). Recommended: rename them *Heart Shard* and *Stamina Shard* in the UI so "shard" never means a currency again.
+7. **The oaths subtitle** on the title screen ("Oaths still bind the run.") is left alone by R2 and belongs here. Recommended: once archetypes ship, "Choose how your knight begins.", and the word *oath* disappears from the UI.
+
+## 8. What this slice does and does not do
+
+Done and tested in `src/build.ts`: archetype table, tree data, buying with prerequisites, respec at the documented fee, the migration table, and the two conversions between the old rank record and owned skills.
+
+Not done, and why:
+
+- **Respec UI, tree UI, skill-point labels:** wait on answers 1, 3, 5 and 7, because they change what the screen shows.
+- **Gear drop and equip path:** card R4 (#31) owns placement; this card only fixes the vocabulary and the layering order.
+- **Save fields:** unchanged on purpose, so existing profiles keep working.
