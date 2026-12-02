@@ -40,8 +40,8 @@ export async function harnessImport(rel) {
 }
 
 /** `query` adds URL parameters (for example 'weight=a') after the e2e flag. */
-export async function bootGame({ e2e = true, storage, query = '' } = {}) {
-  const env = setup({ e2e, storage, query });
+export async function bootGame({ e2e = true, storage, query = '', mathSeed } = {}) {
+  const env = setup({ e2e, storage, query, mathSeed });
   const { createGame } = await import('../../src/game.ts');
   const game = await createGame(recordingHud());
   return driver(env, game);
@@ -60,7 +60,7 @@ export async function bootApp({ e2e = true, storage, query = '' } = {}) {
   return driver(env, null);
 }
 
-function setup({ e2e, storage, query = '' }) {
+function setup({ e2e, storage, query = '', mathSeed = 0x9e3779b9 }) {
   if (!registered) {
     register(new URL('./hooks.mjs', import.meta.url));
     registered = true;
@@ -68,7 +68,8 @@ function setup({ e2e, storage, query = '' }) {
   const parts = [...(e2e ? ['e2e=1'] : []), ...(query ? [query] : [])];
   const env = installDom({ search: parts.length ? '?' + parts.join('&') : '' });
   // Seeded Math.random so a headless run (random seeds, loot, AI) plays the same every time.
-  let seed = 0x9e3779b9;
+  // `mathSeed` (M5 lever sweep) picks a different but still reproducible stream.
+  let seed = mathSeed | 0;
   Math.random = () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
