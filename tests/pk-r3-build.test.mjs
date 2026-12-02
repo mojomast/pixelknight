@@ -135,14 +135,18 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   assert.match(doc('README.md'), /BUILD-SYSTEM\.md/);
 });
 
-test('Glossary::currency wording matches MECHANICS.md section 7 (shard is the balance, skill point is the cost of a node)', () => {
+test('Glossary::currency wording matches MECHANICS.md section 7 (shard = adventure currency, skill point = banked profile currency)', () => {
   const g = doc('GLOSSARY.md');
   const b = doc('BUILD-SYSTEM.md');
   const m = doc('MECHANICS.md');
-  assert.match(m, /\*\*Shard\*\* \| the one currency, and the balance/);
-  assert.match(b, /\| \*\*Shard\*\* \| the one currency and the balance the player holds/);
-  assert.match(b, /\| \*\*Skill point\*\* \| the cost of one node, quoted in shards/);
-  assert.match(g, /\*\*Skill point\.\*\* The cost of one node, quoted in shards/);
-  assert.ok(!/the one currency that buys/.test(g + b), 'skill point is not the currency');
+  assert.match(m, /\*\*Shard\*\* \| the adventure currency/);
+  assert.match(b, /\| \*\*Shard\*\* \| the adventure currency/);
+  assert.match(b, /\| \*\*Skill point\*\* \| the banked profile currency that buys skills and pays the respec fee/);
+  assert.match(g, /\*\*Skill point\.\*\* The banked profile currency that buys skills and pays the respec fee/);
+  assert.ok(!/the one currency that buys/.test(g + b), 'skill point is not the shard');
   assert.match(b, /\*\*Adventure\*\*/);
+  assert.match(b, /## 4\. Respec\n\nRespec at a shrine/, 'respec is at a shrine');
+  assert.ok(!/pick any archetype/.test(b), 'respec does not change the archetype');
+  assert.match(g, /\*\*Respec\.\*\* A refund of every spent skill at a shrine/);
+  assert.match(g, /changed only between adventures/, 'the archetype rule is in the glossary');
 });
