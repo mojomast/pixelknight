@@ -122,7 +122,7 @@ export const MERCHANT: Merchant = {
 };
 
 
-/** Every stall in the world. `MERCHANT` is Mira's Lantern Sanctuary shelf and stays the first entry so existing tests keep their meaning. The chapel shelf is a second stall (same keeper, different area and stock). */
+/** Every shelf in the world. `MERCHANT` is Mira's Lantern Sanctuary shelf and stays the first entry so existing tests keep their meaning. The chapel shelf is a second shelf (same keeper, different area and stock). */
 export const MERCHANTS: readonly Merchant[] = [
   MERCHANT,
   {

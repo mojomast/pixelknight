@@ -1063,9 +1063,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
     for (const id of visited) {
       const area = areaById(id);
-      if (merchantAt(id)) markers.add('shop', area.col + 0.5, area.row + 0.5, 'Merchant');
-      if (area.shrine || REST_AREAS.includes(id)) {
-        markers.add('rest', area.col + 0.5, area.row + 0.5, area.title.slice(0, 16));
+      const isShop = Boolean(merchantAt(id));
+      const isRest = Boolean(area.shrine || REST_AREAS.includes(id));
+      // #43: a tile that is both a shop and a rest spot shows both pins side by side
+      if (isShop) markers.add('shop', area.col + (isRest ? 0.3 : 0.5), area.row + 0.5, 'Merchant');
+      if (isRest) {
+        markers.add('rest', area.col + (isShop ? 0.7 : 0.5), area.row + 0.5, area.title.slice(0, 16));
       }
     }
     for (const node of unlockedNodes([...visited])) {

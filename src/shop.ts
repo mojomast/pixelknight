@@ -12,7 +12,7 @@ import { RELICS } from './content/relics.ts';
 export { STOCK, MERCHANT, MERCHANTS } from './content/shop.ts';
 export type { Merchant, ShopItem, ShopKind } from './content/shop.ts';
 
-/** The stall that stands in this area, if any. */
+/** The shelf that stands in this area, if any. */
 export function merchantAt(areaId: string): Merchant | undefined {
   return MERCHANTS.find((merchant) => merchant.area === areaId);
 }
