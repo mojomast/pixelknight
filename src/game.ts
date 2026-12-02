@@ -32,8 +32,8 @@ import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
+import { buyMetaSkill, ensureSkills, respecMeta, SKILL_TREE } from './build.ts';
 import {
-  buyUpgrade,
   loadMeta,
   loadOpts,
   recordRunResult,
@@ -217,6 +217,8 @@ export type Game = {
   setQuality: (tier: QualityTier) => void;
   setGrade: (next: Grade) => void;
   buyMetaUpgrade: (key: MetaUpgradeKey) => void;
+  buySkill: (id: string) => boolean;
+  respecSkills: () => { refund: number; fee: number };
   toggleOption: (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => void;
   setVolume: (volume: number) => void;
   setMusicVolume: (volume: number) => void;
@@ -257,6 +259,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   console.info(`[pixel-knight-neon] renderer=${backend} particles=${isWebGPU ? 'WebGPU-Compute' : 'WebGL2-Instanced'}`);
 
   const meta: MetaState = loadMeta(localStore);
+  ensureSkills(meta);
   let save: CodexSave;
   try {
     save = parseSave(localStore.getItem(SAVE_KEY));
@@ -750,7 +753,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     areas: save.areas,
     secrets: meta.foundSecrets,
     upgrades: [
-      ...Object.keys(meta.upgrades).filter((key) => meta.upgrades[key as MetaUpgradeKey] > 0),
+      ...(meta.skills ?? []),
       ...(meta.gear.dashStrike ? ['dash-strike'] : []),
       ...(meta.gear.charmSlot ? ['charm-slot'] : []),
     ],
@@ -758,7 +761,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const codexTotals = (): { areas: number; secrets: number; upgrades: number } => ({
     areas: AREA_COUNT,
     secrets: AREAS.filter((area) => area.secret !== undefined).length,
-    upgrades: Object.keys(meta.upgrades).length + 2,
+    upgrades: SKILL_TREE.length + 2,
   });
   const syncRunStats = (): void => {
     runStats.time = runElapsed;
@@ -871,8 +874,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   const gainFocus = (amount: number) => {
     if (silenceT > 0) return;
-    const drill = 1 + (meta.upgrades.focusDrill ?? 0) * 0.25;
-    riposteGauge = Math.min(FOCUS_MAX, riposteGauge + amount * drill);
+    riposteGauge = Math.min(FOCUS_MAX, riposteGauge + amount * buildStats.riposteChargeMult);
   };
 
   const syncBuild = () => {
@@ -2244,7 +2246,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     shopShieldBonus = 0;
     syncBuild();
     resetPlayerForRun(player, buildStats);
-    const hpPenalty = Math.max(0, oathById(oathId).hpPenalty - (oathId === 'glass' && meta.upgrades.oathBrand ? 1 : 0));
+    const hpPenalty = Math.max(0, oathById(oathId).hpPenalty - (oathId === 'glass' ? buildStats.glassHpRelief : 0));
     if (hpPenalty > 0) {
       player.maxHp = Math.max(3, player.maxHp - hpPenalty);
       player.hp = player.maxHp;
@@ -4004,12 +4006,27 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.refreshSetup(oathId, modifiers);
   };
 
-  const buyMetaUpgrade = (key: MetaUpgradeKey) => {
-    if (buyUpgrade(meta, key, localStore)) {
+  const buySkill = (id: string): boolean => {
+    const result = buyMetaSkill(meta, oathId, id, localStore);
+    if (result.ok) {
       audio.relic();
       syncBuild();
       hud.refreshMeta(meta, opts);
     }
+    return result.ok;
+  };
+
+  const respecSkills = (): { refund: number; fee: number } => {
+    const result = respecMeta(meta, localStore);
+    syncBuild();
+    hud.refreshMeta(meta, opts);
+    return result;
+  };
+
+  const buyMetaUpgrade = (key: MetaUpgradeKey) => {
+    const rank = meta.upgrades[key] + 1;
+    const node = SKILL_TREE.find((skill) => skill.legacy?.key === key && skill.legacy.rank === rank);
+    if (node) buySkill(node.id);
   };
 
   const toggleOption = (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => {
@@ -4413,6 +4430,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     setQuality,
     setGrade,
     buyMetaUpgrade,
+    buySkill,
+    respecSkills,
     toggleOption,
     setVolume,
     setMusicVolume,
