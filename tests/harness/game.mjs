@@ -83,7 +83,7 @@ function driver(env, game) {
   const hook = env.window.__pkE2E;
   const pk = env.window.__pk;
   // Story dialogue is skipped as it opens (the e2e hook's switch); tests that read it turn it off.
-  hook.skipDialogue = true;
+  if (hook) hook.skipDialogue = true;
   let t = 1000;
 
   /** Run `frames` frames of the game's real animation loop, advancing virtual timers with them. */
