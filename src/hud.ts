@@ -37,7 +37,7 @@ export type RecapData = {
 };
 
 export type SanctuaryOption = {
-  id: 'heal' | 'respec' | 'leave';
+  id: 'heal' | 'respec' | 'leave' | 'shards';
   title: string;
   badge: string;
   icon: string;

@@ -55,7 +55,7 @@ import {
 import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
-import { RELIC_PLACEMENTS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { RELIC_PLACEMENTS, SANCTUARY_SHARDS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -132,7 +132,7 @@ import {
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
-import { buy, emptyWallet, MERCHANT, shopStock, STOCK } from './shop.ts';
+import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
 import {
   accept,
@@ -1061,7 +1061,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
     for (const id of visited) {
       const area = areaById(id);
-      if (id === MERCHANT.area) markers.add('shop', area.col + 0.5, area.row + 0.5, 'Merchant');
+      if (merchantAt(id)) markers.add('shop', area.col + 0.5, area.row + 0.5, 'Merchant');
       if (area.shrine || REST_AREAS.includes(id)) {
         markers.add('rest', area.col + 0.5, area.row + 0.5, area.title.slice(0, 16));
       }
@@ -1423,8 +1423,10 @@ export async function createGame(hud: Hud): Promise<Game> {
     const def = areaById(id);
     const extent = roomExtent(def.size, def.kind);
     const spots = BARK_SPOTS.map((spot) => ({ ...spot }));
-    if (!spots.some((spot) => spot.speaker === MERCHANT.speaker && spot.area === MERCHANT.area)) {
-      spots.push({ speaker: MERCHANT.speaker, area: MERCHANT.area });
+    for (const merchant of MERCHANTS) {
+      if (!spots.some((spot) => spot.speaker === merchant.speaker && spot.area === merchant.area)) {
+        spots.push({ speaker: merchant.speaker, area: merchant.area });
+      }
     }
     for (const quest of SIDE_QUESTS) {
       if (!spots.some((spot) => spot.speaker === quest.giver && spot.area === quest.area)) {
@@ -1447,7 +1449,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           break;
         }
       }
-      const merchant = spot.speaker === MERCHANT.speaker && spot.area === MERCHANT.area;
+      const merchant = merchantAt(spot.area)?.speaker === spot.speaker;
       const mesh = new Mesh(npcGeometry, merchant ? merchantMaterial : npcMaterial);
       mesh.position.set(chosen.x, 0.63, chosen.z);
       room.group.add(mesh);
@@ -1479,11 +1481,14 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
   };
 
+  const merchantHere = (): Merchant | undefined => (areaId ? merchantAt(areaId) : undefined);
+
   const merchantBark = (lines: readonly string[]): void => {
     if (lines.length === 0) return;
     const text = lines[Math.floor(elapsed * 3) % lines.length]!;
     const merchant = npcMarkers.find((npc) => npc.merchant);
-    const name = SPEAKERS[MERCHANT.speaker]?.name ?? MERCHANT.name;
+    const m = merchantHere() ?? MERCHANT;
+    const name = SPEAKERS[m.speaker]?.name ?? m.name;
     if (merchant) {
       const at = projectToScreen(merchant.mesh.position.x, 1.85, merchant.mesh.position.z);
       showBark(text, name, at.x, at.y);
@@ -1491,7 +1496,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       const latest = barkNodes[barkNodes.length - 1];
       if (latest) latest.style.zIndex = '70';
     } else {
-      hud.flashRoomBanner(MERCHANT.name, text);
+      hud.flashRoomBanner(m.name, text);
     }
   };
 
@@ -1636,26 +1641,32 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
   };
 
-  const shopData = () => ({
-    wallet: extra.wallet,
-    cycle: save.cycle,
-    merchantName: MERCHANT.name,
-    greeting: shopGreeting,
-    stock: shopStock(MERCHANT.area),
-  });
+  const shopData = () => {
+    const m = merchantHere() ?? MERCHANT;
+    return {
+      wallet: extra.wallet,
+      cycle: save.cycle,
+      merchantName: m.name,
+      greeting: shopGreeting,
+      stock: shopStock(m.area),
+    };
+  };
   const openShop = (): void => {
+    const m = merchantHere();
+    if (!m) return;
     if (!started || runOver || modalMode !== 'none' || shop.isOpen()) return;
-    shopGreeting = MERCHANT.greet[Math.floor(runElapsed / 7) % MERCHANT.greet.length] ?? MERCHANT.name;
+    shopGreeting = m.greet[Math.floor(runElapsed / 7) % m.greet.length] ?? m.name;
     audio.key();
     audio.setPaused(true);
     shop.open(shopData());
   };
   const buyFromMerchant = (id: string): void => {
-    if (!shop.isOpen()) return;
+    const m = merchantHere();
+    if (!m || !shop.isOpen()) return;
     if (lastShopBuyId === id && elapsed - lastShopBuyAt < 0.25) return;
     lastShopBuyId = id;
     lastShopBuyAt = elapsed;
-    const item = shopStock(MERCHANT.area).find((entry) => entry.id === id);
+    const item = shopStock(m.area).find((entry) => entry.id === id);
     const def = item?.kind === 'relic'
       ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
       : undefined;
@@ -1663,9 +1674,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       merchantBark(['You already carry that relic.']);
       return;
     }
-    const result = buy(extra.wallet, id, save.cycle, shopStock(MERCHANT.area));
+    const result = buy(extra.wallet, id, save.cycle, shopStock(m.area));
     if (!result.ok) {
-      if (result.reason === 'funds') merchantBark(MERCHANT.broke);
+      if (result.reason === 'funds') merchantBark(m.broke);
       else merchantBark(['That shelf space is already empty.']);
       return;
     }
@@ -1684,7 +1695,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     autoSave.mark('shop');
     shop.update(shopData());
     audio.key();
-    merchantBark(MERCHANT.thanks);
+    merchantBark(m.thanks);
   };
 
   const collectLore = (marker: LoreMarker): void => {
@@ -2042,6 +2053,13 @@ export async function createGame(hud: Hud): Promise<Game> {
           ? `Greed Pact: restore only +${healAmount(1)} HP and refill Aegis. No extra Max HP.`
           : `Restore +${healAmount(3)} HP, gain +1 Max HP for this adventure, and refill Aegis.`,
       },
+      {
+        id: 'shards',
+        title: 'Shard Purse',
+        badge: 'REST · SHARDS',
+        icon: 'icons/crown.png',
+        desc: `Take +${Math.round(SANCTUARY_SHARDS * runShardMult())} shards and refill Aegis. No extra Max HP.`,
+      },
     ];
     modalMode = 'sanctuary';
     modalSelected = 0;
@@ -2121,6 +2139,15 @@ export async function createGame(hud: Hud): Promise<Game> {
         spawn(heals, player.x, 0.1, player.z, 0.45);
         particles.emitBurst(player.x, 0.8, player.z, 22, 'heal', 0x55ffaa, 3.6);
         floatAt(player.x, 1.8, player.z, oathId === 'greed' ? `+${healAmount(1)} HP` : `+${healAmount(3)} HP · +1 MAX HP`, 'heal');
+      } else if (opt.id === 'shards') {
+        roomRewardClaimed = true;
+        const pay = Math.round(SANCTUARY_SHARDS * runShardMult());
+        gainShards(pay);
+        player.shield = player.maxShield;
+        if (areaId) checkpoint = areaId;
+        audio.key();
+        particles.emitBurst(player.x, 0.8, player.z, 22, 'loot', 0xffd255, 3.6);
+        floatAt(player.x, 1.8, player.z, `+${pay} SHARDS`, 'relic');
       }
     } else if (modalMode === 'shrine') {
       const opt = sanctuaryOptions[idx];
@@ -2291,7 +2318,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     ownedRelics = resume
       ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
-      : RELICS.filter((relic) => extra.items.includes(relic.id)).map((relic) => relic.id);
+      : [];
     sideHudDirty = true;
     boon = null;
     curse = null;
