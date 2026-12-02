@@ -106,7 +106,7 @@ test('OfferFlow::the 1-of-3 relic offer is gone from the source', () => {
   assert.ok(!/rollRelicOffers/.test(game + relics + hud), 'no random offer roll');
   assert.ok(!/openRelicModal|relicOffers/.test(game), 'game has no offer modal');
   assert.ok(!/showRelicOffer/.test(game + hud), 'hud has no relic offer cards');
-  assert.ok(!/CHOOSE A RELIC/.test(hud + game));
+  assert.ok(!/CHOOSE A RELIC/.test(hud + game + text('index.html')));
   assert.ok(!/modalMode.*'relic'|'relic' \| 'sanctuary'/.test(game), "no 'relic' modal mode");
   assert.ok(!/id: 'relic'/.test(game), 'the sanctuary no longer offers a relic');
   assert.ok(!/Relic Shrine|Relic \+|Heal or Relic|Boon or Ambush/.test(rooms), 'room reward labels no longer promise a relic offer');

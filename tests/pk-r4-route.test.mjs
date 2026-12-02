@@ -108,3 +108,27 @@ test('Moonwell::breaking the seal pays shards and a clean clear, never a relic',
   assert.deepEqual(after.relics, [], 'no relic');
   assert.ok(after.runShards >= before + P.WELL_SEAL_SHARDS, 'the seal pays its shards on top of the clear');
 });
+
+test('Shop::Mira lists the table relics, a relic buys once for its price, and nothing is charged for one you carry', async () => {
+  const h = await boot('R4-SHOP');
+  for (const area of ['forge', 'cloister', 'crypt']) await clearHall(h, area); // earn shards (about 140)
+  const shards = h.pk.snap().walletShards;
+  assert.ok(shards >= 90, 'precondition: enough shards for the cheapest relic, have ' + shards);
+  assert.ok(await h.talkIn('sanctuary', () => h.count('ShopPanel.open') > 0), 'the merchant opens her shelf');
+  const doc = h.env.document;
+  const items = () => [...doc.querySelectorAll('.shopui-item')];
+  const labels = items().map((el) => el.textContent);
+  assert.ok(labels.some((t) => t.includes('Greed Crown') && t.includes('90')), 'Greed Crown at 90 is on the shelf');
+  assert.ok(labels.some((t) => t.includes('Thermal Shock') && t.includes('130')), 'Thermal Shock at 130 is on the shelf');
+  assert.ok(labels.some((t) => t.includes('Hearth Tonic')), 'the consumables are still there');
+  items().find((el) => el.textContent.includes('Greed Crown')).click();
+  h.step(3);
+  const bought = h.pk.snap();
+  assert.ok(bought.relics.includes('greed_crown'), 'the relic is carried');
+  assert.equal(bought.walletShards, shards - 90, 'and its price was spent');
+  h.step(30);
+  items().find((el) => el.textContent.includes('Greed Crown'))?.click();
+  h.step(3);
+  assert.equal(h.pk.snap().walletShards, shards - 90, 'a second click on a sold-out relic charges nothing');
+  assert.deepEqual(h.pk.snap().relics.filter((r) => r === 'greed_crown').length, 1);
+});

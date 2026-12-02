@@ -1543,7 +1543,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const grantPlacedRelic = (id: RelicId, x: number, z: number): void => {
     const def = RELICS.find((relic) => relic.id === id);
     if (!def || ownedRelics.includes(id)) return;
-    ownedRelics.push(id);
+    ownedRelics = [...ownedRelics, id];
     syncBuild();
     player.maxShield = buildStats.roomShields;
     player.shield = Math.max(player.shield, buildStats.roomShields);
@@ -1673,16 +1673,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     extra.wallet = result.state;
     runShards = extra.wallet.shards;
     if (item.kind === 'relic') {
-      if (def) {
-        ownedRelics = [...ownedRelics, def.id];
-        syncBuild();
-        player.maxShield = buildStats.roomShields;
-        player.shield = Math.max(player.shield, buildStats.roomShields);
-        hud.relics(ownedRelics);
-        audio.relic();
-        particles.emitBurst(player.x, 1.1, player.z, 26, 'loot', 0xffd255, 4.5);
-        floatAt(player.x, 1.9, player.z, `+ ${def.name}`, 'relic');
-      }
+      if (def) grantPlacedRelic(def.id, player.x, player.z);
     } else {
       if (item.kind === 'trinket' && !extra.items.includes(item.id)) {
         extra = { ...extra, items: [...extra.items, item.id] };
