@@ -36,7 +36,7 @@ export const LEGACY_LAYER = {
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
   'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
-  'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core',
+  'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',

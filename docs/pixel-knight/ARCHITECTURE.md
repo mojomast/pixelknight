@@ -64,9 +64,21 @@ Every read and write goes through the storage port `KeyValueStore` (`src/ports/s
 | `pixel_knight_neon_coach_v1` | `KEY` | `src/coach.ts` | Hint step |
 | `pixel-knight-neon-codex-v1` | `SAVE_KEY` | `src/storyflow.ts` | Lore, kills, areas, achievements, difficulty, cycle |
 | `pixel-knight-neon-extra-v1` | `EXTRA_KEY` | `src/extrasave.ts` | Wallet, side quests, cleared arenas, items |
+| `pixel-knight-neon-run-v1` | `RUN_KEY` | `src/runsave.ts` | The adventure in progress (save and continue) |
 | `pixel-knight-neon-settings-v1` | `SETTINGS_KEY` | `src/game.ts` | `Settings` (volumes, keyboard binds, palette, text size) |
 | `pixel-knight-neon-map-fog-v1` | `FOG_KEY` | `src/game.ts` | `FogGrid.serialize()` |
 | `pixel-knight-neon-map-markers-v1` | `MARKER_KEY` | `src/game.ts` | `MarkerSet.parse` |
+
+### Save and continue (card #36)
+
+`RUN_KEY` holds one JSON record, `RunSave` (`v: 1`): seed, oath and modifiers; the hall the knight is in (`area`, `entry`, `x`, `z`); `hp` and `maxHp`; `visited`, `cleared`, `verbs`, `shortcuts`, `checkpoint`, `revives`, `bosses`; `score`, `shards`, `kills`, `elapsed`, `maxCombo`, `noHitRooms`, `damageTaken`, `perfectDodges`, `ripostes`; the carried `relics`, `boon` and `curse`; and the `shop` bonuses bought this adventure.
+
+- **Written** by `writeRun` in `createGame`: on every autosave tick (travel, quest, shop and arena milestones force one), at most every 15 s of play, on "Quit to title" (`abandon`), and on `pagehide` or when the page is hidden. Each write also saves meta, codex and the extra store, so the wallet matches.
+- **Read** by `continueRun` (the title's Continue button, or the pad Start button when a save exists). It starts an adventure with the saved state and enters the saved hall. A hall that is already clear puts the knight back where they stood; a hall with foes in it starts fresh at its entrance.
+- **Dropped** when the adventure ends (`finishRun`) and when a new adventure begins (`startRun`). On the title, **Begin adventure** with a saved adventure first asks (`#begin-confirm`: "Keep it" or "Erase it and begin"); the save is only dropped after the second answer. The pad Start button continues the save and never overwrites it.
+- **Fallback.** `parseRun` never throws: a wrong version, corrupt JSON, an unknown hall or missing numbers give `null` and the title offers no Continue. Smaller problems (an unknown relic or verb, out-of-range hp) are repaired field by field.
+- **Totals of an unfinished hall (#38).** Foes are rebuilt in full on Continue, so while the knight's current hall is not yet clear the save writes the score, shards and kills as they stood on walking into it (`hallEntry` in `createGame`); otherwise beating the same foes again would pay them twice. A clear hall keeps everything it paid.
+- **Not kept:** the exact layout rolls of a hall (halls are rebuilt from the seed and the number of halls visited), foes' positions and health in a hall that is not clear, and the run statistics used for achievements.
 
 `createGame` writes the codex with `saveCodex` → `serialize`, and the extra save with `saveExtra` → `serializeExtra`. `AutoSave.mark` (`src/qol.ts`) is what the save badge listens to. The `Binds` and `Action` types come from `src/core/actions.ts`; the parsers and keys did not move.
 
@@ -355,6 +367,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/sidequests.ts` | core | Optional quests (re-exports) | `SIDE_QUESTS`, `accept`, `onEvent`, `turnIn`, `sideStatus` |
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |
 | `src/extrasave.ts` | core | Shop / quest / arena save | `EXTRA_KEY`, `parseExtra`, `serializeExtra`, `effectPlan` |
+| `src/runsave.ts` | core | Adventure-in-progress save (save and continue) | `RUN_KEY`, `RunSave`, `parseRun`, `serializeRun` |
 | `src/storyflow.ts` | core | Codex save | `SAVE_KEY`, `parseSave`, `serialize`, `addLore`, `questBeats` |
 | `src/achievements.ts` | core | Run achievements and rank | `ACHIEVEMENTS`, `evaluate`, `rank`, `emptyStats` |
 | `src/codex.ts` | core | Lore pages and bestiary notes (re-exports `LORE`) | `LORE`, `JOURNAL`, `journalTier`, `completion` |

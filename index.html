@@ -254,6 +254,7 @@
         display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center;
       }
       .start-bar { margin: 8px 0 12px; padding: 10px; background: #0e131e; border: 1px solid #3c4b68; }
+      #begin-confirm[hidden] { display: none; }
       button.primary {
         font-weight: 800; font-size: 15px; color: #14100a;
         background: linear-gradient(#ffd978, #e59e38); border: 1.5px solid #fff0be;
@@ -718,7 +719,13 @@
 
           <section id="panel-venture" class="panel" role="tabpanel">
             <div class="start-bar">
+              <button id="continue-btn" class="primary pad-target" type="button" hidden>Continue adventure</button>
               <button id="play-btn" class="primary pad-target" type="button">Begin adventure</button>
+            </div>
+            <div id="begin-confirm" class="start-bar" role="alertdialog" aria-label="Replace saved adventure" hidden>
+              <p>You have a saved adventure. Starting a new one will erase it.</p>
+              <button id="begin-confirm-no" class="primary pad-target" type="button">Keep it</button>
+              <button id="begin-confirm-yes" class="secondary pad-target" type="button">Erase it and begin</button>
             </div>
             <div class="row-actions">
               <button id="title-journal-btn" class="secondary pad-target" type="button">Journal</button>
