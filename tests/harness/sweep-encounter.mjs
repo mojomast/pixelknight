@@ -32,6 +32,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { bootGame } from './game.mjs';
 import { AREAS } from '../../src/region.ts';
+import { SET_PIECES } from '../../src/content/setpieces.ts';
 
 const FPS = 60;
 const PAD = () => ({ buttons: Array(17).fill(false), axes: [0, 0, 0, 0] });
@@ -110,6 +111,15 @@ async function runHere({ weight, encounter, seed, pilot }) {
   const foeHp = (list) => list.reduce((sum, e) => sum + (e.alive ? e.hp : 0), 0);
 
   const maxHp = h.e2e.state().maxHp;
+  const setPiece = pilot === 'survivor' ? (SET_PIECES.find((p) => p.area === enc.area)?.id ?? null) : null;
+  const solids = pilot === 'survivor' ? h.e2e.state().roomGeometry.solids : [];
+  let revives = 0;
+  let virtualHp = maxHp;
+  const seen = new Set();
+  let sign = 1;
+  let stuck = 0;
+  let flipAt = -999;
+  let lastPos = [player.x, player.z];
   let hp = h.e2e.state().hp;
   let hitsTaken = 0;
   let damageTaken = 0;
@@ -135,11 +145,15 @@ async function runHere({ weight, encounter, seed, pilot }) {
   let aliveFrames = 0;
   const cap = enc.capSeconds * FPS;
   for (; frames < cap; frames++) {
-    const all = snapFoes();
+    const s = pilot === 'survivor' ? h.pk.snap() : null;
+    const all = s ? s.enemies : snapFoes();
     // A sleeping gargoyle is scenery until woken; the game does not count it as a live foe either.
     const live = all.filter((e) => e.alive && e.state !== 'sleep');
     if (frames === 0) foeCount = live.length;
-    if (live.length === 0) { ttk = frames / FPS; break; }
+    if (pilot === 'survivor') {
+      all.forEach((e, i) => { if (e.alive && e.state !== 'sleep') seen.add(i); });
+      if (live.length === 0 && (setPiece === null || s.clearedArenas.includes(setPiece))) { ttk = frames / FPS; break; }
+    } else if (live.length === 0) { ttk = frames / FPS; break; }
     const st = h.e2e.state();
     if (st.hp <= 0 || st.area !== enc.area || st.mode === 'over') { timeToDie = frames / FPS; break; }
     let best = null;
@@ -159,37 +173,108 @@ async function runHere({ weight, encounter, seed, pilot }) {
       } else hurtRun.set(i, 0);
     });
     const pad = PAD();
-    const dx = best.f.x - player.x;
-    const dz = best.f.z - player.z;
-    let dodgeNow = false;
-    if (pilot === 'dodger' && dodgeFrames === 0) {
-      all.forEach((f, i) => {
-        const prev = lastState.get(i);
-        if (!dodgeNow && f.alive && prev === 'tele' && ATTACK_STATES.has(f.state) && Math.hypot(f.x - player.x, f.z - player.z) < 3) {
-          const d = Math.max(0.001, Math.hypot(f.x - player.x, f.z - player.z));
-          dodgeDir = [-(f.x - player.x) / d, -(f.z - player.z) / d];
-          dodgeNow = true;
+    if (pilot === 'survivor') {
+      let target = best ? best.f : null;
+      if (!target && s.arena && s.arena.state === 'running') {
+        let closest = null;
+        for (const f of all) {
+          if (!f.alive || f.state !== 'sleep') continue;
+          const d = Math.hypot(f.x - player.x, f.z - player.z);
+          if (!closest || d < closest.d) closest = { f, d };
         }
-      });
-      if (dodgeNow) { dodgeFrames = 3; dodges += 1; }
-    }
-    all.forEach((f, i) => lastState.set(i, f.state));
-    if (dodgeFrames > 0) {
-      // Frame 1: the reaction frame (nothing pressed). Frames 2-3: dodge held, stick away.
-      if (dodgeFrames <= 2) { pad.buttons[4] = true; pad.axes = [dodgeDir[0], dodgeDir[1], 0, 0]; }
-      dodgeFrames -= 1;
-      cadenceT = 0;
-    } else if (best.d > 1.75) {
-      pad.axes = [dx / best.d, dz / best.d, 0, 0];
-      cadenceT = 0;
-    } else {
-      pad.axes = [(dx / best.d) * 0.3, (dz / best.d) * 0.3, 0, 0];
-      if (cadenceT % 6 < 2) pad.buttons[7] = true;
-      if (cadenceT % 6 === 0) {
-        presses += 1;
-        if (!pending && player.state === 'idle') pending = { frame: frames, hp: foeHp(all) };
+        target = closest ? closest.f : null;
       }
-      cadenceT += 1;
+      if (target) {
+        const tx = target.x - player.x;
+        const tz = target.z - player.z;
+        let circling = false;
+        if (target.kind === 'sentinel') {
+          const obj = [...new Set(h.called('updateEnemy').map((r) => r.args[0]))].find(
+            (o) => o.kind === 'sentinel' && o.alive && Math.abs(o.x - target.x) < 0.01 && Math.abs(o.z - target.z) < 0.01,
+          );
+          if (obj) {
+            const rx = player.x - target.x;
+            const rz = player.z - target.z;
+            const dd = Math.hypot(rx, rz) || 1;
+            const rear = (rx * obj.facingX + rz * obj.facingZ) / dd;
+            if (rear >= -0.2) {
+              circling = true;
+              const dirFor = (sg) => {
+                const ux = (-rz / dd) * sg + (rx / dd) * (1.3 - dd);
+                const uz = (rx / dd) * sg + (rz / dd) * (1.3 - dd);
+                const len = Math.hypot(ux, uz) || 1;
+                return [ux / len, uz / len];
+              };
+              const blocked = (x, z) => solids.some((b) => x > b.minX - 0.45 && x < b.maxX + 0.45 && z > b.minZ - 0.45 && z < b.maxZ + 0.45);
+              let dir = dirFor(sign);
+              if ((blocked(player.x + dir[0] * 0.5, player.z + dir[1] * 0.5) && frames - flipAt > 45) || stuck > 20) {
+                sign = -sign;
+                stuck = 0;
+                flipAt = frames;
+                dir = dirFor(sign);
+              }
+              pad.axes = [dir[0], dir[1], 0, 0];
+              cadenceT = 0;
+              const moved = Math.hypot(player.x - lastPos[0], player.z - lastPos[1]);
+              stuck = moved < 0.005 ? stuck + 1 : 0;
+              lastPos = [player.x, player.z];
+            }
+          }
+        }
+        if (!circling) {
+          const dist = Math.hypot(tx, tz) || 1;
+          if (dist > 1.75) {
+            pad.axes = [tx / dist, tz / dist, 0, 0];
+            cadenceT = 0;
+          } else {
+            pad.axes = [(tx / dist) * 0.3, (tz / dist) * 0.3, 0, 0];
+            if (cadenceT % 6 < 2) pad.buttons[7] = true;
+            if (cadenceT % 6 === 0) {
+              presses += 1;
+              if (!pending && player.state === 'idle') pending = { frame: frames, hp: foeHp(all) };
+            }
+            cadenceT += 1;
+          }
+        }
+      } else {
+        const d = Math.hypot(player.x, player.z);
+        if (d > 0.5) pad.axes = [-player.x / d, -player.z / d, 0, 0];
+        else pad.axes = [0, 0, 0, 0];
+        cadenceT = 0;
+      }
+    } else {
+      const dx = best.f.x - player.x;
+      const dz = best.f.z - player.z;
+      let dodgeNow = false;
+      if (pilot === 'dodger' && dodgeFrames === 0) {
+        all.forEach((f, i) => {
+          const prev = lastState.get(i);
+          if (!dodgeNow && f.alive && prev === 'tele' && ATTACK_STATES.has(f.state) && Math.hypot(f.x - player.x, f.z - player.z) < 3) {
+            const d = Math.max(0.001, Math.hypot(f.x - player.x, f.z - player.z));
+            dodgeDir = [-(f.x - player.x) / d, -(f.z - player.z) / d];
+            dodgeNow = true;
+          }
+        });
+        if (dodgeNow) { dodgeFrames = 3; dodges += 1; }
+      }
+      all.forEach((f, i) => lastState.set(i, f.state));
+      if (dodgeFrames > 0) {
+        // Frame 1: the reaction frame (nothing pressed). Frames 2-3: dodge held, stick away.
+        if (dodgeFrames <= 2) { pad.buttons[4] = true; pad.axes = [dodgeDir[0], dodgeDir[1], 0, 0]; }
+        dodgeFrames -= 1;
+        cadenceT = 0;
+      } else if (best.d > 1.75) {
+        pad.axes = [dx / best.d, dz / best.d, 0, 0];
+        cadenceT = 0;
+      } else {
+        pad.axes = [(dx / best.d) * 0.3, (dz / best.d) * 0.3, 0, 0];
+        if (cadenceT % 6 < 2) pad.buttons[7] = true;
+        if (cadenceT % 6 === 0) {
+          presses += 1;
+          if (!pending && player.state === 'idle') pending = { frame: frames, hp: foeHp(all) };
+        }
+        cadenceT += 1;
+      }
     }
     h.pk.injectPad(pad);
     const sims = h.count('updatePlayer');
@@ -198,8 +283,20 @@ async function runHere({ weight, encounter, seed, pilot }) {
     const nowHp = h.e2e.state().hp;
     const fh = foeHp(snapFoes());
     if (engageS === null && (nowHp < hp || fh < lastFoeHp)) engageS = frames / FPS;
-    if (nowHp < hp) { hitsTaken += 1; damageTaken += hp - nowHp; }
-    hp = nowHp;
+    if (nowHp < hp) {
+      hitsTaken += 1;
+      damageTaken += hp - nowHp;
+      if (pilot === 'survivor') {
+        virtualHp -= hp - nowHp;
+        if (virtualHp <= 0) { revives += 1; virtualHp = maxHp; }
+      }
+    }
+    if (pilot === 'survivor') {
+      if (player.alive && player.hp < player.maxHp) player.hp = player.maxHp;
+      hp = player.maxHp;
+    } else {
+      hp = nowHp;
+    }
     if (fh < lastFoeHp) landed += 1;
     lastFoeHp = fh;
     if (pending) {
@@ -208,11 +305,12 @@ async function runHere({ weight, encounter, seed, pilot }) {
     }
   }
   h.pk.injectPad(null);
+  const finalSnap = pilot === 'survivor' ? h.pk.snap() : null;
   const r2 = (v) => Math.round(v * 100) / 100;
   const mean = latencies.length ? latencies.reduce((a, b) => a + b, 0) / latencies.length : null;
   const survived = timeToDie === null;
   const fightS = ttk !== null && engageS !== null ? r2(ttk - engageS) : null;
-  return {
+  const cell = {
     encounter,
     kind: enc.kind,
     area: enc.area,
@@ -241,6 +339,13 @@ async function runHere({ weight, encounter, seed, pilot }) {
     foes: snapFoes().map((e) => e.kind),
     left: snapFoes().filter((e) => e.alive).map((e) => `${e.kind}:${e.state}:${e.hp}/${e.maxHp}@${e.x.toFixed(1)},${e.z.toFixed(1)}`),
   };
+  if (pilot === 'survivor') {
+    cell.foesSeen = seen.size;
+    cell.revives = revives;
+    cell.setPiece = setPiece;
+    cell.arenaCleared = setPiece !== null && finalSnap.clearedArenas.includes(setPiece);
+  }
+  return cell;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

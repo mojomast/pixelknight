@@ -58,3 +58,27 @@ Outside the band:
 - gale-aerie: -48.7 s
 - saltglass-cache: -3.9 s
 <!-- table:end -->
+
+## Follow-up: vault, gauntlet and rookery (card #54)
+
+Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area. Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Raw cells: [results.jsonl](fight-length/results.jsonl).
+
+<!-- followup:start -->
+| area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| vault | puzzle | standard | 3 | 6 | 4 | 5.9 | 0.5 | 5.43-6.53 | 9.7 | 0 | 2 | -9.1 |
+| gauntlet | elite | elite | 25 | 6 | 3 | 76.9 | 11.3 | 67.12-92.73 | 11.2 | 2.3 | 3 | 0 |
+| rookery | elite | elite | 17 | 6 | 4 | 70.8 | 9.3 | 63.85-86.85 | 20.5 | 1.5 | 2 | 0 |
+
+Outside the band:
+- vault: -9.1 s
+
+Not measured:
+- vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
+- vault FL-3: capped at 150 s (left: sentinel:recover:7/7@-8.2,-6.4)
+- gauntlet FL-4: capped at 150 s (left: sentinel:patrol:7/7@-12.1,9.7, bulwark:patrol:8/8@0.5,-5.8)
+- gauntlet FL-5: capped at 150 s (left: sentinel:patrol:7/7@-12.1,9.7, bulwark:patrol:8/8@-11.8,-7.0)
+- gauntlet FL-6: capped at 150 s (left: sentinel:patrol:7/7@-1.3,-9.7, sentinel:patrol:7/7@1.3,-9.7, bulwark:patrol:8/8@-0.1,-9.2)
+- rookery FL-4: capped at 150 s (left: moth:patrol:2/3@-10.5,3.5, seneschal:patrol:18/18@-1.5,-8.7)
+- rookery FL-6: capped at 150 s (left: moth:patrol:3/3@11.8,-0.6, moth:patrol:3/3@-3.2,8.3)
+<!-- followup:end -->
