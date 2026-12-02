@@ -10,7 +10,7 @@ async function main(): Promise<void> {
     onCycleQuality: () => game?.cycleQuality(),
     onSetQuality: (tier) => game?.setQuality(tier),
     onSetGrade: (grade) => game?.setGrade(grade),
-    onBuyUpgrade: (key) => game?.buyMetaUpgrade(key),
+    onBuySkill: (id) => game?.buySkill(id),
     onToggleOpt: (key) => game?.toggleOption(key),
     onSetVolume: (volume) => game?.setVolume(volume),
     onSetDeadzone: (deadzone) => game?.setDeadzone(deadzone),

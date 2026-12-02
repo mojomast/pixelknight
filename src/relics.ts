@@ -1,3 +1,4 @@
+import { migrateLegacy, skillEffects } from './build.ts';
 import { RELICS } from './content/relics.ts';
 import type { RelicDef, RelicId } from './content/relics.ts';
 import type { MetaState } from './meta';
@@ -61,29 +62,31 @@ export type BuildStats = {
   perfectFocusMult: number;
   riposteBonus: number;
   riposteRefund: boolean;
+  riposteChargeMult: number;
+  glassHpRelief: number;
   /** Gale Dash: the dodge itself strikes and leaves a trail. */
   dashStrike: boolean;
 };
 
 export function computeBuildStats(owned: readonly RelicId[], meta: MetaState): BuildStats {
   const has = (id: RelicId) => owned.includes(id);
-  const up = meta.upgrades;
+  const fx = skillEffects(meta.skills ?? migrateLegacy(meta.upgrades));
   const gear = meta.gear ?? { dashStrike: false, charmSlot: false };
   return {
-    maxHpBonus: up.vitality + (gear.charmSlot ? 1 : 0),
-    roomShields: up.aegisWard + (has('aegis_crest') ? 1 : 0) + (gear.charmSlot ? 1 : 0),
-    moveSpeedMult: 1 + up.swiftBoots * 0.08 + (has('greed_crown') ? 0.14 : 0),
-    dodgeCdMult: Math.max(0.65, 1 - up.swiftBoots * 0.1),
-    dodgeIFrameMult: has('phantom_cloak') ? 1.22 : 1,
-    spinCdMult: has('whirlwind_talisman') ? 0.72 : 1,
-    javelinCdMult: Math.max(0.5, 1 - up.arcaneQuiver * 0.15),
-    javelinPierce: 1 + up.arcaneQuiver,
-    javelinBounces: has('ricochet_rune') ? 2 : 0,
+    maxHpBonus: fx.maxHp + (gear.charmSlot ? 1 : 0),
+    roomShields: fx.roomShields + (has('aegis_crest') ? 1 : 0) + (gear.charmSlot ? 1 : 0),
+    moveSpeedMult: 1 + fx.speed + (has('greed_crown') ? 0.14 : 0),
+    dodgeCdMult: Math.max(0.65, 1 - fx.dodgeCdCut),
+    dodgeIFrameMult: (has('phantom_cloak') ? 1.22 : 1) * (1 + fx.iframe),
+    spinCdMult: (has('whirlwind_talisman') ? 0.72 : 1) * (1 - fx.spinCdCut),
+    javelinCdMult: Math.max(0.5, 1 - fx.javelinCdCut),
+    javelinPierce: 1 + fx.pierce,
+    javelinBounces: (has('ricochet_rune') ? 2 : 0) + fx.bounces,
     javelinDamageBonus: has('glacial_signet') ? 1 : 0,
-    baseCritChance: 0.08 + up.keenEdge * 0.1,
-    statusCritMult: has('executioner_fang') ? 1.65 : 1.0,
-    finisherBonusDmg: has('heavy_gauntlets') ? 1 : 0,
-    knockbackMult: has('heavy_gauntlets') ? 1.45 : 1,
+    baseCritChance: 0.08 + fx.crit,
+    statusCritMult: (has('executioner_fang') ? 1.65 : 1.0) + fx.statusCrit,
+    finisherBonusDmg: (has('heavy_gauntlets') ? 1 : 0) + fx.finisherDmg,
+    knockbackMult: (has('heavy_gauntlets') ? 1.45 : 1) + fx.knock,
     wallSlamBonus: has('heavy_gauntlets') ? 2 : 1,
     scoreMult: has('greed_crown') ? 1.5 : 1,
     hasBurn: has('cinder_edge'),
@@ -97,6 +100,8 @@ export function computeBuildStats(owned: readonly RelicId[], meta: MetaState): B
     perfectFocusMult: has('mirror_sigil') ? 2 : 1,
     riposteBonus: has('mirror_sigil') ? 2 : 0,
     riposteRefund: has('mirror_sigil'),
+    riposteChargeMult: 1 + fx.riposteCharge,
+    glassHpRelief: fx.glassRelief,
     dashStrike: gear.dashStrike,
   };
 }

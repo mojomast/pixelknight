@@ -36,12 +36,15 @@ test('Migration::every one of the 7 old meta upgrades has a named disposition', 
   for (const u of META_UPGRADES) assert.ok(d.includes('`' + u.key + '`'), `doc table names ${u.key}`);
 });
 
-test('Tree::the tree is today\'s shop, one node per rank, 905 points, same prices', () => {
-  assert.equal(SKILL_TREE.length, 17);
-  assert.equal(SKILL_TREE.reduce((a, n) => a + n.cost, 0), 905);
+test('Tree::today\'s 17 nodes keep their prices (905 points) and seven new nodes make 24 (1,330 points)', () => {
+  const legacy = SKILL_TREE.filter((n) => n.legacy);
+  assert.equal(legacy.length, 17);
+  assert.equal(legacy.reduce((a, n) => a + n.cost, 0), 905);
+  assert.equal(SKILL_TREE.length, 24, 'a large tree (owner, 2026-12-02): about 24 nodes');
+  assert.equal(SKILL_TREE.reduce((a, n) => a + n.cost, 0), 1330);
   const legacyTotal = META_UPGRADES.reduce((a, d) => a + Array.from({ length: d.maxRank }, (_, r) => upgradeCost(d, r)).reduce((x, y) => x + y, 0), 0);
   assert.equal(legacyTotal, 905);
-  assert.equal(new Set(SKILL_TREE.map((n) => n.id)).size, 17, 'ids are unique');
+  assert.equal(new Set(SKILL_TREE.map((n) => n.id)).size, 24, 'ids are unique');
   for (const n of SKILL_TREE) if (n.requires) assert.ok(skillById(n.requires), `${n.id} requires a real node`);
   assert.deepEqual([...new Set(SKILL_TREE.map((n) => n.branch))].sort(), ['edge', 'iron', 'vow', 'wind']);
 });
@@ -92,8 +95,8 @@ test('Respec::returns spent points at the documented fee (10 %, rounded up, take
   assert.equal(r.profile.points, 200 - spent + (spent - 11), 'balance = before + refund');
   assert.equal(r.profile.points, 200 - 11, 'the only loss is the fee');
   assert.equal(r.profile.archetype, 'unbound');
-  assert.equal(respec(p, 'swarm').profile.archetype, 'swarm', 'respec may pick an archetype');
-  assert.equal(respec(p, 'bogus').profile.archetype, 'unbound', 'unknown archetype is ignored');
+  assert.equal(respec(p, 'swarm').profile.archetype, 'unbound', 'a respec never changes the archetype (owner: only between adventures)');
+  assert.equal(respec.length, 1, 'respec takes only the profile');
   const free = respec({ ...newProfile(), points: 7 });
   assert.deepEqual([free.fee, free.refund, free.profile.points], [0, 0, 7]);
   // float-safe: 30 * 0.1 and 70 * 0.1 are not exact in binary
@@ -102,12 +105,12 @@ test('Respec::returns spent points at the documented fee (10 %, rounded up, take
   assert.equal(respecFee(31), 4);
 });
 
-test('Respec::a gated skill is dropped with the rest when the archetype changes', () => {
+test('Respec::a gated skill is dropped with the rest and the archetype stays', () => {
   let p = { ...newProfile(), archetype: 'glass', points: 500 };
   p = buySkill(p, 'vow.steady-1').profile;
-  const r = respec(p, 'greed');
+  const r = respec(p);
   assert.deepEqual(r.profile.skills, []);
-  assert.equal(r.profile.archetype, 'greed');
+  assert.equal(r.profile.archetype, 'glass');
 });
 
 test('Migration::old rank records convert one for one and back, losing no points', () => {
@@ -131,7 +134,15 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   const d = doc('BUILD-SYSTEM.md');
   for (const w of ['archetype', 'skill point', 'respec', 'gear']) assert.ok(d.toLowerCase().includes(w));
   for (const h of ['## 1. One system, one vocabulary', '## 6. Migration table', '## 7. Decisions for the owners']) assert.ok(d.includes(h), h);
-  assert.match(d, /\*\*905\*\*/);
+  assert.match(d, /\*\*1,330\*\*/);
+  assert.match(d, /24 nodes/, 'BUILD-SYSTEM.md says the tree has 24 nodes');
+  assert.ok(!/lets the player pick any archetype/.test(d), 'BUILD-SYSTEM.md: a respec never lets you pick an archetype');
+  assert.ok(!/may set a new archetype/.test(g), 'GLOSSARY: respec does not set an archetype');
+  assert.match(d, /Respec at a shrine/);
+  assert.match(g, /only between adventures/);
+  for (const id of ['iron.aegis-2', 'edge.finisher-1', 'edge.coldeye-1', 'edge.knock-1', 'wind.longstep-1', 'wind.spin-1', 'wind.bounce-1']) assert.ok(d.includes('`' + id + '`'), `BUILD-SYSTEM.md lists ${id}`);
+  assert.ok(!/Respec UI, tree UI, skill-point labels:\*\* wait on/.test(d), 'the tree UI and shrine respec are no longer listed as not done');
+  assert.match(g, /\*\*Heartstone, Windstone\.\*\*/, 'GLOSSARY defines the renamed pickups');
   assert.match(doc('README.md'), /BUILD-SYSTEM\.md/);
 });
 
@@ -149,4 +160,21 @@ test('Glossary::currency wording matches MECHANICS.md section 7 (shard = adventu
   assert.ok(!/pick any archetype/.test(b), 'respec does not change the archetype');
   assert.match(g, /\*\*Respec\.\*\* A refund of every spent skill at a shrine/);
   assert.match(g, /changed only between adventures/, 'the archetype rule is in the glossary');
+});
+
+// frank-bot review pass on PR #27 (2026-12-02 4:05 AM): three stale doc claims.
+test('Docs::no stale claim of an open tree size, a respec-picks-archetype rule, or one shard currency', () => {
+  const d = doc('BUILD-SYSTEM.md'), g = doc('GLOSSARY.md');
+  // (1) the tree is 24 nodes, not an open question
+  assert.ok(!/Do you want a larger tree now/.test(d) && !/ship the 17 first/i.test(d), 'BUILD-SYSTEM no longer asks whether to enlarge the 17-skill tree');
+  assert.match(d, /\*\*Tree size\.\*\* \*\*Decided[^\n]*24 nodes/);
+  // (2) archetype: only between adventures, never through a respec
+  assert.ok(!/Recommended: only through a respec/.test(d), 'BUILD-SYSTEM no longer recommends changing the archetype through a respec');
+  assert.match(d, /\*\*Archetype changes\.\*\* \*\*Decided[^\n]*only between adventures[^\n]*a respec never changes it/);
+  // (3) two currencies: shards (merchant) and skill points (tree, respec)
+  for (const [name, text] of [['BUILD-SYSTEM', d], ['GLOSSARY', g]]) {
+    assert.ok(!/one shard currency/i.test(text) && !/price unit/i.test(text) && !/not a second balance/i.test(text), name + ' no longer says there is one shard currency');
+  }
+  assert.match(d, /\| \*\*Skill point\*\* \| the banked profile currency[^\n]*separate from shards/);
+  assert.match(g, /\*\*Skill point\.\*\* The banked profile currency[^\n]*separate from shards/);
 });

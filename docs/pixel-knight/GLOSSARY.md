@@ -52,9 +52,11 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Skill point.** The banked profile currency that buys skills and pays the respec fee. It is separate from shards, the adventure currency the merchant prices in, and it carries over between adventures; leftover shards bank into skill points. `buySkill` spends it from a profile and `respecFee` prices a respec in `src/build.ts`.
 
-**Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
+**Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has 24 nodes in iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
 
-**Respec.** A refund of every spent skill at a shrine, for a 10 % fee rounded up and taken from the refund, so the balance never goes negative. Kyle's rule (2026-12-02): the archetype changes only between adventures, on the title screen, so a respec at a shrine never changes it. Caution: on `main` today `respec` in `src/build.ts` still takes an optional archetype argument, which breaks that rule (nothing calls it with one yet); the R3 wiring PR (#27) removes the argument and tests that a respec never changes the archetype. `RESPEC_FEE_RATE` holds the rate.
+**Respec.** A refund of every spent skill at a shrine, for a 10 % fee rounded up and taken from the refund, so the balance never goes negative. Kyle's rule (2026-12-02): the archetype changes only between adventures, on the title screen, so a respec never changes it. `respec` in `src/build.ts` takes only the profile and clears the skills (it used to take an optional archetype argument; that was a bug against this rule and is removed), and `RESPEC_FEE_RATE` holds the rate.
+
+**Heartstone, Windstone.** The hidden health and stamina pickups (secrets), renamed so that *shard* means only the adventure currency. The names are proposals the owner confirms. The save fields stay `healthShards` and `staminaShards`.
 
 **Gear (build vocabulary).** Items placed in the world: the 13 relics, Gale Dash and the Heart Locket. Card R4 owns their placement, and the build vocabulary is defined in these entries and in [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 

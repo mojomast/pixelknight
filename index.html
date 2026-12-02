@@ -287,13 +287,19 @@
       .sanctuary-head h2 { margin: 0; }
       #meta-shards { font-size: 14px; font-weight: 800; color: #ffaa4c; }
       #meta-stats { font-size: 13px; color: #c5d5e6; margin-bottom: 8px; }
-      #meta-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+      .skill-branch { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 12px; }
+      .skill-branch h3 {
+        grid-column: 1 / -1; margin: 0; font-size: 12px; letter-spacing: 0.14em;
+        text-transform: uppercase; color: #ffd982;
+      }
       .meta-row {
         text-align: left; display: flex; flex-direction: column; gap: 3px;
         background: #1a2132; border: 1px solid #556a8c; color: #f4e6c8; padding: 8px 10px; cursor: pointer;
       }
       .meta-row:hover:not(:disabled) { border-color: #ffd978; background: #232d45; }
       .meta-row:disabled { opacity: 0.55; cursor: default; }
+      .skill-node.owned { border-color: #ffd978; }
+      .skill-node.locked { opacity: 0.35; }
       .meta-name { font-size: 14px; font-weight: 800; color: #ffe4a0; display: flex; justify-content: space-between; }
       .meta-desc { font-size: 12px; color: #d5e2f0; }
       .meta-cost { font-size: 13px; color: #ffaa4c; font-weight: 800; }
@@ -735,16 +741,17 @@
             <div class="sanctuary-box">
               <div class="sanctuary-head">
                 <h2>SANCTUARY</h2>
-                <span id="meta-shards">0 Ember Shards</span>
+                <span id="meta-shards">0 skill points</span>
               </div>
               <div id="meta-stats">Adventures: 0 · Wins: 0 · Best: 0</div>
-              <div id="meta-list"></div>
+              <div id="skill-archetype"></div>
+              <div id="skill-tree"></div>
             </div>
           </section>
 
           <section id="panel-codex" class="panel codex" role="tabpanel" hidden>
             <h3>The loop</h3>
-            <p>The crypt is one connected region. Clear a hall, then leave by any open door. Phase Step dashes through cyan curtains. Rook Climb hops green walls. The Hook pulls you through gold rings and yanks a foe in for a heavier riposte. Shortcuts open from the far side. Kneel at a shrine to set your checkpoint. Shards you earn stay in the Sanctuary between adventures, including hidden health and stamina shards.</p>
+            <p>The crypt is one connected region. Clear a hall, then leave by any open door. Phase Step dashes through cyan curtains. Rook Climb hops green walls. The Hook pulls you through gold rings and yanks a foe in for a heavier riposte. Shortcuts open from the far side. Kneel at a shrine to set your checkpoint. Leftover shards are banked as skill points between adventures. Hidden Heartstones and Windstones stay with you too.</p>
             <h3>Controls</h3>
             <ul>
               <li>Move: WASD, arrows, left stick, or the on-screen stick. Aim: mouse or right stick.</li>

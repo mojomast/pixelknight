@@ -32,8 +32,8 @@ import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
+import { buyMetaSkill, ensureSkills, respecFee, respecMeta, SKILL_TREE, spentPoints } from './build.ts';
 import {
-  buyUpgrade,
   loadMeta,
   loadOpts,
   recordRunResult,
@@ -41,7 +41,6 @@ import {
   saveOpts,
   type AccessibilityOpts,
   type MetaState,
-  type MetaUpgradeKey,
 } from './meta';
 import { ParticleSystem, type QualityTier } from './particles';
 import {
@@ -221,7 +220,8 @@ export type Game = {
   cycleQuality: () => void;
   setQuality: (tier: QualityTier) => void;
   setGrade: (next: Grade) => void;
-  buyMetaUpgrade: (key: MetaUpgradeKey) => void;
+  buySkill: (id: string) => boolean;
+  respecSkills: () => { refund: number; fee: number };
   toggleOption: (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => void;
   setVolume: (volume: number) => void;
   setMusicVolume: (volume: number) => void;
@@ -262,6 +262,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   console.info(`[pixel-knight-neon] renderer=${backend} particles=${isWebGPU ? 'WebGPU-Compute' : 'WebGL2-Instanced'}`);
 
   const meta: MetaState = loadMeta(localStore);
+  ensureSkills(meta);
   let save: CodexSave;
   try {
     save = parseSave(localStore.getItem(SAVE_KEY));
@@ -699,7 +700,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   let arenaEntryZ = 0;
 
   // Modal state (Relic or Sanctuary choice)
-  let modalMode: 'none' | 'relic' | 'sanctuary' | 'well' = 'none';
+  let modalMode: 'none' | 'relic' | 'sanctuary' | 'shrine' | 'well' = 'none';
   let relicOffers: RelicDef[] = [];
   let sanctuaryOptions: SanctuaryOption[] = [];
   let modalSelected = 0;
@@ -756,7 +757,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     areas: save.areas,
     secrets: meta.foundSecrets,
     upgrades: [
-      ...Object.keys(meta.upgrades).filter((key) => meta.upgrades[key as MetaUpgradeKey] > 0),
+      ...(meta.skills ?? []),
       ...(meta.gear.dashStrike ? ['dash-strike'] : []),
       ...(meta.gear.charmSlot ? ['charm-slot'] : []),
     ],
@@ -764,7 +765,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const codexTotals = (): { areas: number; secrets: number; upgrades: number } => ({
     areas: AREA_COUNT,
     secrets: AREAS.filter((area) => area.secret !== undefined).length,
-    upgrades: Object.keys(meta.upgrades).length + 2,
+    upgrades: SKILL_TREE.length + 2,
   });
   const syncRunStats = (): void => {
     runStats.time = runElapsed;
@@ -877,8 +878,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   const gainFocus = (amount: number) => {
     if (silenceT > 0) return;
-    const drill = 1 + (meta.upgrades.focusDrill ?? 0) * 0.25;
-    riposteGauge = Math.min(FOCUS_MAX, riposteGauge + amount * drill);
+    riposteGauge = Math.min(FOCUS_MAX, riposteGauge + amount * buildStats.riposteChargeMult);
   };
 
   const syncBuild = () => {
@@ -2020,6 +2020,34 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.showSanctuaryOffer(sanctuaryOptions, 0);
   };
 
+  const openShrineModal = () => {
+    const spent = spentPoints({ skills: meta.skills ?? [] });
+    const fee = respecFee(spent);
+    const refund = spent - fee;
+    const desc = spent === 0
+      ? 'Nothing to respec: you have no skills.'
+      : `Refund every skill: +${refund} skill points come back (fee ${fee}). You will be weaker until you spend them again on the title's Sanctuary tab; Quit to title saves this adventure.`;
+    sanctuaryOptions = [
+      {
+        id: 'respec',
+        title: 'Respec',
+        badge: 'SHRINE · SKILLS',
+        icon: 'icons/chalice.png',
+        desc,
+      },
+      {
+        id: 'leave',
+        title: 'Leave',
+        badge: 'SHRINE',
+        icon: 'icons/chalice.png',
+        desc: 'Keep your skills as they are.',
+      },
+    ];
+    modalMode = 'shrine';
+    modalSelected = 0;
+    hud.showShrineOffer(sanctuaryOptions, 0);
+  };
+
   const openWellModal = () => {
     if (!wellPact || modalMode !== 'none') return;
     const cards: WellCard[] = [
@@ -2081,6 +2109,15 @@ export async function createGame(hud: Hud): Promise<Game> {
         floatAt(player.x, 1.8, player.z, oathId === 'greed' ? `+${healAmount(1)} HP` : `+${healAmount(3)} HP · +1 MAX HP`, 'heal');
       } else {
         openRelicModal();
+      }
+    } else if (modalMode === 'shrine') {
+      const opt = sanctuaryOptions[idx];
+      if (!opt) return;
+      modalMode = 'none';
+      hud.hideModal();
+      if (opt.id === 'respec' && (meta.skills?.length ?? 0) > 0) {
+        const { refund } = respecSkills();
+        floatAt(player.x, 1.8, player.z, `+${refund} SKILL POINTS`, 'relic');
       }
     } else if (modalMode === 'well') {
       const choice = idx === 0 ? 'drink' : 'ambush';
@@ -2262,7 +2299,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     shopShieldBonus = 0;
     syncBuild();
     resetPlayerForRun(player, buildStats);
-    const hpPenalty = Math.max(0, oathById(oathId).hpPenalty - (oathId === 'glass' && meta.upgrades.oathBrand ? 1 : 0));
+    const hpPenalty = Math.max(0, oathById(oathId).hpPenalty - (oathId === 'glass' ? buildStats.glassHpRelief : 0));
     if (hpPenalty > 0) {
       player.maxHp = Math.max(3, player.maxHp - hpPenalty);
       player.hp = player.maxHp;
@@ -3380,7 +3417,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           checkAchievements();
           audio.relic();
           audio.stinger('secret');
-          floatAt(extra.x, 1.8, extra.z, extra.secret === 'health' ? 'HEALTH SHARD' : 'STAMINA SHARD', 'relic');
+          floatAt(extra.x, 1.8, extra.z, extra.secret === 'health' ? 'HEARTSTONE' : 'WINDSTONE', 'relic');
         } else if (extra.kind === 'upgrade' && extra.upgrade && !hasGear(meta.gear, extra.upgrade)) {
           grantWorldGear(extra.upgrade, extra.x, extra.z);
         }
@@ -3980,6 +4017,13 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     const talkedToNpc = player.alive && !runOver && edges.interact ? talkToNpc() : false;
+    if (!talkedToNpc && player.alive && !runOver && edges.interact && modalMode === 'none' && room) {
+      for (const extra of room.extras) {
+        if (extra.kind !== 'shrine' || Math.hypot(player.x - extra.x, player.z - extra.z) > 1.45) continue;
+        openShrineModal();
+        break;
+      }
+    }
     if (player.alive && !runOver) {
       if (edges.swapWeapon) {
         player.weapon = player.weapon === 'sword' ? 'halberd' : 'sword';
@@ -4157,12 +4201,35 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.refreshSetup(oathId, modifiers);
   };
 
-  const buyMetaUpgrade = (key: MetaUpgradeKey) => {
-    if (buyUpgrade(meta, key, localStore)) {
+  const buySkill = (id: string): boolean => {
+    const before = buildStats.maxHpBonus;
+    const result = buyMetaSkill(meta, oathId, id, localStore);
+    if (result.ok) {
       audio.relic();
       syncBuild();
+      if (started) {
+        const after = buildStats.maxHpBonus;
+        const delta = after - before;
+        player.maxHp = Math.max(1, player.maxHp + delta);
+        player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
+      }
       hud.refreshMeta(meta, opts);
     }
+    return result.ok;
+  };
+
+  const respecSkills = (): { refund: number; fee: number } => {
+    const before = buildStats.maxHpBonus;
+    const result = respecMeta(meta, localStore);
+    syncBuild();
+    if (started) {
+      const after = buildStats.maxHpBonus;
+      const delta = after - before;
+      player.maxHp = Math.max(1, player.maxHp + delta);
+      player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
+    }
+    hud.refreshMeta(meta, opts);
+    return result;
   };
 
   const toggleOption = (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => {
@@ -4570,7 +4637,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     cycleQuality,
     setQuality,
     setGrade,
-    buyMetaUpgrade,
+    buySkill,
+    respecSkills,
     toggleOption,
     setVolume,
     setMusicVolume,

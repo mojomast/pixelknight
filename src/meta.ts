@@ -33,6 +33,7 @@ export type MetaState = {
   wins: number;
   bestCombo: number;
   upgrades: Record<MetaUpgradeKey, number>;
+  skills?: string[];
   /** Persistent exploration rewards, capped at 3. */
   healthShards: number;
   staminaShards: number;
@@ -115,6 +116,7 @@ export function loadMeta(store: KeyValueStore): MetaState {
       ...base,
       ...parsed,
       upgrades: { ...base.upgrades, ...(parsed.upgrades ?? {}) },
+      skills: Array.isArray(parsed.skills) && parsed.skills.every((skill) => typeof skill === 'string') ? parsed.skills : undefined,
       healthShards: parsed.healthShards ?? 0,
       staminaShards: parsed.staminaShards ?? 0,
       foundSecrets: parsed.foundSecrets ?? [],
