@@ -146,14 +146,35 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   assert.match(doc('README.md'), /BUILD-SYSTEM\.md/);
 });
 
-test('Glossary::currency wording matches MECHANICS.md section 7 (shard is the balance, skill point is the cost of a node)', () => {
+test('Glossary::currency wording matches MECHANICS.md section 7 (shard = adventure currency, skill point = banked profile currency)', () => {
   const g = doc('GLOSSARY.md');
   const b = doc('BUILD-SYSTEM.md');
   const m = doc('MECHANICS.md');
-  assert.match(m, /\*\*Shard\*\* \| the one currency, and the balance/);
-  assert.match(b, /\| \*\*Shard\*\* \| the one currency and the balance the player holds/);
-  assert.match(b, /\| \*\*Skill point\*\* \| the cost of one node, quoted in shards/);
-  assert.match(g, /\*\*Skill point\.\*\* The cost of one node, quoted in shards/);
-  assert.ok(!/the one currency that buys/.test(g + b), 'skill point is not the currency');
+  assert.match(m, /\*\*Shard\*\* \| the adventure currency/);
+  assert.match(b, /\| \*\*Shard\*\* \| the adventure currency/);
+  assert.match(b, /\| \*\*Skill point\*\* \| the banked profile currency that buys skills and pays the respec fee/);
+  assert.match(g, /\*\*Skill point\.\*\* The banked profile currency that buys skills and pays the respec fee/);
+  assert.ok(!/the one currency that buys/.test(g + b), 'skill point is not the shard');
   assert.match(b, /\*\*Adventure\*\*/);
+  assert.match(b, /## 4\. Respec\n\nRespec at a shrine/, 'respec is at a shrine');
+  assert.ok(!/pick any archetype/.test(b), 'respec does not change the archetype');
+  assert.match(g, /\*\*Respec\.\*\* A refund of every spent skill at a shrine/);
+  assert.match(g, /changed only between adventures/, 'the archetype rule is in the glossary');
+});
+
+// frank-bot review pass on PR #27 (2026-12-02 4:05 AM): three stale doc claims.
+test('Docs::no stale claim of an open tree size, a respec-picks-archetype rule, or one shard currency', () => {
+  const d = doc('BUILD-SYSTEM.md'), g = doc('GLOSSARY.md');
+  // (1) the tree is 24 nodes, not an open question
+  assert.ok(!/Do you want a larger tree now/.test(d) && !/ship the 17 first/i.test(d), 'BUILD-SYSTEM no longer asks whether to enlarge the 17-skill tree');
+  assert.match(d, /\*\*Tree size\.\*\* \*\*Decided[^\n]*24 nodes/);
+  // (2) archetype: only between adventures, never through a respec
+  assert.ok(!/Recommended: only through a respec/.test(d), 'BUILD-SYSTEM no longer recommends changing the archetype through a respec');
+  assert.match(d, /\*\*Archetype changes\.\*\* \*\*Decided[^\n]*only between adventures[^\n]*a respec never changes it/);
+  // (3) two currencies: shards (merchant) and skill points (tree, respec)
+  for (const [name, text] of [['BUILD-SYSTEM', d], ['GLOSSARY', g]]) {
+    assert.ok(!/one shard currency/i.test(text) && !/price unit/i.test(text) && !/not a second balance/i.test(text), name + ' no longer says there is one shard currency');
+  }
+  assert.match(d, /\| \*\*Skill point\*\* \| the banked profile currency[^\n]*separate from shards/);
+  assert.match(g, /\*\*Skill point\.\*\* The banked profile currency[^\n]*separate from shards/);
 });

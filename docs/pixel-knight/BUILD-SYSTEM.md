@@ -6,12 +6,12 @@ Status: **design, with the pure core implemented.** This page merges the oaths a
 
 | Word | Means | Replaces |
 |---|---|---|
-| **Archetype** | where a build starts: Unbound, Glass Vow, Swarm Pact, Greed Pact | the run-start oath pick |
+| **Archetype** | where a build starts: Unbound, Glass Vow, Swarm Pact, Greed Pact; chosen on the title screen between adventures | the run-start oath pick |
 | **Skill** | one node on the skill tree | one rank of a meta upgrade |
 | **Adventure** | one pass through the game | the only player-facing word for it; `run` survives only in the save key, *playthrough* is prose for docs |
-| **Shard** | the one currency and the balance the player holds | what the merchant prices in; Ember Shards in the old meta shop. "Meta shard" is retired |
-| **Skill point** | the cost of one node, quoted in shards (a price unit, not a second balance) | a node that costs 25 skill points costs 25 shards |
-| **Respec** | refund every skill for a fee, at a sanctuary | nothing (new) |
+| **Shard** | the adventure currency: what the merchant prices in | Ember Shards in the old meta shop. "Meta shard" is retired; shards left at the end of an adventure are banked as skill points (1 : 1, owner can change) |
+| **Skill point** | the banked profile currency that buys skills and pays the respec fee | separate from shards; carries over between adventures. A node that costs 25 skill points costs 25 skill points, not shards |
+| **Respec** | refund every skill for a fee, only at a shrine | nothing (new) |
 | **Gear** | items placed in the world: the 13 relics, Gale Dash, Heart Locket | relic offers (card R4 places them) |
 
 Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offer*. The save field names (`meta.shards`, `meta.upgrades`, the oath id in the setup store) stay as they are in this slice, so no player loses progress.
@@ -68,13 +68,13 @@ Nothing is removed in this slice, so no player is refunded by migration. `migrat
 
 Recommended answers are first.
 
-1. **Tree size and the new nodes.** v1 keeps today's 17 skills (905 points). Do you want a larger tree now (about 1,200+ points to match "one third per playthrough"), and who designs the extra ~300 points of nodes? Recommended: ship the 17 first; add nodes in a later card once the gear placements (R4) show what builds exist.
+1. **Tree size.** **Decided 2026-12-02 (Kyle, 2:39 AM ET):** a large tree, about 24 nodes (17 today), built in the R3 wiring PR.
 2. **Respec fee.** Recommended 10 % of points spent, refund of the rest. Alternatives: free, or a flat fee.
-3. **Archetype changes.** Recommended: only through a respec. The alternative is one free change per sanctuary visit.
-4. **Skill points on a new playthrough.** MECHANICS.md question 4 (reset or accumulate); this design assumes the profile keeps them.
-5. **One balance.** Today two wallets share the word shard: the run wallet that buys from the merchant, and the meta purse that buys upgrades. Recommended: one shard balance for the tree and the merchant (R4), as MECHANICS.md question 5 proposes. Until you answer, this slice does not touch either wallet.
-6. **Health and stamina shards** are a third use of the word shard (secrets, not currency). Recommended: rename them *Heart Shard* and *Stamina Shard* in the UI so "shard" means only the currency.
-7. **The oaths subtitle** on the title screen ("Oaths still bind the run.") is left alone by R2 and belongs here. Recommended: once archetypes ship, "Choose how your knight begins.", and the word *oath* disappears from the UI.
+3. **Archetype changes.** **Decided 2026-12-02 (Kyle, 2:39 AM ET):** only between adventures, on the title screen; a respec never changes it.
+4. **Skill points on a new playthrough.** **Decided 2026-12-02 (Kyle, 2:38 AM ET):** the profile keeps skills and skill points.
+5. **Currencies.** **Decided 2026-12-02 (Kyle, 2:38 AM ET):** two separate currencies: shards (merchant, during an adventure) and skill points (banked, for the tree and respec). Leftover shards bank into skill points 1 : 1.
+6. **Health and stamina secrets.** **Decided 2026-12-02 (Kyle, 2:39 AM ET):** rename them so 'shard' means only the currency. Proposed: *Heartstone* and *Windstone*, owner to confirm.
+7. **The title subtitle** ("Oaths still bind the run.") **Decided 2026-12-02 (Kyle, 2:39 AM ET):** keep it as it is.
 
 ## 8. What this slice does and does not do
 
