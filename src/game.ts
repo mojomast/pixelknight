@@ -100,6 +100,7 @@ import {
   verbName,
   type AreaId,
   type Dir,
+  type Link,
   type Verb,
 } from './region';
 import { defaultBinds, loadBinds, saveBinds, type Action, type Binds } from './pad';
@@ -669,6 +670,9 @@ export async function createGame(hud: Hud): Promise<Game> {
   const cleared = new Set<AreaId>();
   const verbs = new Set<Verb>();
   const shortcuts = new Set<string>();
+  const SANCTUM_HALLS: readonly AreaId[] = ['belfry', 'bell-spire'];
+  const sanctumOpen = (): boolean => SANCTUM_HALLS.every((hall) => cleared.has(hall));
+  const linkOpen = (link: Link): boolean => linkPassable(link, verbs, shortcuts) && (link.to !== 'sanctum' || sanctumOpen());
   let checkpoint: AreaId | null = null;
   let revives = 0;
   let mapOpen = false;
@@ -1919,7 +1923,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         toId: link.to,
         toTitle: areaById(link.to).title,
         gate: link.gate,
-        hint: link.gate === 'open' ? areaById(link.to).title : gateHint(link.gate),
+        hint: link.to === 'sanctum' && !sanctumOpen() ? 'Clear both Seneschal halls' : link.gate === 'open' ? areaById(link.to).title : gateHint(link.gate),
       })),
     };
     if (def.boss && use.ashWarden) bossName = 'Ash Warden';
@@ -2241,7 +2245,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     saveCodex();
     runOver = true;
     won = didWin;
-    clearRun();
+    if (!didWin) clearRun();
     if (didWin) {
       roomsClearedCount = AREA_COUNT;
       const payout = winPayout({ scoreMult: runScoreMult(), shardMult: runShardMult() });
@@ -2589,7 +2593,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       }
       const entrance = entryDir !== null && ex.dir === entryDir;
       const link = areaById(room.blueprint.areaId as AreaId).links.find((item) => item.dir === ex.dir);
-      const pass = entrance || (link ? linkPassable(link, verbs, shortcuts) : false);
+      const pass = entrance || (link ? linkOpen(link) : false);
       if (!pass || !roomCleared && !entrance) {
         list.push(ex.solid);
         continue;
@@ -3504,7 +3508,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         }
         const link = areaById(areaId).links.find((item) => item.dir === ex.dir);
         const entrance = entryDir !== null && ex.dir === entryDir;
-        const pass = entrance || (link ? linkPassable(link, verbs, shortcuts) : false);
+        const pass = entrance || (link ? linkOpen(link) : false);
         const openWalk = pass && (entrance || roomCleared) && link?.gate !== 'phase' && link?.gate !== 'climb' && link?.gate !== 'grapple';
         ex.pad.visible = openWalk || (pass && roomCleared && link?.gate === 'phase');
         if (openWalk) {
@@ -4154,7 +4158,11 @@ export async function createGame(hud: Hud): Promise<Game> {
     const gate = room.exits.find((ex) => ex.gate === 'grapple' && Math.hypot(player.x - ex.x, player.z - ex.z) < 1.8);
     if (gate && player.stamina >= 22) {
       const link = areaById(areaId).links.find((item) => item.dir === gate.dir);
-      if (link && linkPassable(link, verbs, shortcuts) && (roomCleared || (entryDir !== null && gate.dir === entryDir))) {
+      if (link && link.to === 'sanctum' && !sanctumOpen()) {
+        floatAt(player.x, 1.7, player.z, 'CLEAR BOTH HALLS', 'hurt');
+        return;
+      }
+      if (link && linkOpen(link) && (roomCleared || (entryDir !== null && gate.dir === entryDir))) {
         player.stamina -= 22;
         input.rumble(0.35, 0.7, 90, opts.rumble && !opts.reducedMotion);
         particles.emitBurst(player.x, 0.8, player.z, 14, 'spark', 0xffc56a, 4);
@@ -4431,6 +4439,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       hud.story(save.difficulty, save.textSpeed, save.cycle);
       startRun(currentSeed);
     } else {
+      clearRun();
       presentingEnding = false;
       abandon();
     }

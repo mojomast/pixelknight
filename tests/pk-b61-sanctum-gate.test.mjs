@@ -125,7 +125,7 @@ test('SanctumGate::a scripted full route (both halls cleared, Sovereign killed) 
   h.step(2);
   assert.ok(h.count('showStats') > 0, 'the results card is up');
   assert.ok(h.game.hasSavedRun(), 'Continue is still there while the results card waits for a choice');
-  const titleButton = [...h.env.document.querySelectorAll('.pk-ends-result-actions button')].find((b) => /title/i.test(b.textContent));
+  const titleButton = [...h.env.document.querySelectorAll('.pk-ends-result-actions button')].find((b) => b.textContent.trim() === 'Title');
   assert.ok(titleButton, 'the results card offers Title');
   titleButton.click();
   await h.flush();
