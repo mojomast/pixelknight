@@ -2,7 +2,8 @@ import type { PropReq } from './scatter';
 
 /**
  * Palette and prop kit for the Gale wing. Each room keeps its own colors and
- * a prop mix that is not a copy of the shared room-kind kits.
+ * a prop mix that is not a copy of the shared room-kind kits. An area with no
+ * entry here uses the room-kind palette and kit.
  */
 
 export type RoomPalette = {
