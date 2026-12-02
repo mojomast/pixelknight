@@ -10,6 +10,8 @@ import {
   PointLight,
   TorusGeometry,
   type BufferGeometry,
+  type Material,
+  type Object3D,
   type Scene,
 } from 'three/webgpu';
 import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from './areadress';
@@ -245,20 +247,52 @@ function buildLandmark(label: string, accentHex: number, scale: number): Landmar
   return { group, half };
 }
 
+const sharedResources = new WeakSet<object>();
+
+export function markSharedResource(...resources: readonly (object | null | undefined)[]): void {
+  for (const resource of resources) {
+    if (resource) sharedResources.add(resource);
+  }
+}
+
+export function disposeObject(root: Object3D | null): void {
+  if (!root) return;
+  const disposed = new Set<object>();
+  const release = (resource: { dispose(): void } | null | undefined): void => {
+    if (!resource || sharedResources.has(resource) || disposed.has(resource)) return;
+    disposed.add(resource);
+    resource.dispose();
+  };
+  root.traverse((object) => {
+    const holder = object as unknown as { geometry?: BufferGeometry; material?: Material | Material[] };
+    release(holder.geometry);
+    if (Array.isArray(holder.material)) {
+      for (const material of holder.material) release(material);
+    } else {
+      release(holder.material);
+    }
+  });
+}
+
 export function disposeRoom(scene: Scene, room: BuiltRoom | null): void {
   if (!room) return;
   scene.remove(room.group);
   room.propLayer?.dispose();
   room.propLayer = null;
+  disposeObject(room.group);
   for (const e of room.enemies) {
     e.model?.dispose();
     e.model = null;
     scene.remove(e.rig.mesh);
     scene.remove(e.lane.mesh);
     scene.remove(e.disc.mesh);
+    disposeObject(e.rig.mesh);
+    disposeObject(e.lane.mesh);
+    disposeObject(e.disc.mesh);
   }
   for (const t of room.torches) {
     scene.remove(t.flame.mesh);
+    disposeObject(t.flame.mesh);
   }
 }
 
@@ -896,6 +930,9 @@ export function buildRoom(
       scene.remove(foe.rig.mesh);
       scene.remove(foe.lane.mesh);
       scene.remove(foe.disc.mesh);
+      disposeObject(foe.rig.mesh);
+      disposeObject(foe.lane.mesh);
+      disposeObject(foe.disc.mesh);
     }
   }
   if (blueprint.squad === 'seneschal') spawnEnemy('seneschal', 0, -2.2);
@@ -915,6 +952,9 @@ export function buildRoom(
       scene.remove(foe.rig.mesh);
       scene.remove(foe.lane.mesh);
       scene.remove(foe.disc.mesh);
+      disposeObject(foe.rig.mesh);
+      disposeObject(foe.lane.mesh);
+      disposeObject(foe.disc.mesh);
     }
   } else if (area) {
     const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0));
@@ -934,6 +974,9 @@ export function buildRoom(
       scene.remove(foe.rig.mesh);
       scene.remove(foe.lane.mesh);
       scene.remove(foe.disc.mesh);
+      disposeObject(foe.rig.mesh);
+      disposeObject(foe.lane.mesh);
+      disposeObject(foe.disc.mesh);
     }
     const spots: readonly (readonly [number, number])[] = [[0, -2.2], [-3.4, -5.4], [3.4, -5.2], [0.2, -6.8]];
     squad.forEach((ek, index) => {
