@@ -28,7 +28,7 @@ import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear, type AABB } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
-import { hasAnyStatus, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
+import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
@@ -128,6 +128,7 @@ import {
   type CodexSave,
 } from './storyflow';
 import { BESTIARY } from './bestiary';
+import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, STOCK } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
@@ -651,6 +652,9 @@ export async function createGame(hud: Hud): Promise<Game> {
   let silenceT = 0;
   let shrineCd = 0;
   const phaseHits = new Set<number>();
+  const seenFoes = new Set<string>();
+  const pendingTips: string[] = [];
+  let tipDelay = 0;
   const reachProblems = auditReachability();
   let questShown = -1;
   const settledDeaths = new Set<number>();
@@ -2305,6 +2309,10 @@ export async function createGame(hud: Hud): Promise<Game> {
     cleared.clear();
     verbs.clear();
     shortcuts.clear();
+    seenFoes.clear();
+    pendingTips.length = 0;
+    tipDelay = 0;
+    hud.tip(null);
     checkpoint = 'courtyard';
     questShown = -1;
     revives = 2;
@@ -2861,11 +2869,23 @@ export async function createGame(hud: Hud): Promise<Game> {
         (modifiers.includes('keenHunt') ? 0.82 : 1) * runMods.teleScale,
       );
 
+      if (enemy.alive && enemy.awake && Math.hypot(player.x - enemy.x, player.z - enemy.z) <= 14) {
+        const tip = counterTip(seenFoes, enemy.kind, BESTIARY);
+        if (tip) pendingTips.push(tip);
+      }
+
       // Enemy knocked into lava takes sizzling bonus damage
       if (enemy.alive && enemy.kind !== 'wisp' && (enemy.kind !== 'gargoyle' || enemy.awake) && enemy.invuln <= 0 && hitsAny(enemy.x, enemy.z, enemy.r * 0.5, room.lavaZones)) {
         damageEnemy(enemy, 2, 0, 0, { knockMult: 0.1, source: 'lava' });
         particles.emitBurst(enemy.x, 0.4, enemy.z, 10, 'ember', 0xff6218, 3.5);
       }
+    }
+
+    separateEnemies(room.enemies);
+    tipDelay = Math.max(0, tipDelay - dt);
+    if (tipDelay <= 0 && pendingTips.length > 0) {
+      hud.tip(pendingTips.shift()!);
+      tipDelay = 4.4;
     }
 
     // Player melee & spin hits (enemies + projectile deflection!)

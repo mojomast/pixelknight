@@ -105,6 +105,7 @@ export type Hud = {
   relics: (owned: readonly RelicId[]) => void;
   objective: (text: string) => void;
   coach: (text: string | null) => void;
+  tip: (text: string | null) => void;
   help: (line: string) => void;
   chart: (cells: MapCell[]) => void;
   mapOpen: (open: boolean) => void;
@@ -279,10 +280,19 @@ export function bindHud(cb: HudCallbacks): Hud {
   let lastRelicKey = '';
   let lastTagKey = '';
   let lastCoach = '\0';
+  let coachValue = '';
+  let tipText: string | null = null;
+  let tipTimer = 0;
   let toastTimer = 0;
   let latestOpts: AccessibilityOpts | null = null;
 
   const stop = (e: Event) => e.stopPropagation();
+
+  const paintCoach = () => {
+    const text = tipText ?? coachValue;
+    coachEl.hidden = text.length === 0;
+    coachText.textContent = text;
+  };
 
   gradeBtn.addEventListener('click', (e) => {
     stop(e);
@@ -702,10 +712,22 @@ export function bindHud(cb: HudCallbacks): Hud {
 
     coach: (text) => {
       const next = text ?? '';
+      coachValue = next;
+      if (tipText !== null) return;
       if (next === lastCoach) return;
       lastCoach = next;
-      coachEl.hidden = next.length === 0;
-      coachText.textContent = next;
+      paintCoach();
+    },
+
+    tip: (text) => {
+      window.clearTimeout(tipTimer);
+      tipText = text;
+      paintCoach();
+      if (text === null) return;
+      tipTimer = window.setTimeout(() => {
+        tipText = null;
+        paintCoach();
+      }, 4200);
     },
 
     help: (line) => {

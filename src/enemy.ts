@@ -2,6 +2,13 @@ import type { AABB } from './collision';
 import { contains, hitsAny, moveCircle } from './collision';
 import type { SpriteRig } from './billboard';
 import { foeSpec } from './bestiary';
+import {
+  applyLightHit,
+  createFeelState,
+  separatePair,
+  tickFeel,
+  type FeelState,
+} from './core/foerules.ts';
 import type { FoeModel } from './foemodels';
 import { createDangerDisc, createLane, type TelegraphLane, type TelegraphRing } from './vfx';
 
@@ -81,6 +88,8 @@ export type Enemy = {
   broken: boolean;
   /** Seconds left in a launch. Landing bounces. */
   airT: number;
+  /** Flinch gate and idle decision timer. */
+  feel: FeelState;
   rig: SpriteRig;
   lane: TelegraphLane;
   disc: TelegraphRing;
@@ -259,6 +268,7 @@ export function createEnemy(
     poiseMax: poiseFor(kind, isElite),
     broken: false,
     airT: 0,
+    feel: createFeelState({ kind }),
     variant: kind === 'boss' ? variant : 'sovereign',
     mineX: x,
     mineZ: z,
@@ -269,6 +279,19 @@ export function createEnemy(
     disc,
     model: null,
   };
+}
+
+/** Keep live foes from occupying the same point. Call once per frame after the AI update. */
+export function separateEnemies(foes: readonly Enemy[]): void {
+  for (let i = 0; i < foes.length; i += 1) {
+    const a = foes[i]!;
+    if (!a.alive) continue;
+    for (let j = i + 1; j < foes.length; j += 1) {
+      const b = foes[j]!;
+      if (!b.alive) continue;
+      separatePair(a, b);
+    }
+  }
 }
 
 export function wakeBoss(e: Enemy): void {
@@ -458,6 +481,7 @@ export function updateEnemy(
 
   const speedMult = e.chillT > 0 ? 0.58 : 1;
   e.stateT += dt;
+  tickFeel(e.feel, dt);
   const dist = Math.hypot(px - e.x, pz - e.z);
   const inRoom = contains(e.home, px, pz, 0.6);
 
@@ -1054,8 +1078,11 @@ export function strikeEnemy(
   if ((e.broken || groundedRecover) && e.state === 'recover') {
     // The punish window stays open. Knockback still applies.
   } else if (!armored && e.cue !== 'interrupt') {
-    e.state = 'hurt';
-    e.stateT = 0;
+    // A light hit only re-enters hurt after the flinch cooldown; damage and knockback already landed.
+    if (applyLightHit(e.feel)) {
+      e.state = 'hurt';
+      e.stateT = 0;
+    }
   }
   if (enteredPhase2 && e.cue !== 'break' && e.cue !== 'interrupt') e.cue = 'roar';
   return 'hit';
