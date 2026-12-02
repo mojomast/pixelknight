@@ -52,9 +52,11 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Skill point.** The cost of one node, quoted in shards: a price unit, not a second balance, so a node that costs 25 skill points costs 25 shards. The balance itself is the one shard currency. `buySkill` spends it from a profile and `respecFee` prices a respec in `src/build.ts`.
 
-**Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
+**Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has 24 nodes in iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
 
 **Respec.** A refund of every spent skill at a sanctuary, for a 10 % fee rounded up and taken from the refund, so the balance never goes negative. `respec` in `src/build.ts` clears the skills and may set a new archetype, and `RESPEC_FEE_RATE` holds the rate.
+
+**Heartstone, Windstone.** The hidden health and stamina pickups (secrets), renamed so that *shard* means only the adventure currency. The names are proposals the owner confirms. The save fields stay `healthShards` and `staminaShards`.
 
 **Gear (build vocabulary).** Items placed in the world: the 13 relics, Gale Dash and the Heart Locket. Card R4 owns their placement, and the build vocabulary is defined in these entries and in [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 

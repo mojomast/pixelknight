@@ -18,22 +18,22 @@ Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offe
 
 ## 2. Archetypes
 
-The four oaths become four archetypes with **identical numbers** (damage, score and shard multipliers and the starting HP penalty are read from `OATHS` in `src/runmods.ts`, not copied). Only the framing changes: an archetype is chosen when a profile starts and changed only through a respec (section 4), instead of picked before every run. Oaths are not deleted by this slice; the archetype table is built from them.
+The four oaths become four archetypes with **identical numbers** (damage, score and shard multipliers and the starting HP penalty are read from `OATHS` in `src/runmods.ts`, not copied). Only the framing changes: an archetype is chosen on the title screen and changed only between adventures (never by a respec, section 4). Oaths are not deleted by this slice; the archetype table is built from them.
 
 ## 3. The skill tree
 
-The tree has three open branches and one archetype-gated branch. In this slice it holds exactly the shop that exists today, one node per rank, so no price and no effect changes:
+The tree has three open branches and one archetype-gated branch. It holds today's shop, one node per rank, with the same prices and effects, plus seven new nodes (owner: a large tree, about 24 nodes):
 
 | Branch | Skills (rank order) | Cost per node |
 |---|---|---|
-| iron | `iron.vitality-1..3`, `iron.aegis-1` | 25, 50, 75; 55 |
-| edge | `edge.keen-1..3`, `edge.riposte-1..3` | 30, 60, 90; 28, 50, 72 |
-| wind | `wind.swift-1..3`, `wind.quiver-1..3` | 25, 50, 75; 30, 60, 90 |
+| iron | `iron.vitality-1..3`, `iron.aegis-1`, `iron.aegis-2` | 25, 50, 75; 55, 80 |
+| edge | `edge.keen-1..3`, `edge.riposte-1..3`, `edge.finisher-1`, `edge.coldeye-1`, `edge.knock-1` | 30, 60, 90; 28, 50, 72; 70, 60, 45 |
+| wind | `wind.swift-1..3`, `wind.quiver-1..3`, `wind.longstep-1`, `wind.spin-1`, `wind.bounce-1` | 25, 50, 75; 30, 60, 90; 55, 50, 65 |
 | vow (Glass Vow only) | `vow.steady-1` | 40 |
 
-17 nodes, **905** skill points in total. A node needs the previous rank of its line first. `vow.steady-1` can be bought only while the archetype is Glass Vow.
+24 nodes, **1,330** skill points in total (the first 17 nodes, **905** points, are today's shop). A node needs its listed prerequisite first: the previous rank of its line, and for the new nodes `iron.aegis-2` needs `iron.aegis-1`, `edge.knock-1` needs `edge.keen-1`, `edge.finisher-1` needs `edge.keen-2`, `edge.coldeye-1` needs `edge.keen-3`, `wind.longstep-1` needs `wind.swift-2`, `wind.spin-1` needs `wind.swift-3`, `wind.bounce-1` needs `wind.quiver-3`. `vow.steady-1` can be bought only while the archetype is Glass Vow. Effects of the new nodes: second shield per room, finishers +1 damage, status crits +25 %, knockback +20 %, dodge i-frames +10 %, Spin cooldown -15 %, javelins bounce once more. These seven nodes are a proposal the owner can change.
 
-Size is a decision, not a default. MECHANICS.md section 7 asks for a tree about three times what one playthrough pays. The shop pays about 350–450 points per run today, so a tree for "about a third per playthrough" is roughly 1,200 points or more, which means about 300 points of nodes that do not exist yet. Designing those nodes is the owners' call (section 7, question 1).
+Size: **decided** (Kyle, 2026-12-02): a large tree of about 24 nodes. Skill points are the banked profile currency (the field `meta.shards`), so skills and points carry over between adventures.
 
 ## 4. Respec
 
@@ -78,10 +78,10 @@ Recommended answers are first.
 
 ## 8. What this slice does and does not do
 
-Done and tested in `src/build.ts`: archetype table, tree data, buying with prerequisites, respec at the documented fee, the migration table, and the two conversions between the old rank record and owned skills.
+Done and tested: the tree drives the build (`skillEffects`, `computeBuildStats`), buying and respec on the profile (`buyMetaSkill`, `respecMeta`), the title tab that shows the tree, and respec at a shrine (interact at a shrine offers it). Also in `src/build.ts`: archetype table, tree data, buying with prerequisites, respec at the documented fee, the migration table, and the two conversions between the old rank record and owned skills.
 
 Not done, and why:
 
-- **Respec UI, tree UI, skill-point labels:** wait on answers 1, 3, 5 and 7, because they change what the screen shows.
+- **Spending points during an adventure:** the tree is shown on the title only. After a respec at a shrine the knight is weaker until the points are spent on the title's Sanctuary tab (Quit to title saves the adventure). An in-adventure spending screen would be a new card.
 - **Gear drop and equip path:** card R4 (#31) owns placement; this card only fixes the vocabulary and the layering order.
 - **Save fields:** unchanged on purpose, so existing profiles keep working.
