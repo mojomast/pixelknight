@@ -10,3 +10,4 @@ dist/
 *.blend1
 *.blend2
 node_modules
+sweep-results/
