@@ -182,7 +182,7 @@ Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offe
 
 ## Decisions for the owners
 
-1. **A or B, or the mix in section 2?** Recommended: B-end responsiveness (latency 60–75 ms), hit-stop 1.5×, i-frames 0.30 s, damage 1×. Please play the `?weight=b` and `?weight=a` builds back to back first.
+1. **A or B, or the mix in section 2?** **Decided 2026-12-02 (Kyle, 2:38 AM ET): the recommended mix, shipped as the default (card #39).** `?weight=a`, `?weight=b` and `?weight=today` stay as comparison builds. Recommended was: B-end responsiveness (latency 60–75 ms), hit-stop 1.5×, i-frames 0.30 s, damage 1×. Please play the `?weight=b` and `?weight=a` builds back to back first.
 2. **Fight length.** Are 15–30 s per standard room, 60–120 s per elite and 120–180 s for the boss right? It means raising foe HP or counts in a later card.
 3. **Dodge i-frames 0.30 s.** OK as a target, to be hand-tested?
 4. **Do the bought skills and the shard balance reset on a new playthrough, or does the profile keep them?** Section 6 assumes they live on the profile and one playthrough fills about a third of the tree; if they reset, "large tree" has no meaning.
