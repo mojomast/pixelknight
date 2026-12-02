@@ -415,7 +415,7 @@ Change the table that owns the number. Do not scatter a multiplier inside `sim` 
 | Shop prices | `price` on the `ShopItem` in `src/content/shop.ts`, or the exponents inside `priceFor` |
 | Oath and modifier multipliers | `OATHS` and `MODIFIERS` in `src/runmods.ts` |
 | Intensity curve | `INTENSITY` in `src/pacing.ts` |
-| Combat weight A/B (M4 prototype: windup, recovery, hit-stop, i-frames, per-hit damage) | `COMBAT_WEIGHT` in `src/content/combatweight.ts`; play with `?weight=a` (weighty) or `?weight=b` (twitchy), measure with `npm run measure:weight` |
+| Combat weight A/B (M4 prototype: windup, recovery, hit-stop, i-frames, per-hit damage) | `COMBAT_WEIGHT` in `src/content/combatweight.ts`; the default is the decided mix (no switch); `?weight=today` gives the old feel back, `?weight=a` is weighty and `?weight=b` is twitchy; measure with `npm run measure:weight` |
 
 `rulesFor` copies `runMods.foeHp`, `eliteChance`, and `remix` onto `RoomRules`. `foeScale` multiplies Thick Shell (`thickShell` → 1.35) and `runMods.foeHp`. Change `DIFFICULTIES` or the modifier table before adding another multiplier in `foeScale`.
 
