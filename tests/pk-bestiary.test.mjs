@@ -1,8 +1,10 @@
 // Approved test (coordinator). Pure bestiary table for Pixel Knight Neon. Run:
 //   node --experimental-strip-types --test tests/pk-bestiary.test.mjs
+// Behaviour: every new foe kind can be constructed by the live enemy module with a model and
+// is actually spawned when a real room of the matching kind is built, instead of matching text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { bootGame, harnessImport } from './harness/game.mjs';
 
 const OLD = ['beetle', 'skeleton', 'wisp', 'golem', 'boss', 'shade', 'moth', 'bulwark', 'lancer', 'chanter', 'seneschal'];
 const NEW = ['hexer', 'gargoyle', 'mite', 'sentinel'];
@@ -47,12 +49,46 @@ test('Bestiary::test_foe_spec_throws_on_unknown', () => {
   assert.throws(() => mod.foeSpec('not-a-foe'));
 });
 
-test('Bestiary::test_enemy_module_knows_new_kinds', () => {
-  const src = readFileSync(new URL('../src/enemy.ts', import.meta.url), 'utf8');
-  const union = src.slice(src.indexOf('export type EnemyKind'), src.indexOf(';', src.indexOf('export type EnemyKind')));
-  for (const k of NEW) assert.ok(union.includes(`'${k}'`), `EnemyKind lacks ${k}`);
-  const rooms = readFileSync(new URL('../src/rooms.ts', import.meta.url), 'utf8');
-  for (const k of NEW) assert.ok(rooms.includes(`'${k}'`), `rooms.ts never spawns ${k}`);
-  const models = readFileSync(new URL('../src/foemodels.ts', import.meta.url), 'utf8');
-  for (const k of NEW) assert.ok(models.includes(`'${k}'`) || models.includes(`${k}:`), `foemodels.ts has no model for ${k}`);
+test('Bestiary::test_enemy_module_knows_new_kinds', async () => {
+  const enemyModule = await harnessImport('../../src/enemy.ts');
+  const foeModels = await harnessImport('../../src/foemodels.ts');
+  const rooms = await harnessImport('../../src/rooms.ts');
+  assert.equal(typeof rooms.spawnFoe, 'function', 'rooms spawn foes');
+  const { Group } = await import('three/webgpu');
+  const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
+  const rig = () => ({
+    mesh: new Group(),
+    tint: { value: { set() {} } },
+    emissive: { value: { set() {} } },
+    walking: { value: 0 },
+    alert: { value: 0 },
+    flash: { value: 0 },
+  });
+
+  for (const kind of NEW) {
+    const foe = enemyModule.createEnemy(kind, 0, 0, rig(), bounds);
+    assert.equal(foe.kind, kind, `createEnemy keeps ${kind}`);
+    assert.ok(foe.hp > 0 && foe.r > 0, `${kind} has combat stats`);
+    const model = foeModels.attachFoeModel(kind, foe.rig.mesh);
+    assert.ok(model, `foemodels.ts has no model for ${kind}`);
+    assert.equal(foe.rig.mesh.children.includes(model.root), true, `${kind} model is attached`);
+    assert.ok(model.root.children.length >= 1, `${kind} model has geometry`);
+    model.dispose();
+  }
+
+  const h = await bootGame();
+  h.game.startRun('BESTIARY');
+  h.step(10);
+  await h.clearScreens();
+  const byArea = {
+    courtyard: ['gargoyle', 'mite'],
+    cloister: ['hexer'],
+    vault: ['sentinel'],
+  };
+  for (const [area, expected] of Object.entries(byArea)) {
+    assert.equal(h.e2e.teleport(area, 0, 0), true, 'teleport to ' + area);
+    h.step(2);
+    const kinds = new Set(h.pk.enemies().map((foe) => foe.kind));
+    for (const kind of expected) assert.ok(kinds.has(kind), `rooms.ts never spawns ${kind} in ${area}`);
+  }
 });
