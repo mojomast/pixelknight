@@ -138,3 +138,35 @@ test('Docs::the placement table and shops are documented where a designer will l
   const howto = text('docs/pixel-knight/HOWTO.md');
   assert.match(howto, /bell-chapel|Chapel Shelf|second (shelf|shop|stall)/i);
 });
+
+// #41: defense in depth. A pickup spot inside a solid, a lava zone or on an exit is unreachable on foot, and a
+// side-quest reward that names a relic would be a second, uncounted grant path (grantRewardItem in src/game.ts).
+test('Spots::checkRelicSpots rejects a spot inside a solid, a lava zone or on an exit, by name', () => {
+  const place = { area: 'courtyard', relic: 'cinder_edge', x: 2.4, z: 2.6 };
+  const open = { solids: [], lavaZones: [], exits: [] };
+  const pillar = { minX: 2.4 - 0.6, maxX: 2.4 + 0.6, minZ: 2.6 - 0.6, maxZ: 2.6 + 0.6 };
+  assert.deepEqual(C.checkRelicSpots([place], () => open), [], 'a clear spot passes');
+  assert.deepEqual(C.checkRelicSpots([place], () => undefined), [], 'a hall with no geometry given is not judged');
+  const inSolid = C.checkRelicSpots([place], () => ({ ...open, solids: [pillar] }));
+  assert.ok(inSolid.some((i) => /relic placement cinder_edge in courtyard.*inside a solid/.test(i)), JSON.stringify(inSolid));
+  const inLava = C.checkRelicSpots([place], () => ({ ...open, lavaZones: [pillar] }));
+  assert.ok(inLava.some((i) => /relic placement cinder_edge in courtyard.*lava/.test(i)), JSON.stringify(inLava));
+  const onExit = C.checkRelicSpots([place], () => ({ ...open, exits: [{ x: 2.4, z: 3.4 }] }));
+  assert.ok(onExit.some((i) => /relic placement cinder_edge in courtyard.*exit/.test(i)), JSON.stringify(onExit));
+  const nearExit = C.checkRelicSpots([place], () => ({ ...open, exits: [{ x: 2.4, z: 2.6 + C.RELIC_EXIT_CLEARANCE + 0.01 }] }));
+  assert.deepEqual(nearExit, [], 'a spot just beyond the exit clearance passes');
+  assert.ok(C.RELIC_EXIT_CLEARANCE >= 1.45, 'the clearance is at least the pickup radius');
+  const beside = C.checkRelicSpots([place], () => ({ ...open, solids: [{ minX: 3.1, maxX: 4, minZ: 0, maxZ: 5 }] }));
+  assert.deepEqual(beside, [], 'a solid that does not cover the spot passes');
+});
+
+test('Spots::a side-quest reward item that names a relic is rejected by validateContent', () => {
+  const b = clone(C.buildContentBundle());
+  assert.ok(b.sideQuests.every((q) => q.reward.item === undefined || !RELICS.some((r) => r.id === q.reward.item)), 'no shipped side quest grants a relic');
+  b.sideQuests[0].reward.item = 'cinder_edge';
+  const issues = C.validateContent(b);
+  assert.ok(issues.some((i) => new RegExp('side quest ' + b.sideQuests[0].id + '.*cinder_edge.*relic').test(i)), JSON.stringify(issues));
+  const ok = clone(C.buildContentBundle());
+  ok.sideQuests[0].reward.item = 'not-a-relic-item';
+  assert.ok(!C.validateContent(ok).some((i) => /side quest/.test(i) && /relic/.test(i)), 'a non-relic item is not flagged by this check');
+});
