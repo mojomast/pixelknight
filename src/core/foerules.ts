@@ -1,6 +1,7 @@
 /** Engine-neutral foe feel rules: flinch cooldown, pack separation and counter tips. */
 
-export const FLINCH_COOLDOWN = 0.4;
+// At least HURT_DURATION + BOSS_DECISION (0.22 + 0.68), so light spam can't re-flinch a boss before it decides (card #20).
+export const FLINCH_COOLDOWN = 0.9;
 export const HURT_DURATION = 0.22;
 export const BOSS_DECISION = 0.68;
 export const BOSS_DECISION_ENRAGED = 0.48;
