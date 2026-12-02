@@ -403,7 +403,7 @@ export class JournalPanel {
 
     const grid = makeElement('div', 'journal-stat-grid');
     if (data.stats.length === 0) {
-      grid.append(makeElement('p', 'journal-empty', 'No run statistics yet.'));
+      grid.append(makeElement('p', 'journal-empty', 'No adventure statistics yet.'));
     } else {
       for (const [label, value] of data.stats) {
         const row = makeElement('div', 'journal-stat-row');

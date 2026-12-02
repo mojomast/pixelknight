@@ -184,7 +184,7 @@ export const SIDE_QUESTS: readonly SideQuest[] = [
     },
     lines: {
       offer: [
-        'Clear the Obsidian Gauntlet in one unbroken run.',
+        'Clear the Obsidian Gauntlet in a single attempt.',
         'My vow is cut beneath those blades. Bring it back to me.',
       ],
       progress: ['The arcade seals until the last wave falls. Do not retreat.'],

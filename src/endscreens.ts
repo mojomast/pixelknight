@@ -537,15 +537,15 @@ export function showStats(
   s: RunStats,
   extra: { completion: number; newAchievements: readonly string[] },
 ): Screen & { choice: Promise<StatsChoice> } {
-  const session = createScreen('Run results', 'pk-ends-results-screen', false);
+  const session = createScreen('Adventure results', 'pk-ends-results-screen', false);
   const card = element('section', 'pk-ends-panel pk-ends-results-card');
   card.append(element('p', 'pk-ends-kicker', s.bossDown ? 'The Sovereign has fallen' : 'The crypt remembers'));
-  card.append(element('h1', 'pk-ends-heading', 'Run results'));
+  card.append(element('h1', 'pk-ends-heading', 'Adventure results'));
   card.append(element('p', 'pk-ends-rank', rank(s)));
-  card.append(element('p', 'pk-ends-rank-label', 'Run rank'));
+  card.append(element('p', 'pk-ends-rank-label', 'Adventure rank'));
 
   const table = element('table', 'pk-ends-stats');
-  table.append(element('caption', '', 'Run statistics'));
+  table.append(element('caption', '', 'Adventure statistics'));
   const body = element('tbody', '');
   for (const [label, value] of statsRows(s)) {
     const row = element('tr', '');
@@ -570,7 +570,7 @@ export function showStats(
   const unlocks = element('section', 'pk-ends-unlocks');
   unlocks.append(element('h2', '', 'New achievements'));
   if (extra.newAchievements.length === 0) {
-    unlocks.append(element('p', 'pk-ends-copy', 'No new achievements this run.'));
+    unlocks.append(element('p', 'pk-ends-copy', 'No new achievements this adventure.'));
   } else {
     const list = element('ul', 'pk-ends-unlock-list');
     for (const id of extra.newAchievements) {
@@ -584,7 +584,7 @@ export function showStats(
       list.append(item);
     }
     if (list.childElementCount > 0) unlocks.append(list);
-    else unlocks.append(element('p', 'pk-ends-copy', 'No new achievements this run.'));
+    else unlocks.append(element('p', 'pk-ends-copy', 'No new achievements this adventure.'));
   }
   card.append(unlocks);
 

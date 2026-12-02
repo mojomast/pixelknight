@@ -2,7 +2,7 @@
 
 Codemap for the pilot. It answers two questions: where a behavior lives, and what the file you have open is for. Behavior details stay in the source. Task steps are in [HOWTO.md](./HOWTO.md). Words are in [GLOSSARY.md](./GLOSSARY.md). The layer rules, the migration slices and the porting guide are in [MODULARITY.md](./MODULARITY.md).
 
-Stack: TypeScript strict, Vite, three.js 0.187.0 (`three/webgpu`, `three/tsl`). Entry is `src/main.ts`. The Pages path is `/Untitled-Browser-Game/pilots/pixel-knight-neon/`.
+Stack: TypeScript strict, Vite, three.js 0.187.0 (`three/webgpu`, `three/tsl`). Entry is `src/main.ts`. The build uses a relative base (`base: './'` in `vite.config.ts`), so it runs from any subpath; GitHub Pages deploys `main` (`.github/workflows/deploy.yml`) at `/pixelknight/`.
 
 ## Layers
 
@@ -23,7 +23,7 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 
 ## Entry points
 
-`index.html` is the HUD shell (the `#hud` tree and its CSS). `src/main.ts` calls `bindHud` (`src/hud.ts`) and then `createGame` (`src/game.ts`). `createGame` returns the `Game` object `main.ts` closes over: `startRun`, `startDaily`, `restart`, grade and quality setters, meta purchases, pause, and the touch stick.
+`index.html` is the HUD shell (the `#hud` tree and its CSS). `src/main.ts` calls `bindHud` (`src/hud.ts`) and then `createGame` (`src/game.ts`). `createGame` returns the `Game` object `main.ts` closes over: `startRun`, grade and quality setters, meta purchases, pause, and the touch stick.
 
 `createGame` is one function. `enterArea`, `buildTitleRoom`, `sim`, `frame`, `startRun`, `finishRun`, `applyShopEffect`, `updateArena`, and `castGrapple` are closures inside it. Search for the name. They are not exported.
 
@@ -41,7 +41,7 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 
 ## Run state
 
-`startRun` (and `startDaily`, which passes `getDailySeed()`) closes menus, resets score, combo, verbs, visited, cleared, and shortcuts, keeps trinket ids in the wallet, may play `showIntro`, and calls `enterArea('courtyard', null)`. The title screen before that is a non-playing `buildTitleRoom` of the courtyard.
+`startRun` (with no argument it picks a fresh internal seed; a fixed seed is for tests) closes menus, resets score, combo, verbs, visited, cleared, and shortcuts, keeps trinket ids in the wallet, may play `showIntro`, and calls `enterArea('courtyard', null)`. The title screen before that is a non-playing `buildTitleRoom` of the courtyard.
 
 `enterArea` looks up `areaById`, calls `audio.setArea`, draws `advanceLegacyRoomRolls` to keep the seed stream stable, and calls `buildRoom`, then pushes grant, shrine, secret, and `GEAR_PLACEMENTS` extras. `addStoryToRoom` places NPC markers and `LORE` pages. `rulesFor` copies the oath, the modifiers, and `foeBudget` onto `RoomRules`.
 
@@ -348,7 +348,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/gear.ts` | core | Gale Dash and Heart Locket | `GEAR_PLACEMENTS`, `grantGear`, `hasGear` |
 | `src/pacing.ts` | core | Intensity, difficulty, NG+ (re-exports `DIFFICULTIES`) | `INTENSITY`, `DIFFICULTIES`, `ngPlus`, `foeBudget`, `REST_AREAS` |
 | `src/runmods.ts` | core | Oaths, modifiers, Moonwell, letter | `OATHS`, `MODIFIERS`, `rollPact`, `letterGrade`, `loadSetup` |
-| `src/rng.ts` | core | Mulberry32 and daily seed | `SeededRng`, `getDailySeed`, `makeRandomSeed` |
+| `src/rng.ts` | core | Mulberry32 seeded RNG (`getDailySeed` unused since R2) | `SeededRng`, `getDailySeed`, `makeRandomSeed` |
 | `src/shop.ts` | core | Mira's stock and wallet (re-exports) | `STOCK`, `MERCHANT`, `buy`, `priceFor` |
 | `src/shopui.ts` | ui | Shop panel DOM | `ShopPanel` |
 | `src/sidequests.ts` | core | Optional quests (re-exports) | `SIDE_QUESTS`, `accept`, `onEvent`, `turnIn`, `sideStatus` |
