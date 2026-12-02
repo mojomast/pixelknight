@@ -136,6 +136,10 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   for (const h of ['## 1. One system, one vocabulary', '## 6. Migration table', '## 7. Decisions for the owners']) assert.ok(d.includes(h), h);
   assert.match(d, /\*\*1,330\*\*/);
   assert.match(d, /24 nodes/, 'BUILD-SYSTEM.md says the tree has 24 nodes');
+  assert.ok(!/lets the player pick any archetype/.test(d), 'BUILD-SYSTEM.md: a respec never lets you pick an archetype');
+  assert.ok(!/may set a new archetype/.test(g), 'GLOSSARY: respec does not set an archetype');
+  assert.match(d, /Respec at a shrine/);
+  assert.match(g, /only between adventures/);
   for (const id of ['iron.aegis-2', 'edge.finisher-1', 'edge.coldeye-1', 'edge.knock-1', 'wind.longstep-1', 'wind.spin-1', 'wind.bounce-1']) assert.ok(d.includes('`' + id + '`'), `BUILD-SYSTEM.md lists ${id}`);
   assert.ok(!/Respec UI, tree UI, skill-point labels:\*\* wait on/.test(d), 'the tree UI and shrine respec are no longer listed as not done');
   assert.match(g, /\*\*Heartstone, Windstone\.\*\*/, 'GLOSSARY defines the renamed pickups');
