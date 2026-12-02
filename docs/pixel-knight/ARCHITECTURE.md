@@ -303,6 +303,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
+| `src/core/combatweight.ts` | core | M4 combat weight switch: reads `?weight=a` / `?weight=b` and picks the tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
@@ -314,6 +315,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/content/sidequests.ts` | content | Optional quest rows (`SIDE_QUESTS`) | `SIDE_QUESTS`, `SideQuest`, `SideKind` |
 | `src/content/story.ts` | content | Speakers, scripts, area cards and barks | `SPEAKERS`, `SCRIPTS`, `AREA_CARDS`, `BARKS`, `BARK_SPOTS` |
 | `src/content/tune.ts` | content | Feel and weapon numbers (`TUNE`) | `TUNE`, `Tune` |
+| `src/content/combatweight.ts` | content | M4 combat weight A/B table, the only place the two variants differ (placeholder multipliers) | `COMBAT_WEIGHT`, `NEUTRAL_WEIGHT`, `CombatWeight` |
 | `src/ports/storage.ts` | ports | Key/value storage interface and memory double | `KeyValueStore`, `createMemoryStore` |
 | `src/ports/audio.ts` | ports | Audio cue interface and null sink | `AudioCues`, `AudioStingerKind`, `createNullAudio` |
 | `src/ports/input.ts` | ports | Input interface, button snapshot and null source | `InputSource`, `Buttons`, `createNullInput` |

@@ -3,6 +3,7 @@ import { moveCircle } from './collision.ts';
 import type { ActorView } from './ports/view.ts';
 import type { BuildStats } from './relics.ts';
 import { TUNE, WEAPONS } from './tune.ts';
+import { NEUTRAL_WEIGHT, type CombatWeight } from './content/combatweight.ts';
 import type { WeaponId } from './tune.ts';
 
 export type Buffers = { attack: number; heavy: number; dodge: number; spin: number; javelin: number };
@@ -55,6 +56,8 @@ export type Player<V extends ActorView = ActorView> = {
   hasteT: number;
   guaranteedCrit: boolean;
   iframes: number;
+  /** M4 combat weight row (multipliers; all 1 = today's feel). */
+  weight: CombatWeight;
   perfectDodgeWindow: number;
   spinCd: number;
   dodgeCd: number;
@@ -107,6 +110,7 @@ export function createPlayer<V extends ActorView>(rig: V, stats: BuildStats): Pl
     hasteT: 0,
     guaranteedCrit: false,
     iframes: 0,
+    weight: NEUTRAL_WEIGHT,
     perfectDodgeWindow: 0,
     spinCd: 0,
     dodgeCd: 0,
@@ -248,6 +252,14 @@ function canFollow(route: string, want: 'light' | 'heavy'): boolean {
   return false;
 }
 
+/** M4 combat weight: windup and recovery run on their own clocks (x1 = today's timing). */
+function attackClock(p: Player): number {
+  const finisher = profileFor(p.route).finisher !== '';
+  if (p.stateT < p.swingDur * (finisher ? 0.28 : 0.2)) return 1 / p.weight.windup;
+  if (p.stateT > p.swingDur * (finisher ? 0.7 : 0.6)) return 1 / p.weight.recovery;
+  return 1;
+}
+
 function beginStrike(p: Player, kind: 'light' | 'heavy', charged: boolean, fromDash: boolean): void {
   const route = extendRoute(fromDash ? '' : p.route, kind, charged, fromDash);
   const prof = profileFor(route);
@@ -282,7 +294,7 @@ function beginDodge(p: Player, wishX: number, wishZ: number, stats: BuildStats):
   p.state = 'dodge';
   p.stateT = 0;
   p.attack = null;
-  p.iframes = Math.max(p.iframes, TUNE.dodgeIFrame * stats.dodgeIFrameMult);
+  p.iframes = Math.max(p.iframes, TUNE.dodgeIFrame * stats.dodgeIFrameMult * p.weight.dodgeIFrame);
   p.perfectDodgeWindow = 0.2;
   p.dodgeCd = TUNE.dodgeCd * stats.dodgeCdMult;
   p.dashStrikeT = TUNE.dodgeTime + TUNE.dashStrikeWindow;
@@ -381,7 +393,7 @@ export function updatePlayer(
     p.queued = want;
   }
 
-  p.stateT += dt;
+  p.stateT += p.state === 'attack' ? dt * attackClock(p) : dt;
   const spec = WEAPONS[p.weapon];
 
   if (p.state === 'charge') {
@@ -402,7 +414,7 @@ export function updatePlayer(
       const isDash = prof.dash || p.dashStrikeT > 0;
       const isFinisher = prof.finisher !== '';
       p.attack = {
-        damage: prof.damage + pole + (isFinisher ? stats.finisherBonusDmg : 0) + (isDash && p.route === 'D' ? 1 : 0),
+        damage: (prof.damage + pole + (isFinisher ? stats.finisherBonusDmg : 0) + (isDash && p.route === 'D' ? 1 : 0)) * p.weight.damage,
         range: prof.range + pole * 0.48 + (isDash ? 0.2 : 0),
         arc: prof.arc,
         ox: p.x + p.facingX * 0.36,
