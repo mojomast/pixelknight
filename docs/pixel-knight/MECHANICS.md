@@ -112,7 +112,7 @@ Placed foes for standard rooms, **waves only for set pieces** (arenas, boss add 
 
 ## 5. The loop between fights
 
-Today the non-fighting loop is: 4 puzzle rooms, 7 secrets (health and stamina shards), 3 gate verbs (Phase, Climb, Hook) plus shortcuts and gear (Gale Dash, Heart Locket), lore pages, 6 side quests (slay, collect, visit, arena), one merchant (Mira, 8 items), 2 sanctuaries and the Moonwell. It is thin: only 4 of the 26 rooms are puzzles and the three gate verbs each open one door.
+Today the non-fighting loop is: 4 puzzle rooms, 7 secrets (the health and stamina secrets, proposed names Heartstone and Windstone; the owner confirms them in the R3 PR), 3 gate verbs (Phase, Climb, Hook) plus shortcuts and gear (Gale Dash, Heart Locket), lore pages, 6 side quests (slay, collect, visit, arena), one merchant (Mira, 8 items), 2 sanctuaries and the Moonwell. It is thin: only 4 of the 26 rooms are puzzles and the three gate verbs each open one door.
 
 **Decision.** The loop between fights is **gate, secret, gear**:
 - Each gate verb gets a return trip: one optional room per region that only that verb opens, holding a piece of gear. Placed gear is what makes gear farming legible (M3, row 3).
@@ -129,7 +129,7 @@ Today the non-fighting loop is: 4 puzzle rooms, 7 secrets (health and stamina sh
 **Decided (owners, 2026-12-02; SPEC.md and [ROGUELITE-SURFACE.md](./ROGUELITE-SURFACE.md)).** Replay is **build-driven**: a gear-farming loop plus a large, respec-able skill tree, so a second playthrough is a different character, not a harder one. NG+ and repeat cycles are deferred to post-v1 (the code stays dormant).
 
 What that does to the save format, which is the point of the question:
-- The two save records have different lifetimes. The **adventure** (where the knight is, halls cleared; S36 (#36) proposes the key `pixel-knight-neon-run-v1`; it is not on `main` yet) ends with the playthrough. The **profile** (skill tree, spent points, owned gear, archetype) outlives it and belongs in the existing meta store, not the run record.
+- The two save records have different lifetimes. The **adventure** (where the knight is, halls cleared; S36 (#36) is on `main`: the key is `pixel-knight-neon-run-v1`, in `src/runsave.ts`) ends with the playthrough. The **profile** (skill tree, spent points, owned gear, archetype) outlives it and belongs in the existing meta store, not the run record.
 - A "second playthrough" is a new adventure on the same profile. One word rule for this (see section 7): **adventure** is player-facing, `run` survives only inside the save key above, **playthrough** is prose in docs only.
 
 **Rejected.** (a) NG+ as the replay answer: deferred by the owners. (b) Score attack or a speedrun timer as the main replay: a timer is cheap (the run clock exists) but it is a bolt-on, not a reason to play again. (c) Branching routes: the owners decided on a hand-built **linear** world. (d) Difficulty unlocks as the replay answer: Story, Normal and Hard already exist as a choice.

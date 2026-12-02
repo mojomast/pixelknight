@@ -96,6 +96,20 @@ test('review: one word for a playthrough, one currency word, honest fight times,
   assert.equal(rows, 12);
   assert.match(s1, /twelve-verb set above/);
   assert.ok(!/eleven/.test(md));
-  // (5) S36 is a proposal, not on main
-  assert.match(md, /S36 \(#36\) proposes the key `pixel-knight-neon-run-v1`; it is not on `main` yet/);
+  // (5) S36 is on main (frank-bot, PR #26 review 2026-12-02 3:43 AM)
+  assert.match(md, /S36 \(#36\) is on `main`: the key is `pixel-knight-neon-run-v1`/);
+  assert.ok(!/not on `main` yet/.test(md), 'no stale "not on main" claim');
+});
+
+// frank-bot review pass on PR #26 (2026-12-02 3:43 AM): four stale lines.
+test('review #26: tree size decided, secrets renamed, respec never changes the archetype', () => {
+  const rd = (f) => readFileSync(new URL('../docs/pixel-knight/' + f, import.meta.url), 'utf8');
+  const md = rd('MECHANICS.md'), bs = rd('BUILD-SYSTEM.md'), gl = rd('GLOSSARY.md');
+  assert.ok(!/Size is a decision, not a default/.test(bs), 'BUILD-SYSTEM no longer calls the tree size undecided');
+  assert.match(bs, /Size is \*\*decided\*\*[^\n]*24 nodes/);
+  assert.ok(!/health and stamina shards/.test(md), 'MECHANICS says Heartstone and Windstone, not health and stamina shards');
+  assert.match(md, /Heartstone and Windstone/);
+  assert.ok(!/does not touch the archetype/.test(gl), 'GLOSSARY does not claim code behaviour it lacks');
+  assert.match(gl, /only between adventures/);
+  assert.match(gl, /never changes it/);
 });

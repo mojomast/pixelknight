@@ -33,7 +33,7 @@ The tree has three open branches and one archetype-gated branch. In this slice i
 
 17 nodes, **905** skill points in total. A node needs the previous rank of its line first. `vow.steady-1` can be bought only while the archetype is Glass Vow.
 
-Size is a decision, not a default. MECHANICS.md section 7 asks for a tree about three times what one playthrough pays. The shop pays about 350–450 points per run today, so a tree for "about a third per playthrough" is roughly 1,200 points or more, which means about 300 points of nodes that do not exist yet. Designing those nodes is the owners' call (section 7, question 1).
+Size is **decided** (Kyle, 2026-12-02 2:39 AM ET): a large tree of about 24 nodes, up from 17 today (905 points), built in the R3 wiring PR (#27: 24 nodes, 1,330 points). The old estimate (a tree about three times what one playthrough pays) is why it needs more than 17 nodes.
 
 ## 4. Respec
 
