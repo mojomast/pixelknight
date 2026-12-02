@@ -9,16 +9,16 @@ Card #35. Harness: `tests/harness/sweep-encounter.mjs` and `scripts/sweep/` (des
 
   Each was run on 6 encounters (an elite, two small groups, two crowds and the Sovereign Beetle boss) with 2 scripted pilots and 5 seeds: 3,180 headless runs.
 - **What matters.**
-  - **Windup** sets responsiveness. Input-to-hit latency is about 55 ms in B, 78 ms today and 120 ms in A, and the effect is significant in 12 of 12 contexts.
+  - **Windup** sets responsiveness. Input-to-hit latency is about 55–70 ms in B, 75–90 ms today and 110–130 ms in A (238 ms in the forge crowd), and the effect is significant in 12 of 12 contexts.
   - **Damage** sets fight length (about 2 s shorter time-to-kill per room, B→A).
   - **Recovery and windup** set how often the knight gets hit.
-  - **Hit-stop** stretches every fight and the boss's longest stagger, but never changes hits taken.
-  - **Dodge i-frames had no measurable effect at all** (0 of 12 contexts, on every metric). The scripted pilots dodge out of reach rather than through attacks, so this lever needs a human test.
-- **No stunlock.** The boss never stunlocks: its longest unbroken stagger is 0.25–0.38 s at every hit-stop value.
+  - **Hit-stop** stretches every fight (about +0.9 s) and the boss's longest stagger, but barely changes hits taken.
+  - **Dodge i-frames had no measurable effect at all**: all 240 one-at-a-time cells are identical to the baseline. The scripted pilots dodge out of reach rather than through attacks, so this lever needs a human test.
+- **No stunlock.** The boss never stunlocks: its average longest unbroken stagger is 0.26–0.37 s at every hit-stop value, and 0.47 s in the single worst run.
 - **Choosing A or B.**
-  - A is the heavier, slower-to-respond choice: hits land about 65 ms later than in B, rooms last about the same because double damage cancels the slower swings, and hits are bigger.
-  - B is the snappier choice: shorter waits on every swing and the shortest fights in five of the six encounters (A wins the saltglass trio; the two are close on the boss).
-- **Bug found.** The sweep found a reproducible game crash (projectile loop, `src/game.ts` sim). See "Errors" below.
+  - A is the heavier, slower-to-respond choice: hits land about 65 ms later than in B, rooms last about half a second longer on average because double damage cancels most of the slower swings, and the knight takes slightly more hits (1.8 vs 1.6 per room).
+  - B is the snappier choice: shorter waits on every swing and the shortest time-to-kill in four of the six encounters (A wins the saltglass trio and, nominally, the belfry elite, where B's average leaves out 4 uncleared runs; the two are close on the boss).
+- **Bug found.** The sweep found a latent game crash (projectile loop, `src/game.ts` sim). It showed up in the first run and not in the final one. See "Errors" below.
 
 ## Part 1: method, and why
 
@@ -42,7 +42,8 @@ Card #35. Harness: `tests/harness/sweep-encounter.mjs` and `scripts/sweep/` (des
 - Effects use a **cluster bootstrap over seeds**: 1,000 resamples of whole seeds, percentile 95% CI (Field & Welsh, "Bootstrapping clustered data", *JRSS-B* 69(3), 2007; Efron & Tibshirani, *An Introduction to the Bootstrap*, 1993).
 - An effect counts as significant only when its CI excludes 0.
 - **Limits.** With 5 seeds a CI is wide for noisy metrics (the elite and the forge crowd). Effects smaller than about half a hit, or a few hundred ms of time-to-kill, can't be told apart from noise there.
-- **Reproducibility check.** Every 10th cell of the battery (318 cells) was re-run from scratch: 318/318 identical results. The ranking is a deterministic function of those cells, so a re-run reproduces it exactly, which is tighter than "within the interval".
+- **Reproducibility check.** Every 10th cell of the final battery (318 cells) was re-run from scratch in fresh processes: 318/318 identical results. The ranking is a deterministic function of those cells, so a re-run reproduces it exactly, which is tighter than "within the interval".
+- **Replicate on a different tree.** A first full battery, run before main (with R2 #29) was merged into this branch, agrees on every headline: windup sets latency (12/12), damage sets time-to-kill (−2.00 s, 11/12), hit-stop sets the longest stagger (12/12) and not hits, and 239 of 240 one-at-a-time i-frame cells equal the baseline. Merging main shifted the harness's `Math.random` stream (probably because the game now draws a random seed at boot; not chased), so the individual cells differ (492 of 3,180 identical) and sizes moved a little (the windup latency effect went from +76 ms to +66 ms). The committed data is the final run, on the tree in this PR.
 
 ### What is measured, and why
 - **Time-to-kill and encounter duration.** Pacing. Duration includes hit-stop frames, as a player experiences them.
@@ -102,54 +103,51 @@ node --experimental-strip-types scripts/sweep/report.mjs sweep-results/m5.jsonl 
 
 | metric | windup | recovery | hitstop | dodgeIFrame | damage |
 |---|---|---|---|---|---|
-| time-to-kill (s) | 11/12 (+0.83) | 9/12 (+0.69) | 10/12 (+0.77) | **0/12 (0.00)** | 11/12 (**−2.00**) |
-| duration (s) | 9/12 (+0.75) | 8/12 (+0.57) | 8/12 (+0.79) | 0/12 (0.00) | 9/12 (−1.09) |
-| hits taken | 10/12 (+0.58) | 9/12 (+0.55) | 0/12 (−0.02) | 0/12 (0.00) | 9/12 (−0.50) |
-| damage taken | 10/12 (+0.55) | 9/12 (+0.55) | 1/12 (−0.05) | 0/12 (0.00) | 9/12 (−0.50) |
-| survived (0/1) | 2/12 (0.00) | 0/12 | 0/12 | 0/12 | 1/12 (0.00) |
-| input-to-hit latency (ms) | **12/12 (+75.9)** | 6/12 (−0.1) | 7/12 (+4.7) | 0/12 (0.00) | 4/12 (−0.2) |
-| longest stagger (s) | 4/12 (0.00) | 3/12 (0.00) | **12/12 (+0.08)** | 0/12 (0.00) | 6/12 (−0.01) |
+| time-to-kill (s) | 9/12 (+0.75) | 9/12 (+0.61) | 11/12 (+0.91) | **0/12 (0.00)** | 11/12 (**−2.05**) |
+| duration (s) | 9/12 (+0.75) | 8/12 (+0.47) | 10/12 (+0.91) | 0/12 (0.00) | 9/12 (−2.05) |
+| hits taken | 9/12 (+0.63) | 10/12 (+0.50) | 2/12 (0.00) | 1/12 (0.00) | 8/12 (−0.50) |
+| damage taken | 9/12 (+0.60) | 10/12 (+0.50) | 3/12 (0.00) | 1/12 (0.00) | 8/12 (−0.50) |
+| survived (0/1) | 1/12 (0.00) | 1/12 (0.00) | 0/12 | 0/12 | 1/12 (0.00) |
+| input-to-hit latency (ms) | **12/12 (+65.7)** | 3/12 (−2.2) | 5/12 (+2.2) | 0/12 (0.00) | 6/12 (+8.0) |
+| longest stagger (s) | 5/12 (−0.01) | 5/12 (+0.01) | **12/12 (+0.07)** | 0/12 (0.00) | 8/12 (−0.01) |
 
 Order by size of effect:
-- **Responsiveness:** windup ≫ hit-stop > everything else.
-- **Fight length:** damage > windup ≈ hit-stop ≈ recovery.
-- **Hits taken:** windup ≈ recovery ≈ damage (negative, because shorter fights mean fewer hits). Hit-stop has no effect on hits taken.
-- **Dodge i-frames: nothing.** Of the 240 one-at-a-time i-frame cells (0.5×–2×), 239 produced exactly the same run as today's value, despite 180 dodges in those cells. The pilots' dodges carry the knight out of reach, so invulnerability length never decides a hit. That is a fact about these pilots, not proof the lever is useless (see "What these numbers cannot tell you").
+- **Responsiveness:** windup ≫ everything else (+66 ms B→A; the others move latency by under 10 ms).
+- **Fight length:** damage (−2.05 s) > hit-stop (+0.91 s) > windup (+0.75 s) > recovery (+0.61 s).
+- **Hits taken:** windup (+0.63) ≈ recovery (+0.50) ≈ damage (−0.50, negative because shorter fights mean fewer hits). Hit-stop does not change hits taken (2 of 12 contexts, median 0.00).
+- **Dodge i-frames: nothing.** Of the 240 one-at-a-time i-frame cells (0.5×–2×), all 240 produced exactly the same run as today's value, despite 200 dodges in those cells. The pilots' dodges carry the knight out of reach, so invulnerability length never decides a hit. The factorial shows a significant i-frame effect in 3 of the 96 context × metric tests (hits taken, damage taken, staggered share; each median 0.00), which is about what chance alone gives at a 95% interval. That is a fact about these pilots, not proof the lever is useless (see "What these numbers cannot tell you").
 
 ### A, B and today, per encounter (both pilots, 10 runs: mean ± sd)
 
 | encounter | time-to-kill: today / B / A (s) | hits: today / B / A | latency: today / B / A (ms) |
 |---|---|---|---|
-| single-belfry (elite) | 14.3 ± 2.1 / 12.5 ± 1.7 / 14.5 ± 2.4 (2/4/1 not cleared) | 2.7 / 2.9 / 3.5 | 79 / 54 / 116 |
-| trio-cloister | 6.7 ± 0.5 / 5.8 ± 0.3 / 6.9 ± 0.9 | 1.2 / 1.0 / 1.0 | 87 / 61 / 119 |
-| trio-saltglass | 8.2 ± 0.9 / 6.6 ± 1.4 / 5.1 ± 0.4 | 1.8 / 1.4 / 0.9 | 85 / 71 / 113 |
-| crowd-courtyard | 3.5 ± 0.0 / 3.3 ± 0.2 / 3.6 ± 0.5 | 0.0 / 0.0 / 0.5 | 71 / 54 / 126 |
-| crowd-forge | 8.2 ± 0.9 / 7.5 ± 1.9 / 8.4 ± 1.2 (2/3/3 not cleared) | 2.7 / 1.9 / 3.2 | 81 / 59 / 248 |
-| boss-sanctum | 7.4 ± 0.9 / 6.0 ± 0.8 / 6.4 ± 1.1 | 1.9 / 2.0 / 2.0 | 75 / 55 / 120 |
+| single-belfry (elite) | 14.6 ± 2.4 / 14.0 ± 2.7 / 13.7 ± 1.8 (3/4/0 not cleared) | 3.1 / 2.8 / 3.5 | 85 / 55 / 119 |
+| trio-cloister | 6.9 ± 0.6 / 5.7 ± 0.4 / 6.5 ± 1.1 | 1.2 / 1.0 / 0.6 | 84 / 61 / 120 |
+| trio-saltglass | 8.2 ± 1.0 / 7.0 ± 1.2 / 5.1 ± 0.4 | 1.8 / 1.5 / 0.9 | 86 / 71 / 113 |
+| crowd-courtyard | 3.5 ± 0.1 / 3.2 ± 0.2 / 3.5 ± 0.5 | 0.0 / 0.0 / 0.4 | 76 / 55 / 131 |
+| crowd-forge | 8.9 ± 2.5 / 7.1 ± 1.1 / 8.2 ± 1.6 (3/1/2 not cleared) | 2.1 / 2.1 / 3.3 | 92 / 56 / 238 |
+| boss-sanctum | 7.4 ± 0.9 / 6.0 ± 0.8 / 6.4 ± 1.0 | 1.9 / 2.0 / 2.0 | 74 / 56 / 112 |
 
-"Not cleared" means the knight fell, or hit the cap with foes out of the pilot's reach (forge wisps, which hover). Those runs are missing from time-to-kill and counted in duration and survival. See the per-lever tables in the full report.
+"Not cleared" means the knight fell, or hit the cap with foes out of the pilot's reach (forge wisps, which hover). Those runs are missing from time-to-kill (so the belfry B figure is flattered: 4 of its 10 runs are excluded) and counted in duration and survival. See the per-lever tables in the full report.
 
 ### Interactions (pairs that are significantly non-additive, out of 12 contexts)
-- **Time-to-kill:**
-  - hit-stop × damage, 6/12, always negative (−0.1 to −0.2 s): hit-stop costs less time when hits are bigger, because fewer hits each freeze.
-  - windup × recovery, 6/12, sign depends on the encounter (−1.4 to +0.6 s): the swing cycle is their sum, and the cadence pilot drops presses differently per foe.
-  - windup × damage, 4/12, and windup × hit-stop, 4/12.
-- **Hits taken:** windup × recovery, 6/12; recovery × damage, 5/12; windup × damage, 5/12. Signs vary by encounter.
-- **Latency:** recovery × hit-stop, 5/12; recovery × damage, 5/12; up to −32 ms. A long recovery hides part of the windup cost, because the next press often lands mid-recovery.
-- **Takeaway:** pick windup and recovery **together**, never one alone. Hit-stop and damage are close to additive except for the small, consistent offset above.
+- **Time-to-kill:** hit-stop × damage 7/12 (sign varies, −0.4 to +1.0 s); windup × recovery 5/12 (−1.4 to +0.6 s); windup × damage 5/12; recovery × damage 4/12; recovery × hit-stop 4/12.
+- **Hits taken:** windup × damage 6/12; windup × recovery 5/12; recovery × damage, hit-stop × damage and recovery × hit-stop 4/12 each. Signs vary by encounter.
+- **Latency:** windup × damage 6/12 (−6 to +46 ms); hit-stop × damage 5/12; windup × recovery 5/12 (−28 to +4 ms). A long recovery hides part of the windup cost, because the next press often lands mid-recovery.
+- **Takeaway:** pick windup and recovery **together**, never one alone. The same pairs (windup × recovery, windup × damage, recovery × damage) show up in both runs, but their signs and sizes move between runs (the first full run, before R2 was merged, listed hit-stop × damage as always negative). With 5 seeds, treat the interaction sizes as hints and the main effects above as the finding.
 
 ### The boss, measured separately
 - **Hit-stop sweep on the Sovereign Beetle (press and dodger, 10 runs each):**
 
 | hit-stop | time-to-kill | longest stagger | staggered share | hits taken |
 |---|---|---|---|---|
-| 0× | 6.91 s | 0.25 s | 7% | 1.9 |
-| 0.5× | 7.11 s | 0.27 s | 7% | 1.9 |
-| 1× (today) | 7.39 s | 0.29 s | 7% | 1.9 |
-| 2× (A) | 8.02 s | 0.34 s | 8% | 1.9 |
-| 3× | 8.64 s | 0.38 s | 8% | 1.9 |
+| 0× | 6.91 s | 0.26 s | 7% | 1.9 |
+| 0.5× | 6.90 s | 0.27 s | 7% | 2.0 |
+| 1× (today) | 7.38 s | 0.31 s | 8% | 1.9 |
+| 2× (A) | 8.04 s | 0.34 s | 8% | 1.9 |
+| 3× | 8.69 s | 0.37 s | 8% | 1.9 |
 
-- **No stunlock anywhere in the sweep.** The longest unbroken boss stagger is under 0.4 s at every setting, and the boss is staggered at most 8% of the fight. The O5 flinch gate holds even at 3× hit-stop and 2× damage.
+- **No stunlock anywhere in the sweep.** Averaged over runs, the longest unbroken boss stagger is 0.26–0.37 s at every hit-stop setting. The single longest stagger in any of the 530 boss runs (all levers combined) is 0.47 s, and the most time the boss spent staggered in any one run is 14%. The O5 flinch gate holds even at 3× hit-stop and 2× damage.
 - **A vs B on the boss:** A 6.4 s, B 6.0 s, today 7.4 s; 2 hits taken in both. The boss is the one place where A's double damage nearly cancels its slower swings.
 - Per-lever boss tables are in the full report, under "Boss".
 
@@ -158,10 +156,10 @@ These are extrapolations from per-room numbers. They assume about 18 combat room
 
 | lever (B→A) | per room | whole run | feel |
 |---|---|---|---|
-| windup | every attack about 65 ms slower, +0.5 hits | over a full run, the largest change in how the controls feel; a few extra hits per area | slower controls |
-| damage | −2 s of time-to-kill | about 1 minute less fighting over a full run | biggest pacing lever; it also shortens boss fights |
+| windup | every attack about 65 ms slower, +0.6 hits | over a full run, the largest change in how the controls feel; a few extra hits per area | slower controls |
+| damage | −2 s of time-to-kill | about 45 seconds less fighting over a full run | biggest pacing lever; it also shortens boss fights |
 | recovery | +0.5 hits | more hits taken | rooms hurt more |
-| hit-stop | +0.8 s per room, boss +1.2 s at 2× | about 15–20 s more over a full run | adds weight without changing difficulty (hits taken don't move) |
+| hit-stop | +0.9 s per room, boss +1.1 s at 2× vs 0× | about 20 s more over a full run | adds weight without changing difficulty (hits taken barely move) |
 | dodge i-frames | unmeasured | — | needs players |
 
 Difficulty slope: neither archetype changes survival in the four rooms the pilots reliably clear. Both move it only in the elite and forge rooms, where 5 seeds are too few to separate them.
@@ -175,12 +173,14 @@ Difficulty slope: neither archetype changes survival in the four rooms the pilot
 - **Full-run pacing.** Every number is a single room teleported into on a fresh run (foe hp scales with depth). The big-picture rows above are extrapolations.
 - **Narrow elite and forge intervals.** Not available: the elite and forge crowd rooms are high-variance, and 5 seeds leave wide intervals there.
 
-## Errors (a game bug found by the sweep)
-- **The crash.** 4 of 3,180 cells crashed the game, all in `crowd-forge` with the dodger pilot and seed s1, with A-level windup, recovery and damage: `TypeError: Cannot read properties of undefined (reading 'owner')` in `sim` at the projectile loop (`src/game.ts`, `for (let i = projectiles.list.length - 1; …)`).
-- **Likely cause.** Something inside that loop (a kill or room clear) removes more than one projectile from `projectiles.list` during iteration, so `projectiles.list[i]` is `undefined`.
-- **Reproduce:**
+## Errors (a latent game bug found by the sweep)
+- **The crash.** In the first full run of the battery, 4 of 3,180 cells crashed the game, all in `crowd-forge` with the dodger pilot and seed s1, with A-level windup, recovery and damage: `TypeError: Cannot read properties of undefined (reading 'owner')` in `sim` at the projectile loop (`src/game.ts`, `for (let i = projectiles.list.length - 1; …)`).
+- **It does not crash on this branch's final run.** That first run was on the tree before R2 (#29) was merged in. Merging main changed the harness's `Math.random` stream (only 492 of 3,180 cells came out identical on the two trees), the crowd played out differently, and the final run has 0 crashes. The loop itself is unchanged, so the bug is latent, not fixed.
+- **Likely cause.** Something inside that loop (a kill or room clear in `damageEnemy`) removes more than one projectile from `projectiles.list` during iteration, so `projectiles.list[i]` is `undefined`. Not confirmed by a fix.
+- **Reproduce** (check out commit `3afe384`, the tree before the R2 merge):
 
   ```
+  git checkout 3afe384
   node --experimental-strip-types tests/harness/sweep-encounter.mjs '{"weight":{"windup":1.5,"recovery":1.25,"hitstop":2,"dodgeIFrame":0.7,"damage":2},"encounter":"crowd-forge","seed":"s1","pilot":"dodger"}'
   ```
 
