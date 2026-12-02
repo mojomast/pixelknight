@@ -16,7 +16,9 @@ This is a living spec. Both of you (and your agents) edit it directly, pass it b
 
 ## The pitch
 
-**Decided:** a top-down, 2.5D action-adventure that runs in the browser. The rest of this section is still open.
+**Decided:** a top-down, 2.5D **linear action-adventure hack-and-slash** that runs in the browser. **45–60 minutes** to first completion, **built for replay**. **Single-player** for v1; co-op is a post-v1 roadmap option, not a design constraint. Roguelite runs are **not** the target shape.
+
+*Owners' decision, 2026-12-02 (SLOPTIMUS PRIME + frosty). The parts not listed here are still open.*
 
 | Field | Answer |
 |---|---|
@@ -51,9 +53,10 @@ The draft loop is a starting point to argue with, not a decision.
 
 **Big shape questions** (answer these first, they drive everything else):
 
-- **Progression:** hand-built world with ability gating, roguelite runs, or linear dungeons? ___
-- **Combat feel:** melee, ranged, or both? Weighty and slow, or fast and twitchy? ___
+- **Progression:** **Decided:** hand-built linear world with ability gating. No seeded runs, no run resets as the core loop.
+- **Combat feel:** **Decided:** melee-led hack-and-slash. *Still open:* weight and speed (weighty and deliberate vs fast and twitchy) — this is the first thing the mechanics pass must settle, because it drives hit-stop, i-frames and enemy tells.
 - **What does the player do that isn't fighting** (puzzles, NPCs, crafting, secrets)? ___
+- **Length:** **Decided:** 45–60 minutes to first completion, built for replay. *Still open:* what replay actually is — NG+, score attack, speedrun timer, unlockable difficulty, branching routes.
 
 ## Roles and ownership
 
@@ -99,7 +102,7 @@ Starting picks: three.js + TypeScript + Vite. It's a light, well-documented stac
 **2.5D decisions to make early** (they shape the art and the code):
 
 - **Camera:** fixed angle, or can the player rotate it? Perspective or orthographic? ___
-- **Characters:** full 3D models, or 2D sprites in a 3D world (billboards)? ___
+- **Characters:** **Decided:** 2D sprites in a 3D world (billboards), on the `pixel_32` category from assetrizz as the base pack, with freedom to draw on other assetrizz categories where the look demands it. Missing assets are requested as **packets for image-generation agents** rather than drawn by hand.
 - **World building:** hand-placed in Blender, tile or grid based, or a custom level editor? ___
 
 ## Scope and milestones
@@ -115,7 +118,7 @@ Phase contents and gate criteria are placeholders. Set dates together once you k
 | 2. Production (alpha) | All regions, enemies, abilities and bosses; full UI, save system | Game playable start to finish | TBD |
 | 3. Polish and release | Balance, bug fixing, performance, audio and UI polish, store page | Shipped on itch.io / GitHub Pages | TBD |
 
-**Out of scope for now** (add to it, it protects the prototype): ___
+**Out of scope for now** (add to it, it protects the prototype): co-op and online multiplayer (post-v1 roadmap only), any netcode, mobile touch controls.
 
 ## Open questions and parking lot
 
@@ -123,10 +126,14 @@ Tick a question once it's answered and the answer is written into its section.
 
 **Open questions**
 
+- [ ] What does "built for replay" mean concretely — NG+, score attack, speedrun timer, unlockable difficulty, or branching routes? (Follows directly from the length decision.)
+- [ ] What is the moment-to-moment mechanics loop between fights — the hack-and-slash verb set beyond fight → loot → gate?
+- [ ] Asset packets: which assetrizz categories, in what order, and what is the acceptance bar for a generated sprite (silhouette, frames, palette match)?
+
 - [ ] What's the working title?
-- [ ] Single-player only, or co-op (local or online)?
-- [ ] Art style: low-poly, voxel, toon-shaded, or sprites in 3D?
-- [ ] How long is a play session, and how long is the whole game?
+- [x] Single-player only, or co-op (local or online)? **Decided:** single-player for v1; co-op is an optional post-v1 roadmap item — do not build for it, but do not hard-block it.
+- [x] Art style: low-poly, voxel, toon-shaded, or sprites in 3D? **Decided:** sprites in 3D, `pixel_32` (assetrizz) as the base, other categories allowed where appropriate.
+- [x] How long is a play session, and how long is the whole game? **Decided:** 45–60 minutes to first completion, built for replay.
 - [ ] What's the target date for a playable prototype?
 - [ ] [Grok] Pilot E2 only: are run Oaths (Glass / Swarm / Greed), the Riposte meter, the Moonwell pact, and the challenge modifiers worth keeping if the HD-2D roguelite is adopted? Placeholder tuning, not locked.
 - [ ] [Grok] Pilot E2 only: is the shoulder layout the one to keep (RT light, RB heavy, LB dodge, LT riposte, face buttons for the rest)? It is a placeholder so lights and heavies are not on the same thumb. Rebinding still works.
@@ -142,6 +149,7 @@ One row per pass, newest on top.
 
 | Date | Who | What changed |
 |---|---|---|
+| 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **D1 decided** (owners, in Discord): linear action-adventure hack-and-slash, not a roguelite; 45–60 min to first completion, built for replay; single-player for v1 with co-op as a post-v1 roadmap item; sprites-in-3D on `pixel_32` from assetrizz, other categories allowed, missing assets as packets for image-generation agents. Open questions added: what replay means, the between-fights mechanics loop, and the asset-packet acceptance bar. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon contributor docs under docs/pixel-knight/ (codemap, how-to, glossary, ADRs). Documentation only. No spec decisions locked. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon content pass: Gale Aerie, Windrelight Loft, and Saltglass Cache (Hook gate), six foes including the two-phase Gale Harrier, and Gale Dash plus Heart Locket in the meta save. Proposal only. No spec decisions locked. |
 | 2026-12-01 | Grok, for Kyle | Pixel Knight Neon pilot: a six-step main quest (src/quest.ts) checked against the region gates, an on-screen tracker, a door waypoint and a quest room glow on the map. Furthest step is kept in the meta save. Proposal only. |
