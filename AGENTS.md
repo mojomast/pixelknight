@@ -112,12 +112,12 @@ Run the gates **yourself** on the branch before merging — there is no pull-req
 
 **Do not merge, ask instead, when:** the change edits `SPEC.md` scope, deletes a system or a data file, touches `.github/workflows/`, touches secrets, or when `main` is already red for an unrelated reason. Those four are the cases where "green" is not evidence that the change should exist.
 
-**How to merge:** merge commit, never squash — a merge commit reverts as a unit, and `git revert -m 1 <sha>` is a single command that restores the previous state. Delete the branch after.
+**How to merge:** merge commit, never squash — a merge commit reverts as a unit, and `git revert -m 1 <sha>` is a single command that restores the previous state. Do not delete the branch: a merged branch is the record of what the card did, and branch deletion is not on the merger's list of allowed operations.
 
 **Getting back out** (in order of preference):
 
 1. `git revert -m 1 <merge-sha>` and PR the revert. This is the normal path; it is one command and it redeploys on push, because Pages deploys from `main`.
-2. Reset `main` to the `last-good` tag if several merges need to come out at once: the tag is repointed to the last verified-green `main` after every successful merge.
+2. Reset `main` to a known-good tag if several merges need to come out at once. After each merge the merger pushes a **new dated tag** (`merge-YYYY-MM-DD`) on the merge commit, and frank-bot moves the rolling `last-good` tag to that commit when the card is accepted; nobody moves a tag by force.
 3. Last resort: `workflow_dispatch` the deploy on an older commit or tag to restore the live site while the revert is sorted out.
 
 Two rules that keep rollback working: never force-push `main`, and never squash-merge. Either one turns a one-command revert into a history rewrite.
