@@ -171,6 +171,7 @@ const ALL_AREA_IDS: ReadonlySet<AreaId> = new Set(AREAS.map((area) => area.id));
 const SETTINGS_KEY = 'pixel-knight-neon-settings-v1';
 const FOG_KEY = 'pixel-knight-neon-map-fog-v1';
 const MARKER_KEY = 'pixel-knight-neon-map-markers-v1';
+const SHRINE_REVIVES = 2; // revives granted at run start and refilled at every shrine checkpoint
 const MAP_MIN_X = Math.min(...AREAS.map((area) => area.col)) - 0.5;
 const MAP_MAX_X = Math.max(...AREAS.map((area) => area.col)) + 1;
 const MAP_MIN_Z = Math.min(...AREAS.map((area) => area.row)) - 0.5;
@@ -1966,7 +1967,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       player.state = 'idle';
       player.stateT = 0;
       player.rig.scaleY.value = 1;
-      score = Math.round(score * 0.9);
       enterArea(checkpoint, null);
       audio.heal();
       floatAt(player.x, 1.8, player.z, 'SHRINE REVIVE', 'heal');
@@ -2303,7 +2303,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.tip(null);
     checkpoint = 'courtyard';
     questShown = -1;
-    revives = 2;
+    revives = SHRINE_REVIVES;
     mapOpen = false;
     minimap.setMode('mini');
     if (mapTravelEl) mapTravelEl.hidden = true;
@@ -3209,7 +3209,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         if (extra.kind === 'shrine' && shrineCd <= 0) {
           shrineCd = 1.5;
           checkpoint = room.blueprint.areaId as AreaId;
-          revives = 2;
+          revives = SHRINE_REVIVES;
           player.hp = player.maxHp;
           player.stamina = player.maxStamina;
           audio.heal();
