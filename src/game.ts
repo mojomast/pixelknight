@@ -41,7 +41,6 @@ import {
   saveOpts,
   type AccessibilityOpts,
   type MetaState,
-  type MetaUpgradeKey,
 } from './meta';
 import { ParticleSystem, type QualityTier } from './particles';
 import {
@@ -216,7 +215,6 @@ export type Game = {
   cycleQuality: () => void;
   setQuality: (tier: QualityTier) => void;
   setGrade: (next: Grade) => void;
-  buyMetaUpgrade: (key: MetaUpgradeKey) => void;
   buySkill: (id: string) => boolean;
   respecSkills: () => { refund: number; fee: number };
   toggleOption: (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => void;
@@ -4081,12 +4079,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     return result;
   };
 
-  const buyMetaUpgrade = (key: MetaUpgradeKey) => {
-    const rank = meta.upgrades[key] + 1;
-    const node = SKILL_TREE.find((skill) => skill.legacy?.key === key && skill.legacy.rank === rank);
-    if (node) buySkill(node.id);
-  };
-
   const toggleOption = (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => {
     opts[key] = !opts[key];
     saveOpts(opts, localStore);
@@ -4487,7 +4479,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     cycleQuality,
     setQuality,
     setGrade,
-    buyMetaUpgrade,
     buySkill,
     respecSkills,
     toggleOption,

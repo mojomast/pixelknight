@@ -42,7 +42,8 @@ test('TreeUI::the sanctuary tab shows the whole tree and spends banked skill poi
   assert.equal(node('iron.vitality-1').disabled, true, 'and cannot be bought twice');
   assert.equal(node('iron.vitality-2').disabled, false, 'the next rank unlocks');
   assert.deepEqual(JSON.parse(h.env.storage.getItem(META_KEY)).skills, ['iron.vitality-1'], 'and it is saved');
-  assert.equal(h.game.buyMetaUpgrade, undefined, 'the old meta shop entry point is gone');
+  const { readFileSync } = await import('node:fs');
+  assert.ok(!/buyMetaUpgrade/.test(readFileSync(new URL('../src/game.ts', import.meta.url), 'utf8')), 'the old meta shop entry point is gone');
 });
 
 test('TreeUI::the results card names the banked currency (wording)', async () => {

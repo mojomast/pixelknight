@@ -1,11 +1,6 @@
 import { pxUrl } from './adapters/dom/pxurl.ts';
-import {
-  META_UPGRADES,
-  upgradeCost,
-  type AccessibilityOpts,
-  type MetaState,
-  type MetaUpgradeKey,
-} from './meta';
+import { type AccessibilityOpts, type MetaState } from './meta';
+import { ARCHETYPES, SKILL_TREE } from './build.ts';
 import type { QualityTier } from './core/types.ts';
 import { DIFFICULTIES, type DifficultyId } from './pacing';
 import type { Grade } from './core/types.ts';
@@ -68,7 +63,7 @@ export type HudCallbacks = {
   onCycleQuality: () => void;
   onSetQuality: (tier: QualityTier) => void;
   onSetGrade: (grade: Grade) => void;
-  onBuyUpgrade: (key: MetaUpgradeKey) => void;
+  onBuySkill: (id: string) => void;
   onToggleOpt: (key: OptKey) => void;
   onSetVolume: (volume: number) => void;
   onSetMusicVolume?: (volume: number) => void;
@@ -209,7 +204,8 @@ export function bindHud(cb: HudCallbacks): Hud {
   const titleWrap = document.getElementById('title')!;
   const readyEl = document.getElementById('title-ready')!;
   const playBtn = document.getElementById('play-btn')!;
-  const metaList = document.getElementById('meta-list')!;
+  const skillArchetype = document.getElementById('skill-archetype')!;
+  const skillTree = document.getElementById('skill-tree')!;
   const metaShards = document.getElementById('meta-shards')!;
   const metaStats = document.getElementById('meta-stats')!;
   const modalWrap = document.getElementById('choice-modal')!;
@@ -275,6 +271,8 @@ export function bindHud(cb: HudCallbacks): Hud {
   let tipTimer = 0;
   let toastTimer = 0;
   let latestOpts: AccessibilityOpts | null = null;
+  let lastMeta: MetaState | null = null;
+  let currentOath: OathId = 'unbound';
 
   const stop = (e: Event) => e.stopPropagation();
 
@@ -543,24 +541,54 @@ export function bindHud(cb: HudCallbacks): Hud {
   };
 
   const renderMeta = (meta: MetaState, opts: AccessibilityOpts) => {
+    lastMeta = meta;
     applyChrome(opts);
-    metaShards.textContent = `${meta.shards} Ember Shards`;
+    metaShards.textContent = `${meta.shards} skill points`;
     metaStats.textContent = `Adventures ${meta.runs} · Wins ${meta.wins} · Best ${meta.bestScore.toLocaleString()} · Max combo ${meta.bestCombo}`;
-    metaList.innerHTML = '';
-    for (const def of META_UPGRADES) {
-      const rank = meta.upgrades[def.key] ?? 0;
-      const maxed = rank >= def.maxRank;
-      const cost = upgradeCost(def, rank);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'meta-row pad-target';
-      btn.disabled = maxed || meta.shards < cost;
-      btn.innerHTML = `<span class="meta-name">${esc(def.name)} <small>${rank}/${def.maxRank}</small></span><span class="meta-desc">${esc(def.desc)}</span><span class="meta-cost">${maxed ? 'MAX' : `${cost} ◆`}</span>`;
-      btn.addEventListener('click', (e) => {
-        stop(e);
-        cb.onBuyUpgrade(def.key);
-      });
-      metaList.append(btn);
+    const archetype = ARCHETYPES.find((entry) => entry.id === currentOath) ?? ARCHETYPES[0]!;
+    skillArchetype.textContent = `Archetype: ${archetype.name}. It changes only between adventures: pick it on the Venture tab.`;
+    skillTree.replaceChildren();
+    const ownedSkills = new Set(meta.skills ?? []);
+    const branches = [
+      { id: 'iron', name: 'Iron' },
+      { id: 'edge', name: 'Edge' },
+      { id: 'wind', name: 'Wind' },
+      { id: 'vow', name: 'Vow' },
+    ] as const;
+    for (const branch of branches) {
+      const branchEl = document.createElement('div');
+      branchEl.className = 'skill-branch';
+      const heading = document.createElement('h3');
+      heading.textContent = branch.name;
+      branchEl.append(heading);
+      for (const node of SKILL_TREE.filter((skill) => skill.branch === branch.id)) {
+        const owned = ownedSkills.has(node.id);
+        const locked = node.requires !== null && !ownedSkills.has(node.requires);
+        const wrongArchetype = node.archetype !== null && node.archetype !== currentOath;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skill-node meta-row pad-target';
+        btn.setAttribute('data-skill', node.id);
+        btn.classList.toggle('owned', owned);
+        btn.classList.toggle('locked', locked);
+        btn.disabled = owned || locked || wrongArchetype || meta.shards < node.cost;
+        const name = document.createElement('span');
+        name.className = 'meta-name';
+        name.textContent = node.name;
+        const desc = document.createElement('span');
+        desc.className = 'meta-desc';
+        desc.textContent = node.desc;
+        const cost = document.createElement('span');
+        cost.className = 'meta-cost';
+        cost.textContent = owned ? 'OWNED' : `${node.cost} ◆`;
+        btn.append(name, desc, cost);
+        btn.addEventListener('click', (e) => {
+          stop(e);
+          cb.onBuySkill(node.id);
+        });
+        branchEl.append(btn);
+      }
+      skillTree.append(branchEl);
     }
   };
 
@@ -852,12 +880,14 @@ export function bindHud(cb: HudCallbacks): Hud {
     },
 
     refreshSetup: (oath, modifiers) => {
+      currentOath = oath;
       document.querySelectorAll<HTMLButtonElement>('.oath-card').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.dataset.oath === oath ? 'true' : 'false');
       });
       document.querySelectorAll<HTMLButtonElement>('.mod-chip').forEach((btn) => {
         btn.setAttribute('aria-pressed', modifiers.includes(btn.dataset.mod as ModifierId) ? 'true' : 'false');
       });
+      if (lastMeta && latestOpts) renderMeta(lastMeta, latestOpts);
     },
 
     showRelicOffer: (offers, owned, selected) => {
@@ -953,7 +983,7 @@ export function bindHud(cb: HudCallbacks): Hud {
           <div><span>Clean rooms</span><strong>${data.noHitRooms}</strong></div>
           <div><span>Perfect / Riposte</span><strong>${data.perfectDodges} / ${data.ripostes}</strong></div>
         </div>
-        <div class="recap-shards">+${data.shardsEarned} Ember Shards (bank ${meta.shards}) · Pact ${pact}</div>
+        <div class="recap-shards">+${data.shardsEarned} shards banked as skill points (total ${meta.shards}) · Pact ${pact}</div>
         <div class="recap-relics">${relicHtml}</div>
         <div class="recap-actions">
           <button type="button" id="recap-title" class="primary pad-target">Sanctuary</button>
