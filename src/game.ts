@@ -200,6 +200,8 @@ type E2EState = {
   enemiesAlive: number;
   roomCleared: boolean;
   items: string[];
+  relicPickups: string[];
+  roomGeometry: { solids: { minX: number; maxX: number; minZ: number; maxZ: number }[]; lavaZones: { minX: number; maxX: number; minZ: number; maxZ: number }[]; exits: { x: number; z: number }[] };
 };
 
 type E2EHook = {
@@ -4459,6 +4461,9 @@ export async function createGame(hud: Hud): Promise<Game> {
           enemiesAlive: room?.enemies.reduce((count, enemy) => count + (enemy.alive ? 1 : 0), 0) ?? 0,
           roomCleared,
           items: [...new Set([...extra.items, ...gear])],
+          // #42: read-only views for the route test (clear-time relic pickup, #41 spot check on real halls)
+          relicPickups: (room?.extras ?? []).filter((extra) => extra.kind === 'relic' && extra.relic !== undefined).map((extra) => extra.relic as string),
+          roomGeometry: { solids: (room?.solids ?? []).map((b) => ({ ...b })), lavaZones: (room?.lavaZones ?? []).map((b) => ({ ...b })), exits: (room?.exits ?? []).map((e) => ({ x: e.x, z: e.z })) },
         };
       },
       teleport(where: string, x?: number, z?: number): boolean {
