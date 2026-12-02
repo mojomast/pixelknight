@@ -15,6 +15,8 @@ import { AREAS } from '../src/region.ts';
 
 export const BANDS = { standard: [15, 30], elite: [60, 120], boss: [120, 180] };
 
+export const FOLLOW_UP = { areas: ['vault', 'gauntlet', 'rookery'], pilot: 'survivor', seeds: 6 };
+
 export function bandFor(area, foeCount) {
   if (foeCount === 0) return 'none';
   if (area.kind === 'boss') return 'boss';
@@ -67,6 +69,41 @@ export function summarize(cells, areas) {
   });
 }
 
+export function summarizeFollowUp(cells, areas) {
+  return FOLLOW_UP.areas.map((id) => {
+    const area = areas.find((entry) => entry.id === id);
+    const areaCells = cells.filter((cell) => cell.area === id);
+    const clearedCells = areaCells.filter((cell) => cell.fightS !== null && cell.fightS !== undefined);
+    const fightTimes = clearedCells.map((cell) => cell.fightS);
+    const foes = areaCells.length ? Math.max(...areaCells.map((cell) => cell.foesSeen ?? 0)) : 0;
+    const band = bandFor(area, foes);
+    const meanFight = fightTimes.length ? round1(mean(fightTimes)) : null;
+    let outside = 0;
+    if (band !== 'none' && meanFight !== null) {
+      const [lo, hi] = BANDS[band];
+      if (meanFight > hi) outside = round1(meanFight - hi);
+      else if (meanFight < lo) outside = round1(meanFight - lo);
+    }
+    return {
+      area: id,
+      kind: area.kind,
+      band,
+      foes,
+      runs: areaCells.length,
+      cleared: clearedCells.length,
+      mean: meanFight,
+      spread: fightTimes.length ? round1(spread(fightTimes)) : null,
+      min: fightTimes.length ? Math.min(...fightTimes) : null,
+      max: fightTimes.length ? Math.max(...fightTimes) : null,
+      hits: areaCells.length ? round1(mean(areaCells.map((cell) => cell.hitsTaken))) : null,
+      revives: clearedCells.length ? round1(mean(clearedCells.map((cell) => cell.revives))) : null,
+      falls: areaCells.filter((cell) => cell.survived === false).length,
+      capped: areaCells.filter((cell) => cell.capped === true).length,
+      outside,
+    };
+  });
+}
+
 function num(value) {
   return value === null || value === undefined ? '-' : String(value);
 }
@@ -102,6 +139,34 @@ export function renderTable(rows) {
   return lines.join('\n');
 }
 
+export function renderFollowUpTable(rows, cells) {
+  const lines = [
+    '| area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ];
+  for (const row of rows) {
+    lines.push(
+      `| ${row.area} | ${row.kind} | ${row.band} | ${row.foes} | ${row.runs} | ${row.cleared} | ${num(row.mean)} | ${num(row.spread)} | ${range(row)} | ${num(row.hits)} | ${num(row.revives)} | ${row.capped} | ${outsideCell(row)} |`,
+    );
+  }
+  lines.push('', 'Outside the band:');
+  const outside = rows.filter((row) => row.outside !== 0 && row.outside !== null);
+  if (outside.length === 0) lines.push('- none');
+  else for (const row of outside) lines.push(`- ${row.area}: ${signed(row.outside)} s`);
+  lines.push('', 'Not measured:');
+  const notMeasured = [];
+  for (const area of FOLLOW_UP.areas) {
+    for (const cell of cells.filter((entry) => entry.area === area && entry.fightS === null)) {
+      const left = (cell.left ?? []).join(', ');
+      if (cell.capped) notMeasured.push(`- ${cell.area} ${cell.seed}: capped at ${cell.duration} s (left: ${left})`);
+      else notMeasured.push(`- ${cell.area} ${cell.seed}: fell at ${cell.timeToDie} s (left: ${left})`);
+    }
+  }
+  if (notMeasured.length === 0) lines.push('- none');
+  else lines.push(...notMeasured);
+  return lines.join('\n');
+}
+
 function parseFlags(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
@@ -126,6 +191,15 @@ function replaceTable(md, table) {
   return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
 }
 
+function replaceFollowUp(md, table) {
+  const start = '<!-- followup:start -->';
+  const end = '<!-- followup:end -->';
+  const a = md.indexOf(start);
+  const b = md.indexOf(end);
+  if (a === -1 || b === -1 || b < a) throw new Error('FIGHT-LENGTH.md: follow-up markers not found');
+  return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
+}
+
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const seeds = Math.max(1, Number(flags.seeds ?? 3) || 3);
@@ -146,14 +220,29 @@ async function main() {
     }
   }
 
+  const survivorCells = [];
+  for (const area of FOLLOW_UP.areas) {
+    for (let i = 1; i <= FOLLOW_UP.seeds; i++) {
+      const seed = 'FL-' + i;
+      const cell = await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot });
+      survivorCells.push(cell);
+      console.log(
+        `fight-length: ${area} seed ${seed} foes ${cell.foesSeen} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (follow-up ${survivorCells.length}/${FOLLOW_UP.areas.length * FOLLOW_UP.seeds})`,
+      );
+    }
+  }
+
   fs.mkdirSync(path.dirname(resultsPath), { recursive: true });
-  fs.writeFileSync(resultsPath, cells.map((cell) => JSON.stringify(cell)).join('\n') + '\n');
+  fs.writeFileSync(resultsPath, [...cells, ...survivorCells].map((cell) => JSON.stringify(cell)).join('\n') + '\n');
 
   const table = renderTable(summarize(cells, AREAS));
-  const md = fs.readFileSync(docPath, 'utf8');
-  fs.writeFileSync(docPath, replaceTable(md, table));
+  const followUp = renderFollowUpTable(summarizeFollowUp(survivorCells, AREAS), survivorCells);
+  let md = fs.readFileSync(docPath, 'utf8');
+  md = replaceTable(md, table);
+  md = replaceFollowUp(md, followUp);
+  fs.writeFileSync(docPath, md);
 
-  console.log(`fight-length: wrote ${cells.length} cells and the table`);
+  console.log(`fight-length: wrote ${cells.length + survivorCells.length} cells and the tables`);
 }
 
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
