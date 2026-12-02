@@ -42,7 +42,9 @@ test('CombatWeight::test_switch_reads_the_weight_param', () => {
   for (const v of [null, '', 'c', 'weighty']) assert.equal(S.weightVariant(v), null);
   assert.equal(S.weightFor('A'), W.COMBAT_WEIGHT.A);
   assert.equal(S.weightFor('B'), W.COMBAT_WEIGHT.B);
-  assert.equal(S.weightFor(null), W.NEUTRAL_WEIGHT);
+  assert.equal(S.weightFor(null), W.DEFAULT_WEIGHT, 'no switch is the owner-approved mix (card #39)');
+  assert.equal(S.weightVariant('today'), 'TODAY');
+  assert.equal(S.weightFor('TODAY'), W.NEUTRAL_WEIGHT, '?weight=today keeps the pre-M4 numbers');
 });
 
 // Drive one light swing and one dodge through the real player rules with a given row.
@@ -82,11 +84,11 @@ test('CombatWeight::test_rows_reach_the_knight', () => {
 });
 
 test('CombatWeight::test_scripted_encounter_measures_a_and_b', async () => {
-  const base = await runEncounter({});
+  const base = await runEncounter({ query: 'weight=today' });
   const a = await runEncounter({ query: 'weight=a' });
   const b = await runEncounter({ query: 'weight=b' });
   console.log('\n' + formatTable([['A (weighty)', a], ['B (twitchy)', b], ['today (no switch)', base]]) + '\n');
-  assert.deepEqual(base.weight, W.NEUTRAL_WEIGHT, 'no switch: today\'s numbers');
+  assert.deepEqual(base.weight, W.NEUTRAL_WEIGHT, '?weight=today: the pre-M4 numbers');
   assert.deepEqual(await runEncounter({ query: 'weight=a' }), a, 'a run is reproducible');
   assert.deepEqual(a.weight, W.COMBAT_WEIGHT.A, '?weight=a selects row A');
   assert.deepEqual(b.weight, W.COMBAT_WEIGHT.B, '?weight=b selects row B');

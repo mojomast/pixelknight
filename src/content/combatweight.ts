@@ -1,7 +1,7 @@
 // M4 (card #27): combat weight A/B prototype. This table is the ONLY place variant A and
 // variant B differ.
-// Switch: open the game with ?weight=a (A, weighty) or ?weight=b (B, twitchy); no switch keeps
-// today's numbers. It survives a reload and needs no rebuild.
+// Switch: open the game with ?weight=a (A, weighty), ?weight=b (B, twitchy) or ?weight=today (the
+// pre-M4 numbers); no switch is the owner-approved mix (DEFAULT_WEIGHT, card #39). It needs no rebuild.
 //
 // Each value multiplies today's tuning (src/content/tune.ts and src/tune.ts):
 //   windup      time from a strike starting to its hit frames (longer = slower to land)
@@ -28,3 +28,8 @@ export const COMBAT_WEIGHT: Record<'A' | 'B', CombatWeight> = {
   A: { windup: 1.5, recovery: 1.25, hitstop: 2, dodgeIFrame: 0.7, damage: 2 },
   B: { windup: 0.6, recovery: 0.7, hitstop: 0.5, dodgeIFrame: 1.4, damage: 1 },
 };
+
+// Owner verdict 2026-12-02, card #39: the recommended A/B mix is the default combat feel.
+// Targets MECHANICS.md section 2: input-to-hit 60-75 ms, hit-stop 1.5x, dodge i-frames
+// 0.30 s, per-hit damage 1x, recovery as today.
+export const DEFAULT_WEIGHT: CombatWeight = { windup: 0.75, recovery: 1, hitstop: 1.5, dodgeIFrame: 0.3 / 0.22, damage: 1 };
