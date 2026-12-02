@@ -21,9 +21,12 @@ const visit = async (h, area, x = 0, z = 0) => {
 };
 const clearHall = async (h, area) => {
   await visit(h, area);
-  h.e2e.defeatAll();
-  h.step(40);
-  await h.clearScreens();
+  // set-piece halls (the gauntlet) send waves: keep beating until the hall is clear
+  for (let wave = 0; wave < 40 && !h.pk.snap().roomCleared; wave++) {
+    h.e2e.defeatAll();
+    h.step(40);
+    await h.clearScreens();
+  }
 };
 
 test('Route::clearing a hall opens no offer and a full route collects every relic its halls place', async () => {
@@ -45,7 +48,7 @@ test('Route::clearing a hall opens no offer and a full route collects every reli
     collected.push(place.relic);
     assert.equal(got.length, collected.length, 'exactly the relics placed so far');
   }
-  assert.equal(new Set(collected).size, 10, 'ten halls, ten different relics');
+  assert.equal(new Set(collected).size, P.RELIC_PLACEMENTS.length, 'every hall gives a different relic');
 });
 
 test('Route::a placed relic is not available before its hall is cleared, and is taken only once', async () => {

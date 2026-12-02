@@ -11,6 +11,7 @@ const C = await import('../src/core/contentcheck.ts');
 const P = await import('../src/content/relicplacements.ts');
 const { RELICS } = await import('../src/content/relics.ts');
 const Shop = await import('../src/shop.ts');
+const SetPieces = await import('../src/content/setpieces.ts');
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const text = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
@@ -20,8 +21,11 @@ test('Table::every relic is placed exactly once, in a hall or a shop, and the ta
   const where = new Map();
   for (const p of P.RELIC_PLACEMENTS) where.set(p.relic, [...(where.get(p.relic) ?? []), p.area]);
   for (const s of P.RELIC_SHOPS) for (const it of s.stock) where.set(it.relic, [...(where.get(it.relic) ?? []), 'shop:' + s.area]);
+  // four relics are already authored as arena rewards in the set pieces; they are those relics' one placement
+  for (const sp of SetPieces.SET_PIECES) if (sp.reward.item) where.set(sp.reward.item, [...(where.get(sp.reward.item) ?? []), 'arena:' + sp.id]);
   for (const r of RELICS) assert.equal((where.get(r.id) ?? []).length, 1, r.id + ' is placed exactly once');
-  assert.equal(P.RELIC_PLACEMENTS.length + P.RELIC_SHOPS.reduce((n, s) => n + s.stock.length, 0), 13);
+  assert.equal(P.RELIC_PLACEMENTS.length + P.RELIC_SHOPS.reduce((n, s) => n + s.stock.length, 0) + SetPieces.SET_PIECES.filter((s) => s.reward.item).length, 13);
+  assert.equal(SetPieces.SET_PIECES.filter((s) => s.reward.item).length, 4, 'the four arena rewards are unchanged');
   for (const p of P.RELIC_PLACEMENTS) assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z));
   assert.ok(Number.isInteger(P.WELL_SEAL_SHARDS) && P.WELL_SEAL_SHARDS > 0);
   assert.match(text('src/content/relicplacements.ts'), /PLACEHOLDER/);
@@ -45,6 +49,9 @@ test('Validator::rejects a relic placed nowhere and a hall that places a relic t
     // a relic in two different places
     [(b) => { b.relicPlacements.push({ area: 'cloister', relic: 'cinder_edge', x: 1, z: 1 }); }, /relic cinder_edge is placed more than once/],
     [(b) => { b.relicShops[0].stock.push({ relic: 'cinder_edge', price: 50 }); }, /relic cinder_edge is placed more than once/],
+    // an arena reward counts as a placement
+    [(b) => { b.setPieces.find((s) => s.reward.item === 'storm_coil').reward.item = 'cinder_edge'; }, /relic cinder_edge is placed more than once[^\n]*arena:/],
+    [(b) => { b.setPieces.find((s) => s.reward.item === 'storm_coil').reward.item = 'cinder_edge'; }, /relic storm_coil is placed nowhere/],
     // bad references
     [(b) => { b.relicPlacements[0].area = 'atlantis'; }, /relic placement.*atlantis.*unknown area/],
     [(b) => { b.relicPlacements[0].relic = 'excalibur'; }, /relic placement.*excalibur.*unknown relic/],
@@ -64,8 +71,8 @@ test('Validator::rejects a relic placed nowhere and a hall that places a relic t
 
 test('Shop::the merchant stocks the table relics beside the consumables at the table prices', () => {
   const items = Shop.relicStock('sanctuary');
-  assert.deepEqual(items.map((i) => i.id), ['relic:greed_crown', 'relic:mirror_sigil', 'relic:thermal_shock']);
-  assert.deepEqual(items.map((i) => i.price), [90, 110, 130]);
+  assert.deepEqual(items.map((i) => i.id), ['relic:greed_crown', 'relic:thermal_shock']);
+  assert.deepEqual(items.map((i) => i.price), [90, 130]);
   for (const it of items) {
     assert.equal(it.kind, 'relic');
     assert.equal(it.max, 1);
@@ -76,7 +83,7 @@ test('Shop::the merchant stocks the table relics beside the consumables at the t
   }
   assert.deepEqual(Shop.relicStock('courtyard'), [], 'no relics in a hall without a shop');
   const all = Shop.shopStock('sanctuary');
-  assert.equal(all.length, Shop.STOCK.length + 3);
+  assert.equal(all.length, Shop.STOCK.length + 2);
   assert.deepEqual(all.slice(0, Shop.STOCK.length), [...Shop.STOCK], 'the consumables come first and are unchanged');
   assert.deepEqual(Shop.shopStock('courtyard'), [...Shop.STOCK]);
 });

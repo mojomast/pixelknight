@@ -5,7 +5,7 @@ import type { QualityTier } from './core/types.ts';
 import { DIFFICULTIES, type DifficultyId } from './pacing';
 import type { Grade } from './core/types.ts';
 import type { TextSpeed } from './story';
-import { getRelicDef, hasSynergy, type RelicDef, type RelicId } from './relics';
+import { getRelicDef, type RelicId } from './relics';
 import { MODIFIERS, OATHS, type ModifierId, type OathId } from './runmods';
 import type { MapCell } from './region';
 import { ACTION_LABEL, ACTIONS, actionGlyph, type Action, type Binds } from './core/actions.ts';
@@ -37,7 +37,7 @@ export type RecapData = {
 };
 
 export type SanctuaryOption = {
-  id: 'heal' | 'relic' | 'respec' | 'leave';
+  id: 'heal' | 'respec' | 'leave';
   title: string;
   badge: string;
   icon: string;
@@ -122,7 +122,6 @@ export type Hud = {
   optionsOpen: () => boolean;
   closeOptions: () => void;
   refreshSetup: (oath: OathId, modifiers: readonly ModifierId[]) => void;
-  showRelicOffer: (offers: RelicDef[], owned: readonly RelicId[], selected: number) => void;
   showSanctuaryOffer: (options: SanctuaryOption[], selected: number) => void;
   showShrineOffer: (options: SanctuaryOption[], selected: number) => void;
   showWellOffer: (cards: WellCard[], selected: number) => void;
@@ -918,26 +917,6 @@ export function bindHud(cb: HudCallbacks): Hud {
         btn.setAttribute('aria-pressed', modifiers.includes(btn.dataset.mod as ModifierId) ? 'true' : 'false');
       });
       if (lastMeta && latestOpts) renderMeta(lastMeta, latestOpts);
-    },
-
-    showRelicOffer: (offers, owned, selected) => {
-      showCards('CHOOSE A RELIC · 1 / 2 / 3 OR CLICK', offers.map((def, idx) => {
-        const syn = hasSynergy(def, owned);
-        return {
-          className: `choice-card pad-target${syn ? ' synergy' : ''}${idx === selected ? ' selected' : ''}`,
-          html: `
-            <div class="card-top">
-              <span class="card-key">${idx + 1}</span>
-              <span class="card-socket">${esc(def.socket)} · ${esc(def.tag)}</span>
-              ${syn ? '<span class="card-syn">SYNERGY</span>' : ''}
-            </div>
-            <img src="${pxUrl(def.icon)}" alt="" />
-            <h3>${esc(def.name)}</h3>
-            <p>${esc(def.desc)}</p>
-            ${def.synergyHint ? `<small>${esc(def.synergyHint)}</small>` : ''}
-          `,
-        };
-      }));
     },
 
     showSanctuaryOffer: (options, selected) => {

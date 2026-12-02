@@ -2,7 +2,6 @@ import { migrateLegacy, skillEffects } from './build.ts';
 import { RELICS } from './content/relics.ts';
 import type { RelicDef, RelicId } from './content/relics.ts';
 import type { MetaState } from './meta';
-import type { SeededRng } from './rng';
 
 export { RELICS } from './content/relics.ts';
 export type { RelicDef, RelicId, RelicTag } from './content/relics.ts';
@@ -15,23 +14,6 @@ export function getRelicDef(id: RelicId): RelicDef {
 
 export function hasSynergy(candidate: RelicDef, owned: readonly RelicId[]): boolean {
   return candidate.synergyWith.some((id) => owned.includes(id));
-}
-
-export function rollRelicOffers(rng: SeededRng, owned: readonly RelicId[], count = 3): RelicDef[] {
-  const pool = RELICS.filter((r) => !owned.includes(r.id));
-  if (pool.length <= count) return rng.shuffle(pool);
-
-  // Mildly weight synergy relics if player already has >= 1 relic so builds come alive fast
-  const synergyPool = pool.filter((r) => hasSynergy(r, owned));
-  const picks: RelicDef[] = [];
-  if (owned.length > 0 && synergyPool.length > 0) {
-    picks.push(rng.pick(synergyPool));
-  }
-  const rest = rng.shuffle(pool.filter((r) => !picks.includes(r)));
-  while (picks.length < count && rest.length > 0) {
-    picks.push(rest.shift()!);
-  }
-  return rng.shuffle(picks);
 }
 
 export type BuildStats = {

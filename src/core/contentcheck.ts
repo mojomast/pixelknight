@@ -111,6 +111,11 @@ function checkRelicPlacements(
     }
   }
 
+  for (const piece of b.setPieces) {
+    const item = piece.reward?.item;
+    if (item !== undefined && relicIds.has(item)) addRelicPlace(locations, item, `arena:${piece.id}`);
+  }
+
   return locations;
 }
 
