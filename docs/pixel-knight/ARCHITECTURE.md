@@ -2,7 +2,7 @@
 
 Codemap for the pilot. It answers two questions: where a behavior lives, and what the file you have open is for. Behavior details stay in the source. Task steps are in [HOWTO.md](./HOWTO.md). Words are in [GLOSSARY.md](./GLOSSARY.md). The layer rules, the migration slices and the porting guide are in [MODULARITY.md](./MODULARITY.md).
 
-Stack: TypeScript strict, Vite, three.js 0.187.0 (`three/webgpu`, `three/tsl`). Entry is `src/main.ts`. The Pages path is `/Untitled-Browser-Game/pilots/pixel-knight-neon/`.
+Stack: TypeScript strict, Vite, three.js 0.187.0 (`three/webgpu`, `three/tsl`). Entry is `src/main.ts`. The build uses a relative base (`base: './'` in `vite.config.ts`), so it runs from any subpath; GitHub Pages deploys `main` (`.github/workflows/deploy.yml`) at `/pixelknight/`.
 
 ## Layers
 

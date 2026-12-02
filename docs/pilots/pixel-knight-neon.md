@@ -1,6 +1,6 @@
 # Pilot E2 — Pixel Knight (Gemini Neon pass)
 
-**This is a proposal, not a decision.** Branched from `pilot/pixel-knight` onto `pilot/pixel-knight-neon`, it tests how far a browser-native **HD-2D roguelite action-adventure** can be pushed on **three.js r187** (`WebGPURenderer` + `TSL` + `RenderPipeline` with automatic WebGL2 fallback) while staying subpath-safe for GitHub Pages (`/Untitled-Browser-Game/pilots/pixel-knight-neon/`). Nothing in `SPEC.md` is locked by this pilot.
+**This is a proposal, not a decision.** Developed on the Pixel Knight neon pilot branch (now merged into `main` of this repo), it tests how far a browser-native **HD-2D roguelite action-adventure** can be pushed on **three.js r187** (`WebGPURenderer` + `TSL` + `RenderPipeline` with automatic WebGL2 fallback) while staying subpath-safe for GitHub Pages (Pages serves `main` at `/pixelknight/`). Nothing in `SPEC.md` is locked by this pilot.
 
 ---
 
@@ -87,7 +87,7 @@
 
 ## 4. Verification & Renderer Backend Report
 
-- **Subpath-Safe Builds:** Both `npm run build` and `npm run build -- --base /Untitled-Browser-Game/pilots/pixel-knight-neon/` compiled cleanly (`tsc --noEmit` + `vite build`, 0 TypeScript or bundler errors).
+- **Subpath-Safe Builds:** Both `npm run build` and `npm run build -- --base /pixelknight/` compiled cleanly (`tsc --noEmit` + `vite build`, 0 TypeScript or bundler errors).
 - **Renderer Path Used in Verification:** Headless Chrome 157 on this Linux VM (SwiftShader ANGLE, no hardware Vulkan/WebGPU adapter) **automatically fell back from `WebGPURenderer` to WebGL2** (`backend: "WebGL2"`, `isComputeParticles: false` -> instanced fallback path) without `?gl=1`, with **0 console or shader errors**.
 - **Tested in Browser:**
   - Verified all 4 Quality presets (`Low`, `Med`, `High`, **`Ultra` with MRT half-res `GTAONode`**) and all 4 Picture styles (`HD-2D`, `HD-2D Pixel`, `Retro CRT`, `Clean`) at runtime with **0 errors**.
