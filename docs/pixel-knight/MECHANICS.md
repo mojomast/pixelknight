@@ -27,13 +27,14 @@ What the knight can do, second to second, as the build stands (costs and cooldow
 | Riposte | Q (LT) | **focus 100** | meter | cancels attacks and spins; meter fills 8 per hit, 14 per deflect, 26 per perfect dodge, 12 per hook | the parry slot: a gated counter, not a timing-only block |
 | Hook (grapple) | F (X) | 18 stamina | 1.25 s hook state | needs Hook; range 6.5 u, forward cone | pulls a foe in for 1 dmg and focus, or opens a hook door (22 stamina) |
 | Swap weapon | Tab | none | none | sword ↔ halberd | halberd: slower (0.42 / 0.39 / 0.52 s), reach 2.1–2.45, 2–3 dmg |
-| Phase, Climb | door gates | climb 16 stamina | none | granted once per world | exploration verbs: they open doors, not fights |
+| Phase | door gates | none | none | granted once per world | exploration verb: opens phase doors, and once owned, dodging through a foe damages it once |
+| Climb | door gates | climb 16 stamina | none | granted once per world | exploration verb: opens climb doors, not fights |
 
 Stamina (100, +15 per secret, regen 22/s when idle) pays for **climb and hook only**. No combat verb costs stamina today.
 
 Verbs the foes have. Every foe has exactly one telegraphed attack family, shown by `teleKind` (lane, disc or ring): the charge (beetle, charger), the thrust (lancer, seneschal), the slam (golem, gargoyle, boss), the dive (swooper, harrier), the burrow (burrower), the blink (shade), the bolt or mine (wisp, moth, caster), the rune or chant (hexer, chanter: interrupt it). Three foes have a guard (bulwark, sentinel, charger) that is broken from the flank, by a spin or by the hook. None of the counters in `foes.ts` involve a foe dodging. Tells run from 0.35 s (ember mite) to 1.15 s (bell chanter), 0.62 s for the boss.
 
-**Decision.** Keep the eleven-verb set above as the v1 set and write it down as closed: nothing is added in v1.
+**Decision.** Keep the twelve-verb set above as the v1 set and write it down as closed: nothing is added in v1. (Twelve verbs, twelve rows: Move, Light attack, Heavy attack, Dodge, Dash strike, Spin, Javelin, Riposte, Hook, Swap weapon, Phase, Climb. Hook, Phase and Climb are the three gate verbs.)
 - Combat verbs stay stamina-free; stamina stays an exploration resource (climb, hook).
 - **Riposte is the parry.** It is the defensive-counter verb, gated by a focus meter the player earns by playing well (perfect dodges fill the most: 26).
 - There is **no item verb**. The three shop consumables (hearth tonic, aegis draught, riposte philtre) are a pre-fight purchase, not a slot (see section 5).
@@ -66,7 +67,7 @@ What M5 measured (see [LEVER-SWEEP.md](./LEVER-SWEEP.md), 12 contexts each):
 | Knight hurt invulnerability | 0.65 s | keep 0.65 s | 39 | Today's `TUNE.hurtIFrame`; with one damage per hit it is what keeps a crowd from chain-hitting |
 | Per-hit damage (sword) | 1 / 1 / 2 | keep 1× (no A-style 2×) | n/a | M5: doubling damage shortens every fight by about 2 s, and fights are already short (below) |
 
-Fight length is the real finding. M5's pilots clear a standard room in 3.5–15 s (mean 7.8 s) and the boss in 7.4 s. A person will be slower than a button-masher, but a 45–60 minute game with about 21 combat rooms at that pace spends only a few minutes fighting. A hack-and-slash needs fights to last.
+Fight length is the real finding. M5's pilots clear a standard room in 3.5–8.9 s (mean 6.9 s; four rooms: courtyard 3.5, cloister 6.9, saltglass 8.2, forge 8.9, today's build, [LEVER-SWEEP.md](./LEVER-SWEEP.md)). The elite room (single-belfry) takes 14.6 s and the boss 7.4 s; both are quoted on their own, not averaged into the standard rooms. A person will be slower than a button-masher, but a 45–60 minute game with about 21 combat rooms at that pace spends only a few minutes fighting. A hack-and-slash needs fights to last.
 
 **Decision.** Pick the **responsive end** for the first hit and put the weight into recovery decisions, hit-stop and heavies:
 - latency 60–75 ms (windup about 0.6–0.75×, the B end),
@@ -128,8 +129,8 @@ Today the non-fighting loop is: 4 puzzle rooms, 7 secrets (health and stamina sh
 **Decided (owners, 2026-12-02; SPEC.md and [ROGUELITE-SURFACE.md](./ROGUELITE-SURFACE.md)).** Replay is **build-driven**: a gear-farming loop plus a large, respec-able skill tree, so a second playthrough is a different character, not a harder one. NG+ and repeat cycles are deferred to post-v1 (the code stays dormant).
 
 What that does to the save format, which is the point of the question:
-- The two save records have different lifetimes. The **adventure** (where the knight is, halls cleared; written by S36 under `pixel-knight-neon-run-v1`) ends with the playthrough. The **profile** (skill tree, spent points, owned gear, archetype) outlives it and belongs in the existing meta store, not the run record.
-- A "second playthrough" is a new adventure on the same profile.
+- The two save records have different lifetimes. The **adventure** (where the knight is, halls cleared; S36 (#36) proposes the key `pixel-knight-neon-run-v1`; it is not on `main` yet) ends with the playthrough. The **profile** (skill tree, spent points, owned gear, archetype) outlives it and belongs in the existing meta store, not the run record.
+- A "second playthrough" is a new adventure on the same profile. One word rule for this (see section 7): **adventure** is player-facing, `run` survives only inside the save key above, **playthrough** is prose in docs only.
 
 **Rejected.** (a) NG+ as the replay answer: deferred by the owners. (b) Score attack or a speedrun timer as the main replay: a timer is cheap (the run clock exists) but it is a bolt-on, not a reason to play again. (c) Branching routes: the owners decided on a hand-built **linear** world. (d) Difficulty unlocks as the replay answer: Story, Normal and Hard already exist as a choice.
 
@@ -145,7 +146,7 @@ With roguelite runs ruled out, power must grow within one 45–60 minute adventu
 |---|---|---|---|
 | Ability | Phase, Climb, Hook, Gale Dash (gate and combat verbs) | placed once each, as today | one new verb every 5–7 rooms; none after the three-quarter point |
 | Gear | relic-like items that change a stat or a verb (13 relics today become placed gear) | authored placement, return-trip rooms, merchant | about one per 2 areas, 13 over 26 areas |
-| Build | archetype at the start, skill points spent on a tree, respec any time at a sanctuary | shards become skill points (M3, row 4) | enough points by the end of one playthrough to fill about one third of the tree, so a second playthrough tries another path |
+| Build | archetype at the start, skills bought on a tree priced in skill points, respec any time at a sanctuary | shards buy skills (M3, row 4) | enough shards by the end of one playthrough to fill about one third of the tree, so a second playthrough tries another path |
 
 Growth ceilings (so foe tuning has a target to match): max HP 6 → 9 at most from secrets, plus up to +3 from the tree; sword damage multiplier no higher than 1.5× by the end; foe HP scales per region by a matching 1.5×.
 
@@ -156,11 +157,18 @@ Growth ceilings (so foe tuning has a target to match): max HP 6 → 9 at most fr
 ### The build vocabulary (what R3 must take)
 
 R3 may not invent a parallel vocabulary. These words are fixed:
-- **Archetype**: where a build starts, chosen once per profile. The four oaths (Unbound, Glass Vow, Swarm Pact, Greed Pact) become four archetypes.
-- **Skill** and **skill point**: a node on the tree and the one currency that buys it. The meta shard shop becomes the tree.
-- **Respec**: refund of spent skill points at a sanctuary, at a documented cost.
-- **Gear**: items placed in the world (the 13 relics, the 2 world gear pieces).
-- Retired words in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offer*.
+
+| Word | Means | Notes |
+|---|---|---|
+| **Adventure** | one pass through the game, from the title screen to the credits | the only word for it in player-facing text. `run` appears only in the save key `pixel-knight-neon-run-v1` (and code identifiers). **Playthrough** is prose for docs, never UI |
+| **Archetype** | where a build starts, chosen once per profile | the four oaths (Unbound, Glass Vow, Swarm Pact, Greed Pact) become four archetypes |
+| **Shard** | the one currency, and the balance the player holds | the merchant prices in shards; the tree is paid for in shards. "Meta shard" is retired: there is one kind of shard balance. Health and stamina shards are secrets, not currency |
+| **Skill** | a node on the tree | the meta shard shop becomes the tree |
+| **Skill point** | the cost of one node, quoted in shards | a unit of price, not a second balance: a node that costs 25 skill points costs 25 shards |
+| **Respec** | refund of spent skill points at a sanctuary, at a documented cost | the refund goes back to the shard balance |
+| **Gear** | items placed in the world (the 13 relics, the 2 world gear pieces) | |
+
+Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offer*, and *run* as a word for the game (use *adventure*).
 
 ## Cards this unblocks
 
@@ -177,6 +185,6 @@ R3 may not invent a parallel vocabulary. These words are fixed:
 1. **A or B, or the mix in section 2?** Recommended: B-end responsiveness (latency 60–75 ms), hit-stop 1.5×, i-frames 0.30 s, damage 1×. Please play the `?weight=b` and `?weight=a` builds back to back first.
 2. **Fight length.** Are 15–30 s per standard room, 60–120 s per elite and 120–180 s for the boss right? It means raising foe HP or counts in a later card.
 3. **Dodge i-frames 0.30 s.** OK as a target, to be hand-tested?
-4. **Do skill points reset on a new playthrough, or do they accumulate on the profile?** Section 6 assumes they live on the profile and one playthrough fills about a third of the tree; if they reset, "large tree" has no meaning.
-5. **One currency or two?** M3 turns shards into skill points; the shop (R4) also needs money. Recommended: shards are the only currency and the tree and the merchant draw from one balance (R3's "exactly one currency" check). The alternative is a second in-world coin.
+4. **Do the bought skills and the shard balance reset on a new playthrough, or does the profile keep them?** Section 6 assumes they live on the profile and one playthrough fills about a third of the tree; if they reset, "large tree" has no meaning.
+5. **One currency or two?** M3 makes the tree the shard sink (nodes are priced in skill points, one skill point = one shard); the shop (R4) also needs money. Recommended: shards are the only currency and the tree and the merchant draw from one balance (R3's "exactly one currency" check). The alternative is a second in-world coin.
 6. **Quit to title and Begin adventure** (S36, #36): Quit now saves; Begin adventure discards a saved adventure with no confirm. Add a confirm?
