@@ -72,3 +72,10 @@ test('StaysEmpty::test_the_first_clear_is_identical_on_a_seeded_run', async () =
   assert.equal(sa.runShards, sb.runShards);
   assert.equal(sa.kills ?? 0, sb.kills ?? 0);
 });
+
+test('StaysEmpty::test_the_choice_is_recorded_in_the_docs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const arch = readFileSync(new URL('../docs/pixel-knight/ARCHITECTURE.md', import.meta.url), 'utf8');
+  assert.match(arch, /A cleared hall stays empty \(#40\)/);
+  assert.match(arch, /rebuild the foes but pay nothing[^\n]*not chosen/);
+});
