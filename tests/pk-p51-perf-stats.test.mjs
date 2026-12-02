@@ -67,3 +67,12 @@ test('PerfStats::test_render_table_has_one_row_per_tier_and_ratios', () => {
   assert.match(t, /\| bloom \| 15\.0 \| 15\.0 \| 1\.50x \| 1\.50x \|/);
   assert.equal(renderTable(GOOD), t, 'deterministic');
 });
+
+test('PerfStats::test_render_table_lists_repeat_runs_when_present', () => {
+  const b = structuredClone(GOOD);
+  assert.doesNotMatch(renderTable(b), /Repeat runs/);
+  b.dof.repeatReductionPct = [44.1, 50, 47.3];
+  const t = renderTable(b);
+  assert.match(t, /Repeat runs of the whole measurement \(3\): DoF reduction 44\.1%, 50\.0%, 47\.3%; the table above is the median run\./);
+  assert.deepEqual(validateBudget(b), []);
+});

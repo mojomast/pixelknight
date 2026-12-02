@@ -195,6 +195,17 @@ export function renderTable(b) {
       b.dof.psnrDb.toFixed(1) +
       ' dB against the baseline).',
   );
+  if (Array.isArray(b.dof.repeatReductionPct) && b.dof.repeatReductionPct.length > 1) {
+    const r = b.dof.repeatReductionPct;
+    lines.push('');
+    lines.push(
+      'Repeat runs of the whole measurement (' +
+        r.length +
+        '): DoF reduction ' +
+        r.map((x) => x.toFixed(1) + '%').join(', ') +
+        '; the table above is the median run.',
+    );
+  }
 
   return lines.join('\n');
 }

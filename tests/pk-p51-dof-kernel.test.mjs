@@ -84,14 +84,15 @@ test('DofKernel::test_average_fetches_drop_at_every_tier_and_focus_depth', () =>
 
 test('DofKernel::test_bloom_and_quality_tuning_are_untouched', () => {
   assert.match(post, /bloom\(sceneColor, bloomStrengthU, 0\.48, 0\.82\)/);
-  for (const [tier, strength] of [['medium', '0.34'], ['high', '0.44'], ['ultra', '0.48']]) {
-    const m = post.match(new RegExp("quality === '" + tier + "'\\) \\{[^}]*bloomStrengthU\\.value = ([0-9.]+)"));
-    assert.ok(m, tier + ' tier block present');
-    assert.equal(m[1], strength, tier + ' bloom strength unchanged');
-  }
-  for (const [tier, blur] of Object.entries(TIER_BLUR)) {
-    const m = post.match(new RegExp("quality === '" + tier + "'\\) \\{[^}]*tiltBlurU\\.value = ([0-9.]+)"));
-    if (m) assert.equal(Number(m[1]), blur, tier + ' blur amount unchanged');
+  const block = (tier) => {
+    const i = post.indexOf(tier === 'ultra' ? '} else {\n        tiltBlurU.value = 0.0062' : "quality === '" + tier + "') {");
+    assert.ok(i > 0, tier + ' tier block present');
+    return post.slice(i, post.indexOf('}', i + 12));
+  };
+  for (const [tier, strength, blur] of [['medium', '0.34', '0.0038'], ['high', '0.44', '0.0056'], ['ultra', '0.48', '0.0062']]) {
+    const b = block(tier);
+    assert.equal(b.match(/bloomStrengthU\.value = ([0-9.]+)/)[1], strength, tier + ' bloom strength unchanged');
+    assert.equal(b.match(/tiltBlurU\.value = ([0-9.]+)/)[1], blur, tier + ' blur amount unchanged');
   }
   assert.match(post, /tiltBlurU\.value = 0\.0062/, 'ultra blur unchanged');
   assert.match(post, /const hd2dLinear = dofColor\.add\(bloomPass\)/, 'DoF still feeds the HD-2D chain before bloom is added');

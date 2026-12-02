@@ -80,7 +80,7 @@ const gl = (renderer.backend as unknown as { gl: WebGL2RenderingContext }).gl;
 const px = new Uint8Array(4);
 const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
 
-type Variant = { id: string; render: () => void };
+type Variant = { id: string; render: () => void; activate?: () => void };
 const variants: Variant[] = [];
 
 /** One isolated chain: scene pass -> `build(sceneColor, scenePass)` -> renderOutput. */
@@ -96,8 +96,11 @@ function isolated(id: string, build: (sceneColor: any, scenePass: any) => any) {
 const blurU = uniform(BLUR);
 const focusU = uniform(FOCUS_Y);
 isolated('pass:scene', (c) => renderOutput(c));
-isolated('pass:dof:before', (c) => renderOutput(createTiltShiftDof(c, blurU, focusU, DOF_BASELINE)));
-isolated('pass:dof:after', (c) => renderOutput(createTiltShiftDof(c, blurU, focusU, DOF_KERNEL)));
+const afterFirst = new URLSearchParams(location.search).get('order') === 'after-first';
+const dofChain = (kernel: typeof DOF_KERNEL) => (c: unknown) => renderOutput(createTiltShiftDof(c as never, blurU, focusU, kernel));
+if (afterFirst) isolated('pass:dof:after', dofChain(DOF_KERNEL));
+isolated('pass:dof:before', dofChain(DOF_BASELINE));
+if (!afterFirst) isolated('pass:dof:after', dofChain(DOF_KERNEL));
 isolated('pass:bloom', (c) => renderOutput(c.add(bloom(c, uniform(0.44), 0.48, 0.82))));
 isolated('pass:lut', (c) => {
   const graded = lut3D(renderOutput(c), texture3D(buildHd2dLut(16)), 16, uniform(0.9)) as any;
@@ -115,11 +118,17 @@ isolated('pass:gtao', (c, p) => {
 
 // Real chains through the shipped quality switch, with the baseline and the shipped kernel.
 const TIERS: QualityTier[] = ['low', 'medium', 'high', 'ultra'];
-for (const [label, kernel] of [['before', DOF_BASELINE], ['after', DOF_KERNEL]] as const) {
+// `?order=after-first` builds the shipped chain first: the driver runs both orders and pools the
+// samples so that creation order (a small, consistent bias on a shared box) cancels out.
+const order = new URLSearchParams(location.search).get('order') === 'after-first'
+  ? ([['after', DOF_KERNEL], ['before', DOF_BASELINE]] as const)
+  : ([['before', DOF_BASELINE], ['after', DOF_KERNEL]] as const);
+for (const [label, kernel] of order) {
   const post = createPost(renderer, scene, camera, { dofKernel: kernel });
   post.setFocusY(FOCUS_Y);
   for (const tier of TIERS) {
-    variants.push({ id: `tier:${tier}:${label}`, render: () => { post.apply('hd2d', tier); post.pipeline.render(); } });
+    // `apply` flags the pipeline for a rebuild, so it runs once on activation, never inside a timed frame.
+    variants.push({ id: `tier:${tier}:${label}`, activate: () => post.apply('hd2d', tier), render: () => post.pipeline.render() });
   }
 }
 
@@ -135,6 +144,7 @@ function measure(frames: number, rounds: number) {
   for (const v of variants) samples[v.id] = [];
   for (let round = 0; round < rounds; round++) {
     for (const v of variants) {
+      v.activate?.();
       for (let i = 0; i < 3; i++) { v.render(); finish(); }
       for (let i = 0; i < frames; i++) {
         const t0 = performance.now();
@@ -149,6 +159,7 @@ function measure(frames: number, rounds: number) {
 
 function shot(id: string): string {
   const v = byId(id);
+  v.activate?.();
   v.render();
   v.render();
   finish();

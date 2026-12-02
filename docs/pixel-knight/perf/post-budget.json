@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "card": 51,
+  "method": {
+    "rasteriser": "SwiftShader via ANGLE (software, no GPU), three.js WebGL2 backend",
+    "unit": "ms on a software rasteriser: use as ratios only, not hardware numbers",
+    "resolution": [
+      1280,
+      720
+    ],
+    "frames": 15,
+    "rounds": 8,
+    "focusY": 0.5,
+    "scene": "seeded synthetic diorama: floor, 90 boxes (every ninth emissive), one capsule hero; fixed camera; no shadows",
+    "estimator": "lower quartile (p25) of frames x rounds samples per variant, variants visited round-robin, pooled over two build orders (before-first and after-first) to cancel creation-order bias; a pass costs its isolated chain minus the scene-only chain"
+  },
+  "passes": {
+    "scene": {
+      "ms": 10.2
+    },
+    "dof": {
+      "before": {
+        "ms": 32.4
+      },
+      "after": {
+        "ms": 18.5
+      }
+    },
+    "bloom": {
+      "ms": 5.5
+    },
+    "lut": {
+      "ms": 5.7
+    },
+    "gtao": {
+      "ms": 3.85
+    }
+  },
+  "tiers": {
+    "low": {
+      "active": [
+        "scene",
+        "lut"
+      ],
+      "totalBefore": 15.8,
+      "totalAfter": 17.85
+    },
+    "medium": {
+      "active": [
+        "scene",
+        "dof",
+        "bloom",
+        "lut"
+      ],
+      "totalBefore": 51.85,
+      "totalAfter": 35.4
+    },
+    "high": {
+      "active": [
+        "scene",
+        "dof",
+        "bloom",
+        "lut"
+      ],
+      "totalBefore": 50.7,
+      "totalAfter": 36.5
+    },
+    "ultra": {
+      "active": [
+        "scene",
+        "dof",
+        "bloom",
+        "lut",
+        "gtao"
+      ],
+      "totalBefore": 54.45,
+      "totalAfter": 38.6
+    }
+  },
+  "dof": {
+    "fetchesBefore": 9,
+    "fetchesAfterAvg": 4.74,
+    "reductionPct": 42.9,
+    "psnrDb": 52.2,
+    "focusY": 0.5,
+    "repeatReductionPct": [
+      41.3,
+      42.9,
+      44.2
+    ]
+  }
+}
