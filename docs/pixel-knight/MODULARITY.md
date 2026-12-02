@@ -65,7 +65,7 @@ Every slice keeps gameplay the same. Each comes with an approved test that fails
 | --- | --- | --- | --- |
 | S0 | Boundary check, layer manifest and this plan | n/a (baseline: 77 files, 10 known violations) | Done |
 | S1 | Shared types (`RoomKind`, `QualityTier`, `Grade`, `TouchAction`, input actions) move to `src/core/types.ts` and `src/core/actions.ts`; old modules re-export them | type-only imports from `region`, `meta`, `hud` into render and platform modules | Done |
-| S2 | Content kit: `src/core/contentcheck.ts` validates every cross-reference (quest targets, links, foes, stock, side-quest givers, set-piece areas), and `scripts/export-content.mjs` writes all content as one engine-neutral JSON file with a schema version | n/a (new capability) | Done |
+| S2 | Content kit: `src/core/contentcheck.ts` validates every cross-reference (quest targets, links, foes, stock, side-quest givers, set-piece areas), and `scripts/export-content.mjs` writes all content as one engine-neutral JSON file with a schema version; C1 (#52): the bundle also carries the player-facing text tables (lore, journal, barks, scripts; schema 2) and the validator rejects blank text and text for unknown ids | n/a (new capability) | Done |
 | S3 | Storage port: `src/ports/storage.ts` (`KeyValueStore`), `src/adapters/storage-local.ts`, an in-memory store; `meta`, `runmods`, `coach`, `pad` and `game.ts` stop calling `localStorage` directly | `meta`/`runmods` use `localStorage` | Done |
 | S4 | Content tables move to `src/content/` (areas, quests, bestiary, relics, shop stock, side quests, set pieces, story, lore, tuning, difficulties); old modules re-export them; per-area facts (intensity, rest, card subtitle, theme) live on AREAS rows and INTENSITY, REST_AREAS, AREA_CARDS and AREA_TOTAL are derived (O4) | n/a (content becomes one folder) | Done |
 | S5 | Clock: enemy strafing uses simulation time (`Enemy.aliveT`), not `performance.now()` | `enemy.ts` uses `performance` | Done |
@@ -85,7 +85,7 @@ The point of the layers is that a port rewrites the adapters and the composition
 
 ### What carries over as-is
 
-- **Content.** Run `node scripts/export-content.mjs out.json` (from slice S2). Every area, link, quest step, foe, shop item, side quest and set piece is in that file, keyed by stable string ids, with a `schemaVersion`.
+- **Content.** Run `node scripts/export-content.mjs out.json` (from slice S2). Every area, link, quest step, foe, shop item, side quest, set piece, lore page, journal note, bark and story script is in that file, keyed by stable string ids, with a `schemaVersion`.
   - **Godot:** parse with `JSON.parse_string`, validate the fields, then build typed `Resource`s (`AreaDefinition`, `FoeDefinition`) or plain dictionaries. Keep the string ids; never store `res://` paths in the content.
   - **Unity:** deserialize into `[Serializable]` DTO classes with `JsonUtility` or Newtonsoft, then create `ScriptableObject` assets in an editor import script.
 - **Tuning numbers** (`tune.ts`, foe stats, costs) are content too and travel the same way.
