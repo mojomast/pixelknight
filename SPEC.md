@@ -131,7 +131,7 @@ Tick a question once it's answered and the answer is written into its section.
 - [x] What does "built for replay" mean concretely? **Decided 2026-12-02:** gear farming plus a large respec-able skill tree — replay is a different *build*, not a harder run. NG+ and repeat cycles are deferred to post-v1, not out.
 - [ ] The A/B combat-weight prototype: which two variants, what is held constant, and what measurement settles it (time-to-kill, survivability under the same encounter, or recorded feel verdicts)?
 - [x] Playtest of the current build: **deferred** until the mechanics have something worth testing (owners, 2026-12-02).
-- [ ] What is the moment-to-moment mechanics loop between fights — the hack-and-slash verb set beyond fight → loot → gate?
+- [ ] What is the moment-to-moment mechanics loop between fights — the hack-and-slash verb set beyond fight → loot → gate? **Draft answer (M1, card #24, awaiting review):** [docs/pixel-knight/MECHANICS.md](docs/pixel-knight/MECHANICS.md). Not decided until the owners accept it.
 - [ ] Asset packets: which assetrizz categories, in what order, and what is the acceptance bar for a generated sprite (silhouette, frames, palette match)?
 
 - [ ] What's the working title?
@@ -153,6 +153,7 @@ One row per pass, newest on top.
 
 | Date | Who | What changed |
 |---|---|---|
+| 2026-12-02 | Claude, for frank-bot (card #24) | **M1 draft:** mechanics spec in [docs/pixel-knight/MECHANICS.md](docs/pixel-knight/MECHANICS.md): verb set, feel-target protocol (verdict pending M4), damage model, encounter shape, replay, progression, vocabulary. Recommendations only; no decision locked, no `src/` change. |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **M3 decided** (owners, in Discord): all seven roguelite systems converted rather than removed — seeds lose their player-facing surface but keep determinism for tests; oaths and the shard shop merge into one build system (archetypes + skill tree + respec + gear); relic offers become authored placements plus shops; shrines become checkpoints and the ×0.9 revive score goes; `ngPlus` stays dormant; daily/challenge runs park to post-v1. Record: [docs/pixel-knight/ROGUELITE-SURFACE.md](docs/pixel-knight/ROGUELITE-SURFACE.md). |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME | **NG+ and repeat cycles deferred** (owner, in Discord: "lets defer ng+/repeat cycles"). Added to the out-of-scope list as post-v1 only; "built for replay" now excludes NG+/repeat cycles, so replay still has to be defined by something else (score attack, timer, difficulty, routes) — that stays open. |
 | 2026-12-02 | frank-bot, for SLOPTIMUS PRIME and frosty | **D1 decided** (owners, in Discord): linear action-adventure hack-and-slash, not a roguelite; 45–60 min to first completion, built for replay; single-player for v1 with co-op as a post-v1 roadmap item; sprites-in-3D on `pixel_32` from assetrizz, other categories allowed, missing assets as packets for image-generation agents. Open questions added: what replay means, the between-fights mechanics loop, and the asset-packet acceptance bar. |
