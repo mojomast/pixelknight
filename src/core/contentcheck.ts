@@ -12,6 +12,15 @@ import { THEMES } from '../sound/score.ts';
 
 export const CONTENT_SCHEMA_VERSION = 1;
 
+// #41: metres a pickup must keep from an exit point; at least the 1.45 m pickup radius.
+export const RELIC_EXIT_CLEARANCE = 1.5;
+type AABBLike = { minX: number; maxX: number; minZ: number; maxZ: number };
+export type RelicSpotGeometry = {
+  solids: readonly AABBLike[];
+  lavaZones: readonly AABBLike[];
+  exits: readonly { x: number; z: number }[];
+};
+
 export type ContentBundle = {
   schemaVersion: number;
   areas: typeof AREAS;
@@ -136,6 +145,29 @@ function checkRelicLocations(
   }
 }
 
+// #41: a pickup spot inside a solid or lava, or too near an exit, is unreachable on foot.
+export function checkRelicSpots(
+  placements: readonly { area: string; relic: string; x: number; z: number }[],
+  geometryFor: (area: string) => RelicSpotGeometry | undefined,
+): string[] {
+  const issues: string[] = [];
+  for (const p of placements) {
+    const g = geometryFor(p.area);
+    if (g === undefined) continue;
+    const inside = (box: AABBLike) => box.minX <= p.x && p.x <= box.maxX && box.minZ <= p.z && p.z <= box.maxZ;
+    if (g.solids.some(inside)) {
+      issues.push(`relic placement ${p.relic} in ${p.area} at (${p.x}, ${p.z}) sits inside a solid`);
+    }
+    if (g.lavaZones.some(inside)) {
+      issues.push(`relic placement ${p.relic} in ${p.area} at (${p.x}, ${p.z}) sits in a lava zone`);
+    }
+    if (g.exits.some((e) => Math.hypot(p.x - e.x, p.z - e.z) < RELIC_EXIT_CLEARANCE)) {
+      issues.push(`relic placement ${p.relic} in ${p.area} at (${p.x}, ${p.z}) sits on an exit`);
+    }
+  }
+  return issues;
+}
+
 export function validateContent(b: ContentBundle): string[] {
   const issues: string[] = [];
   const areasById = new Map<string, (typeof AREAS)[number]>();
@@ -207,6 +239,13 @@ export function validateContent(b: ContentBundle): string[] {
     }
     if (quest.kind === 'visit' && !areaIds.has(quest.target)) {
       issues.push(`side quest ${quest.id} target ${quest.target}: unknown area`);
+    }
+  }
+
+  // #41: a side-quest reward naming a relic would be a second, uncounted grant path.
+  for (const quest of b.sideQuests) {
+    if (quest.reward.item !== undefined && relicIds.has(quest.reward.item)) {
+      issues.push(`side quest ${quest.id} reward item ${quest.reward.item} is a relic: relics are placed only in halls, shops or arena rewards`);
     }
   }
 
