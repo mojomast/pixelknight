@@ -160,6 +160,7 @@ import { Minimap, type MapCellView, type MinimapState } from './minimap.ts';
 import { AutoSave, DamageNumbers, detectScheme, glyphFor, type DamageItem } from './qol.ts';
 import { DamageLayer, SaveIndicator, type DamagePalette } from './qolui.ts';
 import { localStore } from './adapters/storage-local.ts';
+import { weightFor, weightVariant } from './core/combatweight.ts';
 
 const GRADES: Grade[] = ['hd2d', 'pixel', 'crt', 'clean'];
 const QUALITIES: QualityTier[] = ['low', 'medium', 'high', 'ultra'];
@@ -239,6 +240,8 @@ export type Game = {
 
 export async function createGame(hud: Hud): Promise<Game> {
   const params = new URLSearchParams(location.search);
+  // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
+  const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
   const renderer = new WebGPURenderer({ antialias: false, forceWebGL: forceGl });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -392,6 +395,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   });
   scene.add(playerRig.mesh);
   const player = createPlayer(playerRig, buildStats);
+  player.weight = weight;
 
   const input = new Input();
   input.attach(renderer.domElement);
@@ -3867,7 +3871,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (hitstop > 0) {
-      hitstop = Math.max(0, hitstop - rawDt);
+      hitstop = Math.max(0, hitstop - rawDt / weight.hitstop);
     } else if (!runOver) {
       acc += real;
       const aim = aimPoint();
