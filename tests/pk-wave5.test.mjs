@@ -1,8 +1,8 @@
 // Approved test (coordinator, wave 5: E2E hook + playthrough incl. the Gale wing). Run:
 //   node --experimental-strip-types --test tests/pk-wave5.test.mjs
 // Behaviour: booting a real game exposes a working window.__pkE2E hook (state/teleport/autoStep/
-// grant/defeatAll move the run), while the e2e=1 gate stays a source pin because a second
-// process-safe boot is not available here. The playthrough script check still reads scripts/.
+// grant/defeatAll move the run), and a boot without ?e2e=1 exposes no hook. The playthrough
+// script check still reads scripts/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,9 +23,9 @@ test('Chain5::test_every_quest_target_is_reachable_in_order', () => {
 });
 
 test('E2E::test_game_exposes_a_test_only_hook', async () => {
-  // The e2e=1 gate cannot be exercised by a second in-process boot, so keep this one source pin.
-  const game = src('src/game.ts');
-  assert.ok(/e2e=1/.test(game) || /get\(['"]e2e['"]\)/.test(game), 'hook only when ?e2e=1');
+  // The hook is gated on ?e2e=1: a boot without the flag must not expose it.
+  const plain = await bootGame({ e2e: false });
+  assert.equal(plain.e2e, undefined, 'no window.__pkE2E hook without ?e2e=1');
 
   const h = await bootGame();
   assert.equal(typeof h.e2e, 'object', 'window.__pkE2E hook is exposed');
