@@ -467,7 +467,7 @@ Test: `tests/pk-mod-storage.test.mjs` exercises the in-memory double. Round-trip
 
 ## Export content for Godot/Unity (scripts/export-content.mjs)
 
-The content bundle is engine-neutral JSON with a schema version. `scripts/export-content.mjs` builds it with `buildContentBundle` and refuses to write it if `validateContent` reports a problem.
+The content bundle is engine-neutral JSON with a schema version. `scripts/export-content.mjs` builds it with `buildContentBundle` and refuses to write it if `validateContent` reports a problem. Schema 2 adds the player-facing text: `lore`, `journal` (three notes per foe kind), `barks` (lines per speaker) and `scripts` (story scenes); the validator rejects blank text and text for an unknown id.
 
 ```sh
 node --experimental-strip-types scripts/export-content.mjs out.json

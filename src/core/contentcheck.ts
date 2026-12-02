@@ -4,17 +4,17 @@ import { BESTIARY } from '../bestiary.ts';
 import { MERCHANT, STOCK } from '../shop.ts';
 import { SIDE_QUESTS } from '../sidequests.ts';
 import { SET_PIECES } from '../setpieces.ts';
-import { BARK_SPOTS, SCRIPTS, SPEAKERS } from '../story.ts';
+import { BARK_SPOTS, BARKS, SCRIPTS, SPEAKERS } from '../story.ts';
 import { RELICS, computeBuildStats } from '../relics.ts';
 import { defaultMeta } from '../meta.ts';
 import { effectPlan } from '../extrasave.ts';
-import { JOURNAL } from '../codex.ts';
+import { JOURNAL, LORE } from '../codex.ts';
 import { RELIC_PLACEMENTS, RELIC_SHOPS } from '../content/relicplacements.ts';
 import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from '../areadress.ts';
 import { THEMES } from '../sound/score.ts';
 import type { RoomKind } from './types.ts';
 
-export const CONTENT_SCHEMA_VERSION = 1;
+export const CONTENT_SCHEMA_VERSION = 2;
 
 const AREA_KINDS = ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well'] as const satisfies readonly RoomKind[];
 type MissingAreaKind = Exclude<RoomKind, (typeof AREA_KINDS)[number]>;
@@ -43,6 +43,10 @@ export type ContentBundle = {
   barkSpots: typeof BARK_SPOTS;
   relicPlacements: typeof RELIC_PLACEMENTS;
   relicShops: typeof RELIC_SHOPS;
+  lore: typeof LORE;
+  journal: typeof JOURNAL;
+  barks: typeof BARKS;
+  scripts: typeof SCRIPTS;
 };
 
 export function buildContentBundle(): ContentBundle {
@@ -60,6 +64,10 @@ export function buildContentBundle(): ContentBundle {
     barkSpots: BARK_SPOTS,
     relicPlacements: RELIC_PLACEMENTS,
     relicShops: RELIC_SHOPS,
+    lore: LORE,
+    journal: JOURNAL,
+    barks: BARKS,
+    scripts: SCRIPTS,
   };
 }
 
@@ -209,7 +217,7 @@ export function checkSetPieceWaves(b: ContentBundle, issues: string[]): void {
 
 export function checkFoeJournal(b: ContentBundle, issues: string[]): void {
   for (const foe of b.foes) {
-    if (!Object.hasOwn(JOURNAL, foe.kind)) {
+    if (!Object.hasOwn(b.journal, foe.kind)) {
       issues.push(`foe ${foe.kind}: no journal entry`);
     }
   }
@@ -220,6 +228,124 @@ export function checkSetPieceRewards(b: ContentBundle, relicIds: Set<string>, is
     if (piece.reward.item !== undefined && !relicIds.has(piece.reward.item)) {
       issues.push(`set piece ${piece.id} reward item ${piece.reward.item}: not a relic`);
     }
+  }
+}
+
+function isBlank(s: unknown): boolean {
+  return typeof s !== 'string' || s.trim().length === 0;
+}
+
+function checkText(
+  b: ContentBundle,
+  areaIds: Set<string>,
+  foeIds: Set<string>,
+  speakerIds: Set<string>,
+  issues: string[],
+): void {
+  for (const area of b.areas) {
+    for (const field of ['title', 'subtitle'] as const) {
+      if (isBlank(area[field])) issues.push(`area ${area.id}: empty ${field}`);
+    }
+  }
+
+  for (const foe of b.foes) {
+    for (const field of ['name', 'counter'] as const) {
+      if (isBlank(foe[field])) issues.push(`foe ${foe.kind}: empty ${field}`);
+    }
+  }
+
+  for (const relic of b.relics) {
+    for (const field of ['name', 'desc'] as const) {
+      if (isBlank(relic[field])) issues.push(`relic ${relic.id}: empty ${field}`);
+    }
+  }
+
+  for (const quest of b.quests) {
+    for (const field of ['title', 'hint', 'voice'] as const) {
+      if (isBlank(quest[field])) issues.push(`quest ${quest.id}: empty ${field}`);
+    }
+  }
+
+  for (const item of b.stock) {
+    for (const field of ['name', 'desc'] as const) {
+      if (isBlank(item[field])) issues.push(`stock ${item.id}: empty ${field}`);
+    }
+  }
+
+  for (const quest of b.sideQuests) {
+    if (isBlank(quest.title)) issues.push(`side quest ${quest.id}: empty title`);
+  }
+
+  for (const piece of b.setPieces) {
+    for (const field of ['title', 'intro', 'outro'] as const) {
+      if (isBlank(piece[field])) issues.push(`set piece ${piece.id}: empty ${field}`);
+    }
+  }
+
+  if (isBlank(b.merchant.name)) issues.push('merchant: empty name');
+  const greet = Array.isArray(b.merchant.greet) ? b.merchant.greet : [];
+  greet.forEach((line, i) => {
+    if (isBlank(line)) issues.push(`merchant: empty greet line ${i + 1}`);
+  });
+  const thanks = Array.isArray(b.merchant.thanks) ? b.merchant.thanks : [];
+  thanks.forEach((line, i) => {
+    if (isBlank(line)) issues.push(`merchant: empty thanks line ${i + 1}`);
+  });
+
+  for (const page of b.lore) {
+    for (const field of ['title', 'body'] as const) {
+      if (isBlank(page[field])) issues.push(`lore ${page.id}: empty ${field}`);
+    }
+    if (!areaIds.has(page.area)) {
+      issues.push(`lore ${page.id} area ${page.area}: unknown area`);
+    }
+  }
+
+  const journal = b.journal as Record<string, { notes?: unknown }>;
+  for (const key of Object.keys(journal)) {
+    if (!foeIds.has(key)) issues.push(`journal ${key}: unknown foe`);
+    const notes = journal[key]?.notes;
+    if (!Array.isArray(notes) || notes.length !== 3) {
+      issues.push(`journal ${key}: needs 3 notes`);
+    } else {
+      notes.forEach((note, i) => {
+        if (isBlank(note)) issues.push(`journal ${key}: empty note ${i + 1}`);
+      });
+    }
+  }
+
+  const barks = b.barks as Record<string, unknown>;
+  for (const key of Object.keys(barks)) {
+    if (!speakerIds.has(key)) issues.push(`bark ${key}: unknown speaker`);
+    const lines = barks[key];
+    if (Array.isArray(lines)) {
+      lines.forEach((line, i) => {
+        if (isBlank(line)) issues.push(`bark ${key}: empty line ${i + 1}`);
+      });
+    }
+  }
+
+  for (const spot of b.barkSpots) {
+    const lines = Object.hasOwn(barks, spot.speaker) ? barks[spot.speaker] : undefined;
+    if (!Array.isArray(lines) || lines.length === 0) {
+      issues.push(`bark spot speaker ${spot.speaker}: no barks`);
+    }
+  }
+
+  const scripts = b.scripts as Record<string, unknown>;
+  for (const key of Object.keys(scripts)) {
+    const lines = scripts[key];
+    if (!Array.isArray(lines) || lines.length === 0) {
+      issues.push(`script ${key}: no lines`);
+      continue;
+    }
+    lines.forEach((line, i) => {
+      const entry = line as { speaker?: unknown; text?: unknown };
+      if (typeof entry.speaker !== 'string' || !speakerIds.has(entry.speaker)) {
+        issues.push(`script ${key} speaker ${String(entry.speaker)}: unknown speaker`);
+      }
+      if (isBlank(entry.text)) issues.push(`script ${key}: empty line ${i + 1}`);
+    });
   }
 }
 
@@ -236,6 +362,7 @@ export function validateContent(b: ContentBundle): string[] {
   checkDuplicates(b.stock.map((item) => item.id), 'stock', issues);
   checkDuplicates(b.foes.map((foe) => foe.kind), 'foe', issues);
   checkDuplicates(b.relics.map((relic) => relic.id), 'relic', issues);
+  checkDuplicates(b.lore.map((page) => page.id), 'lore', issues);
 
   const mapCells = new Set<string>();
   for (const area of b.areas) {
@@ -353,6 +480,7 @@ export function validateContent(b: ContentBundle): string[] {
 
   const relicLocations = checkRelicPlacements(b, areasById, areaIds, relicIds, issues);
   checkRelicLocations(b, relicLocations, issues);
+  checkText(b, areaIds, foeIds, speakerIds, issues);
 
   checkStockEffects(b, issues);
   checkSlayCounts(b, issues);
