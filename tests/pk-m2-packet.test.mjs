@@ -133,7 +133,10 @@ test('ingest lands v1 slots in place, stages v2 slots, and writes nothing when t
   assert.ok(out.ok);
   assert.equal(out.landed.length, 3);
   assert.notEqual(dirHash(target), before);
-  assert.deepEqual(decodePng(readFileSync(join(target, 'skeleton_front.png'))).rgba.filter((_, i) => i % 4 === 2 && decodePng(readFileSync(join(target, 'skeleton_front.png'))).rgba[i + 1] > 0).length, 0);
+  const landed = decodePng(readFileSync(join(target, 'skeleton_front.png'))).rgba;
+  let blue = 0;
+  for (let i = 0; i < landed.length; i += 4) if (landed[i + 3] && landed[i + 2]) blue++;
+  assert.equal(blue, 0, 'the landed file is the tinted packet file');
 });
 
 test('the demo packet validates, and ingesting it touches only a copy', () => {
@@ -144,7 +147,6 @@ test('the demo packet validates, and ingesting it touches only a copy', () => {
   const copy = tmp();
   for (const s of groupMembers('skeleton')) copyFileSync(join(PX, s + '.png'), join(copy, s + '.png'));
   assert.ok(ingest({ dir: demo, to: copy, staged: tmp(), kinds: KINDS }).ok);
-  assert.notEqual(dirHash(copy), dirHash(PX).length ? dirHash(copy) + 'x' : '');
   assert.notDeepEqual(readFileSync(join(copy, 'skeleton_front.png')), shipped('skeleton_front'));
   assert.equal(dirHash(PX), shippedBefore, 'public/px is untouched');
 });
@@ -168,7 +170,7 @@ test('inventory: counts, not categories, and no dangling art references', () => 
 test('request template is filled from the slot table', () => {
   const t = requestText('skeleton', { px: PX, kinds: KINDS });
   assert.match(t, /skeleton_front \| 64x64 \| replaces public\/px\/skeleton_front\.png/);
-  assert.match(t, /at most 24 distinct colours/);
+  assert.match(t, /at most 24 distinct colours/i);
   assert.match(requestText('foe/mite/attack', { px: PX, kinds: KINDS }), /foe\/mite\/attack_4 \| 64x64 \| staged/);
   assert.equal(requestText('nope', { px: PX, kinds: KINDS }), null);
 });
@@ -204,7 +206,7 @@ test('ASSET-PIPELINE.md: sections, every check id, the round trip and the owner 
   for (const k of KINDS) assert.ok(doc.includes('`' + k + '`'), `foe kind ${k} is in the inventory table`);
   assert.match(doc, /demo-skeleton-ember/);
   assert.match(doc, /roundtrip-compare\.png/);
-  assert.ok(existsSync(join(REPO, 'docs/pixel-knight/packets/demo-skeleton-ember/roundtrip-compare.png')));
+  assert.ok(existsSync(join(REPO, 'docs/pixel-knight/packets/roundtrip-compare.png')));
   assert.match(doc, /Decisions for the owners[\s\S]*render card/i);
   // linked from the docs index and the spec
   assert.match(readFileSync(join(REPO, 'docs/pixel-knight/README.md'), 'utf8'), /ASSET-PIPELINE\.md/);

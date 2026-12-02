@@ -1,0 +1,20 @@
+{
+  "spec": 1,
+  "packet": "demo-skeleton-ember",
+  "license": "MIT",
+  "palette": "pixel_32",
+  "source": {
+    "kind": "derived",
+    "derivedFrom": [
+      "public/px/skeleton_front.png",
+      "public/px/skeleton_side.png",
+      "public/px/skeleton_alert.png"
+    ],
+    "note": "Deterministic ember tint made by scripts/packet/make-demo.mjs. Proves the pipeline; not commissioned art."
+  },
+  "slots": {
+    "skeleton_front": "skeleton_front.png",
+    "skeleton_side": "skeleton_side.png",
+    "skeleton_alert": "skeleton_alert.png"
+  }
+}
