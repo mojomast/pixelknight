@@ -3232,7 +3232,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           checkAchievements();
           audio.relic();
           audio.stinger('secret');
-          floatAt(extra.x, 1.8, extra.z, extra.secret === 'health' ? 'HEALTH SHARD' : 'STAMINA SHARD', 'relic');
+          floatAt(extra.x, 1.8, extra.z, extra.secret === 'health' ? 'HEARTSTONE' : 'WINDSTONE', 'relic');
         } else if (extra.kind === 'upgrade' && extra.upgrade && !hasGear(meta.gear, extra.upgrade)) {
           grantWorldGear(extra.upgrade, extra.x, extra.z);
         }
