@@ -2,13 +2,15 @@
 
 Status: **design, with the pure core implemented.** This page merges the oaths and the shard shop into one build system, using the vocabulary fixed in [MECHANICS.md](./MECHANICS.md) section 7 and the verdicts in [ROGUELITE-SURFACE.md](./ROGUELITE-SURFACE.md) rows 2 and 4. The rules live in `src/build.ts`; nothing in `src/game.ts`, `src/hud.ts` or the saves changes in this slice. Where a number is a proposal it says so, and section 7 lists what the owners must confirm before the UI and gear slices are built.
 
-## 1. One system, five words
+## 1. One system, one vocabulary
 
 | Word | Means | Replaces |
 |---|---|---|
 | **Archetype** | where a build starts: Unbound, Glass Vow, Swarm Pact, Greed Pact | the run-start oath pick |
 | **Skill** | one node on the skill tree | one rank of a meta upgrade |
-| **Skill point** | the one currency that buys skills and pays for respec | Ember Shards in the meta shop |
+| **Adventure** | one pass through the game | the only player-facing word for it; `run` survives only in the save key, *playthrough* is prose for docs |
+| **Shard** | the one currency and the balance the player holds | what the merchant prices in; Ember Shards in the old meta shop. "Meta shard" is retired |
+| **Skill point** | the cost of one node, quoted in shards (a price unit, not a second balance) | a node that costs 25 skill points costs 25 shards |
 | **Respec** | refund every skill for a fee, at a sanctuary | nothing (new) |
 | **Gear** | items placed in the world: the 13 relics, Gale Dash, Heart Locket | relic offers (card R4 places them) |
 
@@ -70,8 +72,8 @@ Recommended answers are first.
 2. **Respec fee.** Recommended 10 % of points spent, refund of the rest. Alternatives: free, or a flat fee.
 3. **Archetype changes.** Recommended: only through a respec. The alternative is one free change per sanctuary visit.
 4. **Skill points on a new playthrough.** MECHANICS.md question 4 (reset or accumulate); this design assumes the profile keeps them.
-5. **One balance.** Today two wallets share the word shard: the run wallet that buys from the merchant, and the meta purse that buys upgrades. Recommended: one balance of skill points for the tree and the merchant (R4), as MECHANICS.md question 5 proposes. Until you answer, this slice does not touch either wallet.
-6. **Health and stamina shards** are a third use of the word shard (secrets, not currency). Recommended: rename them *Heart Shard* and *Stamina Shard* in the UI so "shard" never means a currency again.
+5. **One balance.** Today two wallets share the word shard: the run wallet that buys from the merchant, and the meta purse that buys upgrades. Recommended: one shard balance for the tree and the merchant (R4), as MECHANICS.md question 5 proposes. Until you answer, this slice does not touch either wallet.
+6. **Health and stamina shards** are a third use of the word shard (secrets, not currency). Recommended: rename them *Heart Shard* and *Stamina Shard* in the UI so "shard" means only the currency.
 7. **The oaths subtitle** on the title screen ("Oaths still bind the run.") is left alone by R2 and belongs here. Recommended: once archetypes ship, "Choose how your knight begins.", and the word *oath* disappears from the UI.
 
 ## 8. What this slice does and does not do

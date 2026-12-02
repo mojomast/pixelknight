@@ -50,7 +50,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Archetype.** Where a build starts: `unbound`, `glass`, `swarm`, or `greed`. The four oaths become the four archetypes in `ARCHETYPES` (`src/build.ts`), with identical numbers read from `OATHS`; an archetype is chosen when a profile starts and changed only by a respec. See [BUILD-SYSTEM.md](./BUILD-SYSTEM.md).
 
-**Skill point.** The one currency that buys skills and pays the respec fee, with Ember Shards converting one for one. `buySkill` spends points from a profile and `respecFee` prices a respec in `src/build.ts`.
+**Skill point.** The cost of one node, quoted in shards: a price unit, not a second balance, so a node that costs 25 skill points costs 25 shards. The balance itself is the one shard currency. `buySkill` spends it from a profile and `respecFee` prices a respec in `src/build.ts`.
 
 **Skill tree, skill.** A skill is one node on the `SKILL_TREE` in `src/build.ts`; `buySkill` checks its prerequisites, cost and ownership before it is bought. The tree has iron, edge, wind and vow branches, `vow.steady-1` is gated to the Glass Vow archetype, and `migrateLegacy` turns old rank records into owned skills one for one.
 

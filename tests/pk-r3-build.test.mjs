@@ -130,7 +130,7 @@ test('Glossary::one currency and one progression vocabulary are defined', () => 
   assert.match(g, /BUILD-SYSTEM\.md/);
   const d = doc('BUILD-SYSTEM.md');
   for (const w of ['archetype', 'skill point', 'respec', 'gear']) assert.ok(d.toLowerCase().includes(w));
-  for (const h of ['## 1. One system, five words', '## 6. Migration table', '## 7. Decisions for the owners']) assert.ok(d.includes(h), h);
+  for (const h of ['## 1. One system, one vocabulary', '## 6. Migration table', '## 7. Decisions for the owners']) assert.ok(d.includes(h), h);
   assert.match(d, /\*\*905\*\*/);
   assert.match(doc('README.md'), /BUILD-SYSTEM\.md/);
 });
