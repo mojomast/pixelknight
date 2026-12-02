@@ -1,9 +1,12 @@
 // Approved tests for O6. Bees must not edit this file.
 // Seed stream must stay identical after makeBlueprint is removed.
 // The first three visit counts consume the same rng.shuffle draws makeBlueprint used.
+// Behaviour: the removed five-room helpers are gone from the live rooms module (not just its
+// text), while game/docs source pins stay because they are documented seed guards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { harnessImport } from './harness/game.mjs';
 
 const { SeededRng } = await import('../src/rng.ts');
 const R = await import('../src/core/roomrolls.ts');
@@ -19,10 +22,10 @@ test('RoomRolls::test_fixed_seeds_match_prechange_stream', () => {
   }
 });
 
-test('RoomRolls::test_no_dead_5room_exports_remain', () => {
-  const rooms = readFileSync(new URL('../src/rooms.ts', import.meta.url), 'utf8');
-  assert.doesNotMatch(rooms, /\bexport const TOTAL_ROOMS\b/);
-  assert.doesNotMatch(rooms, /\bexport function makeBlueprint\b/);
+test('RoomRolls::test_no_dead_5room_exports_remain', async () => {
+  const rooms = await harnessImport('../../src/rooms.ts');
+  assert.ok(!('TOTAL_ROOMS' in rooms), 'TOTAL_ROOMS is not exported');
+  assert.ok(!('makeBlueprint' in rooms), 'makeBlueprint is not exported');
   const game = readFileSync(new URL('../src/game.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(game, /\bTOTAL_ROOMS\b/);
   assert.doesNotMatch(game, /\bmakeBlueprint\b/);

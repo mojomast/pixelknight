@@ -1,8 +1,10 @@
 // Approved test (coordinator). Seeded prop scatter for Pixel Knight Neon. Run:
 //   node --experimental-strip-types --test tests/pk-scatter.test.mjs
+// Behaviour: scattering still keeps its bounds/keep-out/spacing promises, and every prop kind in
+// every kit is really built into a three.js InstancedMesh by the prop layer (no source-text match).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { harnessImport } from './harness/game.mjs';
 
 const { scatter, KITS, kitFor } = await import('../src/scatter.ts');
 const bounds = { minX: -14, maxX: 14, minZ: -12, maxZ: 12 };
@@ -56,15 +58,23 @@ test('Scatter::test_gives_up_when_full', () => {
   assert.ok(out.length <= 1, 'cannot fit many');
 });
 
-test('Scatter::test_kits_cover_room_kinds', () => {
+test('Scatter::test_kits_cover_room_kinds', async () => {
   for (const kind of ['courtyard', 'crypt', 'forge', 'puzzle', 'sanctuary', 'elite', 'boss', 'well']) {
     const kit = kitFor(kind);
     assert.ok(kit.length >= 3, `${kind} kit has at least 3 prop kinds`);
     for (const k of kit) assert.ok(k.count >= 1 && k.radius > 0 && typeof k.kind === 'string');
   }
   assert.ok(Object.keys(KITS).length >= 8);
-  const pk = readFileSync(new URL('../src/propkit.ts', import.meta.url), 'utf8');
-  assert.ok(pk.includes('InstancedMesh'), 'propkit draws with InstancedMesh');
+
+  const { buildPropLayer } = await harnessImport('../../src/propkit.ts');
+  const { InstancedMesh } = await import('three/webgpu');
   const allKinds = new Set(Object.values(KITS).flat().map((k) => k.kind));
-  for (const k of allKinds) assert.ok(pk.includes(`'${k}'`) || pk.includes(`${k}:`), `propkit has no builder for ${k}`);
+  for (const kind of allKinds) {
+    const layer = buildPropLayer([{ kind, x: 0, z: 0, rot: 0.4, scale: 1 }], { quality: 'high' });
+    const meshes = layer.group.children.filter((child) => child instanceof InstancedMesh);
+    assert.equal(meshes.length, 1, `propkit builds one InstancedMesh for ${kind}`);
+    assert.equal(meshes[0].name, `prop:${kind}`, `propkit mesh is named for ${kind}`);
+    assert.ok(meshes[0].count >= 1, `propkit places at least one instance of ${kind}`);
+    layer.dispose();
+  }
 });

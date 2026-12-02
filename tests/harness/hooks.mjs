@@ -14,7 +14,10 @@ const HARNESS = new URL('./', import.meta.url);
 const SRC = new URL('../../src/', import.meta.url).href;
 const GAME = SRC + 'game.ts';
 const FAKES = { 'three/webgpu': 'fakes/three-webgpu.mjs', assets: 'fakes/assets.mjs', post: 'fakes/post.mjs', audio: 'fakes/audio.mjs' };
-const SPIED_BY = { [SRC + 'projectiles.ts']: [SRC + 'core/projectilesim.ts'] };
+const SPIED_BY = {
+  [SRC + 'projectiles.ts']: [SRC + 'core/projectilesim.ts'],
+  [SRC + 'rooms.ts']: [SRC + 'propkit.ts', SRC + 'scatter.ts', SRC + 'roomsize.ts'],
+};
 let ts = null;
 
 export async function resolve(specifier, context, next) {

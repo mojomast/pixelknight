@@ -1,8 +1,12 @@
 // Approved test (coordinator, wave 5: E2E hook + playthrough incl. the Gale wing). Run:
 //   node --experimental-strip-types --test tests/pk-wave5.test.mjs
+// Behaviour: booting a real game exposes a working window.__pkE2E hook (state/teleport/autoStep/
+// grant/defeatAll move the run), and a boot without ?e2e=1 exposes no hook. The playthrough
+// script check still reads scripts/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bootGame } from './harness/game.mjs';
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const Q = await import('../src/quest.ts');
 const R = await import('../src/region.ts');
@@ -18,11 +22,34 @@ test('Chain5::test_every_quest_target_is_reachable_in_order', () => {
   for (const id of ['gale-aerie', 'gale-loft', 'saltglass-cache']) assert.ok(all.has(id), id + ' reachable with every verb');
 });
 
-test('E2E::test_game_exposes_a_test_only_hook', () => {
-  const game = src('src/game.ts');
-  assert.ok(game.includes('__pkE2E'), 'window.__pkE2E hook');
-  assert.ok(/e2e=1/.test(game) || /get\(['"]e2e['"]\)/.test(game), 'hook only when ?e2e=1');
-  for (const m of ['state(', 'teleport(', 'autoStep(', 'grant(', 'defeatAll(']) assert.ok(game.includes(m), 'hook method ' + m);
+test('E2E::test_game_exposes_a_test_only_hook', async () => {
+  // The hook is gated on ?e2e=1: a boot without the flag must not expose it.
+  const plain = await bootGame({ e2e: false });
+  assert.equal(plain.e2e, undefined, 'no window.__pkE2E hook without ?e2e=1');
+
+  const h = await bootGame();
+  assert.equal(typeof h.e2e, 'object', 'window.__pkE2E hook is exposed');
+  for (const m of ['state', 'teleport', 'autoStep', 'grant', 'defeatAll']) {
+    assert.equal(typeof h.e2e[m], 'function', 'hook method ' + m);
+  }
+
+  h.game.startRun('E2E');
+  h.step(10);
+  await h.clearScreens();
+  assert.equal(typeof h.e2e.state().mode, 'string', 'state() reports the mode');
+  assert.equal(h.e2e.teleport('cloister'), true, 'teleport() moves the knight');
+  assert.equal(h.e2e.state().area, 'cloister', 'state() follows the teleport');
+
+  const before = h.e2e.state().questIndex;
+  const stepped = h.e2e.autoStep();
+  assert.equal(stepped.before, before, 'autoStep reports the starting step');
+  assert.ok(stepped.after > stepped.before, 'autoStep advances the quest chain');
+  assert.equal(h.e2e.state().questIndex, stepped.after, 'state() follows autoStep');
+  assert.equal(h.e2e.grant('phase'), true, 'grant() adds an ability');
+
+  h.e2e.defeatAll();
+  h.step(2);
+  assert.equal(h.e2e.state().enemiesAlive, 0, 'defeatAll() clears the room');
 });
 
 test('E2E::test_playthrough_script_covers_the_chain_and_gale_wing', () => {

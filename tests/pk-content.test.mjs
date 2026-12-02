@@ -1,8 +1,11 @@
 // Gale wing content: reachability, enemy data, and the two world upgrades.
 //   node --experimental-strip-types --test tests/pk-content.test.mjs
+// Behaviour: the Gale foes exist in the live enemy module (created with a model), are really
+// spawned by area squads in a running game, and their scripted behaviours fire (harrier phase 2,
+// charger block, splitter split, burrow telegraph) instead of matching source text.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { bootGame, harnessImport } from './harness/game.mjs';
 
 const region = await import('../src/region.ts');
 const quests = await import('../src/quest.ts');
@@ -78,19 +81,95 @@ test('Content::test_new_foes_have_distinct_data', () => {
   }
 });
 
-test('Content::test_enemy_module_wires_behaviours', () => {
-  const enemy = readFileSync(new URL('../src/enemy.ts', import.meta.url), 'utf8');
-  const union = enemy.slice(enemy.indexOf('export type EnemyKind'), enemy.indexOf(';', enemy.indexOf('export type EnemyKind')));
-  for (const kind of NEW_FOES) assert.ok(union.includes(`'${kind}'`), 'EnemyKind lacks ' + kind);
-  assert.ok(enemy.includes("'burrow'"), 'burrow telegraph');
-  assert.ok(enemy.includes("e.kind === 'harrier'"), 'harrier behaviour');
-  assert.ok(enemy.includes('enteredPhase2'), 'harrier has a second phase');
-  assert.ok(enemy.includes("e.kind === 'charger'") && enemy.includes("'block'"), 'charger can block');
-  assert.ok(enemy.includes("e.kind === 'splitter'"), 'splitter behaviour');
-  const rooms = readFileSync(new URL('../src/rooms.ts', import.meta.url), 'utf8');
-  for (const kind of NEW_FOES) assert.ok(rooms.includes(`'${kind}'`) || rooms.includes('AREA_SQUADS'), 'rooms spawn ' + kind);
-  const models = readFileSync(new URL('../src/foemodels.ts', import.meta.url), 'utf8');
-  for (const kind of NEW_FOES) assert.ok(models.includes(`'${kind}'`) || models.includes(`${kind}:`), 'model ' + kind);
+test('Content::test_enemy_module_wires_behaviours', async () => {
+  const enemyModule = await harnessImport('../../src/enemy.ts');
+  const foeModels = await harnessImport('../../src/foemodels.ts');
+  const rooms = await harnessImport('../../src/rooms.ts');
+  const areaDress = await harnessImport('../../src/areadress.ts');
+  assert.equal(typeof rooms.spawnFoe, 'function', 'rooms spawn foes');
+  assert.equal(typeof rooms.buildRoom, 'function', 'rooms build live rooms');
+  const { Group } = await import('three/webgpu');
+  const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
+  const rig = () => ({
+    mesh: new Group(),
+    tint: { value: { set() {} } },
+    emissive: { value: { set() {} } },
+    walking: { value: 0 },
+    alert: { value: 0 },
+    flash: { value: 0 },
+  });
+
+  // Every new kind can be constructed and gets its own drawn model.
+  for (const kind of NEW_FOES) {
+    const foe = enemyModule.createEnemy(kind, 0, 0, rig(), bounds);
+    assert.equal(foe.kind, kind, 'createEnemy keeps the kind ' + kind);
+    assert.ok(foe.hp > 0 && foe.maxHp > 0 && foe.r > 0, `${kind} has combat stats`);
+    const model = foeModels.attachFoeModel(kind, foe.rig.mesh);
+    assert.ok(model, `${kind} has a model`);
+    assert.equal(foe.rig.mesh.children.includes(model.root), true, `${kind} model is attached to the foe mesh`);
+    assert.ok(model.root.children.length >= 1, `${kind} model has geometry`);
+    model.dispose();
+  }
+
+  // The live area squads really ask rooms to spawn every new kind.
+  const squadKinds = new Set(Object.values(areaDress.AREA_SQUADS).flat());
+  for (const kind of NEW_FOES) assert.ok(squadKinds.has(kind), 'squads spawn ' + kind);
+
+  const h = await bootGame();
+  h.game.startRun('GALE-CONTENT');
+  h.step(10);
+  await h.clearScreens();
+  const spawned = new Set();
+  for (const area of ['gale-aerie', 'saltglass-cache']) {
+    assert.equal(h.e2e.teleport(area, 0, 0), true, 'teleport to ' + area);
+    h.step(2);
+    for (const foe of h.pk.enemies()) spawned.add(foe.kind);
+    for (const foe of h.pk.snap().enemies) spawned.add(foe.kind);
+  }
+  for (const kind of NEW_FOES) assert.ok(spawned.has(kind), 'a live room spawns ' + kind);
+
+  // Harrier: crossing half health enters the second phase and changes its move set.
+  const harrier = enemyModule.createEnemy('harrier', 0, 0, rig(), bounds);
+  harrier.hp = harrier.maxHp;
+  const phaseDamage = Math.ceil(harrier.maxHp * 0.5);
+  assert.equal(enemyModule.strikeEnemy(harrier, phaseDamage, 1, 0, 1, false, 0), 'hit');
+  assert.ok(harrier.hp > 0 && harrier.hp <= harrier.maxHp * 0.5, 'harrier is below half health');
+  assert.equal(harrier.didSummon, true, 'harrier enters phase 2');
+  assert.equal(harrier.cue, 'roar', 'phase 2 is announced');
+  harrier.state = 'patrol';
+  harrier.stateT = 2;
+  enemyModule.updateEnemy(harrier, 1 / 60, 1, 0, [], true, false, 0, 1);
+  assert.ok(['slam', 'nova', 'charge'].includes(harrier.teleKind), 'phase 2 uses its close-range move set');
+
+  // Charger: a frontal hit while charging clangs off, a piercing hit lands.
+  const charger = enemyModule.createEnemy('charger', 0, 0, rig(), bounds);
+  charger.state = 'charge';
+  charger.facingX = 1;
+  charger.facingZ = 0;
+  charger.invuln = 0;
+  const chargerHp = charger.hp;
+  assert.equal(enemyModule.strikeEnemy(charger, 2, 1, 0, 1, false, 0), 'no', 'blocked frontal hit');
+  assert.equal(charger.cue, 'block', 'charger raises its block');
+  assert.equal(charger.hp, chargerHp, 'blocked hit deals no damage');
+  charger.invuln = 0;
+  assert.equal(enemyModule.strikeEnemy(charger, 2, 1, 0, 1, true, 0), 'hit', 'piercing hit bypasses the block');
+  assert.ok(charger.hp < chargerHp, 'piercing hit deals damage');
+
+  // Burrower: the update starts a burrow telegraph when the player is in reach.
+  const burrower = enemyModule.createEnemy('burrower', 0, 0, rig(), bounds);
+  burrower.state = 'patrol';
+  burrower.stateT = 2;
+  enemyModule.updateEnemy(burrower, 1 / 60, 1, 0, [], true, false, 0, 1);
+  assert.equal(burrower.state, 'tele', 'burrower telegraphs');
+  assert.equal(burrower.teleKind, 'burrow', 'the telegraph is a burrow');
+
+  // Splitter: dying in a live room really leaves its brood behind.
+  assert.equal(h.e2e.teleport('saltglass-cache', 0, 0), true);
+  h.step(2);
+  assert.ok(h.pk.enemies().some((foe) => foe.kind === 'splitter'), 'the cache spawns a splitter');
+  h.e2e.defeatAll();
+  const brood = h.pk.enemies().filter((foe) => foe.kind === 'mite');
+  assert.ok(brood.length >= 2, 'the splitter produces mite children on death');
 });
 
 test('Content::test_gear_save_and_build', () => {
