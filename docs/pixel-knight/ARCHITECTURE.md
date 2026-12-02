@@ -75,7 +75,7 @@ Every read and write goes through the storage port `KeyValueStore` (`src/ports/s
 
 - **Written** by `writeRun` in `createGame`: on every autosave tick (travel, quest, shop and arena milestones force one), at most every 15 s of play, on "Quit to title" (`abandon`), and on `pagehide` or when the page is hidden. Each write also saves meta, codex and the extra store, so the wallet matches.
 - **Read** by `continueRun` (the title's Continue button, or the pad Start button when a save exists). It starts an adventure with the saved state and enters the saved hall. A hall that is already clear puts the knight back where they stood; a hall with foes in it starts fresh at its entrance.
-- **Dropped** when the adventure ends (`finishRun`) and when a new adventure begins (`startRun`).
+- **Dropped** when the adventure ends (`finishRun`) and when a new adventure begins (`startRun`). On the title, **Begin adventure** with a saved adventure first asks (`#begin-confirm`: "Keep it" or "Erase it and begin"); the save is only dropped after the second answer. The pad Start button continues the save and never overwrites it.
 - **Fallback.** `parseRun` never throws: a wrong version, corrupt JSON, an unknown hall or missing numbers give `null` and the title offers no Continue. Smaller problems (an unknown relic or verb, out-of-range hp) are repaired field by field.
 - **Not kept:** the exact layout rolls of a hall (halls are rebuilt from the seed and the number of halls visited), foes' positions and health in a hall that is not clear, and the run statistics used for achievements.
 
