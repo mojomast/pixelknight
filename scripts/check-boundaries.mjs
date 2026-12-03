@@ -34,7 +34,7 @@ export const PURE = new Set(['core', 'content', 'ports']);
 export const LEGACY_LAYER = {
   // pure rules and state
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
-  'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
+  'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'loadout.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
   'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
@@ -47,7 +47,7 @@ export const LEGACY_LAYER = {
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
   // DOM overlays
   'hud.ts': 'ui', 'dialogue.ts': 'ui', 'endscreens.ts': 'ui', 'journal.ts': 'ui', 'minimap.ts': 'ui',
-  'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui',
+  'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui', 'loadoutui.ts': 'ui',
   // simulation entities still fused with their three.js view (to be split)
   'enemy.ts': 'mixed', 'rooms.ts': 'mixed',
   // composition root
