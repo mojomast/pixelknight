@@ -85,3 +85,7 @@ Not done, and why:
 - **Spending points during an adventure:** the tree is shown on the title only. After a respec at a shrine the knight is weaker until the points are spent on the title's Sanctuary tab (Quit to title saves the adventure). An in-adventure spending screen would be a new card.
 - **Gear drop and equip path:** card R4 (#31) owns placement; this card only fixes the vocabulary and the layering order.
 - **Save fields:** unchanged on purpose, so existing profiles keep working.
+
+## 9. Owned relics in the profile (card #83)
+
+The meta profile (`pixel_knight_neon_meta_v1`) carries `ownedRelics`, the relic ids the player owns, found once and kept across adventures. `META_VERSION` is 2; a profile with no `v` is version 1, so it loads with no owned relics and everything else kept. Unknown ids are dropped on read, duplicates collapse, and a newer-version profile falls back to defaults (a stash like the run save's on card #72 is a follow-up). Loadout UI and find-once placement are later cards.
