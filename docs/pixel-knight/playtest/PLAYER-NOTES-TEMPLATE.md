@@ -18,6 +18,7 @@ Notes are raw: write what you saw and heard, not a score.
 
 | Room | What happened | Minutes stuck | Coached? |
 |---|---|---|---|
+| EXAMPLE — do not copy: Flooded Cloister | Walked into the Phase gate three times, then asked "is this a wall?" | 3 | no — let them keep trying |
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
