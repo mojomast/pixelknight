@@ -147,7 +147,7 @@ import {
   type SideQuest,
 } from './sidequests.ts';
 import { ArenaRun, SET_PIECES, type SetPiece, type Wave } from './setpieces.ts';
-import { RUN_KEY, parseRun, serializeRun, type RunSave } from './runsave.ts';
+import { RUN_KEY, inspectRun, parseRun, runProblemText, serializeRun, stashUnreadableRun, type RunSave } from './runsave.ts';
 import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
@@ -2494,6 +2494,8 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   // ---- Save and continue (card #36) -------------------------------------------------------
   const clearRun = (): void => {
+    // Starting a new adventure clears the key; an unreadable save is copied aside first, never silently erased.
+    stashUnreadableRun(localStore);
     localStore.removeItem(RUN_KEY);
     hud.continueAvailable(false);
   };
@@ -2548,6 +2550,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       saveMeta(meta, localStore);
       saveCodex();
       saveExtra();
+      // An unreadable save (corrupt or from a newer build) is copied aside before this write replaces it.
+      stashUnreadableRun(localStore);
       localStore.setItem(RUN_KEY, serializeRun(run));
     } catch {
     }
@@ -4566,6 +4570,11 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.quality(QUALITY_LABEL[quality], quality);
   hud.refreshSetup(oathId, modifiers);
   hud.continueAvailable(hasSavedRun());
+  {
+    // A save that cannot be loaded is not silently dropped: say so once, and keep it (see stashUnreadableRun).
+    const problem = runProblemText(inspectRun(localStore.getItem(RUN_KEY)));
+    if (problem) hud.flashRoomBanner('Saved adventure not loaded', problem);
+  }
   hud.playing(false);
   hud.ready(reachProblems.length ? `Map audit: ${reachProblems.join('; ')}` : 'Ready · pick an oath, then begin');
   hud.refreshBinds(binds, 'key', true);

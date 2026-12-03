@@ -101,14 +101,89 @@ export function serializeRun(run: RunSave): string {
 
 /** The saved adventure, or `null` when there is none or it cannot be trusted. Never throws. */
 export function parseRun(raw: string | null): RunSave | null {
-  if (raw === null || raw.length === 0) return null;
+  const found = inspectRun(raw);
+  return found.status === 'ok' ? found.run : null;
+}
+
+/** Why a save did or did not load. `future` and `corrupt` are the two cases the player should hear about. */
+export type RunInspect =
+  | { status: 'none' }
+  | { status: 'ok'; run: RunSave; migratedFrom: number | null }
+  | { status: 'future'; version: number }
+  | { status: 'corrupt' };
+
+/** Where an unreadable save is kept before anything can overwrite it (one slot). */
+export const RUN_BACKUP_KEY = 'pixel-knight-neon-run-unreadable';
+
+/**
+ * Migrations, keyed by the version they read: `RUN_MIGRATIONS[n]` turns a version-n document into a
+ * version n+1 document. Version 1 is the only shape today, so the table is empty. See SAVE-FORMAT.md
+ * for the bump procedure.
+ */
+export const RUN_MIGRATIONS: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = {};
+
+/** Walk a document from one version to another through `table`. `null` when a step is missing. */
+export function migrateRunDocument(
+  doc: Record<string, unknown>,
+  from: number,
+  to: number,
+  table: Record<number, (doc: Record<string, unknown>) => Record<string, unknown>> = RUN_MIGRATIONS,
+): Record<string, unknown> | null {
+  let out = doc;
+  for (let at = from; at < to; at += 1) {
+    const step = table[at];
+    if (!step) return null;
+    out = { ...step(out), v: at + 1 };
+  }
+  return out;
+}
+
+/** Read a saved adventure and say what happened. Never throws and never touches storage. */
+export function inspectRun(raw: string | null): RunInspect {
+  if (raw === null || raw.length === 0) return { status: 'none' };
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return null;
+    return { status: 'corrupt' };
   }
-  if (!isRecord(parsed) || parsed.v !== RUN_VERSION) return null;
+  if (!isRecord(parsed)) return { status: 'corrupt' };
+  const version = parsed.v;
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return { status: 'corrupt' };
+  if (version > RUN_VERSION) return { status: 'future', version };
+  const doc = migrateRunDocument(parsed, version, RUN_VERSION);
+  if (!doc) return { status: 'corrupt' };
+  const run = readRunDocument(doc);
+  return run ? { status: 'ok', run, migratedFrom: version < RUN_VERSION ? version : null } : { status: 'corrupt' };
+}
+
+type RunStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+
+/**
+ * Keep a copy of a run save that cannot be read, before a new autosave replaces it. Returns the
+ * status that was found. A readable or missing save is left alone and nothing is copied.
+ */
+export function stashUnreadableRun(store: RunStore): RunInspect['status'] {
+  const raw = store.getItem(RUN_KEY);
+  const found = inspectRun(raw);
+  if (raw !== null && (found.status === 'future' || found.status === 'corrupt')) {
+    try {
+      store.setItem(RUN_BACKUP_KEY, raw);
+    } catch {
+      // Storage is full or blocked: the autosave will fail the same way.
+    }
+  }
+  return found.status;
+}
+
+/** A plain-words reason for the player. Placeholder wording: the owners decide the real text. */
+export function runProblemText(found: RunInspect): string | null {
+  if (found.status === 'future') return 'This adventure was saved by a newer version of the game, so it was left untouched.';
+  if (found.status === 'corrupt') return 'The saved adventure could not be read. A copy was kept.';
+  return null;
+}
+
+function readRunDocument(parsed: Record<string, unknown>): RunSave | null {
   const area = parsed.area;
   if (typeof area !== 'string' || !AREA_IDS.has(area)) return null;
   if (typeof parsed.seed !== 'string' || parsed.seed.length === 0 || parsed.seed.length > 64) return null;
