@@ -183,6 +183,23 @@ export function runProblemText(found: RunInspect): string | null {
   return null;
 }
 
+/** The boot notice for a stored save that cannot be read; null when there is nothing to say. */
+export function savedRunProblem(store: RunStore): string | null {
+  return runProblemText(inspectRun(store.getItem(RUN_KEY)));
+}
+
+/** Clear the run (a new adventure). An unreadable save is copied aside first — see `stashUnreadableRun`. */
+export function clearRunSave(store: RunStore & { removeItem(key: string): void }): void {
+  stashUnreadableRun(store);
+  store.removeItem(RUN_KEY);
+}
+
+/** Write the run (autosave, quit to title, page hide). An unreadable save is copied aside first. */
+export function writeRunSave(store: RunStore, run: RunSave): void {
+  stashUnreadableRun(store);
+  store.setItem(RUN_KEY, serializeRun(run));
+}
+
 function readRunDocument(parsed: Record<string, unknown>): RunSave | null {
   const area = parsed.area;
   if (typeof area !== 'string' || !AREA_IDS.has(area)) return null;
