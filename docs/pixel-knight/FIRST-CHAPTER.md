@@ -17,7 +17,7 @@ This page records the chapter contract only. It changes no room, foe or route da
 
 The Crypt door is a `phase` gate, so it opens only after the Cloister. The Courtyard is visited more than once, and four rooms are on the path. The Cloister is a dead end for the route, so the player comes back through the Courtyard to reach the Crypt.
 
-Today the game does not force the Sanctuary visit: the Courtyard→Crypt door checks only Phase Step. "Required" is the chapter contract; enforcing it in code is a follow-up card for frank-bot to file.
+Lantern Sanctuary is required by the chapter plan, but the game does not enforce it: the Courtyard→Crypt door checks only Phase Step, so a player can skip the Sanctuary in practice. This is by decision (docs only, no enforcement). Playtesters record a skip, and a skip is not a defect; see [PLAYTEST.md](./PLAYTEST.md) for how skips are recorded.
 
 ## Length
 
