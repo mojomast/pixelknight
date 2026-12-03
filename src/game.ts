@@ -653,6 +653,8 @@ export async function createGame(hud: Hud): Promise<Game> {
   let score = 0;
   let runShards = 0;
   let hallEntry = { score: 0, shards: 0, kills: 0 };
+  /** Room RNG state when the current hall was entered; saved so Continue rebuilds the same squad (card #94). */
+  let hallRng: number | null = null;
   let combo = 0;
   let maxCombo = 0;
   let comboTimer = 0;
@@ -1790,6 +1792,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   });
 
   const enterArea = (id: AreaId, from: Dir | null) => {
+    hallRng = rng.getState();
     resetArena();
     const def = areaById(id);
     audio.setArea(id);
@@ -2225,6 +2228,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.closeOptions();
     currentSeed = resume ? resume.seed : (customSeed ?? '').trim().toUpperCase() || makeRandomSeed();
     rng = new SeededRng(currentSeed);
+    if (resume?.rng !== undefined) rng.setState(resume.rng);
 
     ownedRelics = resume
       ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
@@ -2415,6 +2419,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       ripostes: riposteCasts,
       shop: { dmg: shopDamageMult - 1, crit: shopCritBonus, speed: shopSpeedMult - 1, shield: shopShieldBonus },
       bosses: [...defeatedBosses],
+      ...(hallRng !== null ? { rng: hallRng } : {}),
     };
   };
 
