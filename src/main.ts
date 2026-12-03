@@ -4,7 +4,7 @@ import { bindHud } from './hud';
 async function main(): Promise<void> {
   let game: Game | null = null;
   const hud = bindHud({
-    onStartRun: () => game?.startRun(),
+    onStartRun: () => game?.requestStart(),
     onContinue: () => game?.continueRun(),
     onCycleGrade: () => game?.cycleGrade(),
     onCycleQuality: () => game?.cycleQuality(),

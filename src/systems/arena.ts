@@ -2,6 +2,7 @@ import type { Bank } from '../assets';
 import { hitsAny } from '../collision';
 import { showAreaCard } from '../dialogue';
 import type { Enemy } from '../enemy';
+import { detachFoeView } from '../foeview';
 import type { ExtraSave } from '../extrasave';
 import type { Hud } from '../hud';
 import type { AudioCues } from '../ports/audio';
@@ -68,11 +69,7 @@ export function createArena(deps: ArenaDeps) {
     deps.setArenaPending([]);
     for (const enemy of arenaFoes) {
       enemy.alive = false;
-      enemy.model?.dispose();
-      enemy.model = null;
-      enemy.rig.mesh.removeFromParent();
-      enemy.lane.mesh.removeFromParent();
-      enemy.disc.mesh.removeFromParent();
+      detachFoeView(enemy.view);
     }
     arenaFoes.clear();
   };

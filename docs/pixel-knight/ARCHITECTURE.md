@@ -16,7 +16,7 @@ Every file under `src/` belongs to one layer. A folder owns the layer for new co
 | `render` | the three.js adapters under `src/adapters/` and the three.js root modules | three.js scene, sprites, materials, particles, post-processing. | `render`, `ports`, `core`, `content` |
 | `platform` | `src/adapters/` (other) and `input.ts`, `pad.ts`, `audio.ts` | Keyboard, gamepad, touch, Web Audio, `localStorage`. | `platform`, `ports`, `core`, `content` |
 | `ui` | `src/adapters/dom/` and the DOM root modules | HUD, dialogue, journal, menus, minimap, shop and end screens. | `ui`, `ports`, `core`, `content` |
-| `mixed` | `enemy.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
+| `mixed` | `rooms.ts` | Entities whose simulation is still fused with their three.js view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
 | `app` | `game.ts`, `main.ts` | The composition root: builds the adapters, wires them to the core and runs the frame loop. | anything |
 
 `core`, `content` and `ports` are pure: no `three`, no browser globals, no `Math.random` outside `rng.ts`, and no TS-only runtime syntax so the `node --experimental-strip-types` tests can load them.
@@ -196,10 +196,7 @@ flowchart TD
   m_endscreens --> m_qol
   m_endscreens --> m_qolui
   m_enemy --> m_collision
-  m_enemy --> m_billboard
   m_enemy --> m_bestiary
-  m_enemy --> m_foemodels
-  m_enemy --> m_vfx
   m_extrasave --> m_shop
   m_extrasave --> m_sidequests
   m_extrasave --> m_setpieces
@@ -320,6 +317,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/dofkernel.ts` | core | Tilt-shift DoF kernel as data: focus band constants, the 8-tap baseline, the shipped 6-tap kernel, cost helpers | `DOF_KERNEL`, `DOF_BASELINE`, `dofCoc`, `dofFetches`, `dofAvgFetches` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
+| `src/core/foephases.ts` | core | Foe phase template (card #88): `FOE_PHASES` rows say trigger hp, tell moves, speed, spacing, idle and tint; enemy.ts reads the live row | `phaseOf`, `phaseIndex`, `phaseIndexAt`, `crossesPhase` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
@@ -350,7 +348,9 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
 | `src/player.ts` | core | Knight locomotion and swings; writes to an `ActorView`, never to three.js | `createPlayer`, `updatePlayer`, `hurtPlayer`, `coneHit` |
-| `src/enemy.ts` | mixed | Foe state machine | `createEnemy`, `updateEnemy`, `strikeEnemy`, `wakeBoss`, `EnemyKind` |
+| `src/ports/foeview.ts` | ports | What the foe step may write to a foe view (sprite flags, telegraph lane and danger disc); three.js objects satisfy it | `FoeView`, `LaneView`, `DiscView`, `FoeModelHandle` |
+| `src/foeview.ts` | render | three.js side of a foe: builds the rig, lane and disc, applies the palette, per-frame presentation, teardown | `createFoeView`, `syncFoeView`, `disposeFoeView`, `viewMesh` |
+| `src/enemy.ts` | core | Foe state machine; writes to a `FoeView`, never to three.js | `createEnemy`, `updateEnemy`, `strikeEnemy`, `wakeBoss`, `EnemyKind` |
 | `src/projectiles.ts` | render | Javelin and bolt drawing | `ProjectileManager` |
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
@@ -363,6 +363,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/billboard.ts` | render | Lit sprite rigs | `createBillboard`, `facingPose`, `decayFlash` |
 | `src/tune.ts` | core | Feel and weapon numbers (re-exports) | `TUNE`, `WEAPONS` |
 | `src/rooms.ts` | mixed | Build a room and spawn foes | `buildRoom`, `spawnFoe`, `roomRewardMeta`, `disposeRoom`, `RoomKind` |
+| `src/roomplan.ts` | core | Room titles, rewards, rules types and static foe tables, incl. the level-gated extras (`whenIndex` entries), `spawnPlan` and `miteCount`; `scripts/room-spawn-report.mjs` prints per-area spawn counts | `ROOM_SPAWNS`, `spawnPlan`, `miteCount`, `roomTitle`, `roomRewardMeta`, `RoomRules` |
 | `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
 | `src/areadress.ts` | core | Per-area palette, props, Gale squads | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS` |
@@ -380,6 +381,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/rng.ts` | core | Mulberry32 seeded RNG (`getDailySeed` unused since R2) | `SeededRng`, `getDailySeed`, `makeRandomSeed` |
 | `src/shop.ts` | core | Mira's stock, wallet, and `merchantAt` (re-exports) | `STOCK`, `MERCHANT`, `MERCHANTS`, `merchantAt`, `buy`, `priceFor`, `shopStock` |
 | `src/shopui.ts` | ui | Shop panel DOM | `ShopPanel` |
+| `src/loadout.ts` | core | Pre-run loadout rule (slot cap, owned-only, toggle) | `LOADOUT_SLOTS`, `normalizeLoadout`, `toggleRelic`, `loadoutValid` |
+| `src/loadoutui.ts` | ui | Loadout panel DOM (pick relics for the next adventure) | `LoadoutPanel` |
 | `src/sidequests.ts` | core | Optional quests (re-exports) | `SIDE_QUESTS`, `accept`, `onEvent`, `turnIn`, `sideStatus` |
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |
 | `src/extrasave.ts` | core | Shop / quest / arena save | `EXTRA_KEY`, `parseExtra`, `serializeExtra`, `effectPlan` |
@@ -426,7 +429,7 @@ These are the places where three.js types and game rules share a file. A later p
 
 2. **`src/rooms.ts` `buildRoom` and `spawnFoe`.** Floor meshes, lava, lights, landmarks, and which foes exist are one function. `spawnFoe` takes a `Scene` and a `Bank`, builds a `SpriteRig`, and calls `createEnemy`. Slice S8.
 
-3. **`src/enemy.ts` `Enemy`, `updateEnemy`, `strikeEnemy`.** The AI state (`state`, `teleKind`, `poise`, `hp`) and the rendered objects (`rig`, `lane`, `disc`, `model`) are one struct. Slice S8.
+3. **`src/enemy.ts` `Enemy`, `updateEnemy`, `strikeEnemy`.** Resolved (L2): `Enemy.view` is a `FoeView` (`src/ports/foeview.ts`); `src/foeview.ts` builds and draws it, so foe rules are `core` and run in Node.
 
 4. **`src/player.ts` `Player` and `updatePlayer`.** Resolved (slice S8b): `Player<V extends ActorView>` holds the view behind the `ActorView` port in `src/ports/view.ts`, so player rules are `core` and run in Node.
 

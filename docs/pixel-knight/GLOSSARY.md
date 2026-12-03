@@ -68,7 +68,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Hitstop.** `TUNE.hitstopLight` and its siblings in `src/tune.ts`. `frame` pauses `sim` while `hitstop` is above zero. Reduced motion skips it.
 
-**Telegraph.** The wind-up before a foe's attack. `Enemy.teleKind` names the shape (`charge`, `slam`, `dive`, …). `updateEnemy` shows `enemy.lane` and `enemy.disc` from `src/vfx.ts`. `Difficulty.teleScale` in `src/pacing.ts` lengthens or shortens that wind-up.
+**Telegraph.** The wind-up before a foe's attack; `tell` is the same thing, not a separate term. `Enemy.teleKind` names the shape (`charge`, `slam`, `dive`, …) and `teleSeconds` in `src/content/foes.ts` sets its length. `updateEnemy` shows `enemy.lane` and `enemy.disc` from `src/vfx.ts`. `Difficulty.teleScale` in `src/pacing.ts` lengthens or shortens that wind-up.
 
 **Combo.** In-run hit counter. `comboMult` uses `TUNE.comboDecay` and `TUNE.maxComboMult`. It feeds score, not the letter on the results card by itself.
 
