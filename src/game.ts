@@ -36,10 +36,13 @@ import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from '.
 import { buyMetaSkill, ensureSkills, respecFee, respecMeta, spentPoints } from './build.ts';
 import {
   loadMeta,
+  loadoutIds,
   loadOpts,
+  ownedRelicIds,
   recordRunResult,
   saveMeta,
   saveOpts,
+  setLoadout,
   type AccessibilityOpts,
   type MetaState,
 } from './meta';
@@ -90,6 +93,10 @@ import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
+import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
+import { performanceClock as clock } from './adapters/clock';
+import { fullViewport, type Viewport } from './ports/viewport';
+import { collectHudRects, readViewport, watchViewport } from './adapters/dom/viewport';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -141,6 +148,7 @@ import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
+import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
   onEvent,
@@ -224,6 +232,8 @@ type E2EHook = {
 
 export type Game = {
   startRun: (seed?: string) => void;
+  /** Title Start: opens the loadout screen when the profile owns relics, else starts a run. */
+  requestStart: () => void;
   /** True when an adventure in progress is saved and can be continued. */
   hasSavedRun: () => boolean;
   /** Resume the saved adventure. False (and nothing changes) when there is none or it cannot be read. */
@@ -261,9 +271,10 @@ export async function createGame(hud: Hud): Promise<Game> {
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
+  let viewport: Viewport = readViewport();
   const renderer = new WebGPURenderer({ antialias: false, forceWebGL: forceGl });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(viewport.w, viewport.h);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -329,7 +340,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   scene.background = new Color(0x1b2738);
   scene.fog = new Fog(0x1f2d42, 22, 58);
 
-  const camera = new PerspectiveCamera(TUNE.camFov, window.innerWidth / window.innerHeight, 0.1, 160);
+  const camera = new PerspectiveCamera(TUNE.camFov, viewport.w / viewport.h, 0.1, 160);
   camera.position.set(0, TUNE.camHeight, 10 + TUNE.camBack);
 
   const hemi = new HemisphereLight(0x9fc2f0, 0x3b2f24, 1.35);
@@ -541,7 +552,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
   const autoSave = new AutoSave();
   const saveIndicator = new SaveIndicator();
-  const minimap = new Minimap({ size: 160, corner: 'br' });
+  const minimap = new Minimap({ size: 160, corner: 'br', clock, viewport: () => viewport });
   let fog: FogGrid;
   try {
     const rawFog = localStore.getItem(FOG_KEY);
@@ -668,6 +679,8 @@ export async function createGame(hud: Hud): Promise<Game> {
   let wellPact: WellPact | null = null;
   let riposteGauge = 0;
   let paused = false;
+  /** Map-travel fade in flight; stepped by the frame loop, never by a host timer. */
+  let travelFade: { node: AreaId; timer: TravelFade } | null = null;
   let coachStep: CoachStep = loadCoach(localStore);
   let perfectDodges = 0;
   let riposteCasts = 0;
@@ -809,8 +822,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   const projectToScreen = (x: number, y: number, z: number): { x: number; y: number; visible: boolean } => {
     projVec.set(x, y, z).project(camera);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const { w, h } = viewport;
     return {
       x: (projVec.x * 0.5 + 0.5) * w,
       y: (-projVec.y * 0.5 + 0.5) * h,
@@ -1088,20 +1100,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
   };
 
-  const collectHudRects = (): Rect[] => {
-    const ids = ['top-left', 'top-center', 'top-right', 'weapon-box', 'objective', 'help', 'coach', 'quest', 'map-travel'];
-    const rects: Rect[] = [];
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (!el || el.hidden) continue;
-      const box = el.getBoundingClientRect();
-      if (box.width > 0 && box.height > 0) {
-        rects.push({ x: box.left, y: box.top, w: box.width, h: box.height });
-      }
-    }
-    return rects;
-  };
-
   const placeMapTravel = (rect: Rect): void => {
     if (!mapTravelEl) return;
     const width = Math.max(220, Math.min(300, rect.w * 0.38));
@@ -1184,17 +1182,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       fade.hidden = false;
       fade.classList.add('on');
     }
-    window.setTimeout(() => {
-      enterArea(node.area as AreaId, null);
-      paused = false;
-      audio.setPaused(false);
-      if (fade) {
-        fade.classList.remove('on');
-        window.setTimeout(() => {
-          fade.hidden = true;
-        }, 260);
-      }
-    }, opts.reducedMotion ? 0 : 240);
+    travelFade = { node: node.area as AreaId, timer: startTravelFade(lastMs, opts.reducedMotion ? 0 : TRAVEL_ENTER_MS) };
   };
 
   const toggleCustomMarker = (): void => {
@@ -1230,7 +1218,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     hud.mapOpen(false);
     minimap.setMode(open ? 'full' : 'mini');
     if (open) {
-      const view = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+      const view = fullViewport(viewport);
       const hudRects = collectHudRects();
       placeMapTravel(layoutMap(view, hudRects, 0.8));
       minimap.resize(view, hudRects);
@@ -1358,8 +1346,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
     let angle: number | null = null;
     if (playing && markX !== null) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const { w, h } = viewport;
       const at = projectToScreen(markX, 1.4, markZ);
       const me = projectToScreen(player.x, 1.0, player.z);
       angle = Math.atan2(at.y - me.y, at.x - me.x);
@@ -2219,7 +2206,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     ownedRelics = resume
       ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
-      : [];
+      : loadoutIds(meta);
     sideHudDirty = true;
     boon = null;
     curse = null;
@@ -2362,6 +2349,21 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const startRun = (customSeed?: string) => beginRun(customSeed);
+
+  // Title "Start" (card #84): owners with at least one relic choose a loadout first; others start directly.
+  // startRun itself stays screen-free so tests and New Game+ are unaffected.
+  const loadoutPanel = new LoadoutPanel({
+    onConfirm: (ids) => {
+      setLoadout(meta, ids);
+      saveMeta(meta, localStore);
+      startRun();
+    },
+  });
+  const requestStart = (): void => {
+    if (loadoutPanel.isOpen()) return;
+    if (ownedRelicIds(meta).length > 0) loadoutPanel.open(ownedRelicIds(meta), loadoutIds(meta));
+    else startRun();
+  };
 
   // ---- Save and continue (card #36) -------------------------------------------------------
   const clearRun = (): void => {
@@ -3402,7 +3404,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     // Keep Tilt-Shift sharp band centered on the hero's projected screen Y!
     const heroProj = projectToScreen(player.x, 0.85, player.z);
-    post.setFocusY(1 - heroProj.y / Math.max(1, window.innerHeight));
+    post.setFocusY(1 - heroProj.y / Math.max(1, viewport.h));
 
     // Directional shadow frustum tracks focus cleanly
     sun.position.set(focus.x + 8.5, 17, focus.z + 5.5);
@@ -3614,10 +3616,22 @@ export async function createGame(hud: Hud): Promise<Game> {
     audio.uiConfirm();
   };
 
-  let lastMs = performance.now();
+  let lastMs = clock.now();
   const frame = (now: number) => {
     const rawDt = Math.min(0.05, Math.max(0, (now - lastMs) / 1000));
     lastMs = now;
+    if (travelFade) {
+      const step = stepTravelFade(travelFade.timer, now);
+      const fadeEl = document.getElementById('travel-fade');
+      if (step.actions.includes('enter-area')) {
+        enterArea(travelFade.node, null);
+        paused = false;
+        audio.setPaused(false);
+        fadeEl?.classList.remove('on');
+      }
+      if (step.actions.includes('hide-fade') && fadeEl) fadeEl.hidden = true;
+      travelFade = step.state ? { node: travelFade.node, timer: step.state } : null;
+    }
     tickAudio(rawDt);
     dialogue.update(rawDt);
 
@@ -3761,7 +3775,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (!started) {
-      if (edges.startBtn) { if (!continueRun()) startRun(); }
+      if (loadoutPanel.isOpen()) {
+        if (edges.menuLeft || edges.menuUp) { loadoutPanel.nav(-1, 0); audio.uiMove(); }
+        if (edges.menuRight || edges.menuDown) { loadoutPanel.nav(1, 0); audio.uiMove(); }
+        if (edges.menuConfirm || edges.interact || edges.attack) { loadoutPanel.press(); audio.uiConfirm(); }
+        else if (edges.pause || (edges.spin && input.device === 'pad')) { loadoutPanel.close(); audio.uiBack(); }
+      } else if (edges.startBtn) { if (!continueRun()) requestStart(); }
       else if (edges.pick1) setOath('unbound');
       else if (edges.pick2) setOath('glass');
       else if (edges.pick3) setOath('swarm');
@@ -4358,12 +4377,13 @@ export async function createGame(hud: Hud): Promise<Game> {
     openMapFromPause();
   });
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  watchViewport((next) => {
+    viewport = next;
+    camera.aspect = viewport.w / viewport.h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(viewport.w, viewport.h);
     if (mapOpen) {
-      const view = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+      const view = fullViewport(viewport);
       const hudRects = collectHudRects();
       placeMapTravel(layoutMap(view, hudRects, 0.8));
       minimap.resize(view, hudRects);
@@ -4474,6 +4494,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   return {
     startRun,
+    requestStart,
     hasSavedRun,
     continueRun,
     cycleGrade,
