@@ -26,6 +26,7 @@
 // --settle ms (default 150 s) so it tests persistence, not that window. That window is itself a finding: the
 // newest autosave of a crashed browser can be missing.
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -33,6 +34,9 @@ import { fileURLToPath } from 'node:url';
 import { launchChrome } from './cdp.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Resolve vite the way node does (node_modules may sit beside the repo, not inside it).
+const viteBin = () => join(createRequire(join(root, 'package.json')).resolve('vite').replace(/[\\/]dist[\\/].*$/, ''), 'bin/vite.js');
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : dflt; };
 const port = Number(opt('port', 4179));
@@ -43,7 +47,7 @@ const STEP = 120000;
 let cdpPort = 9420;
 
 async function startPreview(p) {
-  const vite = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(p), '--host', '127.0.0.1', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  const vite = spawn(process.execPath, [viteBin(), 'preview', '--port', String(p), '--host', '127.0.0.1', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   await new Promise((ok, fail) => {
     const t = setTimeout(() => fail(new Error('vite preview did not start')), 30000);
     let out = '';
