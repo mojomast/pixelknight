@@ -308,3 +308,4 @@ if (writeDoc) {
 }
 
 console.log(table);
+process.exit(0);

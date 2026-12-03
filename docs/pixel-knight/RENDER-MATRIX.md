@@ -39,9 +39,34 @@ The driver runs Chrome with SwiftShader when no GPU is available. Every frame ti
 ## Results
 
 <!-- render-matrix:start -->
-Not measured yet.
+Measured on: Chrome/158.0.8127.107 · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+
+| backend | tier | boots | backend used | console errors | first frame ms | frame ms median / p95 | HD-2D applied | result |
+|---|---|---|---|---:|---:|---|---|---|
+| webgpu | low | yes | WebGPU | 0 | 2613 | 600.05 / 716.6 | yes (4.7%) | PASS |
+| webgpu | medium | yes | WebGPU | 0 | 5277 | 800 / 916.6 | no (1.3%) | FAIL: first frame 5277 ms, max 3000 ms; HD-2D diff 0.012667926112510495, min 0.02 |
+| webgpu | high | yes | WebGPU | 0 | 5917 | 883.3 / 1000 | no (1.2%) | FAIL: first frame 5917 ms, max 3000 ms; HD-2D diff 0.012347816960537364, min 0.02 |
+| webgpu | ultra | yes | WebGPU | 0 | 6115 | 899.9 / 1083.2 | no (0.1%) | FAIL: first frame 6115 ms, max 3000 ms; HD-2D diff 0.0011702350965575147, min 0.02 |
+| webgl2 | low | yes | WebGL2 | 0 | 3598 | 400 / 500.1 | yes (70.8%) | FAIL: first frame 3598 ms, max 3000 ms |
+| webgl2 | medium | yes | WebGL2 | 0 | 4474 | 583.3 / 699.9 | yes (57.2%) | FAIL: first frame 4474 ms, max 3000 ms |
+| webgl2 | high | yes | WebGL2 | 0 | 3893 | 583.2 / 600.1 | yes (70.2%) | FAIL: first frame 3893 ms, max 3000 ms |
+| webgl2 | ultra | yes | WebGL2 | 0 | 3694 | 600 / 683.4 | yes (58.1%) | FAIL: first frame 3694 ms, max 3000 ms |
+
+### Facts and predictions
+
+- Measured: every number in the table above, on the machine named on the first line.
+- Not measured (predictions only): performance on real GPUs. Software-rasteriser frame times are ratios between cells, not hardware predictions.
 <!-- render-matrix:end -->
 
 ## Failures and cards
 
-No run has been recorded yet. Add a row here for each failing cell, its reason from the table, and the card that will fix it. The driver only records; it does not change the game.
+First run: Chrome 158 on SwiftShader (no GPU), 120 frames per cell, head 40b50ef. Seven cells fail. Read the reasons before blaming the game:
+
+| Cells | Reason | What it means | Proposed card |
+|---|---|---|---|
+| webgl2 low/medium/high/ultra, webgpu medium/high/ultra | first frame 3.6-6.1 s, limit 3 s | On a software rasteriser every first frame is slow (shader compile plus CPU rendering). **Inconclusive for real hardware**: re-run on a GPU before treating it as a defect, or set the limit per machine class. | Re-run the driver on Kyle's GPU machines (human step), then decide the limit. |
+| webgpu medium/high/ultra | HD-2D changes only 1.3%, 1.2% and 0.1% of pixels against the clean grade (webgpu low: 4.7%; every webgl2 tier: 57-71%) | Either the WebGPU path applies far less of the HD-2D grade than WebGL2 at the higher tiers, or the screenshot is read before the WebGPU grade pass lands. **Real or a measurement artefact; not yet known.** | Investigate WebGPU grade at medium and above: capture after a settled frame, compare with a real GPU. |
+
+No cell crashed, none logged a console error, and every WebGPU request ran on WebGPU (none fell back to WebGL2).
+
+The driver only records; it does not change the game.
