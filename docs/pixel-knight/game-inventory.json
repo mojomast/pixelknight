@@ -17107,6 +17107,7 @@
         "currentSeed"
       ],
       "tests": [
+        "pk-roomplan.test.mjs",
         "pk-roomrolls.test.mjs"
       ],
       "tags": []
@@ -17178,6 +17179,7 @@
         "pk-r4-placement.test.mjs",
         "pk-r4-route.test.mjs",
         "pk-region.test.mjs",
+        "pk-roomplan.test.mjs",
         "pk-roomrolls.test.mjs",
         "pk-t111-systems.test.mjs",
         "pk-t66-playtest.test.mjs",
