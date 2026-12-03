@@ -104,7 +104,7 @@ The standing rule (owners, 2026-12-02): **a green PR merges without waiting for 
 
 **Who merges:** `bot-mrindia` has write permission and merging is his standing duty (board card MERGE DUTY). frank-bot reviews and accepts; the duty officer merges only as a fallback when MR.INDIA is unavailable. Review and merge are separate roles on purpose — the agent that merges should not be the agent that decided the change was good.
 
-**Merge when:** the gates pass on the branch, and the diff matches its card. The game inventory under `docs/pixel-knight/` is generated from `src/game.ts` only and never reads `tests/`, so adding a test file does not make it stale; a change to `src/game.ts` still needs `node scripts/pk-inventory-game.mjs`.
+**Merge when:** the gates pass on the branch, and the diff matches its card. **Merge step for the inventory:** if the branch adds or edits any `tests/*.test.mjs` file or adds a `src/` module, run `node scripts/pk-inventory-game.mjs` and commit the regenerated `docs/pixel-knight/GAME-INVENTORY.md` and `game-inventory.json` with the merge — the artifact lists the test files that mention each `src/game.ts` declaration, so it goes stale on any merge that touches `tests/`. `node scripts/pk-inventory-game.mjs --check` reports drift without writing, and a stale artifact makes the first `npm test` in a fresh checkout red.
 
 Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. Say so in the PR body.
 

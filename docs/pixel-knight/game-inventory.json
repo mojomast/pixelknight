@@ -13977,6 +13977,7 @@
       "outbound": [
         "Grade"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -13994,6 +13995,7 @@
       "outbound": [
         "QualityTier"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14006,6 +14008,7 @@
       "inbound": [],
       "inboundCount": 0,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14022,6 +14025,7 @@
       "outbound": [
         "save"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -14040,6 +14044,7 @@
       "outbound": [
         "QUESTS"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14057,6 +14062,7 @@
       "outbound": [
         "BESTIARY"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14076,6 +14082,7 @@
         "AREAS",
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14091,6 +14098,9 @@
       "inboundCount": 1,
       "outbound": [
         "settings"
+      ],
+      "tests": [
+        "pk-hook4.test.mjs"
       ],
       "tags": [
         "save"
@@ -14110,6 +14120,9 @@
       "outbound": [
         "fog"
       ],
+      "tests": [
+        "pk-hook4.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14125,6 +14138,9 @@
       "inboundCount": 1,
       "outbound": [
         "markers"
+      ],
+      "tests": [
+        "pk-hook4.test.mjs"
       ],
       "tags": []
     },
@@ -14144,6 +14160,7 @@
         "checkpoint",
         "revives"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -14162,6 +14179,7 @@
       "outbound": [
         "AREAS"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14178,6 +14196,7 @@
       "outbound": [
         "AREAS"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14194,6 +14213,7 @@
       "outbound": [
         "AREAS"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14210,6 +14230,7 @@
       "outbound": [
         "AREAS"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14226,6 +14247,7 @@
       "outbound": [
         "DamageItem"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14242,6 +14264,7 @@
       "outbound": [
         "AccessibilityOpts"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14262,6 +14285,7 @@
         "roomCleared",
         "verbs"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -14278,6 +14302,7 @@
       "outbound": [
         "E2EState"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14322,6 +14347,7 @@
         "toggleModifier",
         "toggleOption"
       ],
+      "tests": [],
       "tags": [
         "save",
         "modal",
@@ -14341,6 +14367,10 @@
         "Game",
         "Hud"
       ],
+      "tests": [
+        "pk-game-inventory.test.mjs",
+        "pk-play-b-session.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -14358,6 +14388,9 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [
+        "pk-w68-browser-matrix.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14372,6 +14405,7 @@
       "outbound": [
         "probeStorage"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14390,6 +14424,20 @@
         "weightFor",
         "weightVariant"
       ],
+      "tests": [
+        "pk-combat-weight.test.mjs",
+        "pk-d47-fight-length.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-m112-build.test.mjs",
+        "pk-m4-mix.test.mjs",
+        "pk-m5-design.test.mjs",
+        "pk-m5-encounter.test.mjs",
+        "pk-m5-report.test.mjs",
+        "pk-m5-runner.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
+        "pk-t66-playtest.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14406,6 +14454,7 @@
       "outbound": [
         "params"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14424,6 +14473,9 @@
       "inboundCount": 4,
       "outbound": [
         "forceGl"
+      ],
+      "tests": [
+        "pk-map.test.mjs"
       ],
       "tags": [
         "frame"
@@ -14445,6 +14497,7 @@
         "backend",
         "renderer"
       ],
+      "tests": [],
       "tags": [
         "frame"
       ]
@@ -14463,6 +14516,10 @@
       "inboundCount": 2,
       "outbound": [
         "isWebGPU"
+      ],
+      "tests": [
+        "pk-p51-perf-stats.test.mjs",
+        "pk-w78-render-matrix.test.mjs"
       ],
       "tags": []
     },
@@ -14504,6 +14561,64 @@
         "loadMeta",
         "localStore"
       ],
+      "tests": [
+        "pk-a80-check-packet.test.mjs",
+        "pk-arena.test.mjs",
+        "pk-b40-stays-empty.test.mjs",
+        "pk-b87-band-targets.test.mjs",
+        "pk-boundaries.test.mjs",
+        "pk-c52-content-text.test.mjs",
+        "pk-c58-issues-once.test.mjs",
+        "pk-c81-first-chapter.test.mjs",
+        "pk-codex.test.mjs",
+        "pk-combat-weight.test.mjs",
+        "pk-combatmath.test.mjs",
+        "pk-d116-sanctuary-skip.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-e79-encounters.test.mjs",
+        "pk-ends.test.mjs",
+        "pk-f82-foe-family.test.mjs",
+        "pk-game-inventory.test.mjs",
+        "pk-m1-mechanics.test.mjs",
+        "pk-m112-build.test.mjs",
+        "pk-m2-packet.test.mjs",
+        "pk-m4-mix.test.mjs",
+        "pk-map.test.mjs",
+        "pk-mod-audioport.test.mjs",
+        "pk-mod-content-areas.test.mjs",
+        "pk-mod-content-economy.test.mjs",
+        "pk-mod-content-foes.test.mjs",
+        "pk-mod-content-quests.test.mjs",
+        "pk-mod-content-tables.test.mjs",
+        "pk-mod-content.test.mjs",
+        "pk-mod-docs.test.mjs",
+        "pk-mod-inputport.test.mjs",
+        "pk-mod-player.test.mjs",
+        "pk-mod-storage.test.mjs",
+        "pk-mod-types.test.mjs",
+        "pk-p51-budget-doc.test.mjs",
+        "pk-p51-dof-kernel.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
+        "pk-pace.test.mjs",
+        "pk-qol.test.mjs",
+        "pk-quest.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-build.test.mjs",
+        "pk-r3-names.test.mjs",
+        "pk-r3-shrine.test.mjs",
+        "pk-r3-treeui.test.mjs",
+        "pk-r3-wiring.test.mjs",
+        "pk-r4-placement.test.mjs",
+        "pk-roomrolls.test.mjs",
+        "pk-settings.test.mjs",
+        "pk-shop.test.mjs",
+        "pk-side.test.mjs",
+        "pk-story.test.mjs",
+        "pk-t66-playtest.test.mjs",
+        "pk-w68-browser-matrix.test.mjs",
+        "pk-wave5.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14541,6 +14656,28 @@
       "outbound": [
         "CodexSave"
       ],
+      "tests": [
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-game-inventory.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-m1-mechanics.test.mjs",
+        "pk-mod-storage.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-qol.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-wiring.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-confirm-nosave.test.mjs",
+        "pk-s36-confirm.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s36-title.test.mjs",
+        "pk-s38-nodouble.test.mjs",
+        "pk-t111-systems.test.mjs",
+        "pk-t66-playtest.test.mjs",
+        "pk-w68-browser-matrix.test.mjs",
+        "pk-w77-storage-warning.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -14573,6 +14710,7 @@
         "save",
         "serialize"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -14609,6 +14747,18 @@
       "outbound": [
         "ExtraSave"
       ],
+      "tests": [
+        "pk-d47-fight-length.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-mod-audioport.test.mjs",
+        "pk-mod-inputport.test.mjs",
+        "pk-mod-player.test.mjs",
+        "pk-mod-types.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-shrine-checkpoint.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -14638,6 +14788,9 @@
         "localStore",
         "serializeExtra"
       ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -14658,6 +14811,7 @@
         "loadOpts",
         "localStore"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14695,6 +14849,9 @@
         "GameOpts",
         "storedOpts"
       ],
+      "tests": [
+        "pk-mod-projsim.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14721,6 +14878,15 @@
         "Settings",
         "defaultSettings"
       ],
+      "tests": [
+        "pk-hook.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-mod-storage.test.mjs",
+        "pk-qol.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-settings.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14740,6 +14906,7 @@
         "serializeSettings",
         "settings"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -14759,6 +14926,9 @@
       "outbound": [
         "loadSetup",
         "localStore"
+      ],
+      "tests": [
+        "pk-mod-storage.test.mjs"
       ],
       "tags": []
     },
@@ -14790,6 +14960,7 @@
         "OathId",
         "setup"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14818,6 +14989,10 @@
         "ModifierId",
         "setup"
       ],
+      "tests": [
+        "pk-r3-shrine.test.mjs",
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14840,6 +15015,12 @@
       ],
       "inboundCount": 9,
       "outbound": [],
+      "tests": [
+        "pk-mod-projsim.test.mjs",
+        "pk-p50-room-dispose.test.mjs",
+        "pk-p51-perf-stats.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14860,6 +15041,9 @@
       "outbound": [
         "TUNE"
       ],
+      "tests": [
+        "pk-dress.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14875,6 +15059,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14892,6 +15077,9 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [
+        "pk-areas-table.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14907,6 +15095,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14922,6 +15111,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14938,6 +15128,7 @@
       "outbound": [
         "ridgeMat"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -14952,6 +15143,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14968,6 +15160,10 @@
       "outbound": [
         "moonMat"
       ],
+      "tests": [
+        "pk-mod-content.test.mjs",
+        "pk-r4-placement.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -14983,6 +15179,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -14999,6 +15196,7 @@
       "outbound": [
         "mistMat"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15028,6 +15226,9 @@
       "inboundCount": 15,
       "outbound": [
         "loadBank"
+      ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
       ],
       "tags": []
     },
@@ -15064,6 +15265,9 @@
         "renderer",
         "scene"
       ],
+      "tests": [
+        "pk-mod-types.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -15084,6 +15288,10 @@
         "ProjectileManager",
         "scene"
       ],
+      "tests": [
+        "pk-mod-projsim.test.mjs",
+        "pk-projectile-multiremove.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15103,6 +15311,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15122,6 +15331,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15141,6 +15351,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15159,6 +15370,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15178,6 +15390,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15196,6 +15409,9 @@
       "outbound": [
         "bank",
         "createPool"
+      ],
+      "tests": [
+        "pk-projectile-multiremove.test.mjs"
       ],
       "tags": []
     },
@@ -15216,6 +15432,7 @@
         "bank",
         "createPool"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15236,6 +15453,9 @@
       "outbound": [
         "bank",
         "createPool"
+      ],
+      "tests": [
+        "pk-shrine-checkpoint.test.mjs"
       ],
       "tags": []
     },
@@ -15261,6 +15481,7 @@
         "smokes",
         "sparks"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15278,6 +15499,7 @@
       "outbound": [
         "createRing"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15303,6 +15525,7 @@
       "outbound": [
         "RelicId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15341,6 +15564,7 @@
         "meta",
         "ownedRelics"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15358,6 +15582,7 @@
         "bank",
         "createBillboard"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15411,6 +15636,35 @@
         "createPlayer",
         "playerRig"
       ],
+      "tests": [
+        "pk-arena.test.mjs",
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-c52-content-text.test.mjs",
+        "pk-c81-first-chapter.test.mjs",
+        "pk-combat-weight.test.mjs",
+        "pk-combatmath.test.mjs",
+        "pk-content.test.mjs",
+        "pk-m1-mechanics.test.mjs",
+        "pk-m2-packet.test.mjs",
+        "pk-m4-mix.test.mjs",
+        "pk-mod-player.test.mjs",
+        "pk-mod-projsim.test.mjs",
+        "pk-p50-room-dispose.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-projectile-multiremove.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-build.test.mjs",
+        "pk-r3-names.test.mjs",
+        "pk-r3-shrine.test.mjs",
+        "pk-r3-wiring.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs",
+        "pk-shrine-checkpoint.test.mjs",
+        "pk-t111-systems.test.mjs",
+        "pk-t66-playtest.test.mjs",
+        "pk-w77-storage-warning.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15442,6 +15696,23 @@
       "outbound": [
         "Input"
       ],
+      "tests": [
+        "pk-combat-weight.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-m4-mix.test.mjs",
+        "pk-m5-stats.test.mjs",
+        "pk-mod-inputport.test.mjs",
+        "pk-mod-player.test.mjs",
+        "pk-mod-types.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-build.test.mjs",
+        "pk-shop.test.mjs",
+        "pk-w68-browser-matrix.test.mjs",
+        "pk-w78-render-matrix.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15461,6 +15732,10 @@
         "Binds",
         "loadBinds",
         "localStore"
+      ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-settings.test.mjs"
       ],
       "tags": []
     },
@@ -15517,6 +15792,14 @@
       "outbound": [
         "AudioBus"
       ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-mix.test.mjs",
+        "pk-mod-audioport.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-t111-systems.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15533,6 +15816,7 @@
       "outbound": [
         "CombatInput"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15560,6 +15844,11 @@
         "audio",
         "save"
       ],
+      "tests": [
+        "pk-hook.test.mjs",
+        "pk-story.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -15578,6 +15867,12 @@
       "inboundCount": 2,
       "outbound": [
         "BarkScheduler"
+      ],
+      "tests": [
+        "pk-c52-content-text.test.mjs",
+        "pk-c58-issues-once.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-story.test.mjs"
       ],
       "tags": []
     },
@@ -15606,6 +15901,16 @@
         "setPaused",
         "started"
       ],
+      "tests": [
+        "pk-c52-content-text.test.mjs",
+        "pk-c53-validator-coverage.test.mjs",
+        "pk-c58-issues-once.test.mjs",
+        "pk-codex.test.mjs",
+        "pk-f82-foe-family.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-settings.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15621,6 +15926,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15655,6 +15961,21 @@
         "shopCloseGuard",
         "started"
       ],
+      "tests": [
+        "pk-c81-first-chapter.test.mjs",
+        "pk-f43-chapel-markers.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-map.test.mjs",
+        "pk-mod-content-economy.test.mjs",
+        "pk-mod-docs.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-treeui.test.mjs",
+        "pk-r4-placement.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-shop.test.mjs",
+        "pk-side.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -15673,6 +15994,7 @@
       "outbound": [
         "MERCHANT"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -15687,6 +16009,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15701,6 +16024,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15715,6 +16039,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15729,6 +16054,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15743,6 +16069,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15757,6 +16084,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15771,6 +16099,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15785,6 +16114,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15799,6 +16129,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15813,6 +16144,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15827,6 +16159,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15841,6 +16174,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15855,6 +16189,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15870,6 +16205,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15890,6 +16226,7 @@
       ],
       "inboundCount": 7,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15908,6 +16245,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15923,6 +16261,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15938,6 +16277,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15954,6 +16294,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15971,6 +16312,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -15988,6 +16330,7 @@
       "outbound": [
         "Line"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16003,6 +16346,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16018,6 +16362,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16032,6 +16377,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16053,6 +16399,7 @@
       "outbound": [
         "Screen"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16067,6 +16414,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16081,6 +16429,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16095,6 +16444,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16118,6 +16468,12 @@
         "renderer",
         "scene"
       ],
+      "tests": [
+        "pk-mod-types.test.mjs",
+        "pk-p51-budget-doc.test.mjs",
+        "pk-p51-dof-kernel.test.mjs",
+        "pk-p51-perf-stats.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -16139,6 +16495,9 @@
       "inboundCount": 5,
       "outbound": [
         "Grade"
+      ],
+      "tests": [
+        "pk-w78-render-matrix.test.mjs"
       ],
       "tags": []
     },
@@ -16163,6 +16522,12 @@
         "QualityTier",
         "opts"
       ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-p51-dof-kernel.test.mjs",
+        "pk-scatter.test.mjs",
+        "pk-w68-browser-matrix.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16181,6 +16546,10 @@
       "outbound": [
         "DamageNumbers"
       ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-settings.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16197,6 +16566,7 @@
       "outbound": [
         "DamageLayer"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16215,6 +16585,7 @@
         "DamagePalette",
         "player"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16235,6 +16606,7 @@
       "outbound": [
         "AutoSave"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16253,6 +16625,7 @@
       "outbound": [
         "SaveIndicator"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16273,6 +16646,10 @@
       "inboundCount": 4,
       "outbound": [
         "Minimap"
+      ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-map.test.mjs"
       ],
       "tags": []
     },
@@ -16295,6 +16672,11 @@
       "outbound": [
         "FogGrid"
       ],
+      "tests": [
+        "pk-dress.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-mod-storage.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16315,6 +16697,14 @@
       "outbound": [
         "MarkerSet"
       ],
+      "tests": [
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-f43-chapel-markers.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-mod-storage.test.mjs",
+        "pk-p51-budget-doc.test.mjs",
+        "pk-p56-remeasure.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16332,6 +16722,7 @@
       "outbound": [
         "MapCellView"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16355,6 +16746,7 @@
         "mapCellViews",
         "player"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16372,6 +16764,7 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16386,6 +16779,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16400,6 +16794,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16414,6 +16809,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16432,6 +16828,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16446,6 +16843,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16462,6 +16860,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16478,6 +16877,7 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16492,6 +16892,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16508,6 +16909,7 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16524,6 +16926,7 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16541,6 +16944,7 @@
       "outbound": [
         "TravelNode"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16557,6 +16961,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16576,6 +16981,7 @@
         "localStore",
         "serialize"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16600,6 +17006,7 @@
         "markers",
         "serialize"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16630,6 +17037,7 @@
         "setVolume",
         "settings"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16656,6 +17064,7 @@
         "settings",
         "started"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -16677,6 +17086,7 @@
       "outbound": [
         "makeRandomSeed"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -16695,6 +17105,9 @@
       "outbound": [
         "SeededRng",
         "currentSeed"
+      ],
+      "tests": [
+        "pk-roomrolls.test.mjs"
       ],
       "tags": []
     },
@@ -16736,6 +17149,40 @@
       "outbound": [
         "BuiltRoom"
       ],
+      "tests": [
+        "pk-areas-table.test.mjs",
+        "pk-arena.test.mjs",
+        "pk-b40-stays-empty.test.mjs",
+        "pk-b87-band-targets.test.mjs",
+        "pk-bestiary.test.mjs",
+        "pk-c81-first-chapter.test.mjs",
+        "pk-codex.test.mjs",
+        "pk-content.test.mjs",
+        "pk-counter-tip.test.mjs",
+        "pk-d116-sanctuary-skip.test.mjs",
+        "pk-d47-fight-length.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-dress.test.mjs",
+        "pk-e79-encounters.test.mjs",
+        "pk-enemies-hook.test.mjs",
+        "pk-f82-foe-family.test.mjs",
+        "pk-game-inventory.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-m112-build.test.mjs",
+        "pk-mix.test.mjs",
+        "pk-p50-room-dispose.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
+        "pk-quest.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r4-placement.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-region.test.mjs",
+        "pk-roomrolls.test.mjs",
+        "pk-t111-systems.test.mjs",
+        "pk-t66-playtest.test.mjs",
+        "pk-wave5.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -16770,6 +17217,11 @@
       ],
       "inboundCount": 19,
       "outbound": [],
+      "tests": [
+        "pk-e79-encounters.test.mjs",
+        "pk-s36-confirm.test.mjs",
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16799,6 +17251,12 @@
       ],
       "inboundCount": 16,
       "outbound": [],
+      "tests": [
+        "pk-play-b-session.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-shrine-checkpoint.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16818,6 +17276,9 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [
+        "pk-quest.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16842,6 +17303,14 @@
       ],
       "inboundCount": 11,
       "outbound": [],
+      "tests": [
+        "pk-b40-stays-empty.test.mjs",
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -16863,6 +17332,9 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [
+        "pk-r4-route.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -16882,6 +17354,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -16902,6 +17375,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -16923,6 +17397,7 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16938,6 +17413,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -16961,6 +17437,17 @@
       ],
       "inboundCount": 10,
       "outbound": [],
+      "tests": [
+        "pk-areas-table.test.mjs",
+        "pk-b40-stays-empty.test.mjs",
+        "pk-combatmath.test.mjs",
+        "pk-mix.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs",
+        "pk-shrine-checkpoint.test.mjs",
+        "pk-t66-playtest.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16981,6 +17468,13 @@
       ],
       "inboundCount": 7,
       "outbound": [],
+      "tests": [
+        "pk-b40-stays-empty.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -16998,6 +17492,7 @@
       "outbound": [
         "score"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17017,6 +17512,7 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17035,6 +17531,11 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [
+        "pk-ends.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17053,6 +17554,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17072,6 +17574,7 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17088,6 +17591,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17107,6 +17611,10 @@
       "inboundCount": 5,
       "outbound": [
         "BoonId"
+      ],
+      "tests": [
+        "pk-s36-save.test.mjs",
+        "pk-shop.test.mjs"
       ],
       "tags": []
     },
@@ -17128,6 +17636,9 @@
       "outbound": [
         "CurseId"
       ],
+      "tests": [
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17146,6 +17657,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17164,6 +17676,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17183,6 +17696,7 @@
       "outbound": [
         "WellPact"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -17204,6 +17718,7 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17231,6 +17746,7 @@
       ],
       "inboundCount": 14,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17251,6 +17767,7 @@
         "loadCoach",
         "localStore"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17268,6 +17785,9 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17285,6 +17805,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17303,6 +17824,12 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [
+        "pk-m5-encounter.test.mjs",
+        "pk-m5-report.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17320,6 +17847,9 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [
+        "pk-s36-save.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -17338,6 +17868,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17371,6 +17902,9 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -17395,6 +17929,7 @@
       "outbound": [
         "Dir"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17421,6 +17956,14 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [
+        "pk-hook4.test.mjs",
+        "pk-map.test.mjs",
+        "pk-projectile-multiremove.test.mjs",
+        "pk-quest.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17444,6 +17987,20 @@
       "inboundCount": 9,
       "outbound": [
         "AreaId"
+      ],
+      "tests": [
+        "pk-b40-stays-empty.test.mjs",
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-counter-tip.test.mjs",
+        "pk-d47-fight-length.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-quest.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-t111-systems.test.mjs"
       ],
       "tags": []
     },
@@ -17473,6 +18030,16 @@
       "outbound": [
         "Verb"
       ],
+      "tests": [
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-f82-foe-family.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-quest.test.mjs",
+        "pk-region.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-t66-playtest.test.mjs",
+        "pk-wave5.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17492,6 +18059,10 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [
+        "pk-region.test.mjs",
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17508,6 +18079,7 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17527,6 +18099,7 @@
         "SANCTUM_HALLS",
         "cleared"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17549,6 +18122,9 @@
         "shortcuts",
         "verbs"
       ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17570,6 +18146,11 @@
       "outbound": [
         "AreaId"
       ],
+      "tests": [
+        "pk-play-b-session.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-shrine-checkpoint.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17589,6 +18170,14 @@
       ],
       "inboundCount": 6,
       "outbound": [],
+      "tests": [
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-projectile-multiremove.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-shrine-checkpoint.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17613,6 +18202,9 @@
       ],
       "inboundCount": 11,
       "outbound": [],
+      "tests": [
+        "pk-hook4.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17629,6 +18221,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17643,6 +18236,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -17660,6 +18254,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17675,6 +18270,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17690,6 +18286,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17705,6 +18302,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17719,6 +18317,7 @@
       "outbound": [
         "auditReachability"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17734,6 +18333,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17749,6 +18349,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17766,6 +18367,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17786,6 +18388,12 @@
       ],
       "inboundCount": 7,
       "outbound": [],
+      "tests": [
+        "pk-combat-weight.test.mjs",
+        "pk-m4-mix.test.mjs",
+        "pk-m5-design.test.mjs",
+        "pk-m5-report.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17804,6 +18412,7 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17820,6 +18429,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17834,6 +18444,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17856,6 +18467,9 @@
       ],
       "inboundCount": 9,
       "outbound": [],
+      "tests": [
+        "pk-s36-save.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17870,6 +18484,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17897,6 +18512,7 @@
         "RunStats",
         "emptyStats"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -17920,6 +18536,7 @@
         "ngPlus",
         "save"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -17937,6 +18554,9 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [
+        "pk-combatmath.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -17954,6 +18574,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17970,6 +18591,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -17986,6 +18608,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18002,6 +18625,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18017,6 +18641,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18032,6 +18657,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18048,6 +18674,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18064,6 +18691,7 @@
       ],
       "inboundCount": 3,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18081,6 +18709,9 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [
+        "pk-combatmath.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -18098,6 +18729,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18115,6 +18747,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18132,6 +18765,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18149,6 +18783,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18172,6 +18807,20 @@
         "ArenaRun",
         "SetPiece"
       ],
+      "tests": [
+        "pk-arena.test.mjs",
+        "pk-b87-band-targets.test.mjs",
+        "pk-c53-validator-coverage.test.mjs",
+        "pk-d47-fight-length.test.mjs",
+        "pk-d54-fight-length-rest.test.mjs",
+        "pk-e79-encounters.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
+        "pk-r4-placement.test.mjs",
+        "pk-side.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -18189,6 +18838,7 @@
       "outbound": [
         "Enemy"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18205,6 +18855,7 @@
       "outbound": [
         "PendingArenaSpawn"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18220,6 +18871,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18235,6 +18887,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -18262,6 +18915,12 @@
       ],
       "inboundCount": 14,
       "outbound": [],
+      "tests": [
+        "pk-play-b-session.test.mjs",
+        "pk-r3-shrine.test.mjs",
+        "pk-r4-placement.test.mjs",
+        "pk-r4-route.test.mjs"
+      ],
       "tags": [
         "modal"
       ]
@@ -18283,6 +18942,7 @@
       "outbound": [
         "SanctuaryOption"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -18302,6 +18962,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -18322,6 +18983,10 @@
       ],
       "inboundCount": 5,
       "outbound": [],
+      "tests": [
+        "pk-p51-budget-doc.test.mjs",
+        "pk-p51-dof-kernel.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -18339,6 +19004,10 @@
       "inboundCount": 3,
       "outbound": [
         "Buffers"
+      ],
+      "tests": [
+        "pk-combat-weight.test.mjs",
+        "pk-mod-player.test.mjs"
       ],
       "tags": []
     },
@@ -18363,6 +19032,9 @@
         "dialoguePlaying",
         "e2eSkipDialogue"
       ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -18382,6 +19054,7 @@
         "Screen",
         "activeScreen"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18401,6 +19074,7 @@
         "meta",
         "save"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -18422,6 +19096,7 @@
         "AREA_COUNT",
         "SKILL_TREE"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18446,6 +19121,7 @@
         "runStats",
         "save"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"
@@ -18477,6 +19153,7 @@
         "showAchievementToast",
         "syncRunStats"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"
@@ -18502,6 +19179,7 @@
         "statsRows",
         "syncRunStats"
       ],
+      "tests": [],
       "tags": [
         "frame"
       ]
@@ -18531,6 +19209,7 @@
         "room",
         "shop"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -18555,6 +19234,7 @@
         "camera",
         "projVec"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18576,6 +19256,7 @@
         "input",
         "settings"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18608,6 +19289,7 @@
         "projectToScreen",
         "spawn"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18626,6 +19308,9 @@
       "outbound": [
         "TUNE",
         "combo"
+      ],
+      "tests": [
+        "pk-combatmath.test.mjs"
       ],
       "tags": []
     },
@@ -18650,6 +19335,7 @@
         "oathId",
         "stackMult"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18673,6 +19359,7 @@
         "oathId",
         "stackMult"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18694,6 +19381,9 @@
       "outbound": [
         "extra",
         "runShards"
+      ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
       ],
       "tags": []
     },
@@ -18719,6 +19409,7 @@
         "runScoreMult",
         "score"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18741,6 +19432,7 @@
         "riposteGauge",
         "silenceT"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18774,6 +19466,7 @@
         "shopShieldBonus",
         "shopSpeedMult"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -18800,6 +19493,7 @@
         "runMods",
         "runStats"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -18823,6 +19517,9 @@
         "room",
         "runMods"
       ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "room"
       ]
@@ -18844,6 +19541,7 @@
       "outbound": [
         "runMods"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18877,6 +19575,7 @@
         "verbName",
         "verbs"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18899,6 +19598,7 @@
         "localStore",
         "saveCoach"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -18921,6 +19621,7 @@
       "outbound": [
         "trauma"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -18949,6 +19650,7 @@
         "setQuality",
         "sun"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"
@@ -18971,6 +19673,9 @@
         "bursts",
         "particles",
         "projectiles"
+      ],
+      "tests": [
+        "pk-projectile-multiremove.test.mjs"
       ],
       "tags": []
     },
@@ -19015,6 +19720,7 @@
         "sun",
         "{resetArena, currentSetPiece, updateArena}"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19041,6 +19747,7 @@
         "visited",
         "won"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19061,6 +19768,7 @@
         "extra",
         "sideStatus"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19096,6 +19804,7 @@
         "verbs",
         "visited"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19114,6 +19823,7 @@
       "outbound": [
         "Dir"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19131,6 +19841,7 @@
       ],
       "inboundCount": 4,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -19146,6 +19857,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -19160,6 +19872,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -19179,6 +19892,7 @@
         "markers",
         "minimap"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19210,6 +19924,7 @@
         "unlockedNodes",
         "visited"
       ],
+      "tests": [],
       "tags": [
         "save",
         "modal"
@@ -19234,6 +19949,7 @@
         "questTarget",
         "visited"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19250,6 +19966,7 @@
       "outbound": [
         "Rect"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19267,6 +19984,7 @@
         "Rect",
         "mapTravelEl"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19286,6 +20004,7 @@
         "TravelNode",
         "areaId"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19307,6 +20026,7 @@
       "outbound": [
         "mapStatusEl"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19324,6 +20044,7 @@
         "mapTravelList",
         "travelSelected"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19350,6 +20071,7 @@
         "unlockedNodes",
         "visited"
       ],
+      "tests": [],
       "tags": [
         "room",
         "modal",
@@ -19384,6 +20106,7 @@
         "showMapStatus",
         "visited"
       ],
+      "tests": [],
       "tags": [
         "room",
         "modal"
@@ -19409,6 +20132,7 @@
         "saveMarkers",
         "showMapStatus"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room"
@@ -19441,6 +20165,7 @@
         "renderTravelPanel",
         "showMapStatus"
       ],
+      "tests": [],
       "tags": [
         "frame"
       ]
@@ -19469,6 +20194,7 @@
         "player",
         "started"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19494,6 +20220,7 @@
         "player",
         "roomExtent"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19514,6 +20241,7 @@
         "promptGlyph",
         "save"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"
@@ -19573,6 +20301,7 @@
         "won",
         "{queueDialogue, queueScript, waitForDialogue}"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room",
@@ -19618,6 +20347,7 @@
         "roomExtent",
         "save"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room"
@@ -19642,6 +20372,7 @@
         "areaId",
         "merchantAt"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19667,6 +20398,7 @@
         "projectToScreen",
         "showBark"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19692,6 +20424,7 @@
         "verbName",
         "verbs"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -19722,6 +20455,7 @@
         "showPickup",
         "syncBuild"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room",
@@ -19750,6 +20484,7 @@
         "relicMarkers",
         "room"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -19781,6 +20516,7 @@
         "room",
         "syncBuild"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -19810,6 +20546,10 @@
         "saveExtra",
         "syncBuild"
       ],
+      "tests": [
+        "pk-r4-placement.test.mjs",
+        "pk-t111-systems.test.mjs"
+      ],
       "tags": [
         "save",
         "room",
@@ -19836,6 +20576,7 @@
         "saveCodex",
         "showPickup"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -19867,6 +20608,9 @@
         "saveExtra",
         "sideHudDirty",
         "sideStatus"
+      ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
       ],
       "tags": [
         "save"
@@ -19902,6 +20646,7 @@
         "spawn",
         "syncBuild"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -19927,6 +20672,7 @@
         "shopGreeting",
         "shopStock"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -19954,6 +20700,7 @@
         "shopGreeting",
         "started"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -19992,6 +20739,7 @@
         "shopData",
         "shopStock"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"
@@ -20018,6 +20766,10 @@
         "save",
         "saveCodex",
         "showPickup"
+      ],
+      "tests": [
+        "pk-hook.test.mjs",
+        "pk-wire.test.mjs"
       ],
       "tags": [
         "save"
@@ -20058,6 +20810,7 @@
         "turnIn",
         "{queueDialogue, queueScript, waitForDialogue}"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room",
@@ -20101,6 +20854,9 @@
         "runOver",
         "saveExtra",
         "scene"
+      ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
       ],
       "tags": [
         "save",
@@ -20208,6 +20964,9 @@
         "wellPact",
         "{resetArena, currentSetPiece, updateArena}"
       ],
+      "tests": [
+        "pk-projectile-multiremove.test.mjs"
+      ],
       "tags": [
         "save",
         "room",
@@ -20235,6 +20994,7 @@
         "pushTags",
         "revives"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -20260,6 +21020,7 @@
         "runShardMult",
         "sanctuaryOptions"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -20283,6 +21044,7 @@
         "sanctuaryOptions",
         "spentPoints"
       ],
+      "tests": [],
       "tags": [
         "save",
         "modal"
@@ -20309,6 +21071,7 @@
         "modalSelected",
         "wellPact"
       ],
+      "tests": [],
       "tags": [
         "modal"
       ]
@@ -20362,6 +21125,11 @@
         "spawnFoe",
         "syncBuild",
         "wellPact"
+      ],
+      "tests": [
+        "pk-play-b-session.test.mjs",
+        "pk-r3-shrine.test.mjs",
+        "pk-r4-route.test.mjs"
       ],
       "tags": [
         "room",
@@ -20426,6 +21194,7 @@
         "won",
         "{resetArena, currentSetPiece, updateArena}"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room",
@@ -20448,6 +21217,7 @@
         "input",
         "promptGlyph"
       ],
+      "tests": [],
       "tags": [
         "frame"
       ]
@@ -20579,6 +21349,7 @@
         "wellPact",
         "won"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room",
@@ -20602,6 +21373,33 @@
       "outbound": [
         "beginRun"
       ],
+      "tests": [
+        "pk-b40-stays-empty.test.mjs",
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-bestiary.test.mjs",
+        "pk-content.test.mjs",
+        "pk-dress.test.mjs",
+        "pk-enemies-hook.test.mjs",
+        "pk-f43-chapel-markers.test.mjs",
+        "pk-flinch-cd.test.mjs",
+        "pk-hook.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-p50-room-dispose.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-projectile-multiremove.test.mjs",
+        "pk-r2-adventure.test.mjs",
+        "pk-r3-shrine.test.mjs",
+        "pk-r3-wiring.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-confirm.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs",
+        "pk-shrine-checkpoint.test.mjs",
+        "pk-w77-storage-warning.test.mjs",
+        "pk-wave5.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -20621,6 +21419,7 @@
         "RUN_KEY",
         "localStore"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -20675,6 +21474,7 @@
         "verbs",
         "visited"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room"
@@ -20693,6 +21493,7 @@
       ],
       "inboundCount": 2,
       "outbound": [],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -20709,6 +21510,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -20740,6 +21542,7 @@
         "snapshotRun",
         "storageHealth"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -20760,6 +21563,12 @@
         "RUN_KEY",
         "localStore",
         "parseRun"
+      ],
+      "tests": [
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-w77-storage-warning.test.mjs"
       ],
       "tags": [
         "save"
@@ -20784,6 +21593,12 @@
         "parseRun",
         "started"
       ],
+      "tests": [
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -20800,6 +21615,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -20818,6 +21634,7 @@
         "started",
         "writeRun"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -20848,6 +21665,9 @@
         "roomRewardClaimed",
         "spawn",
         "verbs"
+      ],
+      "tests": [
+        "pk-t111-systems.test.mjs"
       ],
       "tags": [
         "room"
@@ -20896,6 +21716,7 @@
         "spawn",
         "strikeEnemy"
       ],
+      "tests": [],
       "tags": [
         "room"
       ]
@@ -20954,6 +21775,7 @@
         "spawn",
         "spawnFoe"
       ],
+      "tests": [],
       "tags": [
         "save",
         "room"
@@ -21001,6 +21823,7 @@
         "slowmoT",
         "tryRevive"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -21135,6 +21958,9 @@
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
         "{resetArena, currentSetPiece, updateArena}"
       ],
+      "tests": [
+        "pk-mod-projsim.test.mjs"
+      ],
       "tags": [
         "save",
         "room",
@@ -21162,6 +21988,7 @@
         "raycaster",
         "room"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -21184,6 +22011,7 @@
         "facingPose",
         "lookYaw"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21275,6 +22103,9 @@
         "writeRun",
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}"
       ],
+      "tests": [
+        "pk-mod-docs.test.mjs"
+      ],
       "tags": [
         "save",
         "room",
@@ -21302,6 +22133,7 @@
         "setPaused",
         "shop"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21322,6 +22154,7 @@
         "showAchievementsList",
         "trackScreen"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21346,6 +22179,7 @@
         "settingsMenu",
         "started"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21364,6 +22198,7 @@
         "setMapOpen",
         "setPaused"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21378,6 +22213,7 @@
       ],
       "inboundCount": 1,
       "outbound": [],
+      "tests": [],
       "tags": []
     },
     {
@@ -21449,6 +22285,20 @@
         "travelTo",
         "weight"
       ],
+      "tests": [
+        "pk-boss-phases.test.mjs",
+        "pk-combatmath.test.mjs",
+        "pk-e79-encounters.test.mjs",
+        "pk-elite-phases.test.mjs",
+        "pk-enemies-hook.test.mjs",
+        "pk-flinch-cd.test.mjs",
+        "pk-game-inventory.test.mjs",
+        "pk-hook3.test.mjs",
+        "pk-hook4.test.mjs",
+        "pk-p51-perf-stats.test.mjs",
+        "pk-w78-render-matrix.test.mjs",
+        "pk-wire.test.mjs"
+      ],
       "tags": [
         "room",
         "modal",
@@ -21489,6 +22339,7 @@
         "sanctumOpen",
         "verbs"
       ],
+      "tests": [],
       "tags": [
         "room",
         "modal"
@@ -21527,6 +22378,7 @@
         "spawn",
         "strikeEnemy"
       ],
+      "tests": [],
       "tags": [
         "room",
         "frame"
@@ -21560,6 +22412,9 @@
         "runOver",
         "started"
       ],
+      "tests": [
+        "pk-wire.test.mjs"
+      ],
       "tags": []
     },
     {
@@ -21581,6 +22436,7 @@
         "post",
         "quality"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21600,6 +22456,7 @@
         "applyQuality",
         "quality"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21619,6 +22476,7 @@
         "QualityTier",
         "applyQuality"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21640,6 +22498,7 @@
         "post",
         "quality"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21661,6 +22520,7 @@
         "oathId",
         "saveSetup"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21683,6 +22543,7 @@
         "oathId",
         "saveSetup"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21710,6 +22571,10 @@
         "started",
         "syncBuild"
       ],
+      "tests": [
+        "pk-r3-build.test.mjs",
+        "pk-r3-wiring.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -21736,6 +22601,9 @@
         "started",
         "syncBuild"
       ],
+      "tests": [
+        "pk-r3-wiring.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -21760,6 +22628,7 @@
         "opts",
         "saveOpts"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21779,6 +22648,7 @@
         "save",
         "saveCodex"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21799,6 +22669,7 @@
         "save",
         "saveCodex"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21821,6 +22692,7 @@
         "opts",
         "saveOpts"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21843,6 +22715,7 @@
         "localStore",
         "saveBinds"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21865,6 +22738,9 @@
         "localStore",
         "saveBinds"
       ],
+      "tests": [
+        "pk-settings.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -21886,6 +22762,7 @@
         "setMapOpen",
         "setPaused"
       ],
+      "tests": [],
       "tags": []
     },
     {
@@ -21907,6 +22784,7 @@
         "opts",
         "saveOpts"
       ],
+      "tests": [],
       "tags": [
         "save"
       ]
@@ -21930,6 +22808,9 @@
         "opts",
         "saveOpts"
       ],
+      "tests": [
+        "pk-wire.test.mjs"
+      ],
       "tags": [
         "save"
       ]
@@ -21952,6 +22833,9 @@
         "meta",
         "opts",
         "saveOpts"
+      ],
+      "tests": [
+        "pk-wire.test.mjs"
       ],
       "tags": [
         "save"
@@ -21987,6 +22871,16 @@
         "settingsMenu",
         "shop",
         "started"
+      ],
+      "tests": [
+        "pk-b61-sanctum-gate.test.mjs",
+        "pk-play-b-session.test.mjs",
+        "pk-r3-wiring.test.mjs",
+        "pk-r4-route.test.mjs",
+        "pk-s36-confirm.test.mjs",
+        "pk-s36-save.test.mjs",
+        "pk-s38-nodouble.test.mjs",
+        "pk-w77-storage-warning.test.mjs"
       ],
       "tags": [
         "save",
@@ -22031,6 +22925,7 @@
         "trackScreen",
         "{queueDialogue, queueScript, waitForDialogue}"
       ],
+      "tests": [],
       "tags": [
         "save",
         "frame"

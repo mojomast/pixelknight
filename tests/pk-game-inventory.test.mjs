@@ -54,10 +54,8 @@ test('committed inventory is up to date (check mode never writes)', () => {
   assert.ok(before[1].equals(after[1]), 'md was modified');
 });
 
-test('artifact does not list test files (depends on src/game.ts only)', () => {
-  for (const r of inv.rows) assert.ok(!Object.hasOwn(r, 'tests'), r.name);
-  const md = readFileSync(mdPath, 'utf8').split('\n');
-  const at = md.indexOf('## Rows');
-  const header = md.slice(at).find((l) => l.startsWith('| Name |'));
-  assert.ok(header && !/Tests/.test(header), header);
+test('artifact lists the test files that mention a declaration', () => {
+  const withTests = inv.rows.filter((r) => Array.isArray(r.tests) && r.tests.length > 0);
+  assert.ok(withTests.length > 90, `only ${withTests.length} rows list a test file`);
+  assert.ok(inv.rows.find((r) => r.name === 'createGame').tests.includes('pk-game-inventory.test.mjs'));
 });

@@ -5,12 +5,13 @@
 // Deterministic: no timestamps, no absolute paths, no randomness. No dependencies.
 // Parsing is textual (indent + regex), not a TypeScript AST; limits are listed in the generated doc.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src', 'game.ts');
+const TESTS_DIR = join(ROOT, 'tests');
 const OUT_JSON = join(ROOT, 'docs', 'pixel-knight', 'game-inventory.json');
 const OUT_MD = join(ROOT, 'docs', 'pixel-knight', 'GAME-INVENTORY.md');
 
@@ -157,6 +158,15 @@ const identOwner = new Map(); // identifier -> row index
 rows.forEach((r, i) => { for (const n of r.names) if (!identOwner.has(n)) identOwner.set(n, i); });
 const letIdents = new Set(rows.filter((r) => r.kind === 'let').flatMap((r) => r.names));
 
+const testMap = new Map(); // identifier -> Set(file)
+for (const f of readdirSync(TESTS_DIR).filter((x) => x.endsWith('.test.mjs')).sort()) {
+  const txt = readFileSync(join(TESTS_DIR, f), 'utf8');
+  for (const id of new Set(txt.match(IDENT) || [])) {
+    if (!testMap.has(id)) testMap.set(id, new Set());
+    testMap.get(id).add(f);
+  }
+}
+
 rows.forEach((r, i) => {
   r.text = lines.slice(r.startIdx, r.bodyEnd + 1).join('\n');
   const toks = new Set(r.text.match(IDENT) || []);
@@ -171,6 +181,7 @@ rows.forEach((r, i) => {
     if (letIdents.has(t)) r.letMentions.add(t);
   }
   if (r.kind === 'let') for (const n of r.names) r.letMentions.add(n);
+  r.tests = [...new Set(r.names.flatMap((n) => [...(testMap.get(n) || [])]))].sort();
   r.tags = TAGS.filter((t) => TAG_SIGNALS[t].test(r.text));
 });
 const inIdx = rows.map(() => new Set());
@@ -324,6 +335,7 @@ const outRows = rows.map((r, i) => ({
   inbound: [...inIdx[i]].map((x) => rows[x].name).sort().slice(0, INBOUND_CAP),
   inboundCount: inIdx[i].size,
   outbound: [...[...r.outIdx].map((x) => rows[x].name), ...r.outImports].sort(),
+  tests: r.tests,
   tags: r.tags,
 }));
 
@@ -429,11 +441,11 @@ for (const c of clusters) md.push(`| ${c.label} | ${c.memberCount} | ${c.startLi
 md.push('');
 md.push('## Rows');
 md.push('');
-md.push('Full table; the JSON has the inbound/outbound lists. Which test exercises a declaration is one grep: `git grep -lw <name> tests/`. The artifact deliberately does not list test files, so adding a test never makes it stale.');
+md.push('Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs` files that mention the name as a word. Any merge that adds or edits a test file must regenerate this artifact (`node scripts/pk-inventory-game.mjs`) — see AGENTS.md "Merge when".');
 md.push('');
-md.push('| Name | Scope | Lines | LOC | Inbound | Tags |');
-md.push('|---|---|---|---|---|---|');
-for (const r of outRows) md.push(`| ${bt(r.name)} | ${r.scope} | ${lineSpan(r)} | ${r.loc} | ${r.inboundCount} | ${r.tags.join(', ') || '-'} |`);
+md.push('| Name | Scope | Lines | LOC | Inbound | Tags | Tests |');
+md.push('|---|---|---|---|---|---|---|');
+for (const r of outRows) md.push(`| ${bt(r.name)} | ${r.scope} | ${lineSpan(r)} | ${r.loc} | ${r.inboundCount} | ${r.tags.join(', ') || '-'} | ${r.tests.join(', ') || '-'} |`);
 md.push('');
 const mdText = md.join('\n');
 if (process.argv.includes('--check')) {
@@ -442,7 +454,7 @@ if (process.argv.includes('--check')) {
     if (!existsSync(file)) { console.error(`game-inventory: missing ${file}`); bad = true; }
     else if (readFileSync(file, 'utf8') !== text) { console.error(`game-inventory: ${file} is out of date`); bad = true; }
   }
-  if (bad) { console.error('run: node scripts/pk-inventory-game.mjs'); process.exit(1); }
+  if (bad) { console.error('run: node scripts/pk-inventory-game.mjs and commit the regenerated files'); process.exit(1); }
   console.log(`game-inventory: up to date (${meta.total} rows)`);
   process.exit(0);
 }
