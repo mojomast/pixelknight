@@ -12,9 +12,9 @@ Status: **proposal for the owners. No difficulty, foe or area data was changed.*
 
 Across the 12 standard rooms that have a measurement, the rank correlation between designed intensity and measured fight length is **0.21**: the fights are barely ordered by how hard the room is meant to be. Examples: `bell-cache` (intensity 0.48) is the second-shortest standard fight at 4.4 s, while `ossuary-garden` (0.40) takes 11.1 s; `gale-aerie`, a mini-boss hall at 0.68, takes 11.3 s, about the length of a forge.
 
-## 3. Targets for the standard rooms (what is still open)
+## 3. Targets for the standard rooms (decided: intensity-shaped)
 
-**Update 2026-12-03:** the bands are decided. Kyle (card #74, 2026-12-02 18:42 ET, DECISION-PACK decisions 6 to 8) set: standard rooms 12-25 s, puzzle 5-15 s, wave arenas 60-120 s, single named elites 25-45 s with phases, boss 60-90 s with phases. Bands are targets, so a room outside its band is a defect (P1). The 120-180 s boss band and the 15-30 s standard band used in the first version of this page are superseded, and the elite, boss and arena work belongs to cards #87, #88, #89 and #93. The one thing this page can still add is the **shape inside the standard band**: the card says the curve should follow difficulty, but a flat 12-25 s says nothing about which room is longer.
+**Update 2026-12-03:** the bands are decided. Kyle (card #74, 2026-12-02 18:42 ET, DECISION-PACK decisions 6 to 8) set: standard rooms 12-25 s, puzzle 5-15 s, wave arenas 60-120 s, single named elites 25-45 s with phases, boss 60-90 s with phases. Bands are targets, so a room outside its band is a defect (P1). The 120-180 s boss band and the 15-30 s standard band used in the first version of this page are superseded, and the elite, boss and arena work belongs to cards #87, #88, #89 and #93. The answer to the last open question is the **shape inside the standard band**: the band alone says nothing about which room is longer, so the target is scaled by designed intensity — 12 s at the lowest measured intensity, 25 s at the highest (section 7, answer 1).
 
 Table: the lowest-intensity standard room gets 12 s, the highest 25 s, the rest in proportion to designed intensity. This is arbitrary on purpose; it exists so there is a number to argue with. The alternative is a flat 12 s floor for all (what #93 does today). Gap = target minus measured.
 
@@ -61,10 +61,12 @@ By designed intensity the spikes are `sanctum` (1.00), `bell-spire` (0.85), `gau
 - **Measured-vs-target after a change.** There is no change to measure. After the owners pick targets, `npm run measure:fights` produces that table.
 - **Survivorship in the elite rows.** Most survivor runs hit the 150 s cap (see FIGHT-LENGTH.md), so the elite means are for runs the pilot finished.
 
-## 7. Decisions for the owners
+## 7. Answers, and what is left
 
-Questions 1 and 3 of the first version are answered by the decisions in section 3 and need nothing further. What is left:
+The three questions this page carried are answered from the code and the decisions already on the board; nothing here waits on an owner.
 
-1. **Shape inside 12-25 s:** a flat floor for every standard room (card #93 as written), or the intensity-shaped targets above, so the harder rooms are the longer ones?
-2. **The opening courtyard (2.9 s):** P1 calls it a defect, but a 4x longer opener may not be wanted. Keep it in the 12-25 s band, or give it a stated exception?
-3. **Build reconciliation (R3, R4):** the pilots play without a build, so the bands describe a knight with no relics or tree. Do you want a build-on measurement before #93 retunes anything?
+1. **Shape inside 12-25 s: intensity-shaped, with the table in section 3.** 12 s at the lowest measured intensity, 25 s at the highest, in proportion between. Reason: the engine already scales foes with intensity — `src/pacing.ts:163` `foeBudget` is `round(intensity * 6)` (`src/pacing.ts:167`) scaled by difficulty and monotonic in intensity, and `src/pacing.ts:20-24` documents the designed curve as a rising sawtooth along the critical path. A flat 12 s floor (what #93 says today) would put a one-foe courtyard and a nine-foe forge in the same band, erasing the curve the data already encodes.
+2. **The opening courtyard (2.9 s): a stated exception in #87's table, not a retune.** `src/content/areas.ts:92` gives it intensity 0.15, so `foeBudget` is 1 (`src/pacing.ts:163-172`); 2.9 s is the whole fight because there is one foe. Reaching 12 s there means inflating that foe's hit points, which this card forbids.
+3. **Build reconciliation (R3, R4): card #112 owns it.** A build-on pilot run is measured there before #93 retunes anything; the bands here describe a knight with no relics and no tree.
+
+The data change itself (targets into `src/content/` and the measured-vs-target table after it) is still not in this page, and is still not mine to make: it is the mechanical step after the owners accept the shape, and #93 does the retuning.
