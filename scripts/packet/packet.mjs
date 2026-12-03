@@ -27,7 +27,7 @@ async function foeKinds() {
 }
 
 function printChecks(res) {
-  for (const c of res.checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.id}${c.slot ? ` [${c.slot}]` : ''} ${c.question}${c.detail ? ` -> ${c.detail}` : ''}`);
+  for (const c of res.checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.id} field=${c.field}${c.slot ? ` [${c.slot}]` : ''} ${c.question}${!c.pass && c.detail ? ` -> ${c.detail}` : ''}`);
   console.log(`\n${res.checks.filter((c) => c.pass).length}/${res.checks.length} automatic checks pass`);
   console.log('\nReviewer questions (answer by looking; none needs taste):');
   for (const [id, q] of REVIEWER_QUESTIONS) console.log(`  ${id} ${q}`);

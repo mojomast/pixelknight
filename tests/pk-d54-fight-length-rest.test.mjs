@@ -75,9 +75,9 @@ test('FightLengthRest::summarizeFollowUp gives vault, gauntlet and rookery rows 
   assert.equal(by.vault.band, 'puzzle', 'card #55: the vault is a puzzle room');
   assert.equal(by.vault.outside, 0, 'a 12 s vault is inside the 5-15 s puzzle band');
   assert.equal(by.rookery.foes, 17, 'foes is the most foes seen in a run, arena waves included');
-  assert.equal(by.rookery.band, 'elite', 'the rookery is measured against the elite band');
+  assert.equal(by.rookery.band, 'arena', 'the rookery is measured against the wave-arena band (card #87)');
   assert.equal(by.rookery.mean, 60);
-  assert.equal(by.rookery.outside, 0, 'rookery is inside the elite band');
+  assert.equal(by.rookery.outside, 0, 'rookery is inside the 60-120 s arena band');
   assert.equal(by.rookery.revives, 1, 'mean revives over cleared runs');
   assert.equal(by.gauntlet.runs, 0, 'an unmeasured follow-up area still has a row');
   assert.equal(by.gauntlet.mean, null);

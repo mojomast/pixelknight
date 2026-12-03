@@ -34,4 +34,5 @@ export const BESTIARY: readonly FoeSpec[] = [
   { kind: 'burrower', name: 'Salt Burrower', hp: 5, radius: 0.5, poise: 4, teleSeconds: 1.05, counter: 'Watch the sand disc and step off before it erupts.', role: 'striker', tint: 0xc4a06a },
   { kind: 'splitter', name: 'Glass Splitter', hp: 5, radius: 0.52, poise: 4, teleSeconds: 0.5, counter: 'Break the glass, then sweep the mites that spill out.', role: 'fodder', tint: 0xd0b0e8 },
   { kind: 'harrier', name: 'Gale Harrier', hp: 14, radius: 0.92, poise: 9, teleSeconds: 0.72, counter: 'Phase one dives; phase two slams. Punish each recovery.', role: 'elite', tint: 0x6ec8ff },
+  { kind: 'ashbound', name: 'Ashbound Squire', hp: 5, radius: 0.5, poise: 4, teleSeconds: 0.65, counter: 'Step off the lunge line, deflect it, or Phase Step through it; then strike the recovery.', role: 'striker', tint: 0xc98a5a },
 ];

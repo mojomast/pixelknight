@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:packet": "node --experimental-strip-types --no-warnings scripts/check-packet.mjs",
     "measure:weight": "node --experimental-strip-types --no-warnings scripts/measure-weight.mjs",
     "measure:fights": "node --experimental-strip-types --no-warnings scripts/fight-length.mjs",
     "measure:post": "node --experimental-strip-types --no-warnings scripts/perf/measure-post.mjs"

@@ -324,6 +324,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
+| `src/content/encounters.ts` | content | Encounter plans per area (`ENCOUNTER_PLANS`) that the harness in `tests/harness/encounter.mjs` checks against the live rooms; see [ENCOUNTERS.md](./ENCOUNTERS.md) | `ENCOUNTER_PLANS`, `planFor`, `EncounterPlan`, `WakeGroup` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
