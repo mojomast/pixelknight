@@ -1,0 +1,72 @@
+/**
+ * Foe phase template (card #88). Pure rules: no three.js, no DOM.
+ *
+ * A phased foe has a table of `FoePhase` rows in src/content/foes.ts (`FOE_PHASES`). Each row says
+ * from which health fraction it applies and what changes there:
+ *   trigger  `atHp`   - the phase is live while hp <= maxHp * atHp (the lowest matching row wins)
+ *   tell     `moves`  - the move list it cycles; each move's own wind-up is its tell
+ *   pattern  `speed`, `spacing`, `idle` - how fast it moves, the range it holds, and the pause
+ *            before each move
+ *   look     `tint`   - optional rig tint / emissive applied while the phase is live
+ * Recovery after each move is the move's own recovery in src/enemy.ts, so every phase stays
+ * punishable. A foe with no row for its current hp has no phase and keeps its own legacy AI.
+ *
+ * BOSS-A (#89) reuses this: add rows to FOE_PHASES for the boss kind; no new code path is needed.
+ */
+import { FOE_PHASES } from '../content/foes.ts';
+
+export type TeleKind =
+  | 'charge' | 'slash' | 'cast' | 'slam' | 'nova' | 'blink' | 'mine' | 'bash' | 'chant'
+  | 'thrust' | 'yank' | 'hex' | 'dive' | 'beam' | 'burrow';
+
+export type PhaseTint = { tint: readonly [number, number, number]; emissive?: readonly [number, number, number] };
+
+export type FoePhase = {
+  /** Live while hp <= maxHp * atHp. */
+  atHp: number;
+  /** Move speed, world units per second. */
+  speed: number;
+  /** Range the foe holds from the knight. */
+  spacing: number;
+  /** Seconds of patrol before it starts its next move. */
+  idle: number;
+  /** Cycled in order by `pattern`. */
+  moves: readonly TeleKind[];
+  tint?: PhaseTint;
+};
+
+export type PhasedFoe = { kind: string; hp: number; maxHp: number };
+
+/** Index of the live phase for a given hp, or -1 when the foe has none (or has no table). */
+export function phaseIndexAt(kind: string, hp: number, maxHp: number): number {
+  const rows = FOE_PHASES[kind];
+  if (!rows) return -1;
+  let found = -1;
+  let best = Infinity;
+  for (let i = 0; i < rows.length; i++) {
+    if (hp <= maxHp * rows[i].atHp && rows[i].atHp < best) {
+      found = i;
+      best = rows[i].atHp;
+    }
+  }
+  return found;
+}
+
+export function phaseIndex(foe: PhasedFoe): number {
+  return phaseIndexAt(foe.kind, foe.hp, foe.maxHp);
+}
+
+export function phaseOf(foe: PhasedFoe): FoePhase | null {
+  const index = phaseIndex(foe);
+  return index < 0 ? null : FOE_PHASES[foe.kind][index];
+}
+
+/**
+ * True when `damage` carries the foe out of phase 1 into a deeper phase (the roar moment).
+ * "Phase 1" is the span above the first row's trigger for a foe whose rows start below full
+ * health (seneschal), or the first row itself (harrier's whole-health row).
+ */
+export function crossesPhase(foe: PhasedFoe, damage: number): boolean {
+  if (!FOE_PHASES[foe.kind]) return false;
+  return phaseIndexAt(foe.kind, foe.hp - damage, foe.maxHp) > phaseIndex(foe);
+}

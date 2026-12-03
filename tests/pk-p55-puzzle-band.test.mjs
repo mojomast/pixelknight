@@ -52,7 +52,9 @@ test('PuzzleBand::the committed vault row is a puzzle row inside its band, and n
   assert.equal(vault.band, 'puzzle');
   assert.ok(vault.cleared >= 3 && vault.mean >= 5 && vault.mean <= 15, 'the measured vault mean sits in 5-15 s');
   assert.equal(vault.outside, 0);
-  for (const r of rows.filter((x) => x.area !== 'vault')) assert.equal(r.band, 'arena', r.area + ' is a wave arena (card #87)');
+  // gale-aerie (card #88) is the one named elite in the follow-up, so it keeps the 'elite' band.
+  for (const r of rows.filter((x) => x.area !== 'vault' && x.area !== 'gale-aerie')) assert.equal(r.band, 'arena', r.area + ' is a wave arena (card #87)');
+  assert.equal(rows.find((x) => x.area === 'gale-aerie').band, 'elite', 'gale-aerie is a named elite (card #87)');
 });
 
 test('PuzzleBand::the doc states the reclassification and its reason, and the regenerated tables carry it', () => {

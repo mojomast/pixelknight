@@ -19,7 +19,7 @@ import { SET_PIECES } from '../src/content/setpieces.ts';
 export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
 
 export const FOLLOW_UP = {
-  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
+  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie'],
   pilot: 'survivor',
   seeds: 6,
   seedsFor: { belfry: 24, 'bell-spire': 24 },
