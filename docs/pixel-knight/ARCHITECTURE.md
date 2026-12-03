@@ -377,6 +377,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/rng.ts` | core | Mulberry32 seeded RNG (`getDailySeed` unused since R2) | `SeededRng`, `getDailySeed`, `makeRandomSeed` |
 | `src/shop.ts` | core | Mira's stock, wallet, and `merchantAt` (re-exports) | `STOCK`, `MERCHANT`, `MERCHANTS`, `merchantAt`, `buy`, `priceFor`, `shopStock` |
 | `src/shopui.ts` | ui | Shop panel DOM | `ShopPanel` |
+| `src/loadout.ts` | core | Pre-run loadout rule (slot cap, owned-only, toggle) | `LOADOUT_SLOTS`, `normalizeLoadout`, `toggleRelic`, `loadoutValid` |
+| `src/loadoutui.ts` | ui | Loadout panel DOM (pick relics for the next adventure) | `LoadoutPanel` |
 | `src/sidequests.ts` | core | Optional quests (re-exports) | `SIDE_QUESTS`, `accept`, `onEvent`, `turnIn`, `sideStatus` |
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |
 | `src/extrasave.ts` | core | Shop / quest / arena save | `EXTRA_KEY`, `parseExtra`, `serializeExtra`, `effectPlan` |

@@ -36,7 +36,7 @@ export const PURE = new Set(['core', 'content', 'ports']);
 export const LEGACY_LAYER = {
   // pure rules and state
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
-  'coach.ts': 'core', 'collision.ts': 'core', 'enemy.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
+  'coach.ts': 'core', 'collision.ts': 'core', 'enemy.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'loadout.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
   'relics.ts': 'core', 'rng.ts': 'core', 'roomplan.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
@@ -49,7 +49,7 @@ export const LEGACY_LAYER = {
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
   // DOM overlays
   'hud.ts': 'ui', 'dialogue.ts': 'ui', 'endscreens.ts': 'ui', 'journal.ts': 'ui', 'minimap.ts': 'ui',
-  'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui',
+  'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui', 'loadoutui.ts': 'ui',
   // simulation entities still fused with their three.js view (to be split)
   'rooms.ts': 'mixed',
   // composition root
@@ -71,7 +71,11 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // got their ceilings from the same split. enemy.ts rises 1033 -> 1053 because merging
 // main after the split brought in #89's boss phase system (+38 lines); the number is the
 // post-merge tree size, as game.ts's was, and the next extraction lowers it again.
-export const LINE_CAPS = { 'game.ts': 4516, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
+// game.ts rises 4516 -> 4543 after merging main 7f6e2c2 into #84's branch: the gear loadout
+// wiring (requestStart, the panel's pad routing and the loadout-seeded owned relics) is
+// three hunks of composition-root glue with nothing pure left to lift into src/core/, so the
+// number is the measured post-merge size. Card #84; the next extraction lowers it again.
+export const LINE_CAPS = { 'game.ts': 4543, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;

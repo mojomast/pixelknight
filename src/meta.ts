@@ -1,5 +1,6 @@
 import { EMPTY_GEAR, readGear, type WorldGear } from './gear.ts';
-import { RELICS } from './content/relics.ts';
+import { RELICS, type RelicId } from './content/relics.ts';
+import { normalizeLoadout } from './loadout.ts';
 import type { QualityTier } from './core/types.ts';
 import type { KeyValueStore } from './ports/storage.ts';
 
@@ -42,6 +43,8 @@ export type MetaState = {
   v: 2;
   /** Relic ids the player owns: found once, kept across adventures (card #83). */
   ownedRelics: string[];
+  /** Owned relic ids carried into the next adventure (card #84); at most LOADOUT_SLOTS. */
+  loadout: string[];
   shards: number;
   bestScore: number;
   runs: number;
@@ -82,6 +85,7 @@ export function defaultMeta(): MetaState {
   return {
     v: 2,
     ownedRelics: [],
+    loadout: [],
     shards: 0,
     bestScore: 0,
     runs: 0,
@@ -154,6 +158,17 @@ export function ownedRelicIds(meta: MetaState): readonly string[] {
   return meta.ownedRelics;
 }
 
+/** The relics a fresh run starts with: the saved loadout, filtered to what is owned. */
+export function loadoutIds(meta: MetaState): RelicId[] {
+  // ownedRelics was whitelisted against RELICS on read, so every id here is a RelicId.
+  return normalizeLoadout(meta.ownedRelics, meta.loadout) as RelicId[];
+}
+
+/** Replace the loadout in memory (owned-only, deduped, capped). Caller persists with saveMeta. */
+export function setLoadout(meta: MetaState, ids: readonly string[]): void {
+  meta.loadout = normalizeLoadout(meta.ownedRelics, ids);
+}
+
 export function loadMeta(store: KeyValueStore): MetaState {
   try {
     const raw = store.getItem(META_KEY);
@@ -166,6 +181,7 @@ export function loadMeta(store: KeyValueStore): MetaState {
     const migrated = migrateMetaDocument(parsed) as (Partial<MetaState> & Record<string, unknown>) | null;
     if (!migrated) return defaultMeta();
     const base = defaultMeta();
+    const ownedRelics = readOwnedRelics(migrated.ownedRelics);
     return {
       ...base,
       ...migrated,
@@ -178,7 +194,8 @@ export function loadMeta(store: KeyValueStore): MetaState {
       questHeard: Array.isArray(migrated.questHeard) ? migrated.questHeard : [],
       gear: readGear(migrated.gear),
       v: META_VERSION,
-      ownedRelics: readOwnedRelics(migrated.ownedRelics),
+      ownedRelics,
+      loadout: normalizeLoadout(ownedRelics, readOwnedRelics(migrated.loadout)),
     };
   } catch {
     return defaultMeta();
