@@ -431,7 +431,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `damageTaken` | createGame | 671 | 1 | 5 | - | pk-m5-encounter.test.mjs, pk-m5-report.test.mjs, pk-r2-adventure.test.mjs, pk-s36-save.test.mjs |
 | `noHitRooms` | createGame | 672 | 1 | 4 | room | pk-s36-save.test.mjs |
 | `bossName` | createGame | 673 | 1 | 3 | - | - |
-| `areaId` | createGame | 674 | 1 | 18 | room | pk-t111-systems.test.mjs |
+| `areaId` | createGame | 674 | 1 | 18 | room | pk-c117-spawn-nudge.test.mjs, pk-t111-systems.test.mjs |
 | `entryDir` | createGame | 675 | 1 | 7 | - | - |
 | `visited` | createGame | 676 | 1 | 11 | - | pk-hook4.test.mjs, pk-map.test.mjs, pk-projectile-multiremove.test.mjs, pk-quest.test.mjs, pk-s36-save.test.mjs, pk-wire.test.mjs |
 | `cleared` | createGame | 677 | 1 | 9 | - | pk-b40-stays-empty.test.mjs, pk-b61-sanctum-gate.test.mjs, pk-counter-tip.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-play-b-session.test.mjs, pk-quest.test.mjs, pk-r4-route.test.mjs, pk-s36-save.test.mjs, pk-t111-systems.test.mjs |
