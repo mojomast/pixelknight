@@ -77,23 +77,23 @@ npm run measure:fights -- --build r3-t1
 <!-- build:start -->
 | area | no-build mean s | band | build-on mean s | gap to band | changes band membership? |
 |---|---|---|---|---|---|
-| courtyard | 2.9 | standard | not measured | - | not measured |
-| cloister | 5.8 | standard | not measured | - | not measured |
-| forge | 11.4 | standard | not measured | - | not measured |
-| crypt | 8.4 | standard | not measured | - | not measured |
-| cinder-foundry | 14.1 | standard | not measured | - | not measured |
-| cinder-cache | 7.9 | standard | not measured | - | not measured |
-| sunken-undercroft | 10.1 | standard | not measured | - | not measured |
-| sunken-cache | 7.2 | standard | not measured | - | not measured |
-| bell-cache | 4.4 | standard | not measured | - | not measured |
-| ossuary-garden | 11.1 | standard | not measured | - | not measured |
-| ossuary-cache | 7.2 | standard | not measured | - | not measured |
-| saltglass-cache | 11.1 | standard | not measured | - | not measured |
+| courtyard | 2.9 | standard | 2.9 | -9.1 | no |
+| cloister | 5.8 | standard | 6 | -6 | no |
+| forge | 11.4 | standard | 7.2 | -4.8 | no |
+| crypt | 8.4 | standard | 7.1 | -4.9 | no |
+| cinder-foundry | 14.1 | standard | 13.1 | 0 | no |
+| cinder-cache | 7.9 | standard | 8.1 | -3.9 | no |
+| sunken-undercroft | 10.1 | standard | 9.4 | -2.6 | no |
+| sunken-cache | 7.2 | standard | 6.7 | -5.3 | no |
+| bell-cache | 4.4 | standard | 4.4 | -7.6 | no |
+| ossuary-garden | 11.1 | standard | 10.8 | -1.2 | no |
+| ossuary-cache | 7.2 | standard | 6.6 | -5.4 | no |
+| saltglass-cache | 11.1 | standard | 7.8 | -4.2 | no |
 <!-- build:end -->
 
 A row says `not measured` because `results-build.jsonl` has no cell for that room yet; the reproduce command above fills it. It is never a zero.
 
-`cinder-foundry` is the standard room nearest the band floor at **14.1 s no-build** (band 12-25 s), so it has only 2.1 s of headroom before it leaves the standard band; it is the first room expected to change membership if the build saves more than 2.1 s there. With no build-on cells in this pass, no membership change is claimed yet: the table says which rooms change as soon as the reproduce command above has run. That build-on run is the #112 measurement #93's retune should be judged against.
+`cinder-foundry` is the standard room nearest the band floor at **14.1 s no-build** (band 12-25 s), so it had only 2.1 s of headroom. Measured with `r3-t1` it takes **13.1 s**: it stays inside the standard band, and **no room in the 12-room standard set changes band membership** with the build on. The build shortens the long rooms most (forge 11.4 -> 7.2 s, saltglass-cache 11.1 -> 7.8 s), so every under-band room sits further under the band for a player with gear. This build-on run is the #112 measurement #93's retune should be judged against.
 
 ## Rooms outside the band after card #87
 
