@@ -163,11 +163,13 @@ import { TRAVEL_NODES, canTravel, unlockedNodes, type TravelNode } from './trave
 import { Minimap, type MapCellView, type MinimapState } from './minimap.ts';
 import { AutoSave, DamageNumbers, detectScheme, glyphFor, type DamageItem } from './qol.ts';
 import { DamageLayer, SaveIndicator, type DamagePalette } from './qolui.ts';
-import { localStore } from './adapters/storage-local.ts';
+import { localStore, probeStorage, storageHealth } from './adapters/storage-local.ts';
 import { weightFor, weightVariant } from './core/combatweight.ts';
 
 const GRADES: Grade[] = ['hd2d', 'pixel', 'crt', 'clean'];
 const QUALITIES: QualityTier[] = ['low', 'medium', 'high', 'ultra'];
+const BLOCKED_TEXT = 'Saving is off in this browser (private mode or storage blocked). Progress will not be kept after you close the tab.';
+const FAILED_TEXT = 'Could not save: browser storage is full or refused the write. Free up space, or this adventure may be lost when you close the tab.';
 const QUEST_IDS: readonly string[] = QUESTS.map((quest) => quest.id);
 const FOE_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
   BESTIARY.map((entry) => [entry.kind, entry.name]),
@@ -250,6 +252,8 @@ export type Game = {
 
 export async function createGame(hud: Hud): Promise<Game> {
   const params = new URLSearchParams(location.search);
+  const storageAtBoot = probeStorage();
+  if (storageAtBoot === 'blocked') hud.saveWarning(BLOCKED_TEXT);
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
@@ -2540,6 +2544,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   /** Write the adventure (and the stores it depends on) so it can be continued later. */
   let lastRunSave = Number.NEGATIVE_INFINITY;
+  let saveFailureShown = false;
   const writeRun = (): void => {
     const run = snapshotRun();
     if (!run) return;
@@ -2550,6 +2555,14 @@ export async function createGame(hud: Hud): Promise<Game> {
       saveExtra();
       localStore.setItem(RUN_KEY, serializeRun(run));
     } catch {
+    }
+    const health = storageHealth();
+    if (health === 'write-failed') {
+      hud.saveWarning(FAILED_TEXT);
+      saveFailureShown = true;
+    } else if (health === 'ok' && saveFailureShown) {
+      hud.saveWarning(null);
+      saveFailureShown = false;
     }
   };
 
