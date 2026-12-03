@@ -40,6 +40,8 @@ function spawn(kind) {
   const foe = enemyModule.createEnemy(kind, 0, 0, rig(), bounds);
   foe.state = 'patrol';
   foe.stateT = 0;
+  // Card #89: the sanctum boss is asleep until engaged; the phase-punish loop needs it live.
+  if (kind === 'boss') { foe.awake = true; foe.state = 'idle'; }
   return foe;
 }
 
@@ -92,7 +94,8 @@ test('ElitePhases::test_every_phase_move_is_punishable', () => {
     for (const row of rows) {
       foe.hp = Math.max(1, Math.floor(foe.maxHp * row.atHp));
       foe.pattern = 0;
-      foe.state = 'patrol';
+      // Card #89: a boss ignores 'patrol' while its own loop lives in 'idle'.
+      foe.state = foe.kind === 'boss' ? 'idle' : 'patrol';
       foe.stateT = 0;
       let recovers = 0;
       for (let frame = 0; frame < 60 * 40 && recovers < row.moves.length; frame++) {

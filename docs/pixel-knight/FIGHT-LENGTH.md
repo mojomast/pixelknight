@@ -123,6 +123,8 @@ The follow-up table adds one row outside its band:
 |---|---|---|---|
 | belfry | arena | 59.7 | -0.3 |
 
+**Sanctum (card #89).** The press-pilot sanctum row above (6.4 s) is the one-foe, pre-phase press number and is kept only as history; the survivor row in the follow-up table is the real before and after. Before the Sovereign Beetle got its half-health phase (new move list, tighter spacing, faster cadence, two-shade add wave; `FOE_PHASES.boss`), the survivor pilot cleared 4 of 6 seeds with a mean of 6.5 s (spread 0.1). After it: 3 of 6 cleared, mean 9.2 s, spread 1.1, against the 60-90 s boss band. **Residual gap: -50.8 s; the band is not reached.** The phase and add wave are the only lever allowed by the card (boss HP stays 21, no sponge), and they add about 3 s. Three seeds do not clear, for two different reasons. FL-2 and FL-4 cap at 240 s with the boss idle and zero presses: a pilot/pathing condition that predates the phase, not a phase effect, and untouched here. FL-5 ends at 8.65 s with the knight down and both add-wave shades still alive (`shade:patrol:4/5@1.7,-4.4`, `shade:recover:2/5@-1.7,-5.8`); that seed cleared in 6.52 s before the phase, so there the add wave is the difference (filed as #127). Closing the rest of the gap is an owner decision (more phases, a longer add wave, or a band revisit).
+
 ## Follow-up: vault, gauntlet, rookery, belfry and bell-spire (cards #54, #56)
 
 Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area, except belfry and bell-spire, which have 24 (see the card #56 section below). Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Raw cells: [results.jsonl](fight-length/results.jsonl).
@@ -136,9 +138,11 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
 | gale-aerie | elite | elite | 4 | 6 | 2 | 11.3 | 0.9 | 10.38-12.23 | 8.7 | 0 | 4 | -13.7 |
+| sanctum | boss | boss | 3 | 6 | 3 | 9.2 | 1.1 | 8.37-10.78 | 2.3 | 0.3 | 2 | -50.8 |
 
 Outside the band:
 - gale-aerie: -13.7 s
+- sanctum: -50.8 s
 
 Not measured:
 - vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
@@ -192,6 +196,9 @@ Not measured:
 - gale-aerie FL-4: capped at 150 s (left: caster:patrol:5/5@5.5,-4.6, swooper:patrol:5/5@0.3,-8.7)
 - gale-aerie FL-5: capped at 150 s (left: caster:tele:5/5@5.5,-4.6, swooper:patrol:5/5@0.3,-8.7)
 - gale-aerie FL-6: capped at 150 s (left: caster:patrol:5/5@5.5,-9.2, swooper:patrol:5/5@0.3,-8.7)
+- sanctum FL-2: capped at 240 s (left: boss:idle:21/21@-0.3,-4.5)
+- sanctum FL-4: capped at 240 s (left: boss:idle:21/21@-0.3,-3.9)
+- sanctum FL-5: fell at 8.65 s (left: shade:patrol:4/5@1.7,-4.4, shade:recover:2/5@-1.7,-5.8)
 <!-- followup:end -->
 
 ## Re-measured: belfry and bell-spire (card #56)

@@ -53,7 +53,7 @@ test('FightLengthRest::the #47 press cells regenerate unchanged', async () => {
 });
 
 test('FightLengthRest::summarizeFollowUp gives vault, gauntlet and rookery rows with cleared runs, revives and what was not measured', () => {
-  assert.deepEqual(FL.FOLLOW_UP, { areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie'], pilot: 'survivor', seeds: 6, seedsFor: { belfry: 24, 'bell-spire': 24 } }, 'card #56 extends the follow-up to belfry and bell-spire; card #88 adds gale-aerie');
+  assert.deepEqual(FL.FOLLOW_UP, { areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum'], pilot: 'survivor', seeds: 6, seedsFor: { belfry: 24, 'bell-spire': 24 } }, 'card #56 extends the follow-up to belfry and bell-spire; card #88 adds gale-aerie; card #89 adds sanctum');
   const cell = (area, seed, fightS, extra = {}) => ({
     area, seed, pilot: 'survivor', foeCount: 0, foesSeen: 4, fightS, ttk: fightS === null ? null : fightS + 1, engageS: 1,
     hitsTaken: 2, survived: true, capped: fightS === null, revives: 1, setPiece: null, arenaCleared: false, left: fightS === null ? ['sentinel:patrol:7/7@1.0,2.0'] : [], ...extra,
@@ -65,7 +65,7 @@ test('FightLengthRest::summarizeFollowUp gives vault, gauntlet and rookery rows 
     cell('rookery', 'FL-3', 60, { foesSeen: 16, revives: 1, setPiece: 'rookery-last-vigil', arenaCleared: true }),
   ];
   const rows = FL.summarizeFollowUp(cells, AREAS);
-  assert.deepEqual(rows.map((r) => r.area), ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie'], 'one row per follow-up area, in FOLLOW_UP order');
+  assert.deepEqual(rows.map((r) => r.area), ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum'], 'one row per follow-up area, in FOLLOW_UP order');
   const by = Object.fromEntries(rows.map((r) => [r.area, r]));
   assert.equal(by.vault.runs, 4, 'runs counts every attempt');
   assert.equal(by.vault.cleared, 3, 'cleared counts runs with a fight time');

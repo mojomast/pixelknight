@@ -53,6 +53,17 @@ export const FOE_PHASES: Readonly<Record<string, readonly FoePhase[]>> = {
       tint: { tint: [1.35, 0.62, 0.42], emissive: [0.72, 0.18, 0.05] },
     },
   ],
+  // Sovereign Beetle (card #89). The Ash Warden shares the `boss` kind but never reads these rows
+  // (src/enemy.ts guards on variant). All numbers are placeholders for the owners to tune.
+  // Phase 1 reproduces the legacy boss rhythm (charge, charge, slam, charge at 0.68 s idle).
+  // Phase 2 (half health): new nova tell, tighter spacing, faster cadence, plus a two-shade add wave.
+  boss: [
+    { atHp: 1, speed: 0, spacing: 0, idle: 0.68, moves: ['charge', 'charge', 'slam', 'charge'] },
+    {
+      atHp: 0.5, speed: 1.9, spacing: 3.4, idle: 0.45, moves: ['slam', 'nova', 'charge', 'charge'],
+      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] },
+    },
+  ],
   seneschal: [
     {
       // Closer, faster, shorter pause. Thrust is a lane tell, nova a purple disc: a second tell.
