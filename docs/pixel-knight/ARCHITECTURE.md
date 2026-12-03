@@ -338,6 +338,10 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/ports/audio.ts` | ports | Audio cue interface and null sink | `AudioCues`, `AudioStingerKind`, `createNullAudio` |
 | `src/ports/input.ts` | ports | Input interface, button snapshot and null source | `InputSource`, `Buttons`, `createNullInput` |
 | `src/ports/view.ts` | ports | What player rules may write to a sprite (visibility, walk, flash, squash, glow); `SpriteRig` satisfies it | `ActorView`, `ScalarSlot`, `ColorSlot` |
+| `src/ports/clock.ts` | ports | Wall-clock interface and a freezable double, so rules take time as a value | `Clock`, `fixedClock` |
+| `src/ports/viewport.ts` | ports | Screen size as a value handed to the camera and layout, with no DOM read | `Viewport`, `fullViewport` |
+| `src/adapters/clock.ts` | platform | The one `performance.now` read in the tree | `performanceClock` |
+| `src/adapters/dom/viewport.ts` | ui | Reads `window.innerWidth`/`innerHeight`, owns the resize listener and the HUD rect layout | `readViewport`, `watchViewport`, `collectHudRects` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
@@ -352,6 +356,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
+| `src/systems/travelfade.ts` | systems | Travel fade timer stepped by the frame loop, replacing the `setTimeout` that changed game state | `startTravelFade`, `stepTravelFade`, `TRAVEL_ENTER_MS`, `TRAVEL_HIDE_MS` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
 | `src/foemodels.ts` | render | Extra meshes on new foes | `attachFoeModel` |
 | `src/vfx.ts` | render | Flipbooks and telegraph meshes | `createLane`, `createDangerDisc`, `createRing`, `spawn` |
