@@ -72,7 +72,12 @@ async function startAdventure(page) {
   await page.click('#play-btn');
   await page.waitFor("window.__pkE2E.state().mode !== 'title'", STEP);
   for (let i = 0; i < 20 && (await mode(page)) !== 'playing'; i++) { await esc(page); await page.sleep(300); }
-  await page.waitFor("window.__pkE2E.state().mode === 'playing'", STEP);
+  try {
+    await page.waitFor("window.__pkE2E.state().mode === 'playing'", STEP);
+  } catch (e) {
+    const d = await page.eval(`JSON.stringify({ mode: window.__pkE2E.state().mode, screens: [...document.querySelectorAll('[aria-label]')].filter((n) => n.offsetParent).map((n) => n.className + '|' + n.getAttribute('aria-label')).slice(0, 8), errors: 0 })`).catch(() => '?');
+    throw new Error(e.message + ' | ' + d + ' | page errors: ' + JSON.stringify(page.errors.slice(0, 3)));
+  }
 }
 /** Play to a distinctive state: the Forge cleared, the Phase Step granted, standing off-centre. */
 async function makeProgress(page) {
