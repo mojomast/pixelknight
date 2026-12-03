@@ -6,48 +6,43 @@ Status: **proposal for the owners. No difficulty, foe or area data was changed.*
 
 - **Designed intensity** (0 to 1 per area) is already in `src/content/areas.ts` and described in `src/pacing.ts`. It is the designer's curve: it rises along the critical path, forms a sawtooth with rests, and the boss room is exactly 1.
 - **Measured fight length** is in [FIGHT-LENGTH.md](./FIGHT-LENGTH.md): the survivor pilot where it exists (vault, rookery, gauntlet, belfry, bell-spire), the press pilot elsewhere. Both pilots play a knight with **no build** (no relics, no skill tree), so a real player with a build will be faster.
-- **Bands** are the M1 proposal in [MECHANICS.md](./MECHANICS.md): standard 15-30 s, elite 60-120 s, boss 120-180 s, plus card #55's puzzle band 5-15 s.
+- **Bands** are the decided ones in section 3 (DECISION-PACK, Kyle 2026-12-02). The measurement tables in FIGHT-LENGTH.md still show the older M1 bands until card #87 lands.
 
 ## 2. The curve: what the data says
 
 Across the 12 standard rooms that have a measurement, the rank correlation between designed intensity and measured fight length is **0.21**: the fights are barely ordered by how hard the room is meant to be. Examples: `bell-cache` (intensity 0.48) is the second-shortest standard fight at 4.4 s, while `ossuary-garden` (0.40) takes 11.1 s; `gale-aerie`, a mini-boss hall at 0.68, takes 11.3 s, about the length of a forge.
 
-## 3. Proposed targets (a starting point to disagree with)
+## 3. Targets for the standard rooms (what is still open)
 
-How the targets were made, so you can reject them: inside each band, the lowest-intensity room gets the band minimum and the highest gets the band maximum, with the rest in between in proportion to intensity. This is arbitrary on purpose and only exists so there is a number to argue with. Gap = target minus measured.
+**Update 2026-12-03:** the bands are decided. Kyle (card #74, 2026-12-02 18:42 ET, DECISION-PACK decisions 6 to 8) set: standard rooms 12-25 s, puzzle 5-15 s, wave arenas 60-120 s, single named elites 25-45 s with phases, boss 60-90 s with phases. Bands are targets, so a room outside its band is a defect (P1). The 120-180 s boss band and the 15-30 s standard band used in the first version of this page are superseded, and the elite, boss and arena work belongs to cards #87, #88, #89 and #93. The one thing this page can still add is the **shape inside the standard band**: the card says the curve should follow difficulty, but a flat 12-25 s says nothing about which room is longer.
 
-Table:
+Table: the lowest-intensity standard room gets 12 s, the highest 25 s, the rest in proportion to designed intensity. This is arbitrary on purpose; it exists so there is a number to argue with. The alternative is a flat 12 s floor for all (what #93 does today). Gap = target minus measured.
 
-| area | band | intensity | measured s | proposed target s | gap s |
-|---|---|---|---|---|---|
-| courtyard | standard | 0.15 | 2.9 | 15 | 12.1 |
-| cloister | standard | 0.22 | 5.8 | 18 | 12.2 |
-| forge | standard | 0.38 | 11.4 | 24 | 12.6 |
-| crypt | standard | 0.35 | 8.4 | 23 | 14.6 |
-| rookery | elite | 0.72 | 70.8 | 74 | 3.2 |
-| belfry | elite | 0.75 | 59.7 | 85 | 25.3 |
-| sanctum | boss | 1.00 | 6.4 | 150 | 143.6 |
-| vault | puzzle | 0.18 | 5.9 | 10 | 4.1 |
-| gauntlet | elite | 0.78 | 76.9 | 95 | 18.1 |
-| cinder-foundry | standard | 0.55 | 14.1 | 30 | 15.9 |
-| cinder-cache | standard | 0.50 | 7.9 | 28 | 20.1 |
-| sunken-undercroft | standard | 0.38 | 10.1 | 24 | 13.9 |
-| sunken-cache | standard | 0.45 | 7.2 | 26 | 18.8 |
-| bell-spire | elite | 0.85 | 72.4 | 120 | 47.6 |
-| bell-cache | standard | 0.48 | 4.4 | 27 | 22.6 |
-| ossuary-garden | standard | 0.40 | 11.1 | 24 | 12.9 |
-| ossuary-cache | standard | 0.52 | 7.2 | 29 | 21.8 |
-| gale-aerie | elite | 0.68 | 11.3 | 60 | 48.7 |
-| saltglass-cache | standard | 0.44 | 11.1 | 26 | 14.9 |
+| area | intensity | measured s | intensity-shaped target s | gap s |
+|---|---|---|---|---|
+| courtyard | 0.15 | 2.9 | 12 | 9.1 |
+| cloister | 0.22 | 5.8 | 14 | 8.2 |
+| forge | 0.38 | 11.4 | 19 | 7.6 |
+| crypt | 0.35 | 8.4 | 19 | 10.6 |
+| cinder-foundry | 0.55 | 14.1 | 25 | 10.9 |
+| cinder-cache | 0.50 | 7.9 | 23 | 15.1 |
+| sunken-undercroft | 0.38 | 10.1 | 19 | 8.9 |
+| sunken-cache | 0.45 | 7.2 | 22 | 14.8 |
+| bell-cache | 0.48 | 4.4 | 23 | 18.6 |
+| ossuary-garden | 0.40 | 11.1 | 20 | 8.9 |
+| ossuary-cache | 0.52 | 7.2 | 24 | 16.8 |
+| saltglass-cache | 0.44 | 11.1 | 21 | 9.9 |
+
+The 12 s floor alone already puts 11 of 12 rooms under target (`cinder-foundry`, 14.1 s, is in band). The shaped targets add about 0 to 13 s on top of the floor.
 
 ## 4. Where scaling cannot be the answer
 
-The card says: do not raise HP globally to hit a target, and if a foe *type* has to change, say so. Ratio to reach each band minimum, from the measurements:
+Ratios below use the old bands from the first version except where noted. The card says: do not raise HP globally to hit a target, and if a foe *type* has to change, say so. Ratio to reach each band minimum, from the measurements:
 
 | Room | Needs | What that means |
 |---|---|---|
-| `sanctum` (boss) | 18.8x | A single boss at 6.4 s against 120-180 s. HP scaling alone would make a 19x sponge. It needs phases and add waves (card #89 BOSS-A). |
-| `gale-aerie` (mini-boss) | 5.3x | One Gale Harrier plus three foes in 11 s against an elite band. It needs a phase template (card #88 ELITE-A), not more HP. |
+| `sanctum` (boss) | 9.4x to the 60 s floor (18.8x to the old 120 s) | Decided: phases, not hit points (card #89). |
+| `gale-aerie` (mini-boss) | 2.2x to the 25 s floor (5.3x to the old 60 s) | Decided: phases, 25-45 s (card #88). |
 | `courtyard` | 5.2x | The opener at 2.9 s. Probably fine as an opener; the owners may want a lower band for it instead of a longer fight. |
 | `bell-cache` | 3.4x | Eight foes dying in 4.4 s means they are mostly fodder. A foe *type* or count change, not HP. |
 | `cloister` | 2.6x | |
@@ -68,6 +63,8 @@ By designed intensity the spikes are `sanctum` (1.00), `bell-spire` (0.85), `gau
 
 ## 7. Decisions for the owners
 
-1. Keep the M1 bands, or change them (for example a lower band for the opening courtyard)?
-2. Accept the interpolated targets in section 3, or give a different shape?
-3. For the rooms in section 4, is the answer foe type, count or phases, and which cards own each?
+Questions 1 and 3 of the first version are answered by the decisions in section 3 and need nothing further. What is left:
+
+1. **Shape inside 12-25 s:** a flat floor for every standard room (card #93 as written), or the intensity-shaped targets above, so the harder rooms are the longer ones?
+2. **The opening courtyard (2.9 s):** P1 calls it a defect, but a 4x longer opener may not be wanted. Keep it in the 12-25 s band, or give it a stated exception?
+3. **Build reconciliation (R3, R4):** the pilots play without a build, so the bands describe a knight with no relics or tree. Do you want a build-on measurement before #93 retunes anything?
