@@ -90,6 +90,8 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Foe kind.** `EnemyKind` in `src/enemy.ts` (`beetle` through `harrier`, plus `boss`). `BossVariant` is only `sovereign` or `warden`, and only for `kind: 'boss'`.
 
+**Ashbound Squire.** Foe kind `ashbound` in `BESTIARY` (`src/content/foes.ts`), the first chapter's foe family (card #82). See [FOE-FAMILY.md](./FOE-FAMILY.md).
+
 **Boss, miniboss, Ash Warden, Sovereign, Seneschal, Harrier.** `sanctum` is the only area with `boss: true`. `buildRoom` spawns `kind: 'boss'` there. Glass Vow passes `variant: 'warden'` (Ash Warden, golem billboard). Otherwise the variant is `sovereign` (Sovereign Beetle). `miniboss: true` marks the Chain Seneschal rooms and the Gale Aerie. The Gale Harrier is `kind: 'harrier'`, an elite with a second phase inside `strikeEnemy`, not `kind: 'boss'`.
 
 **Squad.** `AreaDef.squad` (`default`, `empty`, `seneschal`, `bulwark`, `lancer`, `chanter`) is read by `buildRoom`. `AREA_SQUADS` in `src/areadress.ts` replaces that spawn list for the Gale rooms that have an entry.

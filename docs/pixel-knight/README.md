@@ -20,6 +20,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | Agent commands and hard rules | [AGENTS.md](../../AGENTS.md) |
 | Art license | [CREDITS.md](../../CREDITS.md) |
 | Make or request sprite art | [ASSET-PIPELINE.md](./ASSET-PIPELINE.md) |
+| Know the first chapter's foe family | [FOE-FAMILY.md](./FOE-FAMILY.md) |
 
 Diátaxis, in this folder: contributing is the setup path, the how-to is for a task, the architecture and glossary are the reference, the ADRs explain decisions.
 

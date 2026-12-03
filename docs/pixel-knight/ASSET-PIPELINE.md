@@ -11,7 +11,7 @@ There are two spec levels:
 - **v1** is a packet that replaces a PNG at an existing slot path under `public/px`. The loader `src/assets.ts` (`loadBank`) loads fixed paths, so a new path needs a code change and is not a v1 packet.
 - **v2** is "staged" art: slots named `foe/<kind>/<pose or state_n>` or `player/<facing>/<state_n>`. The loader cannot consume these yet. They are validated and stored under `assets-staged/<packet>/`, not shipped.
 
-Be clear about the current render limit: the **21** foe kinds render from 4 sheets, and each sheet is a single still pose per direction. Walk and float frames are synthesised in code. Attack, hit and death frames and per-kind sheets cannot be seen in the game until a render card changes `src/assets.ts` and `src/rooms.ts`.
+Be clear about the current render limit: the **22** foe kinds render from 4 sheets, and each sheet is a single still pose per direction. Walk and float frames are synthesised in code. Attack, hit and death frames and per-kind sheets cannot be seen in the game until a render card changes `src/assets.ts` and `src/rooms.ts`.
 
 This card does not change the render pipeline, commission art, spend money or replace shipped assets.
 
@@ -32,7 +32,7 @@ File counts by class in `public/px` (from `packet.mjs inventory`):
 | ui | 16 |
 | **Total** | **126** |
 
-The game has **21** foe kinds and 4 sheets. 4 kinds have their own sheet; **17** kinds share another kind's sheet.
+The game has **22** foe kinds and 4 sheets. 4 kinds have their own sheet; **18** kinds share another kind's sheet.
 
 | Kind | Sheet | Own sheet? |
 | --- | --- | --- |
@@ -57,6 +57,7 @@ The game has **21** foe kinds and 4 sheets. 4 kinds have their own sheet; **17**
 | `burrower` | golem | no |
 | `seneschal` | golem | no |
 | `gargoyle` | golem | no |
+| `ashbound` | beetle | no |
 
 `boss` uses the golem sheet only for the warden variant and the beetle sheet otherwise (see `spawnFoe` in `src/rooms.ts`).
 
@@ -64,8 +65,8 @@ Gaps against that base:
 
 | Gap | Count |
 | --- | --- |
-| Unique foe poses (front, side, alert) for the 17 sharing kinds | **51** PNGs |
-| Foe state frames (attack 4, hit 2, death 4 = 10 per kind) for 21 kinds | **210** PNGs |
+| Unique foe poses (front, side, alert) for the 18 sharing kinds | **54** PNGs |
+| Foe state frames (attack 4, hit 2, death 4 = 10 per kind) for 22 kinds | **220** PNGs |
 | Player state frames (attack 4, dodge 3, hit 2, death 4 = 13 per facing) for 4 facings | **52** PNGs |
 
 All three gaps are v2 (staged), because the loader cannot consume them.
