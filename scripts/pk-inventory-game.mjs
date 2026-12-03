@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Card #95 - mechanical inventory of src/game.ts.
-// Usage: node scripts/pk-inventory-game.mjs
+// Usage: node scripts/pk-inventory-game.mjs [--check]  (--check writes nothing; exits 1 if the committed files drifted)
 // Writes docs/pixel-knight/game-inventory.json and docs/pixel-knight/GAME-INVENTORY.md.
 // Deterministic: no timestamps, no absolute paths, no randomness. No dependencies.
 // Parsing is textual (indent + regex), not a TypeScript AST; limits are listed in the generated doc.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -378,7 +378,7 @@ const meta = {
   strongComponents: allComps.length,
   splitComponents: splitLog,
 };
-writeFileSync(OUT_JSON, JSON.stringify({ meta, clusters, edges, rows: outRows }, null, 2) + '\n');
+const jsonText = JSON.stringify({ meta, clusters, edges, rows: outRows }, null, 2) + '\n';
 
 // ---- markdown ----
 const bt = (s) => '`' + s.replace(/\|/g, '\\|') + '`';
@@ -441,11 +441,23 @@ for (const c of clusters) md.push(`| ${c.label} | ${c.memberCount} | ${c.startLi
 md.push('');
 md.push('## Rows');
 md.push('');
-md.push('Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs` files that mention the name as a word.');
+md.push('Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs` files that mention the name as a word. Any merge that adds or edits a test file must regenerate this artifact (`node scripts/pk-inventory-game.mjs`) — see AGENTS.md "Merge when".');
 md.push('');
 md.push('| Name | Scope | Lines | LOC | Inbound | Tags | Tests |');
 md.push('|---|---|---|---|---|---|---|');
 for (const r of outRows) md.push(`| ${bt(r.name)} | ${r.scope} | ${lineSpan(r)} | ${r.loc} | ${r.inboundCount} | ${r.tags.join(', ') || '-'} | ${r.tests.join(', ') || '-'} |`);
 md.push('');
-writeFileSync(OUT_MD, md.join('\n'));
+const mdText = md.join('\n');
+if (process.argv.includes('--check')) {
+  let bad = false;
+  for (const [file, text] of [[OUT_JSON, jsonText], [OUT_MD, mdText]]) {
+    if (!existsSync(file)) { console.error(`game-inventory: missing ${file}`); bad = true; }
+    else if (readFileSync(file, 'utf8') !== text) { console.error(`game-inventory: ${file} is out of date`); bad = true; }
+  }
+  if (bad) { console.error('run: node scripts/pk-inventory-game.mjs and commit the regenerated files'); process.exit(1); }
+  console.log(`game-inventory: up to date (${meta.total} rows)`);
+  process.exit(0);
+}
+writeFileSync(OUT_JSON, jsonText);
+writeFileSync(OUT_MD, mdText);
 console.log(`game-inventory: ${meta.total} rows (${meta.module} module, ${meta.createGame} createGame), ${meta.mutableLet} let, ${clusters.length} clusters`);

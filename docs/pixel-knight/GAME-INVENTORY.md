@@ -262,7 +262,7 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 
 ## Rows
 
-Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs` files that mention the name as a word.
+Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs` files that mention the name as a word. Any merge that adds or edits a test file must regenerate this artifact (`node scripts/pk-inventory-game.mjs`) — see AGENTS.md "Merge when".
 
 | Name | Scope | Lines | LOC | Inbound | Tags | Tests |
 |---|---|---|---|---|---|---|
