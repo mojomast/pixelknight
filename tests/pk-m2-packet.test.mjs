@@ -154,11 +154,11 @@ test('the demo packet validates, and ingesting it touches only a copy', () => {
 test('inventory: counts, not categories, and no dangling art references', () => {
   const inv = inventory({ repo: REPO, kinds: KINDS });
   assert.equal(inv.files, 126);
-  assert.equal(inv.foeKinds, 21);
+  assert.equal(inv.foeKinds, 22); // #82 adds ashbound (shares the beetle sheet)
   assert.equal(inv.kindsWithOwnSheet, 4);
-  assert.equal(inv.kindsSharingASheet, 17);
-  assert.equal(inv.gapFoePoses, 51);
-  assert.equal(inv.gapFoeStateFrames, 210);
+  assert.equal(inv.kindsSharingASheet, 18);
+  assert.equal(inv.gapFoePoses, 54);
+  assert.equal(inv.gapFoeStateFrames, 220);
   assert.equal(inv.gapPlayerStateFrames, 52);
   assert.equal(inv.vfxFiles, 36);
   const texts = [];

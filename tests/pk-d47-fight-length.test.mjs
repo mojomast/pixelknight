@@ -2,7 +2,8 @@
 //   node --experimental-strip-types --test tests/pk-d47-fight-length.test.mjs
 // Fight length over every area: the M5 sweep harness learns 'area:<id>' encounters (each area's own roster,
 // the shipped DEFAULT_WEIGHT feel), measures from the first exchange of damage to the clear, and a summary
-// classifies each area against M1's proposed bands (standard 15-30 s, elite 60-120 s, boss 120-180 s; card #55 adds puzzle 5-15 s).
+// classifies each area against the decided band targets (card #87, Kyle 2026-12-02 18:42 ET: standard 12-25 s, named elite 25-45 s,
+// wave arena 60-120 s, boss 60-90 s, puzzle 5-15 s).
 // Measurement only: no tuning values change.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,7 +24,7 @@ test('FightLength::the M5 encounters are unchanged and every area has an area en
     assert.ok(e.capSeconds >= (a.boss ? 240 : 150), a.id + ' cap leaves room above the top of its band');
   }
   assert.throws(() => areaEncounter('atlantis'), /unknown area/);
-  assert.deepEqual(FL.BANDS, { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] });
+  assert.deepEqual(FL.BANDS, { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] });
 });
 
 test('FightLength::an area cell reports foe count, engage time and fight time; an empty room reports no fight', async () => {
@@ -58,11 +59,11 @@ test('FightLength::summarize gives every area a row with mean and spread, and na
   assert.equal(by.cloister.runs, 3);
   assert.equal(by.cloister.mean, 12);
   assert.ok(by.cloister.spread > 0, 'spread is reported');
-  assert.equal(by.cloister.outside, -3, 'cloister is 3 s below the standard band (12 vs 15)');
-  assert.equal(by.belfry.band, 'elite');
-  assert.equal(by.belfry.outside, 10, 'belfry is 10 s above the elite band (130 vs 120)');
+  assert.equal(by.cloister.outside, 0, 'a 12 s cloister is on the 12 s standard floor (card #87)');
+  assert.equal(by.belfry.band, 'arena', 'belfry is a wave arena (it has a set piece)');
+  assert.equal(by.belfry.outside, 10, 'belfry is 10 s above the arena band (130 vs 120)');
   assert.equal(by.sanctum.band, 'boss');
-  assert.equal(by.sanctum.outside, 0, 'sanctum is inside the boss band');
+  assert.equal(by.sanctum.outside, 65, 'a 155 s sanctum is 65 s over the 90 s boss ceiling (card #87)');
   assert.equal(by.sanctuary.band, 'none', 'a room with no foes has no band');
   assert.equal(by.forge.falls, 1, 'a fall is counted');
   assert.equal(by.forge.runs, 2);
