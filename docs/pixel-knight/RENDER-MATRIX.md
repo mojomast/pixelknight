@@ -60,12 +60,12 @@ Measured on: Chrome/158.0.8127.107 · ANGLE (Google, Vulkan 1.3.0 (SwiftShader D
 
 ## Failures and cards
 
-First run: Chrome 158 on SwiftShader (no GPU), 120 frames per cell, head 40b50ef. Seven cells fail. Read the reasons before blaming the game:
+Two runs on Chrome 158 over SwiftShader (no GPU): 120 frames per cell (the table above, head 40b50ef) and 30 frames per cell (head a4ff6cf, 515 s end to end). Both show the same pattern. Read the reasons before blaming the game:
 
 | Cells | Reason | What it means | Proposed card |
 |---|---|---|---|
-| webgl2 low/medium/high/ultra, webgpu medium/high/ultra | first frame 3.6-6.1 s, limit 3 s | On a software rasteriser every first frame is slow (shader compile plus CPU rendering). **Inconclusive for real hardware**: re-run on a GPU before treating it as a defect, or set the limit per machine class. | Re-run the driver on Kyle's GPU machines (human step), then decide the limit. |
-| webgpu medium/high/ultra | HD-2D changes only 1.3%, 1.2% and 0.1% of pixels against the clean grade (webgpu low: 4.7%; every webgl2 tier: 57-71%) | Either the WebGPU path applies far less of the HD-2D grade than WebGL2 at the higher tiers, or the screenshot is read before the WebGPU grade pass lands. **Real or a measurement artefact; not yet known.** | Investigate WebGPU grade at medium and above: capture after a settled frame, compare with a real GPU. |
+| webgl2 medium/high/ultra, webgpu medium/high/ultra (and webgl2 low in run 1) | first frame 3.5-6.1 s, limit 3 s | On a software rasteriser every first frame is slow (shader compile plus CPU rendering). **Inconclusive for real hardware**: run it on a GPU before treating it as a defect, or set the limit per machine class. | Run the driver on Kyle's GPU machines (a human step), then decide the limit. |
+| webgpu, every tier | HD-2D changes only about 1.5% of pixels against the clean grade in run 2 (4.7%, 1.3%, 1.2%, 0.1% in run 1); every webgl2 tier changes 57-71% in both runs | The WebGPU path applies far less of the HD-2D grade than WebGL2, or the screenshot is taken before the WebGPU grade pass lands. **Reproduces across runs; real defect versus measurement artefact is not yet known.** | Investigate the WebGPU HD-2D grade: take the screenshot after a settled frame and compare on a real GPU. |
 
 No cell crashed, none logged a console error, and every WebGPU request ran on WebGPU (none fell back to WebGL2).
 
