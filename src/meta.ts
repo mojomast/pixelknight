@@ -7,6 +7,9 @@ import type { KeyValueStore } from './ports/storage.ts';
 const META_KEY = 'pixel_knight_neon_meta_v1';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1';
 
+/** Verbatim copy of a pre-v2 (or unreadable) profile, written once before the first v2 save. */
+export const META_BACKUP_KEY = 'pixel_knight_neon_meta_v1_backup';
+
 /** Current meta/save document version. Card #83 bumped it to 2 for owned relics. */
 export const META_VERSION = 2;
 
@@ -199,8 +202,25 @@ export function loadMeta(store: KeyValueStore): MetaState {
   }
 }
 
+function isCurrentVersionDocument(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed as Record<string, unknown>).v === META_VERSION;
+  } catch {
+    return false;
+  }
+}
+
 export function saveMeta(meta: MetaState, store: KeyValueStore): void {
   try {
+    const existing = store.getItem(META_KEY);
+    if (existing && !isCurrentVersionDocument(existing) && store.getItem(META_BACKUP_KEY) === null) {
+      try {
+        store.setItem(META_BACKUP_KEY, existing);
+      } catch {
+        return; // Keep the old save in place when its backup cannot be written.
+      }
+    }
     store.setItem(META_KEY, JSON.stringify(meta));
   } catch {
     // Ignore storage quota / private mode failures
