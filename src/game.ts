@@ -36,10 +36,13 @@ import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from '.
 import { buyMetaSkill, ensureSkills, respecFee, respecMeta, SKILL_TREE, spentPoints } from './build.ts';
 import {
   loadMeta,
+  loadoutIds,
   loadOpts,
+  ownedRelicIds,
   recordRunResult,
   saveMeta,
   saveOpts,
+  setLoadout,
   type AccessibilityOpts,
   type MetaState,
 } from './meta';
@@ -140,6 +143,7 @@ import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
+import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
   onEvent,
@@ -223,6 +227,8 @@ type E2EHook = {
 
 export type Game = {
   startRun: (seed?: string) => void;
+  /** Title Start: opens the loadout screen when the profile owns relics, else starts a run. */
+  requestStart: () => void;
   /** True when an adventure in progress is saved and can be continued. */
   hasSavedRun: () => boolean;
   /** Resume the saved adventure. False (and nothing changes) when there is none or it cannot be read. */
@@ -2228,7 +2234,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     ownedRelics = resume
       ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
-      : [];
+      : loadoutIds(meta);
     sideHudDirty = true;
     boon = null;
     curse = null;
@@ -2371,6 +2377,21 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const startRun = (customSeed?: string) => beginRun(customSeed);
+
+  // Title "Start" (card #84): owners with at least one relic choose a loadout first; others start directly.
+  // startRun itself stays screen-free so tests and New Game+ are unaffected.
+  const loadoutPanel = new LoadoutPanel({
+    onConfirm: (ids) => {
+      setLoadout(meta, ids);
+      saveMeta(meta, localStore);
+      startRun();
+    },
+  });
+  const requestStart = (): void => {
+    if (loadoutPanel.isOpen()) return;
+    if (ownedRelicIds(meta).length > 0) loadoutPanel.open(ownedRelicIds(meta), loadoutIds(meta));
+    else startRun();
+  };
 
   // ---- Save and continue (card #36) -------------------------------------------------------
   const clearRun = (): void => {
@@ -3769,7 +3790,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (!started) {
-      if (edges.startBtn) { if (!continueRun()) startRun(); }
+      if (loadoutPanel.isOpen()) {
+        if (edges.menuLeft || edges.menuUp) { loadoutPanel.nav(-1, 0); audio.uiMove(); }
+        if (edges.menuRight || edges.menuDown) { loadoutPanel.nav(1, 0); audio.uiMove(); }
+        if (edges.menuConfirm || edges.interact || edges.attack) { loadoutPanel.press(); audio.uiConfirm(); }
+        else if (edges.pause || (edges.spin && input.device === 'pad')) { loadoutPanel.close(); audio.uiBack(); }
+      } else if (edges.startBtn) { if (!continueRun()) requestStart(); }
       else if (edges.pick1) setOath('unbound');
       else if (edges.pick2) setOath('glass');
       else if (edges.pick3) setOath('swarm');
@@ -4482,6 +4508,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   return {
     startRun,
+    requestStart,
     hasSavedRun,
     continueRun,
     cycleGrade,
