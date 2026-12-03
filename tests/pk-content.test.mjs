@@ -90,13 +90,19 @@ test('Content::test_enemy_module_wires_behaviours', async () => {
   assert.equal(typeof rooms.buildRoom, 'function', 'rooms build live rooms');
   const { Group } = await import('three/webgpu');
   const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
+  const slot = () => ({ visible: false, position: { y: 0, set() {} }, rotation: { y: 0 }, scale: { setScalar() {} } });
   const rig = () => ({
     mesh: new Group(),
+    lane: { mesh: slot(), fill: { value: 0 }, color: { value: { set() {} } } },
+    disc: { mesh: slot(), progress: { value: 0 }, color: { value: { set() {} } } },
     tint: { value: { set() {} } },
     emissive: { value: { set() {} } },
     walking: { value: 0 },
     alert: { value: 0 },
     flash: { value: 0 },
+    scaleX: { value: 1 },
+    scaleY: { value: 1 },
+    model: null,
   });
 
   // Every new kind can be constructed and gets its own drawn model.
@@ -104,9 +110,9 @@ test('Content::test_enemy_module_wires_behaviours', async () => {
     const foe = enemyModule.createEnemy(kind, 0, 0, rig(), bounds);
     assert.equal(foe.kind, kind, 'createEnemy keeps the kind ' + kind);
     assert.ok(foe.hp > 0 && foe.maxHp > 0 && foe.r > 0, `${kind} has combat stats`);
-    const model = foeModels.attachFoeModel(kind, foe.rig.mesh);
+    const model = foeModels.attachFoeModel(kind, foe.view.mesh);
     assert.ok(model, `${kind} has a model`);
-    assert.equal(foe.rig.mesh.children.includes(model.root), true, `${kind} model is attached to the foe mesh`);
+    assert.equal(foe.view.mesh.children.includes(model.root), true, `${kind} model is attached to the foe mesh`);
     assert.ok(model.root.children.length >= 1, `${kind} model has geometry`);
     model.dispose();
   }

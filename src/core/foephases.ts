@@ -37,6 +37,20 @@ export type FoePhase = {
 
 export type PhasedFoe = { kind: string; hp: number; maxHp: number };
 
+export type PhaseSubject = PhasedFoe & { variant?: string };
+
+/**
+ * Boss phases are the Sovereign Beetle only (#89). The Ash Warden (the `boss` kind when the Glass Vow
+ * is taken) keeps its own legacy AI, so FOE_PHASES.boss must never apply to it.
+ */
+export function phasedKind(e: PhaseSubject): boolean {
+  return !(e.kind === 'boss' && e.variant === 'warden');
+}
+
+export function livePhase(e: PhaseSubject): FoePhase | null {
+  return phasedKind(e) ? phaseOf(e) : null;
+}
+
 /** Index of the live phase for a given hp, or -1 when the foe has none (or has no table). */
 export function phaseIndexAt(kind: string, hp: number, maxHp: number): number {
   const rows = FOE_PHASES[kind];
