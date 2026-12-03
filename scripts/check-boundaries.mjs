@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const LAYERS = ['core', 'content', 'ports', 'render', 'platform', 'ui', 'mixed', 'app'];
+export const LAYERS = ['core', 'content', 'ports', 'render', 'platform', 'ui', 'mixed', 'systems', 'app'];
 
 // Who may import whom. Engine-neutral layers come first; app is the composition root.
 export const ALLOWED = {
@@ -24,6 +24,8 @@ export const ALLOWED = {
   platform: ['platform', 'ports', 'core', 'content'],
   ui: ['ui', 'ports', 'core', 'content'],
   mixed: ['mixed', 'render', 'ports', 'core', 'content'],
+  // Systems split out of game.ts (card #70, docs/pixel-knight/GAME-DECOMPOSITION.md). Never `app`, so no system can import game.ts.
+  systems: ['systems', 'mixed', 'render', 'platform', 'ui', 'ports', 'core', 'content'],
   app: LAYERS,
 };
 
@@ -59,8 +61,15 @@ export const LEGACY_LAYER = {
 export const DEBT = [
 ];
 
-const FOLDER_LAYER = [['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
+const FOLDER_LAYER = [['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
 const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'HTMLElement', 'AudioContext', 'fetch', 'location'];
+
+// Line ceilings, a ratchet: lower a number when code leaves the file, never raise it.
+// Ceilings only fall. game.ts is 4516 after #113 moved the per-frame foe presentation
+// into src/foeview.ts (4557 on the tree after merging main 029ea10); the next
+// extraction wave (#110) lowers this again. foeview.ts, enemy.ts and ports/foeview.ts
+// got their ceilings from the same split.
+export const LINE_CAPS = { 'game.ts': 4516, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1033, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;
@@ -95,6 +104,11 @@ export function scan(root) {
     const layer = layerOf(rel);
     if (!layer) { unclassified.push(rel); continue; }
     const raw = readFileSync(join(srcDir, rel), 'utf8');
+    const cap = LINE_CAPS[rel];
+    if (cap !== undefined) {
+      const lines = raw.split('\n').length - (raw.endsWith('\n') ? 1 : 0);
+      if (lines > cap) found.push(`${rel} has ${lines} lines, over its ceiling of ${cap}`);
+    }
     const specs = [...raw.matchAll(/(?:^|\n)\s*(import|export)(\s+type)?\s[^;]*?from\s+['"]([^'"]+)['"]/g)].map((m) => [m[3], !!m[2]])
       .concat([...raw.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => [m[1], false]));
     for (const [spec, typeOnly] of specs) {
