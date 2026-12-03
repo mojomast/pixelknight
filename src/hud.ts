@@ -1,4 +1,5 @@
 import { pxUrl } from './adapters/dom/pxurl.ts';
+import { readViewport } from './adapters/dom/viewport.ts';
 import { type AccessibilityOpts, type MetaState } from './meta';
 import { ARCHETYPES, SKILL_TREE } from './build.ts';
 import type { QualityTier } from './core/types.ts';
@@ -530,7 +531,7 @@ export function bindHud(cb: HudCallbacks): Hud {
 
   const coarse = window.matchMedia('(pointer: coarse)');
   const applyTouch = () => {
-    const show = Boolean(latestOpts?.touchAlways) || coarse.matches || window.innerWidth < 860;
+    const show = Boolean(latestOpts?.touchAlways) || coarse.matches || readViewport().w < 860;
     document.body.classList.toggle('show-touch', show);
     document.getElementById('touch')!.setAttribute('aria-hidden', show ? 'false' : 'true');
   };
