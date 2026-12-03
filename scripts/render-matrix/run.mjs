@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -9,6 +10,9 @@ import { decodePng } from '../packet/png.mjs';
 import { cells, judgeCell, renderMatrix } from './report.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+// Resolve vite the way node does (node_modules may sit beside the repo, not inside it).
+const viteBin = () => join(createRequire(join(root, 'package.json')).resolve('vite').replace(/[\\/]dist[\\/].*$/, ''), 'bin/vite.js');
 const args = process.argv.slice(2);
 const opt = (name, dflt) => {
   const i = args.indexOf('--' + name);
@@ -49,9 +53,12 @@ function optsScript(tier) {
 async function startVite() {
   const vite = spawn(
     process.execPath,
-    [join(root, 'node_modules/vite/bin/vite.js'), '--port', String(vitePort), '--host', '127.0.0.1', '--strictPort'],
-    { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] },
+    [viteBin(), '--port', String(vitePort), '--host', '127.0.0.1', '--strictPort'],
+    { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, BROWSER: 'none' } },
   );
+  let viteOut = '';
+  vite.stdout.on('data', (d) => { viteOut += String(d); });
+  vite.stderr.on('data', (d) => { viteOut += String(d); });
   try {
     await new Promise((done, fail) => {
       const timer = setTimeout(() => fail(new Error('vite did not start')), 30000);
@@ -61,7 +68,7 @@ async function startVite() {
           done();
         }
       });
-      vite.on('exit', (code) => fail(new Error('vite exited ' + code)));
+      vite.on('exit', (code) => fail(new Error('vite exited ' + code + ': ' + viteOut.slice(-600))));
     });
   } catch (error) {
     try {
