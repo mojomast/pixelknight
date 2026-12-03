@@ -75,7 +75,7 @@ Fight length is the real finding. M5's pilots clear a standard room in 3.5–8.9
 - i-frames 0.30 s,
 - per-hit damage unchanged (1×).
 
-Lengthen fights by foe health and encounter size (section 4), not by slowing the knight or doubling damage. The target for a human is 15–30 s per standard room, 60–120 s for an elite and 120–180 s for the boss. That target must be confirmed by one recorded playtest, because M5 cannot see human speed.
+Lengthen fights by foe health and encounter size (section 4), not by slowing the knight or doubling damage. The target for a human is standard 12–25 s, named elite 25–45 s with phases, wave arenas 60–120 s, boss 60–90 s with phases, and puzzle 5–15 s; the one band table is [FIGHT-LENGTH.md](./FIGHT-LENGTH.md). That target must be confirmed by one recorded playtest, because M5 cannot see human speed.
 
 **Rejected.** (a) The A end (windup 1.5×, damage 2×, hit-stop 2×): M5 shows the latency is 139 ms (8 frames) before the first hit lands, a clear "late" feel in a game whose references (Hades, Death's Door) are responsive; and double damage halves fight length where we want it longer. (b) Today's numbers unchanged: latency 83 ms is already between the two and the fights are too short. (c) Variable windup chosen per weapon only: the halberd already carries the "heavy" identity (0.42 s swings), so it keeps the weapon-level weight.
 
@@ -104,7 +104,7 @@ Today there are 26 areas: 4 courtyard-type, 6 crypt, 3 forge, 5 elite or minibos
 2. it holds at least two *roles* from `foes.ts` (fodder, ranged, striker, tank, support, elite), so position matters (a room of one role is a corridor with foes in it);
 3. it has a reason to move: a hazard, a gate lever or a guard to flank.
 
-Placed foes for standard rooms, **waves only for set pieces** (arenas, boss add phases). At most 5 foes live at once and at most 2 ranged. Room sizes stay as in `src/roomsize.ts`. Fights get longer through foe health and count (target 15–30 s per room for a human, section 2), through no change to the knight.
+Placed foes for standard rooms, **waves only for set pieces** (arenas, boss add phases). At most 5 foes live at once and at most 2 ranged. Room sizes stay as in `src/roomsize.ts`. Fights get longer through foe health and count (target 12–25 s per room for a human, section 2), through no change to the knight.
 
 **Rejected.** (a) Random-spawn waves everywhere: they fight the authored difficulty curve D1 asks for. (b) One foe per room as a duel: strong for bosses, but this knight's chain, spin and javelin all need a crowd to show their point. (c) Bigger rooms: M5's slowest rooms (forge, 9 foes) are slow because of hovering foes, not size.
 
@@ -176,14 +176,14 @@ Retired in player-facing text: *oath*, *meta shard*, *meta upgrade*, *relic offe
 - **R4 (#31)**: relic offers → authored placement and a shop economy now have a pace target (13 placed gear over 26 areas) and a shop role (section 5).
 - **Encounter rules card**: add the "is this a fight" check (section 4) to `tests` so rooms are validated against it.
 - **Feel retune card**: apply the section 2 table to `src/content/tune.ts` and `combatweight.ts`, once the owners confirm the A/B pick.
-- **Fight length card**: foe HP and room counts to reach 15–30 s per room (needs a recorded human playtest first).
+- **Fight length card**: foe HP and room counts to reach 12–25 s per room (needs a recorded human playtest first).
 - **Dodge i-frame playtest card**: M5 could not measure i-frames; a short hands-on test with 0.22 s and 0.30 s.
 - **Latent crash card**: the projectile-loop crash found by M5 (see LEVER-SWEEP.md, "Errors") should have its own bug card; it is not part of mechanics.
 
 ## Decisions for the owners
 
 1. **A or B, or the mix in section 2?** **Decided 2026-12-02 (Kyle, 2:38 AM ET): the recommended mix, shipped as the default (card #39).** `?weight=a`, `?weight=b` and `?weight=today` stay as comparison builds. Recommended was: B-end responsiveness (latency 60–75 ms), hit-stop 1.5×, i-frames 0.30 s, damage 1×.
-2. **Fight length.** Are 15–30 s per standard room, 60–120 s per elite and 120–180 s for the boss right? It means raising foe HP or counts in a later card.
+2. **Fight length.** Decided (Kyle, 2026-12-02, #74): standard rooms 12–25 s, named elites 25–45 s with phases, wave arenas 60–120 s, boss 60–90 s with phases, puzzle 5–15 s; see [FIGHT-LENGTH.md](./FIGHT-LENGTH.md). It means raising foe HP or counts in a later card.
 3. **Dodge i-frames 0.30 s.** OK as a target, to be hand-tested?
 4. **Decided 2026-12-02 (Kyle, 2:38 AM ET): the profile keeps them.** Skills and skill points carry over between adventures, "banked as another currency".
 5. **Decided 2026-12-02 (Kyle, 2:38 AM ET): two currencies.** The tree and the merchant use separate currencies: shards for the merchant, skill points for the tree and the respec fee. This reverses the earlier one-balance recommendation. Leftover shards bank into skill points at 1 : 1 when an adventure ends (default, owner can change).

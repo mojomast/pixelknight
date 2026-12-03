@@ -6,14 +6,17 @@
 // Usage:
 //   npm run measure:fights
 //   node --experimental-strip-types scripts/fight-length.mjs --seeds 3 --pilot press
+//   node --experimental-strip-types scripts/fight-length.mjs --from-results
+//     (--from-results re-renders FIGHT-LENGTH.md from the committed results.jsonl; no cell runs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCell } from '../tests/harness/sweep-encounter.mjs';
 import { DEFAULT_WEIGHT } from '../src/content/combatweight.ts';
 import { AREAS } from '../src/region.ts';
+import { SET_PIECES } from '../src/content/setpieces.ts';
 
-export const BANDS = { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] };
+export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
 
 export const FOLLOW_UP = {
   areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
@@ -31,7 +34,7 @@ export const WAVE_ONE_AREAS = ['belfry', 'bell-spire'];
 export function bandFor(area, foeCount) {
   if (foeCount === 0) return 'none';
   if (area.kind === 'boss') return 'boss';
-  if (area.kind === 'elite') return 'elite';
+  if (area.kind === 'elite') return SET_PIECES.some((entry) => entry.area === area.id) ? 'arena' : 'elite';
   if (area.kind === 'puzzle') return 'puzzle';
   return 'standard';
 }
@@ -260,6 +263,15 @@ function replaceWaveOne(md, table) {
   return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
 }
 
+export function regenerateDoc(md, cells) {
+  const press = cells.filter((cell) => cell.pilot === 'press');
+  const survivor = cells.filter((cell) => cell.pilot === 'survivor');
+  let out = replaceTable(md, renderTable(summarize(press, AREAS)));
+  out = replaceFollowUp(out, renderFollowUpTable(summarizeFollowUp(survivor, AREAS), survivor));
+  out = replaceWaveOne(out, renderWaveOneTable(waveOneComparison(press, survivor)));
+  return out;
+}
+
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const seeds = Math.max(1, Number(flags.seeds ?? 3) || 3);
@@ -267,6 +279,13 @@ async function main() {
 
   const docPath = fileURLToPath(new URL('../docs/pixel-knight/FIGHT-LENGTH.md', import.meta.url));
   const resultsPath = fileURLToPath(new URL('../docs/pixel-knight/fight-length/results.jsonl', import.meta.url));
+
+  if ('from-results' in flags) {
+    const cells = fs.readFileSync(resultsPath, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+    fs.writeFileSync(docPath, regenerateDoc(fs.readFileSync(docPath, 'utf8'), cells));
+    console.log(`fight-length: re-rendered the tables from ${cells.length} committed cells`);
+    return;
+  }
 
   const cells = [];
   for (const area of AREAS) {
@@ -296,14 +315,7 @@ async function main() {
   fs.mkdirSync(path.dirname(resultsPath), { recursive: true });
   fs.writeFileSync(resultsPath, [...cells, ...survivorCells].map((cell) => JSON.stringify(cell)).join('\n') + '\n');
 
-  const table = renderTable(summarize(cells, AREAS));
-  const followUp = renderFollowUpTable(summarizeFollowUp(survivorCells, AREAS), survivorCells);
-  const waveOne = renderWaveOneTable(waveOneComparison(cells, survivorCells));
-  let md = fs.readFileSync(docPath, 'utf8');
-  md = replaceTable(md, table);
-  md = replaceFollowUp(md, followUp);
-  md = replaceWaveOne(md, waveOne);
-  fs.writeFileSync(docPath, md);
+  fs.writeFileSync(docPath, regenerateDoc(fs.readFileSync(docPath, 'utf8'), [...cells, ...survivorCells]));
 
   console.log(`fight-length: wrote ${cells.length + survivorCells.length} cells and the tables`);
 }

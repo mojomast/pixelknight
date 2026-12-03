@@ -103,8 +103,8 @@ test('Remeasure::renderWaveOneTable has one row per room and the ratio', () => {
   );
   const md = FL.renderWaveOneTable(rows);
   assert.match(md, /\| area \| band \| #47 press foes \| #47 press mean s \| survivor foes seen \| survivor cleared\/runs \| survivor mean s \| survivor \/ press \|/);
-  assert.match(md, /\| belfry \| elite \| 1 \| 15 \| 18 \| 2\/2 \| 60 \| 4x \|/);
-  assert.match(md, /\| bell-spire \| elite \| 1 \| 15 \| 17 \| 1\/1 \| 60 \| 4x \|/);
+  assert.match(md, /\| belfry \| arena \| 1 \| 15 \| 18 \| 2\/2 \| 60 \| 4x \|/);
+  assert.match(md, /\| bell-spire \| arena \| 1 \| 15 \| 17 \| 1\/1 \| 60 \| 4x \|/);
 });
 
 test('Remeasure::the doc carries the generated tables and says plainly that #47 stopped after the first wave', () => {
