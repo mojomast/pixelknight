@@ -13,7 +13,7 @@ Status: **proposal for review.** Nothing in `src/` has moved yet. Numbers below 
 | Region | Lines | Foreign state touched | Notes |
 |---|---|---|---|
 | setup-scene | 177 | 2 | renderer, scene, lights, backdrop |
-| dialogue-fns | 95 | 10 | queue, drain, script playback |
+| dialogue-fns | 36 | 3 | queue, drain, script playback (recounted in §4; the 95/10 in the first pass predates the parse) |
 | hud-helpers | 162 | 33 | score, shards, combo, coach, shake |
 | title-room | 51 | 14 | |
 | map-travel | 275 | 24 | minimap, fog, markers, travel panel |
