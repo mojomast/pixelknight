@@ -61,7 +61,8 @@ async function startPreview(p) {
 const launch = (profile) => launchChrome({ profile, port: cdpPort++ });
 const url = (p) => `http://127.0.0.1:${p}/?e2e=1`;
 const mode = (page) => page.eval('window.__pkE2E.state().mode');
-const esc = (page) => page.eval("document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })), true");
+// Screens (intro, results) listen for keydown on their own root, so send the key there as well as to the document.
+const esc = (page) => page.eval(`(() => { const init = { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }; const r = document.querySelector('.pk-ends-screen'); if (r) r.dispatchEvent(new KeyboardEvent('keydown', init)); else document.dispatchEvent(new KeyboardEvent('keydown', init)); return true; })()`);
 
 async function openTitle(page, p) {
   await page.goto(url(p));
