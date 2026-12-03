@@ -26,7 +26,7 @@ import { AudioBus } from './audio';
 import { combatLevel, type CombatInput } from './sound/cues';
 import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from './billboard';
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
-import { hitsAny, lineClear, type AABB } from './collision';
+import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
@@ -81,11 +81,11 @@ import {
   spawnFoe,
   updateRoomProps,
   type BuiltRoom,
-  type PushBlock,
   type RoomBlueprint,
   type RoomKind,
   type RoomRules,
 } from './rooms';
+import { createBlocks } from './systems/blocks';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -2577,107 +2577,19 @@ export async function createGame(hud: Hud): Promise<Game> {
   });
 
 
-  const activeSolids = (): AABB[] => {
-    if (!room) return [];
-    const list = room.solids.slice();
-    if (!room.blueprint.areaId) {
-      if (!roomCleared || !roomRewardClaimed) {
-        for (const ex of room.exits) list.push(ex.solid);
-      }
-      return list;
-    }
-    for (const ex of room.exits) {
-      if (arena?.run.sealed) {
-        list.push(ex.solid);
-        continue;
-      }
-      const entrance = entryDir !== null && ex.dir === entryDir;
-      const link = areaById(room.blueprint.areaId as AreaId).links.find((item) => item.dir === ex.dir);
-      const pass = entrance || (link ? linkOpen(link) : false);
-      if (!pass || !roomCleared && !entrance) {
-        list.push(ex.solid);
-        continue;
-      }
-      if (link?.gate === 'phase' && verbs.has('phase') && !entrance) {
-        list.push({ ...ex.solid, phase: true });
-      } else if ((link?.gate === 'climb' || link?.gate === 'grapple') && !entrance) {
-        list.push(ex.solid);
-      }
-    }
-    return list;
-  };
-
-  const blockBoxes = (skip?: PushBlock): AABB[] => {
-    if (!room) return [];
-    return room.blocks.filter((b) => b !== skip).map((b) => ({
-      minX: b.x - b.half,
-      maxX: b.x + b.half,
-      minZ: b.z - b.half,
-      maxZ: b.z + b.half,
-    }));
-  };
-
-  const plateDown = (): boolean => {
-    if (!room || !room.plate) return false;
-    const b = room.blocks[0];
-    if (!b) return false;
-    return Math.hypot(b.x - room.plateX, b.z - room.plateZ) < 0.72;
-  };
-
-  const slideBlocks = (dt: number) => {
-    if (!room) return;
-    for (const block of room.blocks) {
-      if (!block.sliding) continue;
-      block.slide += dt / TUNE.pushTime;
-      const k = Math.min(1, block.slide);
-      const s = k * k * (3 - 2 * k);
-      block.x = block.fromX + (block.toX - block.fromX) * s;
-      block.z = block.fromZ + (block.toZ - block.fromZ) * s;
-      if (k >= 1) block.sliding = false;
-      block.mesh.position.set(block.x, 0.58, block.z);
-    }
-  };
-
-  const tryPush = (block: PushBlock, dirX: number, dirZ: number): boolean => {
-    if (block.sliding || !room) return false;
-    if (dirX <= 0 || dirZ !== 0 || block.x >= room.plateX - 0.1) return false;
-    const step = Math.min(TUNE.pushStep, room.plateX - block.x);
-    const nx = block.x + dirX * step;
-    const nz = block.z;
-    const walls = activeSolids().concat(blockBoxes(block));
-    if (hitsAny(nx, nz, block.half - 0.04, walls)) return false;
-    block.sliding = true;
-    block.slide = 0;
-    block.fromX = block.x;
-    block.fromZ = block.z;
-    block.toX = nx;
-    block.toZ = nz;
-    audio.push();
-    spawn(dusts, nx, 0.04, nz, 0.28);
-    return true;
-  };
-
-  const resolveBlocks = () => {
-    if (!room || room.blocks.length === 0) return;
-    const wish = input.wish();
-    const walls = activeSolids();
-    for (const block of room.blocks) {
-      const dx = player.x - block.x;
-      const dz = player.z - block.z;
-      const penX = player.r + block.half - Math.abs(dx);
-      const penZ = player.r + block.half - Math.abs(dz);
-      if (penX <= 0 || penZ <= 0) continue;
-      if (penX < penZ) {
-        const dir = dx < 0 ? 1 : -1;
-        if (!block.sliding && Math.sign(wish.x) === dir && Math.abs(wish.x) > 0.35) tryPush(block, dir, 0);
-        const nx = player.x + (dx >= 0 ? penX : -penX);
-        if (!hitsAny(nx, player.z, player.r, walls)) player.x = nx;
-      } else {
-        const nz = player.z + (dz >= 0 ? penZ : -penZ);
-        if (!hitsAny(player.x, nz, player.r, walls)) player.z = nz;
-      }
-    }
-  };
+  const { activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks } = createBlocks({
+    getRoom: () => room,
+    getRoomCleared: () => roomCleared,
+    getRoomRewardClaimed: () => roomRewardClaimed,
+    getEntryDir: () => entryDir,
+    getArena: () => arena,
+    getVerbs: () => verbs,
+    linkOpen,
+    getPlayer: () => player,
+    getWish: () => input.wish(),
+    onPush: () => audio.push(),
+    onPushDust: (x, z) => spawn(dusts, x, 0.04, z, 0.28),
+  });
 
   /** Apply damage + elemental relic procs + Thermal Shock synergy + scoring to an enemy. */
   const damageEnemy = (
