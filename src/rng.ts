@@ -17,6 +17,17 @@ export class SeededRng {
     if (this.state === 0) this.state = 0x6d2b79f5;
   }
 
+  /** The generator's whole state, so a run can save it and resume with the same draws (card #94). */
+  getState(): number {
+    return this.state >>> 0;
+  }
+
+  /** Restore a state from `getState`. The next draws match the draws that followed it when it was read. */
+  setState(state: number): void {
+    this.state = state >>> 0;
+    if (this.state === 0) this.state = 0x6d2b79f5;
+  }
+
   /** Uniform float in [0, 1). */
   next(): number {
     let t = (this.state += 0x6d2b79f5);
