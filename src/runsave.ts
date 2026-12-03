@@ -53,6 +53,11 @@ export type RunSave = {
   /** Shop effects bought this adventure (added to the base build). */
   shop: { dmg: number; crit: number; speed: number; shield: number };
   bosses: string[];
+  /**
+   * Room RNG state as it was when the knight entered this hall (card #94), so Continue rebuilds the same
+   * squad. Optional: saves written before this field exist load without it and re-roll that one hall once.
+   */
+  rng?: number;
 };
 
 const AREA_IDS: ReadonlySet<string> = new Set(AREAS.map((area) => area.id));
@@ -93,6 +98,10 @@ function strings(value: unknown): string[] {
     if (typeof entry === 'string' && entry.length > 0 && entry.length <= 64 && !out.includes(entry)) out.push(entry);
   }
   return out;
+}
+
+function isRngState(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
 }
 
 export function serializeRun(run: RunSave): string {
@@ -156,5 +165,7 @@ export function parseRun(raw: string | null): RunSave | null {
       shield: count(shopRaw.shield, 99),
     },
     bosses: strings(parsed.bosses),
+    // Only present when valid, so a save without it round-trips unchanged.
+    ...(isRngState(parsed.rng) ? { rng: parsed.rng } : {}),
   };
 }
