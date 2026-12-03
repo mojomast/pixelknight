@@ -11,17 +11,10 @@ import { harnessImport } from './harness/game.mjs';
 const enemyModule = await harnessImport('../../src/enemy.ts');
 const phases = await harnessImport('../../src/core/foephases.ts');
 const foes = await harnessImport('../../src/content/foes.ts');
-const { Group } = await import('three/webgpu');
+const { fakeFoeView } = await import('./harness/foeview.mjs');
 
 const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
-const rig = () => ({
-  mesh: new Group(),
-  tint: { value: { set() {} } },
-  emissive: { value: { set() {} } },
-  walking: { value: 0 },
-  alert: { value: 0 },
-  flash: { value: 0 },
-});
+const rig = () => fakeFoeView();
 
 function moveSequence(foe, count) {
   const seen = [];
@@ -84,7 +77,8 @@ test('BossPhases::test_crossing_half_health_sets_didPhase_once_and_leaves_didSum
 test('BossPhases::test_warden_is_never_phased', () => {
   const warden = spawn('warden');
   warden.hp = Math.floor(warden.maxHp * 0.4);
-  assert.equal(enemyModule.livePhase(warden), null, 'guard: the warden ignores FOE_PHASES.boss');
+  // #113 moved livePhase/phasedKind (pure rules) into src/core/foephases.ts, next to phaseOf.
+  assert.equal(phases.livePhase(warden), null, 'guard: the warden ignores FOE_PHASES.boss');
   const fresh = spawn('warden');
   enemyModule.strikeEnemy(fresh, Math.ceil(fresh.maxHp * 0.5), 1, 0, 1, false, 0);
   assert.equal(fresh.didPhase, -1);

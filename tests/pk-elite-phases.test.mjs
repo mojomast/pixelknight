@@ -11,17 +11,10 @@ import { harnessImport } from './harness/game.mjs';
 const enemyModule = await harnessImport('../../src/enemy.ts');
 const phases = await harnessImport('../../src/core/foephases.ts');
 const foes = await harnessImport('../../src/content/foes.ts');
-const { Group } = await import('three/webgpu');
+const { fakeFoeView } = await import('./harness/foeview.mjs');
 
 const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
-const rig = () => ({
-  mesh: new Group(),
-  tint: { value: { set() {} } },
-  emissive: { value: { set() {} } },
-  walking: { value: 0 },
-  alert: { value: 0 },
-  flash: { value: 0 },
-});
+const rig = () => fakeFoeView();
 
 /** Frames of the headless step until the foe starts a telegraph; returns the sequence of tele kinds. */
 function moveSequence(foe, count) {
