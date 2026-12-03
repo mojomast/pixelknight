@@ -46,10 +46,18 @@ test('row spans and tags are well formed', () => {
   }
 });
 
-test('script output is deterministic and up to date', () => {
+test('committed inventory is up to date (check mode never writes)', () => {
   const before = [readFileSync(jsonPath), readFileSync(mdPath)];
-  execFileSync(process.execPath, [script], { stdio: 'pipe' });
+  execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' });
   const after = [readFileSync(jsonPath), readFileSync(mdPath)];
-  assert.ok(before[0].equals(after[0]), 'json changed on rerun');
-  assert.ok(before[1].equals(after[1]), 'md changed on rerun');
+  assert.ok(before[0].equals(after[0]), 'json was modified');
+  assert.ok(before[1].equals(after[1]), 'md was modified');
+});
+
+test('artifact does not list test files (depends on src/game.ts only)', () => {
+  for (const r of inv.rows) assert.ok(!Object.hasOwn(r, 'tests'), r.name);
+  const md = readFileSync(mdPath, 'utf8').split('\n');
+  const at = md.indexOf('## Rows');
+  const header = md.slice(at).find((l) => l.startsWith('| Name |'));
+  assert.ok(header && !/Tests/.test(header), header);
 });
