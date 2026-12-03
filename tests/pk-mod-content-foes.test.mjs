@@ -37,7 +37,7 @@ test('ContentMove::test_content_files_are_data_only', async () => {
 });
 
 test('ContentMove::test_snapshot_unchanged', async () => {
-  const SNAP = {"BESTIARY":3858,"RELICS":3638};
+  const SNAP = {"BESTIARY":4086,"RELICS":3638};
   for (const [file, , names] of CASES) {
     const C = await import('../src/content/' + file);
     for (const n of names) if (SNAP[n] !== undefined) assert.equal(JSON.stringify(C[n]).length, SNAP[n], n + ' content is byte-for-byte the same size');

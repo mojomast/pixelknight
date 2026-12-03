@@ -15,7 +15,7 @@ const readCells = () => fs.readFileSync(RESULTS, 'utf8').trim().split('\n').map(
 const area = (id) => AREAS.find((a) => a.id === id);
 
 test('PuzzleBand::the band table gains a puzzle band of 5-15 s and keeps the other three', () => {
-  assert.deepEqual(FL.BANDS, { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] });
+  assert.deepEqual(FL.BANDS, { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] }); // card #87 targets; puzzle unchanged
 });
 
 test('PuzzleBand::bandFor sends puzzle rooms with foes to the puzzle band, and nothing else moves', () => {
@@ -24,7 +24,7 @@ test('PuzzleBand::bandFor sends puzzle rooms with foes to the puzzle band, and n
   assert.equal(FL.bandFor(area('cinder-cooling'), 0), 'none', 'a foe-less puzzle room is still unbanded');
   assert.equal(FL.bandFor(area('cloister'), 4), 'standard');
   assert.equal(FL.bandFor(area('forge'), 8), 'standard');
-  assert.equal(FL.bandFor(area('belfry'), 1), 'elite');
+  assert.equal(FL.bandFor(area('belfry'), 1), 'arena'); // card #87: set-piece elite rooms are wave arenas
   assert.equal(FL.bandFor(area('sanctum'), 5), 'boss');
   const kinds = new Map();
   for (const a of AREAS) kinds.set(a.id, FL.bandFor(a, 2));
@@ -52,7 +52,11 @@ test('PuzzleBand::the committed vault row is a puzzle row inside its band, and n
   assert.equal(vault.band, 'puzzle');
   assert.ok(vault.cleared >= 3 && vault.mean >= 5 && vault.mean <= 15, 'the measured vault mean sits in 5-15 s');
   assert.equal(vault.outside, 0);
-  for (const r of rows.filter((x) => x.area !== 'vault')) assert.equal(r.band, 'elite', r.area + ' stays elite');
+  // gale-aerie (card #88) is the one named elite in the follow-up, so it keeps the 'elite' band.
+  // sanctum joined the follow-up in card #89 with the boss band.
+  for (const r of rows.filter((x) => x.area !== 'vault' && x.area !== 'gale-aerie' && x.area !== 'sanctum')) assert.equal(r.band, 'arena', r.area + ' is a wave arena (card #87)');
+  assert.equal(rows.find((x) => x.area === 'gale-aerie').band, 'elite', 'gale-aerie is a named elite (card #87)');
+  assert.equal(rows.find((x) => x.area === 'sanctum').band, 'boss', 'sanctum is the boss room (card #89)');
 });
 
 test('PuzzleBand::the doc states the reclassification and its reason, and the regenerated tables carry it', () => {

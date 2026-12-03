@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const LAYERS = ['core', 'content', 'ports', 'render', 'platform', 'ui', 'mixed', 'app'];
+export const LAYERS = ['core', 'content', 'ports', 'render', 'platform', 'ui', 'mixed', 'systems', 'app'];
 
 // Who may import whom. Engine-neutral layers come first; app is the composition root.
 export const ALLOWED = {
@@ -24,6 +24,8 @@ export const ALLOWED = {
   platform: ['platform', 'ports', 'core', 'content'],
   ui: ['ui', 'ports', 'core', 'content'],
   mixed: ['mixed', 'render', 'ports', 'core', 'content'],
+  // Systems split out of game.ts (card #70, docs/pixel-knight/GAME-DECOMPOSITION.md). Never `app`, so no system can import game.ts.
+  systems: ['systems', 'mixed', 'render', 'platform', 'ui', 'ports', 'core', 'content'],
   app: LAYERS,
 };
 
@@ -34,14 +36,14 @@ export const PURE = new Set(['core', 'content', 'ports']);
 export const LEGACY_LAYER = {
   // pure rules and state
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
-  'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'loadout.ts': 'core', 'mapfog.ts': 'core',
+  'coach.ts': 'core', 'collision.ts': 'core', 'enemy.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'loadout.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
-  'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
+  'relics.ts': 'core', 'rng.ts': 'core', 'roomplan.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',
   // three.js rendering
-  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'materials.ts': 'render',
+  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
   'particles.ts': 'render', 'post.ts': 'render', 'projectiles.ts': 'render', 'propkit.ts': 'render', 'vfx.ts': 'render',
   // browser devices: keyboard, gamepad, Web Audio
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
@@ -49,7 +51,7 @@ export const LEGACY_LAYER = {
   'hud.ts': 'ui', 'dialogue.ts': 'ui', 'endscreens.ts': 'ui', 'journal.ts': 'ui', 'minimap.ts': 'ui',
   'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui', 'loadoutui.ts': 'ui',
   // simulation entities still fused with their three.js view (to be split)
-  'enemy.ts': 'mixed', 'rooms.ts': 'mixed',
+  'rooms.ts': 'mixed',
   // composition root
   'game.ts': 'app', 'main.ts': 'app',
 };
@@ -59,8 +61,21 @@ export const LEGACY_LAYER = {
 export const DEBT = [
 ];
 
-const FOLDER_LAYER = [['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
+const FOLDER_LAYER = [['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
 const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'HTMLElement', 'AudioContext', 'fetch', 'location'];
+
+// Line ceilings, a ratchet: lower a number when code leaves the file, never raise it.
+// Ceilings only fall. game.ts is 4516 after #113 moved the per-frame foe presentation
+// into src/foeview.ts (4557 on the tree after merging main 029ea10); the next
+// extraction wave (#110) lowers this again. foeview.ts, enemy.ts and ports/foeview.ts
+// got their ceilings from the same split. enemy.ts rises 1033 -> 1053 because merging
+// main after the split brought in #89's boss phase system (+38 lines); the number is the
+// post-merge tree size, as game.ts's was, and the next extraction lowers it again.
+// game.ts rises 4516 -> 4543 after merging main 7f6e2c2 into #84's branch: the gear loadout
+// wiring (requestStart, the panel's pad routing and the loadout-seeded owned relics) is
+// three hunks of composition-root glue with nothing pure left to lift into src/core/, so the
+// number is the measured post-merge size. Card #84; the next extraction lowers it again.
+export const LINE_CAPS = { 'game.ts': 4543, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;
@@ -95,6 +110,11 @@ export function scan(root) {
     const layer = layerOf(rel);
     if (!layer) { unclassified.push(rel); continue; }
     const raw = readFileSync(join(srcDir, rel), 'utf8');
+    const cap = LINE_CAPS[rel];
+    if (cap !== undefined) {
+      const lines = raw.split('\n').length - (raw.endsWith('\n') ? 1 : 0);
+      if (lines > cap) found.push(`${rel} has ${lines} lines, over its ceiling of ${cap}`);
+    }
     const specs = [...raw.matchAll(/(?:^|\n)\s*(import|export)(\s+type)?\s[^;]*?from\s+['"]([^'"]+)['"]/g)].map((m) => [m[3], !!m[2]])
       .concat([...raw.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => [m[1], false]));
     for (const [spec, typeOnly] of specs) {

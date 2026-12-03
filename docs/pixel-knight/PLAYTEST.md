@@ -14,7 +14,7 @@ Each player starts on a fresh save: a new private window, or clear the site data
 
 ## The route
 
-The target is 10-15 minutes for a first-time player. The route is Sunlit Courtyard, then Flooded Cloister (earn Phase Step), back through the Sunlit Courtyard, then west through the Phase gate to Ash Crypt (earn Rook Climb; the session ends there). The Lantern Sanctuary, south of the courtyard, has the rest and the shop. Lantern Sanctuary is required on this route.
+The target is 10-15 minutes for a first-time player. The route is Sunlit Courtyard, then Flooded Cloister (earn Phase Step), back through the Sunlit Courtyard, then west through the Phase gate to Ash Crypt (earn Rook Climb; the session ends there). The Lantern Sanctuary, south of the courtyard, has the rest and the shop. Lantern Sanctuary is required on this route. The game does not force the visit (the Crypt door checks only Phase Step), so the Sanctuary can be skipped in practice; the observer records a skip (whether they visited the Sanctuary before reaching Ash Crypt) as a result, not a defect.
 
 1. Sunlit Courtyard
 2. Flooded Cloister
