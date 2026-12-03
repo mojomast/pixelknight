@@ -12,6 +12,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | Know what still ties the game to the browser, and how to port it | [PORT-AUDIT.md](./PORT-AUDIT.md) |
 | Know which layer a file belongs to, what it may import, and how a Godot or Unity port would go | [MODULARITY.md](./MODULARITY.md) |
 | See what each post-processing pass costs and the budget a new effect must fit | [POST-BUDGET.md](./POST-BUDGET.md) |
+| See the WebGPU/WebGL2 × quality pass/fail matrix and its thresholds | [RENDER-MATRIX.md](./RENDER-MATRIX.md) |
 | Look up a word (shard, relic, phase, climb, grapple) | [GLOSSARY.md](./GLOSSARY.md) |
 | Know how oaths and the shard shop become one build system | [BUILD-SYSTEM.md](./BUILD-SYSTEM.md) |
 | See every persisted save key, its shape, writers, readers and orphans | [SAVE-INVENTORY.md](./SAVE-INVENTORY.md) |
