@@ -28,6 +28,7 @@ import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
+import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
@@ -35,10 +36,13 @@ import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from '.
 import { buyMetaSkill, ensureSkills, respecFee, respecMeta, SKILL_TREE, spentPoints } from './build.ts';
 import {
   loadMeta,
+  loadoutIds,
   loadOpts,
+  ownedRelicIds,
   recordRunResult,
   saveMeta,
   saveOpts,
+  setLoadout,
   type AccessibilityOpts,
   type MetaState,
 } from './meta';
@@ -139,6 +143,7 @@ import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
+import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
   onEvent,
@@ -222,6 +227,8 @@ type E2EHook = {
 
 export type Game = {
   startRun: (seed?: string) => void;
+  /** Title Start: opens the loadout screen when the profile owns relics, else starts a run. */
+  requestStart: () => void;
   /** True when an adventure in progress is saved and can be continued. */
   hasSavedRun: () => boolean;
   /** Resume the saved adventure. False (and nothing changes) when there is none or it cannot be read. */
@@ -1820,14 +1827,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     // #40: a cleared hall stays empty on revisit, so it cannot be farmed by walking out and back in
     if (cleared.has(id)) {
       for (const foe of room.enemies.splice(0, room.enemies.length)) {
-        foe.model?.dispose();
-        foe.model = null;
-        scene.remove(foe.rig.mesh);
-        scene.remove(foe.lane.mesh);
-        scene.remove(foe.disc.mesh);
-        disposeObject(foe.rig.mesh);
-        disposeObject(foe.lane.mesh);
-        disposeObject(foe.disc.mesh);
+        disposeFoeView(foe.view, scene, disposeObject);
       }
     }
     if (def.kind === 'well') wellPact = rollPact(rng);
@@ -2234,7 +2234,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     ownedRelics = resume
       ? RELICS.filter((relic) => resume.relics.includes(relic.id)).map((relic) => relic.id)
-      : [];
+      : loadoutIds(meta);
     sideHudDirty = true;
     boon = null;
     curse = null;
@@ -2377,6 +2377,21 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
 
   const startRun = (customSeed?: string) => beginRun(customSeed);
+
+  // Title "Start" (card #84): owners with at least one relic choose a loadout first; others start directly.
+  // startRun itself stays screen-free so tests and New Game+ are unaffected.
+  const loadoutPanel = new LoadoutPanel({
+    onConfirm: (ids) => {
+      setLoadout(meta, ids);
+      saveMeta(meta, localStore);
+      startRun();
+    },
+  });
+  const requestStart = (): void => {
+    if (loadoutPanel.isOpen()) return;
+    if (ownedRelicIds(meta).length > 0) loadoutPanel.open(ownedRelicIds(meta), loadoutIds(meta));
+    else startRun();
+  };
 
   // ---- Save and continue (card #36) -------------------------------------------------------
   const clearRun = (): void => {
@@ -2644,8 +2659,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const handleEnemyDeath = (enemy: Enemy) => {
     if (settledDeaths.has(enemy.id)) return;
     settledDeaths.add(enemy.id);
-    enemy.model?.dispose();
-    enemy.model = null;
+    disposeFoeModel(enemy.view);
     killsCount += 1;
     killHealCounter += 1;
     save = addKill(save, enemy.kind);
@@ -3135,9 +3149,9 @@ export async function createGame(hud: Hud): Promise<Game> {
           applyPlayerHurt(1, dirX, dirZ, 5.2);
         }
       } else if (enemy.cue === 'summon') {
-        audio.roar();
-        spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() });
+        audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
+      } else if (enemy.cue === 'addwave') { audio.roar(); floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt'); for (const s of [1, -1]) spawnFoe(scene, bank, room, 'shade', enemy.x + 2.4 * s, enemy.z + 1.2 * s, { hpScale: foeScale() }); // boss phase add wave (#89): two shades flank the Sovereign Beetle
       } else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
@@ -3503,41 +3517,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           const currentFeatured = activeBoss?.kind === 'boss' || activeBoss?.kind === 'harrier';
           if (!activeBoss || featured || !currentFeatured) activeBoss = enemy;
         }
-        const yaw = Math.atan2(enemy.facingX, enemy.facingZ);
-        if (!enemy.alive && enemy.model) {
-          enemy.model.dispose();
-          enemy.model = null;
-        }
-        enemy.model?.update(dt, enemy.state);
-        if (enemy.model) enemy.model.root.rotation.y = yaw;
-        placeRig(enemy.rig, enemy.x, enemy.z, yaw, true, enemy.state === 'tele');
-        const diving = (enemy.kind === 'gargoyle' || enemy.kind === 'swooper' || enemy.kind === 'harrier')
-          && enemy.state === 'charge' && enemy.teleKind === 'dive';
-        const diveHeight = diving ? Math.sin(Math.min(1, enemy.stateT / Math.max(0.05, enemy.chargeDur)) * Math.PI) * 1.15 : 0;
-        const flying = enemy.alive && !diving && enemy.state !== 'slam' && enemy.state !== 'hurt' && enemy.state !== 'recover'
-          && (enemy.kind === 'swooper' || (enemy.kind === 'harrier' && enemy.hp > enemy.maxHp * 0.5));
-        const flyY = flying ? 1.15 + Math.sin(elapsed * 4 + enemy.id) * 0.1 : 0;
-        const underground = enemy.kind === 'burrower' && enemy.teleKind === 'burrow'
-          && (enemy.state === 'charge' || (enemy.state === 'tele' && enemy.stateT > enemy.teleDur * 0.55));
-        enemy.rig.mesh.position.y = underground ? -1.3 : diveHeight + flyY + (enemy.airT > 0 ? Math.sin(Math.min(1, 1 - enemy.airT / 0.75) * Math.PI) * 1.25 : 0);
-        if (!enemy.alive) {
-          const fall = Math.min(1, enemy.stateT / 0.45);
-          enemy.rig.scaleY.value = Math.max(0.12, 1 - fall * 0.88);
-          enemy.rig.scaleX.value = 1 + fall * 0.48;
-          enemy.rig.flash.value = Math.max(enemy.rig.flash.value, (1 - fall) * 0.85);
-          enemy.rig.mesh.visible = enemy.stateT < 0.72;
-        } else if (underground) {
-          enemy.rig.mesh.visible = false;
-        } else if (enemy.kind === 'charger' && enemy.state === 'charge') {
-          enemy.rig.scaleX.value = 1.22;
-          enemy.rig.scaleY.value = 0.78;
-          enemy.rig.mesh.visible = true;
-        } else {
-          enemy.rig.scaleX.value = 1;
-          enemy.rig.scaleY.value = 1;
-          enemy.rig.mesh.visible = true;
-        }
-        decayFlash(enemy.rig, dt);
+        syncFoeView(enemy, dt, elapsed, camera.position);
       }
 
       const showRing = activeBoss !== null
@@ -3810,7 +3790,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     if (!started) {
-      if (edges.startBtn) { if (!continueRun()) startRun(); }
+      if (loadoutPanel.isOpen()) {
+        if (edges.menuLeft || edges.menuUp) { loadoutPanel.nav(-1, 0); audio.uiMove(); }
+        if (edges.menuRight || edges.menuDown) { loadoutPanel.nav(1, 0); audio.uiMove(); }
+        if (edges.menuConfirm || edges.interact || edges.attack) { loadoutPanel.press(); audio.uiConfirm(); }
+        else if (edges.pause || (edges.spin && input.device === 'pad')) { loadoutPanel.close(); audio.uiBack(); }
+      } else if (edges.startBtn) { if (!continueRun()) requestStart(); }
       else if (edges.pick1) setOath('unbound');
       else if (edges.pick2) setOath('glass');
       else if (edges.pick3) setOath('swarm');
@@ -4523,6 +4508,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   return {
     startRun,
+    requestStart,
     hasSavedRun,
     continueRun,
     cycleGrade,

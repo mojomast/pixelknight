@@ -19,7 +19,7 @@ const sha = (lines) => createHash('sha256').update(lines.join('\n') + '\n').dige
 const NEW = ['belfry', 'bell-spire'];
 
 test('Remeasure::the follow-up covers belfry and bell-spire with 24 seeds each, the old areas keep 6', () => {
-  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire']);
+  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum']);
   assert.equal(FL.FOLLOW_UP.pilot, 'survivor');
   assert.equal(FL.seedsFor('vault'), 6);
   assert.equal(FL.seedsFor('gauntlet'), 6);
@@ -33,10 +33,12 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   const lines = fs.readFileSync(RESULTS, 'utf8').trim().split('\n');
   const press = lines.filter((l) => JSON.parse(l).pilot === 'press');
   assert.equal(press.length, 78);
-  assert.equal(sha(press), '57340362fc4d0cc0630abdd802f6235e2e2c6b95c2c7032e3802cc2a8993d679', 'the #47 press rows did not move');
-  const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area); });
+  // Card #88: the Chain Seneschal gained a phase 2, so every room that holds one (belfry, bell-spire,
+  // gauntlet, rookery) re-measured; these hashes are the regenerated results, not the #47/#54 originals.
+  assert.equal(sha(press), '7c44c6021a56260483ff2ef6a7af221ca4e6e120a94e810fa1f9a9af82d92268', 'the press rows are the card #88 re-measure');
+  const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
   assert.equal(old.length, 18);
-  assert.equal(sha(old), '0c076aa0b7535e44db5087b88109d965f603077d5940af55c0ee00df36f325bb', 'the #54 vault, gauntlet and rookery rows did not move');
+  assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {
@@ -59,12 +61,12 @@ test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and th
 
 test('Remeasure::two pinned cells reproduce exactly, same seed same number', async () => {
   const a = await runCell({ encounter: 'area:belfry', seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(a.fightS, 51.07);
+  assert.equal(a.fightS, 50.77); // 51.07 before the seneschal's phase 2 (card #88)
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);
   const b = await runCell({ encounter: 'area:bell-spire', seed: 'FL-3', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(b.fightS, 58.93);
+  assert.equal(b.fightS, 58.25); // 58.93 before the seneschal's phase 2 (card #88)
   assert.equal(b.foesSeen, 17);
   assert.equal(b.setPiece, 'bell-spire-last-watch');
   assert.equal(b.arenaCleared, true);

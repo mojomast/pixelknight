@@ -79,10 +79,10 @@ This is the table the test prints today:
 | sanctuary | pass | pass | pass | pass | pass |
 | vault | pass | pass | pass | pass | pass |
 | gauntlet | pass | pass | pass | pass | pass |
-| cinder-foundry | pass | FAIL | FAIL | pass | pass |
+| cinder-foundry | pass | pass | pass | pass | pass |
 | cinder-cooling | pass | pass | pass | pass | pass |
 | cinder-cache | pass | pass | pass | pass | pass |
-| sunken-undercroft | pass | FAIL | FAIL | pass | pass |
+| sunken-undercroft | pass | pass | pass | pass | pass |
 | sunken-mosaic | pass | pass | pass | pass | pass |
 | sunken-cache | pass | pass | pass | pass | pass |
 | bell-spire | pass | pass | pass | pass | pass |
@@ -97,11 +97,4 @@ This is the table the test prints today:
 
 ## Known failures today
 
-Four cells fail, two real content findings (`KNOWN_FAILURES` in `tests/harness/encounter.mjs`):
-
-- `cinder-foundry:not-in-solid` — the fixed forge beetle spawn `(-1.8, -2.5)` is scaled for this grand room to about `(-2.9, -3.9)`, which lands inside the fixed pillar at `(-3.2, -4.4)`.
-- `cinder-foundry:reachable` — that beetle starts inside the pillar, so it cannot be reached at spawn. It stays inside for over 2 s and has walked out by 10 s.
-- `sunken-undercroft:not-in-solid` — the fixed crypt skeleton spawn `(5.6, -0.6)` is scaled for this grand room to about `(9.1, -0.9)`, which lands inside the crystal prop at `(9.4, -1.2)`.
-- `sunken-undercroft:reachable` — that skeleton starts inside the prop and is still inside it 10 s later, so the knight cannot reach it with melee.
-
-These are reported, not fixed. The harness does not change foe behaviour, `rooms.ts` spawns, or any content table.
+There are none today: card #117 fixed the cinder-foundry and sunken-undercroft spawns with a per-room spawn nudge in `src/roomplan.ts` (`GRAND_SPAWN_NUDGE`).

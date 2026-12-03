@@ -277,9 +277,4 @@ export function encounterTable(rows) {
 }
 
 /** Every failure the 26-area run finds today, with a one-line true reason. */
-export const KNOWN_FAILURES = {
-  'cinder-foundry:not-in-solid': 'The shared forge layout beetle spawn (-1.8,-2.5), scaled up for this grand room, lands at (-2.92,-3.88) inside the pillar box x -3.8..-2.6, z -5..-3.8.',
-  'cinder-foundry:reachable': 'That beetle starts inside the pillar, so it cannot be reached at spawn; it stays inside for over 2 s and has walked out by 10 s.',
-  'sunken-undercroft:not-in-solid': 'The shared crypt layout skeleton spawn (5.6,-0.6), scaled up for this grand room, lands at (9.09,-0.93) inside the prop box x 8.9..9.9, z -1.7..-0.7.',
-  'sunken-undercroft:reachable': 'That skeleton starts inside the prop and is still inside it 10 s later, so the knight cannot reach it with melee.',
-};
+export const KNOWN_FAILURES = {};
