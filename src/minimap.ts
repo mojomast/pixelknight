@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 import { layoutMap } from './mapfog.ts';
+import type { Clock } from './ports/clock.ts';
+import type { Viewport } from './ports/viewport.ts';
 import type { FogGrid, MarkerKind, Rect } from './mapfog.ts';
 
 /**
@@ -58,6 +60,10 @@ export type MinimapState = {
 export type MinimapOptions = {
   size?: number;
   corner?: MinimapCorner;
+  /** Time source for the quest pulse. */
+  clock: Clock;
+  /** Window size, read when the full map has no explicit view yet. */
+  viewport: () => Viewport;
 };
 
 const STYLE_ID = 'minimap-style';
@@ -163,7 +169,12 @@ export class Minimap {
   private projectX = 0;
   private projectY = 0;
 
-  constructor(opts: MinimapOptions = {}) {
+  private readonly clock: Clock;
+  private readonly viewport: () => Viewport;
+
+  constructor(opts: MinimapOptions) {
+    this.clock = opts.clock;
+    this.viewport = opts.viewport;
     ensureStyle();
     liveInstances += 1;
 
@@ -276,7 +287,7 @@ export class Minimap {
     const cw = (this.cssW - pad * 2) / cols;
     const ch = (this.cssH - pad * 2) / rows;
     const quest = state.quest ?? state.questTarget ?? null;
-    const now = this.reduced ? 0 : performance.now();
+    const now = this.reduced ? 0 : this.clock.now();
     const pulse = this.reduced ? 1 : 0.65 + Math.sin(now / 340) * 0.35;
 
     ctx.font = this.mode === 'full' ? FONT_FULL : FONT_MINI;
@@ -498,7 +509,7 @@ export class Minimap {
   private applyFullGeometry(): void {
     const view = this.view.w > 0 && this.view.h > 0
       ? this.view
-      : { x: 0, y: 0, w: Math.max(1, window.innerWidth), h: Math.max(1, window.innerHeight) };
+      : { x: 0, y: 0, w: Math.max(1, this.viewport().w), h: Math.max(1, this.viewport().h) };
     const rect = layoutMap(view, this.hudRects, 0.8);
     this.root.style.left = `${Math.round(rect.x)}px`;
     this.root.style.top = `${Math.round(rect.y)}px`;

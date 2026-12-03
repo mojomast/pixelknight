@@ -4,6 +4,7 @@ import { loadBinds, pulseRumble, radial, type Action, type Binds } from './pad';
 import type { TouchAction } from './core/types.ts';
 import { detectScheme, glyphFor } from './qol';
 import type { Buttons, InputSource } from './ports/input.ts';
+import { performanceClock } from './adapters/clock.ts';
 
 export type { Buttons } from './ports/input.ts';
 
@@ -282,7 +283,7 @@ export class Input implements InputSource {
         index: 0,
         connected: true,
         mapping: 'standard',
-        timestamp: performance.now(),
+        timestamp: performanceClock.now(),
         axes: this.injected.axes.slice(),
         buttons: this.injected.buttons.map((pressed) => ({ pressed, touched: pressed, value: pressed ? 1 : 0 })),
         hapticActuators: [],
@@ -477,6 +478,7 @@ export class Input implements InputSource {
     this.midEdge = false;
   }
 
+  /** Platform-layer read: falls back to the window only when no canvas is bound. */
   canvasSize(): { w: number; h: number } {
     const r = this.canvas?.getBoundingClientRect();
     return { w: r?.width || window.innerWidth, h: r?.height || window.innerHeight };
