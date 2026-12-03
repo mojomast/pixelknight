@@ -26,7 +26,7 @@ import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
 import { hashSeed, type SeededRng } from './rng';
-import { miteCount, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
+import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
@@ -683,9 +683,9 @@ export function buildRoom(
   let interactPos: BuiltRoom['interactPos'] = null;
 
   // Room-specific architecture, hazards, swaying foliage, volumetric rays & enemy squads
-  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false) => {
+  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }) => {
     const hpScale = (1 + blueprint.index * 0.14) * (rules.thickShell ? 1.35 : 1) * (rules.foeHp ?? 1);
-    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX, z * spawnScaleZ, {
+    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
       elite: isElite,
       hpScale,
       variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
@@ -701,9 +701,11 @@ export function buildRoom(
 
   // Foes for this room kind come from spawnPlan (src/roomplan.ts), in table order, level-gated extras included.
   const spawnPlanned = () => {
-    for (const entry of spawnPlan(kind, blueprint.index)) {
+    const plan = spawnPlan(kind, blueprint.index);
+    for (let i = 0; i < plan.length; i++) {
+      const entry = plan[i]!;
       if ('pack' in entry) spawnMitePack(entry.cx, entry.cz);
-      else spawnEnemy(entry.kind, entry.x, entry.z, entry.elite);
+      else spawnEnemy(entry.kind, entry.x, entry.z, entry.elite, spawnNudge(blueprint.areaId, i));
     }
   };
 

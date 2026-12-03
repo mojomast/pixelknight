@@ -104,3 +104,20 @@ export const ROOM_SPAWNS: Partial<Record<RoomKind, readonly RoomSpawn[]>> = {
 export function spawnPlan(kind: RoomKind, index: number): readonly RoomSpawn[] {
   return (ROOM_SPAWNS[kind] ?? []).filter((e) => !('whenIndex' in e) || e.whenIndex === undefined || index >= e.whenIndex);
 }
+
+/**
+ * Per-room final-unit spawn offsets for grand rooms, keyed by area id then by the
+ * entry's index in spawnPlan(kind, index) order. The shared layout stays clean for
+ * normal rooms; only these two scaled-up spawns land inside a room fixture.
+ */
+export const GRAND_SPAWN_NUDGE: Readonly<Record<string, Readonly<Record<number, { dx: number; dz: number }>>>> = {
+  // Scaled beetle lands at (-2.92,-3.88) in the pillar; +0.7 z clears the pillar's z -3.8 edge.
+  'cinder-foundry': { 0: { dx: 0, dz: 0.7 } },
+  // Scaled second skeleton lands at (9.09,-0.93) in the crystal; -0.8 x clears its x 8.9 edge.
+  'sunken-undercroft': { 1: { dx: -0.8, dz: 0 } },
+};
+
+/** Offset in final (already scaled) room units for one spawn entry; zero when the room needs none. */
+export function spawnNudge(areaId: string | undefined, entryIndex: number): { dx: number; dz: number } {
+  return areaId ? (GRAND_SPAWN_NUDGE[areaId]?.[entryIndex] ?? { dx: 0, dz: 0 }) : { dx: 0, dz: 0 };
+}
