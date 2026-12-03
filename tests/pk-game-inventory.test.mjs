@@ -46,10 +46,16 @@ test('row spans and tags are well formed', () => {
   }
 });
 
-test('script output is deterministic and up to date', () => {
+test('committed inventory is up to date (check mode never writes)', () => {
   const before = [readFileSync(jsonPath), readFileSync(mdPath)];
-  execFileSync(process.execPath, [script], { stdio: 'pipe' });
+  execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' });
   const after = [readFileSync(jsonPath), readFileSync(mdPath)];
-  assert.ok(before[0].equals(after[0]), 'json changed on rerun');
-  assert.ok(before[1].equals(after[1]), 'md changed on rerun');
+  assert.ok(before[0].equals(after[0]), 'json was modified');
+  assert.ok(before[1].equals(after[1]), 'md was modified');
+});
+
+test('artifact lists the test files that mention a declaration', () => {
+  const withTests = inv.rows.filter((r) => Array.isArray(r.tests) && r.tests.length > 0);
+  assert.ok(withTests.length > 90, `only ${withTests.length} rows list a test file`);
+  assert.ok(inv.rows.find((r) => r.name === 'createGame').tests.includes('pk-game-inventory.test.mjs'));
 });
