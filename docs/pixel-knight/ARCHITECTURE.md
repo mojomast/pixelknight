@@ -358,7 +358,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/billboard.ts` | render | Lit sprite rigs | `createBillboard`, `facingPose`, `decayFlash` |
 | `src/tune.ts` | core | Feel and weapon numbers (re-exports) | `TUNE`, `WEAPONS` |
 | `src/rooms.ts` | mixed | Build a room and spawn foes | `buildRoom`, `spawnFoe`, `roomRewardMeta`, `disposeRoom`, `RoomKind` |
-| `src/roomplan.ts` | core | Room titles, rewards, rules types and static foe tables | `ROOM_SPAWNS`, `roomTitle`, `roomRewardMeta`, `RoomRules` |
+| `src/roomplan.ts` | core | Room titles, rewards, rules types and static foe tables, incl. the level-gated extras (`whenIndex` entries), `spawnPlan` and `miteCount`; `scripts/room-spawn-report.mjs` prints per-area spawn counts | `ROOM_SPAWNS`, `spawnPlan`, `miteCount`, `roomTitle`, `roomRewardMeta`, `RoomRules` |
 | `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
 | `src/areadress.ts` | core | Per-area palette, props, Gale squads | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS` |

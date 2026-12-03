@@ -26,7 +26,7 @@ import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
 import { hashSeed, type SeededRng } from './rng';
-import { ROOM_SPAWNS, type RoomReward, type RoomRules } from './roomplan';
+import { miteCount, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
@@ -692,16 +692,16 @@ export function buildRoom(
     });
   };
   const spawnMitePack = (cx: number, cz: number) => {
-    const count = 3 + Math.floor(rng.next() * 3);
+    const count = miteCount(rng);
     for (let i = 0; i < count; i++) {
       const angle = i * Math.PI * 2 / count;
       spawnEnemy('mite', cx + Math.cos(angle) * 0.8, cz + Math.sin(angle) * 0.8);
     }
   };
 
-  // Static foes for this room kind come from ROOM_SPAWNS (src/roomplan.ts), in table order.
+  // Foes for this room kind come from spawnPlan (src/roomplan.ts), in table order, level-gated extras included.
   const spawnPlanned = () => {
-    for (const entry of ROOM_SPAWNS[kind] ?? []) {
+    for (const entry of spawnPlan(kind, blueprint.index)) {
       if ('pack' in entry) spawnMitePack(entry.cx, entry.cz);
       else spawnEnemy(entry.kind, entry.x, entry.z, entry.elite);
     }
@@ -737,7 +737,6 @@ export function buildRoom(
     addShaft(0, -0.5, 1.1, 3.0, 11.5, 0xa8dcff, 0.2);
 
     spawnPlanned();
-    if (blueprint.index >= 2) spawnEnemy('beetle', 3.6, -4.4);
   } else if (kind === 'forge') {
     // Glowing TSL lava trenches flanking the central bridge
     addLavaChannel(-6.2, -0.5, 3.6, 8.2);
@@ -754,7 +753,6 @@ export function buildRoom(
     group.add(magmaLight);
 
     spawnPlanned();
-    if (blueprint.index >= 2) spawnEnemy('golem', 0, -4.2);
   } else if (kind === 'puzzle') {
     // Classic Pilot E push-crate vault room + small guard squad
     addPillar(-6.2, 2.8);
