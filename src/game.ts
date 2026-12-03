@@ -85,6 +85,7 @@ import {
   type RoomKind,
   type RoomRules,
 } from './rooms';
+import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
@@ -106,7 +107,7 @@ import {
 } from './region';
 import { defaultBinds, loadBinds, saveBinds, type Action, type Binds } from './pad';
 import { QUESTS, nextExit, questHint, questIndex } from './quest';
-import { createDangerDisc, createPool, createRing, spawn, updateFlipbooks, type TelegraphRing } from './vfx';
+import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
 import { DialoguePanel, showAreaCard, showBark } from './dialogue';
 import { completion, LORE, type CodexState } from './codex';
@@ -147,7 +148,7 @@ import {
   type SideEvent,
   type SideQuest,
 } from './sidequests.ts';
-import { ArenaRun, SET_PIECES, type SetPiece, type Wave } from './setpieces.ts';
+import { ArenaRun, type SetPiece } from './setpieces.ts';
 import { RUN_KEY, parseRun, serializeRun, type RunSave } from './runsave.ts';
 import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
@@ -711,7 +712,6 @@ export async function createGame(hud: Hud): Promise<Game> {
   let sideHudDirty = true;
   let arena: { piece: SetPiece; run: ArenaRun } | null = null;
   const arenaFoes = new Set<Enemy>();
-  type PendingArenaSpawn = { kind: Enemy['kind']; x: number; z: number; remaining: number; ring: TelegraphRing };
   let arenaPending: PendingArenaSpawn[] = [];
   let arenaEntryX = 0;
   let arenaEntryZ = 0;
@@ -1756,125 +1756,33 @@ export async function createGame(hud: Hud): Promise<Game> {
     return true;
   };
 
-  const removeArenaTelegraph = (pending: PendingArenaSpawn): void => {
-    pending.ring.mesh.removeFromParent();
-    pending.ring.mesh.geometry.dispose();
-    const material = pending.ring.mesh.material;
-    if (Array.isArray(material)) {
-      for (const entry of material) entry.dispose();
-    } else {
-      material.dispose();
-    }
-  };
-  const resetArena = (): void => {
-    arena?.run.reset();
-    arena = null;
-    for (const pending of arenaPending) removeArenaTelegraph(pending);
-    arenaPending = [];
-    for (const enemy of arenaFoes) {
-      enemy.alive = false;
-      enemy.model?.dispose();
-      enemy.model = null;
-      enemy.rig.mesh.removeFromParent();
-      enemy.lane.mesh.removeFromParent();
-      enemy.disc.mesh.removeFromParent();
-    }
-    arenaFoes.clear();
-  };
-  const currentSetPiece = (): SetPiece | undefined => {
-    if (!areaId || extra.arenas.some((id) => SET_PIECES.find((piece) => piece.id === id)?.area === areaId)) return undefined;
-    return SET_PIECES.find((piece) => piece.area === areaId && !extra.arenas.includes(piece.id));
-  };
-  const queueArenaWave = (foes: Wave['foes']): void => {
-    if (!room) return;
-    const b = room.bounds;
-    const candidates = [
-      { x: b.minX + 2.1, z: b.minZ + 2.1 },
-      { x: b.maxX - 2.1, z: b.minZ + 2.1 },
-      { x: b.minX + 2.1, z: b.maxZ - 2.1 },
-      { x: b.maxX - 2.1, z: b.maxZ - 2.1 },
-      { x: 0, z: b.minZ + 2.1 },
-      { x: 0, z: b.maxZ - 2.1 },
-      { x: b.minX + 2.1, z: 0 },
-      { x: b.maxX - 2.1, z: 0 },
-    ];
-    let slot = 0;
-    for (const group of foes) {
-      for (let count = 0; count < group.count; count += 1) {
-        let chosen = candidates[slot % candidates.length]!;
-        for (let attempt = 0; attempt < candidates.length; attempt += 1) {
-          const candidate = candidates[(slot + attempt) % candidates.length]!;
-          if (!hitsAny(candidate.x, candidate.z, 0.75, room.solids)
-            && Math.hypot(candidate.x - player.x, candidate.z - player.z) > 2.2) {
-            chosen = candidate;
-            break;
-          }
-        }
-        const ring = createDangerDisc();
-        ring.mesh.visible = true;
-        ring.mesh.scale.setScalar(0.85);
-        ring.mesh.position.set(chosen.x, 0.07, chosen.z);
-        ring.progress.value = 0;
-        room.group.add(ring.mesh);
-        arenaPending.push({ kind: group.kind as Enemy['kind'], x: chosen.x, z: chosen.z, remaining: 0.6, ring });
-        slot += 1;
-      }
-    }
-  };
-  const handleArenaEvents = (events: ReturnType<ArenaRun['start']>): void => {
-    const active = arena;
-    if (!active) return;
-    for (const event of events) {
-      if (event.type === 'intro') {
-        showAreaCard(active.piece.title, event.text, 3000);
-        audio.roar();
-      } else if (event.type === 'wave') {
-        queueArenaWave(event.foes);
-        hud.flashRoomBanner(`${active.piece.title} · WAVE ${event.index + 1}`, 'Watch the floor: arena foes arrive in 0.6 seconds.');
-      } else {
-        if (!extra.arenas.includes(active.piece.id)) {
-          extra = { ...extra, arenas: [...extra.arenas, active.piece.id] };
-          gainShards(event.reward.shards);
-          grantRewardItem(event.reward.item);
-          saveExtra();
-          autoSave.mark('arena');
-          advanceSide({ type: 'arena', id: `arena:${active.piece.area}` });
-        }
-        showAreaCard(active.piece.title, event.text, 3200);
-        audio.stinger('clear');
-        arena = null;
-      }
-    }
-  };
-  const updateArena = (dt: number): void => {
-    if (!room || runOver) return;
-    if (!arena) {
-      const piece = currentSetPiece();
-      if (!piece || !player.alive || modalMode !== 'none') return;
-      const centreRadius = Math.min(room.bounds.maxX - room.bounds.minX, room.bounds.maxZ - room.bounds.minZ) * 0.22;
-      const foothold = Math.hypot(player.x - arenaEntryX, player.z - arenaEntryZ) > 3.2;
-      if (!foothold || Math.hypot(player.x, player.z) >= centreRadius) return;
-      arena = { piece, run: new ArenaRun(piece) };
-      for (const exit of room.exits) {
-        exit.pad.visible = false;
-        exit.gateMesh.position.y = 1.18;
-      }
-      handleArenaEvents(arena.run.start());
-    }
-    for (let index = arenaPending.length - 1; index >= 0; index -= 1) {
-      const pending = arenaPending[index]!;
-      pending.remaining -= dt;
-      pending.ring.progress.value = Math.max(0, Math.min(1, 1 - pending.remaining / 0.6));
-      if (pending.remaining > 0) continue;
-      const enemy = spawnFoe(scene, bank, room, pending.kind, pending.x, pending.z, { hpScale: foeScale() });
-      arenaFoes.add(enemy);
-      removeArenaTelegraph(pending);
-      arenaPending.splice(index, 1);
-    }
-    let alive = arenaPending.length;
-    for (const enemy of arenaFoes) if (enemy.alive) alive += 1;
-    handleArenaEvents(arena.run.update(dt, alive));
-  };
+  const { resetArena, currentSetPiece, updateArena } = createArena({
+    scene,
+    bank,
+    audio,
+    hud,
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getRunOver: () => runOver,
+    getModalMode: () => modalMode,
+    getPlayer: () => player,
+    getExtra: () => extra,
+    setExtra: (value) => { extra = value; },
+    getArena: () => arena,
+    setArena: (value) => { arena = value; },
+    getArenaFoes: () => arenaFoes,
+    getArenaPending: () => arenaPending,
+    setArenaPending: (value) => { arenaPending = value; },
+    getArenaEntryX: () => arenaEntryX,
+    getArenaEntryZ: () => arenaEntryZ,
+    createRun: (piece) => new ArenaRun(piece),
+    foeScale,
+    gainShards,
+    grantRewardItem,
+    saveExtra,
+    onArenaCleared: () => autoSave.mark('arena'),
+    advanceSide,
+  });
 
   const enterArea = (id: AreaId, from: Dir | null) => {
     resetArena();

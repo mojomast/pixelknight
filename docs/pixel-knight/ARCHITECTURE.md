@@ -348,6 +348,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/enemy.ts` | mixed | Foe state machine | `createEnemy`, `updateEnemy`, `strikeEnemy`, `wakeBoss`, `EnemyKind` |
 | `src/projectiles.ts` | render | Javelin and bolt drawing | `ProjectileManager` |
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
+| `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
