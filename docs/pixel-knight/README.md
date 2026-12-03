@@ -12,6 +12,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | See how modules connect, including the engine seams | [ARCHITECTURE.md](./ARCHITECTURE.md) |
 | See how `game.ts` is to be split into systems (proposal, card #70) | [GAME-DECOMPOSITION.md](./GAME-DECOMPOSITION.md) |
 | See the measured fight length against the designed intensity, and the pacing curve | [PACE-CURVE.md](./PACE-CURVE.md) |
+| See every area's measured fight length against its band, with deltas (card #98) | [FIGHT-LENGTH-TABLE.md](./FIGHT-LENGTH-TABLE.md) |
 | Know what still ties the game to the browser, and how to port it | [PORT-AUDIT.md](./PORT-AUDIT.md) |
 | Know which layer a file belongs to, what it may import, and how a Godot or Unity port would go | [MODULARITY.md](./MODULARITY.md) |
 | See what each post-processing pass costs and the budget a new effect must fit | [POST-BUDGET.md](./POST-BUDGET.md) |
