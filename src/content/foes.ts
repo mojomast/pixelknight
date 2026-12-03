@@ -1,3 +1,5 @@
+import type { FoePhase } from '../core/foephases.ts';
+
 export type FoeRole = 'fodder' | 'striker' | 'ranged' | 'tank' | 'support' | 'elite' | 'boss';
 
 export type FoeSpec = {
@@ -34,4 +36,39 @@ export const BESTIARY: readonly FoeSpec[] = [
   { kind: 'burrower', name: 'Salt Burrower', hp: 5, radius: 0.5, poise: 4, teleSeconds: 1.05, counter: 'Watch the sand disc and step off before it erupts.', role: 'striker', tint: 0xc4a06a },
   { kind: 'splitter', name: 'Glass Splitter', hp: 5, radius: 0.52, poise: 4, teleSeconds: 0.5, counter: 'Break the glass, then sweep the mites that spill out.', role: 'fodder', tint: 0xd0b0e8 },
   { kind: 'harrier', name: 'Gale Harrier', hp: 14, radius: 0.92, poise: 9, teleSeconds: 0.72, counter: 'Phase one dives; phase two slams. Punish each recovery.', role: 'elite', tint: 0x6ec8ff },
+  { kind: 'ashbound', name: 'Ashbound Squire', hp: 5, radius: 0.5, poise: 4, teleSeconds: 0.65, counter: 'Step off the lunge line, deflect it, or Phase Step through it; then strike the recovery.', role: 'striker', tint: 0xc98a5a },
 ];
+
+/**
+ * Phase rows per foe kind (card #88; src/core/foephases.ts says what each field means).
+ * Harrier: both phases are listed, phase 1 as the whole-health row; these numbers are frozen.
+ * Seneschal: only a phase 2 row, so above 50% hp it keeps its original behaviour. Its numbers
+ * are placeholders for the owners to tune.
+ */
+export const FOE_PHASES: Readonly<Record<string, readonly FoePhase[]>> = {
+  harrier: [
+    { atHp: 1, speed: 1.7, spacing: 5.6, idle: 0.95, moves: ['dive', 'cast'] },
+    {
+      atHp: 0.5, speed: 2.15, spacing: 3.1, idle: 0.55, moves: ['slam', 'nova', 'charge'],
+      tint: { tint: [1.35, 0.62, 0.42], emissive: [0.72, 0.18, 0.05] },
+    },
+  ],
+  // Sovereign Beetle (card #89). The Ash Warden shares the `boss` kind but never reads these rows
+  // (src/enemy.ts guards on variant). All numbers are placeholders for the owners to tune.
+  // Phase 1 reproduces the legacy boss rhythm (charge, charge, slam, charge at 0.68 s idle).
+  // Phase 2 (half health): new nova tell, tighter spacing, faster cadence, plus a two-shade add wave.
+  boss: [
+    { atHp: 1, speed: 0, spacing: 0, idle: 0.68, moves: ['charge', 'charge', 'slam', 'charge'] },
+    {
+      atHp: 0.5, speed: 1.9, spacing: 3.4, idle: 0.45, moves: ['slam', 'nova', 'charge', 'charge'],
+      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] },
+    },
+  ],
+  seneschal: [
+    {
+      // Closer, faster, shorter pause. Thrust is a lane tell, nova a purple disc: a second tell.
+      atHp: 0.5, speed: 2.0, spacing: 2.6, idle: 0.5, moves: ['thrust', 'nova', 'slam'],
+      tint: { tint: [1.4, 0.5, 0.35], emissive: [0.8, 0.2, 0.04] },
+    },
+  ],
+};

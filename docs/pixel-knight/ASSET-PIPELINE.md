@@ -11,7 +11,7 @@ There are two spec levels:
 - **v1** is a packet that replaces a PNG at an existing slot path under `public/px`. The loader `src/assets.ts` (`loadBank`) loads fixed paths, so a new path needs a code change and is not a v1 packet.
 - **v2** is "staged" art: slots named `foe/<kind>/<pose or state_n>` or `player/<facing>/<state_n>`. The loader cannot consume these yet. They are validated and stored under `assets-staged/<packet>/`, not shipped.
 
-Be clear about the current render limit: the **21** foe kinds render from 4 sheets, and each sheet is a single still pose per direction. Walk and float frames are synthesised in code. Attack, hit and death frames and per-kind sheets cannot be seen in the game until a render card changes `src/assets.ts` and `src/rooms.ts`.
+Be clear about the current render limit: the **22** foe kinds render from 4 sheets, and each sheet is a single still pose per direction. Walk and float frames are synthesised in code. Attack, hit and death frames and per-kind sheets cannot be seen in the game until a render card changes `src/assets.ts` and `src/rooms.ts`.
 
 This card does not change the render pipeline, commission art, spend money or replace shipped assets.
 
@@ -32,7 +32,7 @@ File counts by class in `public/px` (from `packet.mjs inventory`):
 | ui | 16 |
 | **Total** | **126** |
 
-The game has **21** foe kinds and 4 sheets. 4 kinds have their own sheet; **17** kinds share another kind's sheet.
+The game has **22** foe kinds and 4 sheets. 4 kinds have their own sheet; **18** kinds share another kind's sheet.
 
 | Kind | Sheet | Own sheet? |
 | --- | --- | --- |
@@ -57,6 +57,7 @@ The game has **21** foe kinds and 4 sheets. 4 kinds have their own sheet; **17**
 | `burrower` | golem | no |
 | `seneschal` | golem | no |
 | `gargoyle` | golem | no |
+| `ashbound` | beetle | no |
 
 `boss` uses the golem sheet only for the warden variant and the beetle sheet otherwise (see `spawnFoe` in `src/rooms.ts`).
 
@@ -64,8 +65,8 @@ Gaps against that base:
 
 | Gap | Count |
 | --- | --- |
-| Unique foe poses (front, side, alert) for the 17 sharing kinds | **51** PNGs |
-| Foe state frames (attack 4, hit 2, death 4 = 10 per kind) for 21 kinds | **210** PNGs |
+| Unique foe poses (front, side, alert) for the 18 sharing kinds | **54** PNGs |
+| Foe state frames (attack 4, hit 2, death 4 = 10 per kind) for 22 kinds | **220** PNGs |
 | Player state frames (attack 4, dodge 3, hit 2, death 4 = 13 per facing) for 4 facings | **52** PNGs |
 
 All three gaps are v2 (staged), because the loader cannot consume them.
@@ -190,6 +191,54 @@ The script answers the automatic questions; a reviewer answers the rest by looki
 | **R5** | Is the source request id in the manifest present in the request log, with the prompt text stored? [Yes] | reviewer |
 
 The thresholds were calibrated on the 126 shipped PNGs, and the test proves all 126 pass. Shipped maxima: 24 colours, bottom gap 2 px, fill 40-71%, alert vs front difference at least 27%, vfx frame difference at least 21%.
+
+### Checker: scripts/check-packet.mjs
+
+`scripts/check-packet.mjs` answers the automatic questions for one packet and names the manifest or slot field behind every failure.
+
+```sh
+node scripts/check-packet.mjs <packet.json | packetDir> [--against <dir>]
+```
+
+Pass either `packet.json` (its folder is used) or the packet folder. `--against` defaults to `public/px` under the repo root. Add `--experimental-strip-types` when the runtime cannot import the TypeScript foe list.
+
+Exit codes: 0 means the packet passes the bar, 1 means it fails, 2 means bad usage (no argument or a path that does not exist).
+
+Each check prints on one line, with `field=` naming what broke and an optional `[slot]`:
+
+```text
+PASS <id> field=<field> [<slot>] <question>
+FAIL <id> field=<field> [<slot>] <question> -> <detail>
+```
+
+Then it prints `<n>/<m> automatic checks pass` and the reviewer questions. `packet.mjs validate` uses the same line format.
+
+| Id | `field` |
+| --- | --- |
+| **M1** | `spec`; `packet` when `spec` is 1 but the packet name is missing or empty; `packet.json` when the manifest is missing or not JSON |
+| **M2** | `license` |
+| **M3** | `source.kind` |
+| **M4** | the first missing required source field: `source.generator`, `source.request` or `source.reviewer` (generated); `source.pack` or `source.files` (assetrizz); `source.derivedFrom` (derived); `source` when it passes |
+| **M5** | `palette` |
+| **M6** | `slots` |
+| **M7** | `files` |
+| **M8** | `slots` |
+| **S1** | `slots.<id>` |
+| **A1** | `slots.<id>.format`; `slots.<id>` when the file is missing |
+| **A2** | `slots.<id>.dimensions` |
+| **A3** | `slots.<id>.alpha` |
+| **A4** | `slots.<id>.fill` for tiles, `slots.<id>.corners` otherwise |
+| **A5** | `slots.<id>.colours` |
+| **A6** | `slots.<id>.silhouette` |
+| **A7** | `slots.<id>.pose` |
+| **A8** | `slots.<id>.frames` |
+| **A9** | `slots.<id>.anchor` |
+
+**Ambiguous rules.** These card #80 rules are not defined precisely by the spec; the checker does not choose an answer for them:
+
+- (a) Atlas layout: the spec has no atlas rules for v1. A packet is single images per slot; sheets are a v2 or render-card matter.
+- (b) Palette: `palette: "pixel_32"` is a label and A5 caps colours at 24, but the spec does not define the `pixel_32` colour list, so membership in a palette is not checked (see decision 5).
+- (c) Frame counts are enforced only through group completeness (M8) from `scripts/packet/slots.mjs`, pending decision 2.
 
 ## 7. Round trip
 

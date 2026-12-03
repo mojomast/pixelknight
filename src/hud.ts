@@ -106,6 +106,8 @@ export type Hud = {
   title: (show: boolean, meta: MetaState, opts: AccessibilityOpts) => void;
   /** Show the Continue button on the title (an adventure in progress is saved). */
   continueAvailable: (on: boolean) => void;
+  /** Show or clear a save-health warning above the title and during play. */
+  saveWarning: (text: string | null) => void;
   ready: (text: string) => void;
   grade: (text: string, id?: Grade) => void;
   quality: (text: string, id?: QualityTier) => void;
@@ -209,6 +211,7 @@ export function bindHud(cb: HudCallbacks): Hud {
   const skillArchetype = document.getElementById('skill-archetype')!;
   const skillTree = document.getElementById('skill-tree')!;
   const continueBtn = document.getElementById('continue-btn')!;
+  const saveWarningEl = document.getElementById('save-warning')!;
   const beginConfirm = document.getElementById('begin-confirm')!;
   const beginConfirmYes = document.getElementById('begin-confirm-yes')!;
   const beginConfirmNo = document.getElementById('begin-confirm-no')!;
@@ -855,6 +858,15 @@ export function bindHud(cb: HudCallbacks): Hud {
     continueAvailable: (on) => {
       continueBtn.hidden = !on;
       if (!on) beginConfirm.hidden = true;
+    },
+
+    saveWarning: (text) => {
+      if (text === null) {
+        saveWarningEl.hidden = true;
+      } else {
+        saveWarningEl.textContent = text;
+        saveWarningEl.hidden = false;
+      }
     },
 
     ready: (text) => {

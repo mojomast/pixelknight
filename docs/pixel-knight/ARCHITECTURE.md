@@ -320,10 +320,12 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/dofkernel.ts` | core | Tilt-shift DoF kernel as data: focus band constants, the 8-tap baseline, the shipped 6-tap kernel, cost helpers | `DOF_KERNEL`, `DOF_BASELINE`, `dofCoc`, `dofFetches`, `dofAvgFetches` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
+| `src/core/foephases.ts` | core | Foe phase template (card #88): `FOE_PHASES` rows say trigger hp, tell moves, speed, spacing, idle and tint; enemy.ts reads the live row | `phaseOf`, `phaseIndex`, `phaseIndexAt`, `crossesPhase` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
+| `src/content/encounters.ts` | content | Encounter plans per area (`ENCOUNTER_PLANS`) that the harness in `tests/harness/encounter.mjs` checks against the live rooms; see [ENCOUNTERS.md](./ENCOUNTERS.md) | `ENCOUNTER_PLANS`, `planFor`, `EncounterPlan`, `WakeGroup` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
@@ -348,12 +350,16 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/enemy.ts` | mixed | Foe state machine | `createEnemy`, `updateEnemy`, `strikeEnemy`, `wakeBoss`, `EnemyKind` |
 | `src/projectiles.ts` | render | Javelin and bolt drawing | `ProjectileManager` |
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
+| `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
+| `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
 | `src/foemodels.ts` | render | Extra meshes on new foes | `attachFoeModel` |
 | `src/vfx.ts` | render | Flipbooks and telegraph meshes | `createLane`, `createDangerDisc`, `createRing`, `spawn` |
 | `src/billboard.ts` | render | Lit sprite rigs | `createBillboard`, `facingPose`, `decayFlash` |
 | `src/tune.ts` | core | Feel and weapon numbers (re-exports) | `TUNE`, `WEAPONS` |
 | `src/rooms.ts` | mixed | Build a room and spawn foes | `buildRoom`, `spawnFoe`, `roomRewardMeta`, `disposeRoom`, `RoomKind` |
+| `src/roomplan.ts` | core | Room titles, rewards, rules types and static foe tables, incl. the level-gated extras (`whenIndex` entries), `spawnPlan` and `miteCount`; `scripts/room-spawn-report.mjs` prints per-area spawn counts | `ROOM_SPAWNS`, `spawnPlan`, `miteCount`, `roomTitle`, `roomRewardMeta`, `RoomRules` |
 | `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
 | `src/areadress.ts` | core | Per-area palette, props, Gale squads | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS` |

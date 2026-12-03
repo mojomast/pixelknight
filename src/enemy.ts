@@ -9,6 +9,21 @@ import {
   tickFeel,
   type FeelState,
 } from './core/foerules.ts';
+import { crossesPhase, phaseIndex, phaseIndexAt, phaseOf, type FoePhase, type TeleKind } from './core/foephases.ts';
+
+type PhaseSubject = Parameters<typeof phaseOf>[0] & { variant?: string };
+
+/**
+ * Boss phases are the Sovereign Beetle only (#89). The Ash Warden (the `boss` kind when the Glass Vow
+ * is taken) keeps its own legacy AI, so FOE_PHASES.boss must never apply to it.
+ */
+export function phasedKind(e: PhaseSubject): boolean {
+  return !(e.kind === 'boss' && e.variant === 'warden');
+}
+
+export function livePhase(e: PhaseSubject): FoePhase | null {
+  return phasedKind(e) ? phaseOf(e) : null;
+}
 import type { FoeModel } from './foemodels';
 import { createDangerDisc, createLane, type TelegraphLane, type TelegraphRing } from './vfx';
 
@@ -55,11 +70,13 @@ export type Enemy = {
   stateT: number;
   /** Seconds this enemy has been simulated. Drives AI wobble instead of the wall clock. */
   aliveT: number;
-  teleKind: 'charge' | 'slash' | 'cast' | 'slam' | 'nova' | 'blink' | 'mine' | 'bash' | 'chant' | 'thrust' | 'yank' | 'hex' | 'dive' | 'beam' | 'burrow';
+  teleKind: TeleKind;
   variant: BossVariant;
   mineX: number;
   mineZ: number;
   didSummon: boolean;
+  /** Highest phase index already announced (#89). -1 = none. Separate from didSummon, which is the Ash Warden's. */
+  didPhase: number;
   teleDur: number;
   recoverDur: number;
   chargeDur: number;
@@ -81,7 +98,7 @@ export type Enemy = {
   chillT: number;
   shockT: number;
   wallSlamCd: number;
-  cue: 'impact' | 'slashHit' | 'firebolt' | 'novaBolts' | 'burnTick' | 'wallSlam' | 'die' | 'roar' | 'mine' | 'summon' | 'block' | 'deflect' | 'interrupt' | 'yank' | 'silence' | 'break' | 'land' | 'hex' | 'beam' | null;
+  cue: 'impact' | 'slashHit' | 'firebolt' | 'novaBolts' | 'burnTick' | 'wallSlam' | 'die' | 'roar' | 'mine' | 'summon' | 'block' | 'deflect' | 'interrupt' | 'yank' | 'silence' | 'break' | 'land' | 'hex' | 'beam' | 'addwave' | null;
   /** Stagger meter. Heavies and ripostes fill it. A full meter opens a punish. */
   poise: number;
   poiseMax: number;
@@ -273,6 +290,7 @@ export function createEnemy(
     mineX: x,
     mineZ: z,
     didSummon: false,
+    didPhase: -1,
     cue: null,
     rig,
     lane,
@@ -485,6 +503,7 @@ export function updateEnemy(
   const dist = Math.hypot(px - e.x, pz - e.z);
   const inRoom = contains(e.home, px, pz, 0.6);
 
+  const phase = livePhase(e);
   if (e.state === 'patrol') {
     if (e.kind === 'wisp') {
       // Orbit mid-range around the player
@@ -704,20 +723,16 @@ export function updateEnemy(
         if (Math.hypot(dx, dz) < 0.4) pickGoal(e);
         else tryMove(e, (dx / Math.hypot(dx, dz)) * 1.1 * speedMult * dt, (dz / Math.hypot(dx, dz)) * 1.1 * speedMult * dt, solids);
       }
-    } else if (e.kind === 'harrier') {
-      const phase2 = e.hp <= e.maxHp * 0.5;
+    } else if (phase) {
+      // Phased foes (src/core/foephases.ts): hold the phase's range, then cycle its moves.
       if (inRoom && seePlayer) {
         faceTarget(e, px, pz);
-        const want = phase2 ? 3.1 : 5.6;
+        const want = phase.spacing;
         const radial = dist < want - 0.7 ? -1 : dist > want + 1 ? 1 : 0;
-        const speed = phase2 ? 2.15 : 1.7;
-        tryMove(e, e.facingX * radial * speed * speedMult * dt, e.facingZ * radial * speed * speedMult * dt, solids);
-        if (e.stateT > (phase2 ? 0.55 : 0.95) && dist < 9) {
-          const mod = e.pattern % (phase2 ? 3 : 2);
+        tryMove(e, e.facingX * radial * phase.speed * speedMult * dt, e.facingZ * radial * phase.speed * speedMult * dt, solids);
+        if (e.stateT > phase.idle && dist < 9) {
+          const next = phase.moves[e.pattern % phase.moves.length];
           e.pattern += 1;
-          const next = phase2
-            ? (mod === 0 ? 'slam' : mod === 1 ? 'nova' : 'charge')
-            : (mod === 0 ? 'dive' : 'cast');
           beginTele(e, next, px, pz, pace);
         }
       } else {
@@ -752,13 +767,24 @@ export function updateEnemy(
       }
     } else {
     // Boss decision loop. The Ash Warden leans on slams, a nova, and one moth summon.
+    // The Sovereign Beetle reads FOE_PHASES.boss (#89); the warden keeps this legacy AI.
     faceTarget(e, px, pz);
     const enraged = e.hp <= e.maxHp * 0.5;
     if (e.variant === 'warden' && enraged && !e.didSummon) {
       e.didSummon = true;
       e.cue = 'summon';
     }
-    if (e.stateT > (enraged ? 0.48 : 0.68)) {
+    if (phase) {
+      if (phaseIndex(e) >= 1 && dist < 12) {
+        const radial = dist < phase.spacing - 0.7 ? -1 : dist > phase.spacing + 1 ? 1 : 0;
+        tryMove(e, e.facingX * radial * phase.speed * speedMult * dt, e.facingZ * radial * phase.speed * speedMult * dt, solids);
+      }
+      if (e.stateT > phase.idle) {
+        const next = phase.moves[e.pattern % phase.moves.length];
+        e.pattern += 1;
+        beginTele(e, next, px, pz, pace);
+      }
+    } else if (e.stateT > (enraged ? 0.48 : 0.68)) {
       const warden = e.variant === 'warden';
       const mod = e.pattern % (warden ? 3 : 4);
       e.pattern += 1;
@@ -976,9 +1002,9 @@ export function updateEnemy(
     }
   }
 
-  if (e.kind === 'harrier' && e.hp <= e.maxHp * 0.5) {
-    e.rig.tint.value.set(1.35, 0.62, 0.42);
-    e.rig.emissive.value.set(0.72, 0.18, 0.05);
+  if (phase?.tint) {
+    e.rig.tint.value.set(phase.tint.tint[0], phase.tint.tint[1], phase.tint.tint[2]);
+    if (phase.tint.emissive) e.rig.emissive.value.set(phase.tint.emissive[0], phase.tint.emissive[1], phase.tint.emissive[2]);
   }
 
   e.rig.walking.value = (e.state === 'patrol' && e.kind !== 'sentinel' && e.kind !== 'swooper') || e.state === 'charge' ? 1 : 0;
@@ -1037,12 +1063,17 @@ export function strikeEnemy(
     beginRecover(e, 0.9);
     e.cue = 'interrupt';
   }
-  if ((e.kind === 'caster' || (e.kind === 'harrier' && e.hp > e.maxHp * 0.5)) && e.state === 'tele' && e.teleKind === 'cast') {
+  if ((e.kind === 'caster' || (e.kind === 'harrier' && phaseIndex(e) <= 0)) && e.state === 'tele' && e.teleKind === 'cast') {
     beginRecover(e, 0.8);
     e.cue = 'interrupt';
   }
-  const enteredPhase2 = e.kind === 'harrier' && !e.didSummon && e.hp > e.maxHp * 0.5 && e.hp - damage <= e.maxHp * 0.5;
-  if (enteredPhase2) e.didSummon = true;
+  const nextPhase = phasedKind(e) ? phaseIndexAt(e.kind, e.hp - damage, e.maxHp) : -1;
+  const enteredPhase2 = phasedKind(e) && crossesPhase(e, damage) && nextPhase > e.didPhase;
+  if (enteredPhase2) {
+    e.didPhase = nextPhase;
+    // The boss keeps didSummon for the Ash Warden's enrage summon (#89); other phased foes set both (#88).
+    if (e.kind !== 'boss') e.didSummon = true;
+  }
   const groundedRecover = e.kind === 'gargoyle' && e.state === 'recover';
   e.hp -= damage;
   e.rig.flash.value = 1;
@@ -1084,6 +1115,7 @@ export function strikeEnemy(
       e.stateT = 0;
     }
   }
-  if (enteredPhase2 && e.cue !== 'break' && e.cue !== 'interrupt') e.cue = 'roar';
+  if (enteredPhase2 && e.kind === 'boss') e.cue = 'addwave'; // once per phase; wins over 'break' so the wave is never lost
+  else if (enteredPhase2 && e.cue !== 'break' && e.cue !== 'interrupt') e.cue = 'roar';
   return 'hit';
 }

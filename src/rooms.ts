@@ -26,23 +26,15 @@ import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
 import { hashSeed, type SeededRng } from './rng';
+import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
 
 export type { RoomKind } from './core/types.ts';
 
-export type RoomRules = {
-  swarm: boolean;
-  thickShell: boolean;
-  ashWarden: boolean;
-  foeHp?: number;
-  eliteChance?: number;
-  remix?: boolean;
-  extraFoes?: number;
-};
-
-export type RoomReward = 'heal' | 'shards' | 'boss';
+export type { RoomRules, RoomReward } from './roomplan';
+export { roomTitle, roomRewardMeta } from './roomplan';
 
 export type RoomExit = {
   side: 'west' | 'east' | 'center';
@@ -134,31 +126,6 @@ export type BuiltRoom = {
   hemiGround: number;
   emberHex: number;
 };
-
-export function roomTitle(kind: RoomKind): string {
-  switch (kind) {
-    case 'courtyard': return 'Sunlit Courtyard';
-    case 'crypt': return 'Flooded Cloister';
-    case 'forge': return 'Magma Forge';
-    case 'puzzle': return 'Vault of the Plate';
-    case 'sanctuary': return 'Lantern Sanctuary';
-    case 'elite': return 'Obsidian Gauntlet';
-    case 'boss': return "Sovereign's Sanctum";
-    case 'well': return 'Moonwell';
-  }
-}
-
-export function roomRewardMeta(kind: RoomKind): { reward: RoomReward; label: string } {
-  switch (kind) {
-    case 'puzzle': return { reward: 'heal', label: 'Crate Vault · Heal' };
-    case 'sanctuary': return { reward: 'heal', label: 'Campfire · Heal' };
-    case 'forge': return { reward: 'shards', label: 'Magma Arena · Shards' };
-    case 'elite': return { reward: 'shards', label: 'Elite Trial · 35 Shards' };
-    case 'boss': return { reward: 'boss', label: 'Final Boss · Sovereign' };
-    case 'well': return { reward: 'shards', label: 'Moonwell · Boon or Seal' };
-    default: return { reward: 'shards', label: 'Combat · Shards' };
-  }
-}
 
 type LandmarkSet = { group: Group; half: number };
 
@@ -716,19 +683,29 @@ export function buildRoom(
   let interactPos: BuiltRoom['interactPos'] = null;
 
   // Room-specific architecture, hazards, swaying foliage, volumetric rays & enemy squads
-  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false) => {
+  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }) => {
     const hpScale = (1 + blueprint.index * 0.14) * (rules.thickShell ? 1.35 : 1) * (rules.foeHp ?? 1);
-    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX, z * spawnScaleZ, {
+    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
       elite: isElite,
       hpScale,
       variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
     });
   };
   const spawnMitePack = (cx: number, cz: number) => {
-    const count = 3 + Math.floor(rng.next() * 3);
+    const count = miteCount(rng);
     for (let i = 0; i < count; i++) {
       const angle = i * Math.PI * 2 / count;
       spawnEnemy('mite', cx + Math.cos(angle) * 0.8, cz + Math.sin(angle) * 0.8);
+    }
+  };
+
+  // Foes for this room kind come from spawnPlan (src/roomplan.ts), in table order, level-gated extras included.
+  const spawnPlanned = () => {
+    const plan = spawnPlan(kind, blueprint.index);
+    for (let i = 0; i < plan.length; i++) {
+      const entry = plan[i]!;
+      if ('pack' in entry) spawnMitePack(entry.cx, entry.cz);
+      else spawnEnemy(entry.kind, entry.x, entry.z, entry.elite, spawnNudge(blueprint.areaId, i));
     }
   };
 
@@ -749,10 +726,7 @@ export function buildRoom(
     addShaft(3.6, -2.4, 0.5, 1.6, 8.8, 0xffe8b2, 0.15);
 
     // Gentle onboarding skirmish: 1 beetle + 1 skeleton framed in view
-    spawnEnemy('beetle', -3.2, -0.4);
-    spawnEnemy('skeleton', 3.1, -0.8);
-    spawnEnemy('gargoyle', -9.4, -4.8);
-    spawnMitePack(0, -4.8);
+    spawnPlanned();
   } else if (kind === 'crypt') {
     addWaterPool(0, -0.5, 4.4, 6.2, false);
     addPillar(-5.4, 2.2);
@@ -764,11 +738,7 @@ export function buildRoom(
     addProp(bank.bush, -8.8, -7.2, 1.3, 1.1, { sway: 0.07 });
     addShaft(0, -0.5, 1.1, 3.0, 11.5, 0xa8dcff, 0.2);
 
-    spawnEnemy('skeleton', -5.6, -0.6);
-    spawnEnemy('skeleton', 5.6, -0.6);
-    spawnEnemy('wisp', 0, -5.2);
-    spawnEnemy('hexer', 0, -7.2);
-    if (blueprint.index >= 2) spawnEnemy('beetle', 3.6, -4.4);
+    spawnPlanned();
   } else if (kind === 'forge') {
     // Glowing TSL lava trenches flanking the central bridge
     addLavaChannel(-6.2, -0.5, 3.6, 8.2);
@@ -784,12 +754,7 @@ export function buildRoom(
     magmaLight.position.set(0, 1.2, -0.5);
     group.add(magmaLight);
 
-    spawnEnemy('beetle', -1.8, -2.5);
-    spawnEnemy('wisp', -2.8, -5.8);
-    spawnEnemy('wisp', 2.8, -5.8);
-    spawnEnemy('gargoyle', -9.2, -6.5);
-    spawnMitePack(0, 1.8);
-    if (blueprint.index >= 2) spawnEnemy('golem', 0, -4.2);
+    spawnPlanned();
   } else if (kind === 'puzzle') {
     // Classic Pilot E push-crate vault room + small guard squad
     addPillar(-6.2, 2.8);
@@ -840,9 +805,7 @@ export function buildRoom(
     chestOpen = addProp(bank.chestOpen, 7.2, -4.4, 1.25, 1.12, { emissive: [0.4, 0.3, 0.08] });
     chestOpen.mesh.visible = false;
 
-    spawnEnemy('beetle', -3.2, -1.2);
-    spawnEnemy('skeleton', -1.8, -4.8);
-    spawnEnemy('sentinel', -8.2, -6.4);
+    spawnPlanned();
   } else if (kind === 'sanctuary') {
     // Calm breather room: glowing campfire, swaying lantern trees, sacred altar
     addWaterPool(-7.4, -2.5, 3.6, 5.2, false);
@@ -869,11 +832,7 @@ export function buildRoom(
     addProp(bank.crystalProp, 0, -7.8, 1.5, 1.85, { solid: 0.6, emissive: [0.65, 0.2, 0.95] });
     addShaft(0, -2.2, 1.15, 3.0, 12, 0xd8a8ff, 0.22);
 
-    spawnEnemy('golem', 0, -2.6, true);
-    spawnEnemy('wisp', -4.2, -6.2);
-    spawnEnemy('wisp', 4.2, -6.2);
-    spawnEnemy('hexer', -6.3, -1.8);
-    spawnEnemy('sentinel', 6.3, -1.8);
+    spawnPlanned();
   } else if (kind === 'boss') {
     // Grand Sovereign's Sanctum: lava corners + four arena pillars + volumetric gold shafts
     addLavaChannel(-9.6, -7.8, 3.6, 4.2);
@@ -888,7 +847,7 @@ export function buildRoom(
     addShaft(-5.5, -1.0, 0.85, 2.2, 12, 0xffb866, 0.16);
     addShaft(5.5, -1.0, 0.85, 2.2, 12, 0xffb866, 0.16);
 
-    spawnEnemy('boss', 0, -3.2, false);
+    spawnPlanned();
   } else if (kind === 'well') {
     // Quiet risk room: drink a pact, or break the seal and fight a clean reward.
     addWaterPool(-7.2, 1.4, 3.2, 4.4, false);
