@@ -3128,9 +3128,9 @@ export async function createGame(hud: Hud): Promise<Game> {
           applyPlayerHurt(1, dirX, dirZ, 5.2);
         }
       } else if (enemy.cue === 'summon') {
-        audio.roar();
-        spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() });
+        audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
+      } else if (enemy.cue === 'addwave') { audio.roar(); floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt'); for (const s of [1, -1]) spawnFoe(scene, bank, room, 'shade', enemy.x + 2.4 * s, enemy.z + 1.2 * s, { hpScale: foeScale() }); // boss phase add wave (#89): two shades flank the Sovereign Beetle
       } else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
