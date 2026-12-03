@@ -46,9 +46,10 @@ async function startPreview(p) {
   const vite = spawn(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(p), '--host', '127.0.0.1', '--strictPort'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   await new Promise((ok, fail) => {
     const t = setTimeout(() => fail(new Error('vite preview did not start')), 30000);
-    const on = (d) => { if (/Local|127\.0\.0\.1/.test(String(d))) { clearTimeout(t); ok(); } };
+    let out = '';
+    const on = (d) => { out += String(d); if (/Local|127\.0\.0\.1/.test(String(d))) { clearTimeout(t); ok(); } };
     vite.stdout.on('data', on); vite.stderr.on('data', on);
-    vite.on('exit', (c) => fail(new Error('vite preview exited ' + c)));
+    vite.on('exit', (c) => fail(new Error('vite preview exited ' + c + ': ' + out.slice(-600))));
   });
   return vite;
 }
