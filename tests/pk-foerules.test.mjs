@@ -28,7 +28,7 @@ test('FoeRules::test_two_foes_on_one_point_separate_beyond_radii', () => {
 });
 
 test('FoeRules::test_first_encounter_shows_each_counter_once', () => {
-  assert.equal(BESTIARY.filter((f) => f.counter && f.counter.length > 0).length, 21);
+  assert.equal(BESTIARY.filter((f) => f.counter && f.counter.length > 0).length, 22); // #82 adds ashbound
   const seen = new Set();
   const first = F.counterTip(seen, 'beetle', BESTIARY);
   assert.equal(first, BESTIARY.find((f) => f.kind === 'beetle').counter);
