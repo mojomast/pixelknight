@@ -88,4 +88,4 @@ Not done, and why:
 
 ## 9. Owned relics in the profile (card #83)
 
-The meta profile (`pixel_knight_neon_meta_v1`) carries `ownedRelics`, the relic ids the player owns, found once and kept across adventures. `META_VERSION` is 2; a profile with no `v` is version 1, so it loads with no owned relics and everything else kept. Unknown ids are dropped on read, duplicates collapse, and a newer-version profile falls back to defaults (a stash like the run save's on card #72 is a follow-up). Loadout UI and find-once placement are later cards.
+The meta profile (`pixel_knight_neon_meta_v1`) carries `ownedRelics`, the relic ids the player owns, found once and kept across adventures. `META_VERSION` is 2; a profile with no `v` is version 1, so it loads with no owned relics and everything else kept. Unknown ids are dropped on read, duplicates collapse, and a newer-version profile falls back to defaults (a stash like the run save's on card #72 is a follow-up). Loadout UI and find-once placement are later cards. Before the first v2 save over an older or unreadable profile, the old document is kept once, verbatim, under `pixel_knight_neon_meta_v1_backup` (never overwritten).
