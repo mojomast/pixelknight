@@ -1,9 +1,21 @@
 import { EMPTY_GEAR, readGear, type WorldGear } from './gear.ts';
+import { RELICS } from './content/relics.ts';
 import type { QualityTier } from './core/types.ts';
 import type { KeyValueStore } from './ports/storage.ts';
 
 const META_KEY = 'pixel_knight_neon_meta_v1';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1';
+
+/** Verbatim copy of a pre-v2 (or unreadable) profile, written once before the first v2 save. */
+export const META_BACKUP_KEY = 'pixel_knight_neon_meta_v1_backup';
+
+/** Current meta/save document version. Card #83 bumped it to 2 for owned relics. */
+export const META_VERSION = 2;
+
+/** One migration per older version: version N -> N + 1, pure (never mutates its input). */
+export const META_MIGRATIONS: Readonly<Record<number, (doc: Record<string, unknown>) => Record<string, unknown>>> = {
+  1: (doc) => ({ ...doc, v: 2, ownedRelics: [] }),
+};
 
 export type MetaUpgradeKey = 'vitality' | 'keenEdge' | 'swiftBoots' | 'arcaneQuiver' | 'aegisWard' | 'focusDrill' | 'oathBrand';
 
@@ -27,6 +39,9 @@ export const META_UPGRADES: readonly MetaUpgradeDef[] = [
 ];
 
 export type MetaState = {
+  v: 2;
+  /** Relic ids the player owns: found once, kept across adventures (card #83). */
+  ownedRelics: string[];
   shards: number;
   bestScore: number;
   runs: number;
@@ -65,6 +80,8 @@ export type AccessibilityOpts = {
 
 export function defaultMeta(): MetaState {
   return {
+    v: 2,
+    ownedRelics: [],
     shards: 0,
     bestScore: 0,
     runs: 0,
@@ -104,33 +121,89 @@ function defaultOpts(): AccessibilityOpts {
   };
 }
 
+/**
+ * Walk the meta document forward to `META_VERSION`. A missing `v` is version 1.
+ * Returns null for a newer-than-known or otherwise invalid version; never mutates the input.
+ */
+export function migrateMetaDocument(doc: Record<string, unknown>): Record<string, unknown> | null {
+  const version = typeof doc.v === 'number' ? doc.v : 1;
+  if (!Number.isInteger(version) || version < 1 || version > META_VERSION) return null;
+  let current = doc;
+  for (let from = version; from < META_VERSION; from += 1) {
+    const step = META_MIGRATIONS[from];
+    if (!step) return null;
+    current = step(current);
+  }
+  return { ...current };
+}
+
+const RELIC_IDS = new Set<string>(RELICS.map((relic) => relic.id));
+
+function readOwnedRelics(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const owned: string[] = [];
+  for (const id of value) {
+    if (typeof id !== 'string' || !RELIC_IDS.has(id) || owned.includes(id)) continue;
+    owned.push(id);
+  }
+  return owned;
+}
+
+/** The relic ids the player owns (read path for the loadout card). No setter yet. */
+export function ownedRelicIds(meta: MetaState): readonly string[] {
+  return meta.ownedRelics;
+}
+
 export function loadMeta(store: KeyValueStore): MetaState {
   try {
     const raw = store.getItem(META_KEY);
     if (!raw) return defaultMeta();
+    const parsedDoc = JSON.parse(raw) as unknown;
+    if (!parsedDoc || typeof parsedDoc !== 'object' || Array.isArray(parsedDoc)) return defaultMeta();
     // Saves from before R2 may carry a daily-seed record; daily seeds are gone, so drop it.
-    const { dailyBest: _daily, ...parsed } = JSON.parse(raw) as Partial<MetaState> & { dailyBest?: unknown };
+    const { dailyBest: _daily, ...parsed } = parsedDoc as Record<string, unknown>;
     void _daily;
+    const migrated = migrateMetaDocument(parsed) as (Partial<MetaState> & Record<string, unknown>) | null;
+    if (!migrated) return defaultMeta();
     const base = defaultMeta();
     return {
       ...base,
-      ...parsed,
-      upgrades: { ...base.upgrades, ...(parsed.upgrades ?? {}) },
-      skills: Array.isArray(parsed.skills) && parsed.skills.every((skill) => typeof skill === 'string') ? parsed.skills : undefined,
-      healthShards: parsed.healthShards ?? 0,
-      staminaShards: parsed.staminaShards ?? 0,
-      foundSecrets: parsed.foundSecrets ?? [],
-      questBest: typeof parsed.questBest === 'number' ? parsed.questBest : 0,
-      questHeard: Array.isArray(parsed.questHeard) ? parsed.questHeard : [],
-      gear: readGear(parsed.gear),
+      ...migrated,
+      upgrades: { ...base.upgrades, ...(migrated.upgrades ?? {}) },
+      skills: Array.isArray(migrated.skills) && migrated.skills.every((skill) => typeof skill === 'string') ? migrated.skills : undefined,
+      healthShards: migrated.healthShards ?? 0,
+      staminaShards: migrated.staminaShards ?? 0,
+      foundSecrets: migrated.foundSecrets ?? [],
+      questBest: typeof migrated.questBest === 'number' ? migrated.questBest : 0,
+      questHeard: Array.isArray(migrated.questHeard) ? migrated.questHeard : [],
+      gear: readGear(migrated.gear),
+      v: META_VERSION,
+      ownedRelics: readOwnedRelics(migrated.ownedRelics),
     };
   } catch {
     return defaultMeta();
   }
 }
 
+function isCurrentVersionDocument(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed) && (parsed as Record<string, unknown>).v === META_VERSION;
+  } catch {
+    return false;
+  }
+}
+
 export function saveMeta(meta: MetaState, store: KeyValueStore): void {
   try {
+    const existing = store.getItem(META_KEY);
+    if (existing && !isCurrentVersionDocument(existing) && store.getItem(META_BACKUP_KEY) === null) {
+      try {
+        store.setItem(META_BACKUP_KEY, existing);
+      } catch {
+        return; // Keep the old save in place when its backup cannot be written.
+      }
+    }
     store.setItem(META_KEY, JSON.stringify(meta));
   } catch {
     // Ignore storage quota / private mode failures

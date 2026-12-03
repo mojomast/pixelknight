@@ -168,6 +168,13 @@ export const JOURNAL: Record<string, { notes: readonly [string, string, string] 
       'Punish the landing, then the slam. The second phase is slower to leave the floor and angrier about it.',
     ],
   },
+  ashbound: {
+    notes: [
+      'Ashbound squire. A squire bound to the ash king’s crypt, still carrying a lantern-blade for a court that burned.',
+      'Its lantern flares as the blade is raised, about 0.65 seconds before a straight lunge of roughly 3 metres.',
+      'Step off the line, deflect, or Phase Step through the lunge, then strike the 0.8 second recovery.',
+    ],
+  },
 };
 
 /** Kill counts at which journal tiers 1, 2 and 3 unlock. */

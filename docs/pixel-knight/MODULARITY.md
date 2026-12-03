@@ -29,6 +29,7 @@ Paths in *italics* don't exist yet; the slice that creates them is in section 4.
 | `platform` | `src/adapters/` (other) and `input.ts`, `pad.ts`, `audio.ts` | Keyboard, gamepad, touch, Web Audio, `localStorage`. | `platform`, `ports`, `core`, `content` |
 | `ui` | `src/adapters/dom/` and the DOM root modules | HUD, dialogue, journal, menus, minimap, shop and end screens. | `ui`, `ports`, `core`, `content` |
 | `mixed` | `enemy.ts`, `rooms.ts` | Entities whose simulation is still fused with their three.js view. Each is due to be split into a core system plus a view. No new files may join this layer. | `mixed`, `render`, `ports`, `core`, `content` |
+| `systems` | `src/systems/` | Parts of the old `game.ts` closure, one `createX(deps)` module each, taking explicit getters and callbacks. Proposal and order in [GAME-DECOMPOSITION.md](./GAME-DECOMPOSITION.md). | `systems`, `mixed`, `render`, `platform`, `ui`, `ports`, `core`, `content`; never `app`, so no system imports `game.ts` |
 | `app` | `game.ts`, `main.ts` | The composition root: builds the adapters, wires them to the core and runs the frame loop. | anything |
 
 The `core`, `content` and `ports` layers are **pure**: they may not import `three`, may not use browser globals (`window`, `document`, `localStorage`, `navigator`, `performance`, `requestAnimationFrame`, `AudioContext`, `fetch`, `location`), and may not call `Math.random` (only `rng.ts` may, to make a seed).

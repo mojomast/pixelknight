@@ -1,7 +1,6 @@
-import type { AABB } from './collision';
-import { contains, hitsAny, moveCircle } from './collision';
-import type { SpriteRig } from './billboard';
-import { foeSpec } from './bestiary';
+import type { AABB } from './collision.ts';
+import { contains, hitsAny, moveCircle } from './collision.ts';
+import { foeSpec } from './bestiary.ts';
 import {
   applyLightHit,
   createFeelState,
@@ -9,8 +8,8 @@ import {
   tickFeel,
   type FeelState,
 } from './core/foerules.ts';
-import type { FoeModel } from './foemodels';
-import { createDangerDisc, createLane, type TelegraphLane, type TelegraphRing } from './vfx';
+import type { FoeView } from './ports/foeview.ts';
+import { crossesPhase, livePhase, phaseIndex, phaseIndexAt, phasedKind, type TeleKind } from './core/foephases.ts';
 
 export type EnemyKind =
   | 'beetle'
@@ -55,11 +54,13 @@ export type Enemy = {
   stateT: number;
   /** Seconds this enemy has been simulated. Drives AI wobble instead of the wall clock. */
   aliveT: number;
-  teleKind: 'charge' | 'slash' | 'cast' | 'slam' | 'nova' | 'blink' | 'mine' | 'bash' | 'chant' | 'thrust' | 'yank' | 'hex' | 'dive' | 'beam' | 'burrow';
+  teleKind: TeleKind;
   variant: BossVariant;
   mineX: number;
   mineZ: number;
   didSummon: boolean;
+  /** Highest phase index already announced (#89). -1 = none. Separate from didSummon, which is the Ash Warden's. */
+  didPhase: number;
   teleDur: number;
   recoverDur: number;
   chargeDur: number;
@@ -81,7 +82,7 @@ export type Enemy = {
   chillT: number;
   shockT: number;
   wallSlamCd: number;
-  cue: 'impact' | 'slashHit' | 'firebolt' | 'novaBolts' | 'burnTick' | 'wallSlam' | 'die' | 'roar' | 'mine' | 'summon' | 'block' | 'deflect' | 'interrupt' | 'yank' | 'silence' | 'break' | 'land' | 'hex' | 'beam' | null;
+  cue: 'impact' | 'slashHit' | 'firebolt' | 'novaBolts' | 'burnTick' | 'wallSlam' | 'die' | 'roar' | 'mine' | 'summon' | 'block' | 'deflect' | 'interrupt' | 'yank' | 'silence' | 'break' | 'land' | 'hex' | 'beam' | 'addwave' | null;
   /** Stagger meter. Heavies and ripostes fill it. A full meter opens a punish. */
   poise: number;
   poiseMax: number;
@@ -90,10 +91,10 @@ export type Enemy = {
   airT: number;
   /** Flinch gate and idle decision timer. */
   feel: FeelState;
-  rig: SpriteRig;
-  lane: TelegraphLane;
-  disc: TelegraphRing;
-  model: FoeModel | null;
+  /** Presentation port. The step writes slots; a render module draws them. */
+  view: FoeView;
+  /** Wander-goal roll in [0,1). Injected so the step stays free of Math.random; rooms.ts passes Math.random. */
+  rand: () => number;
 };
 
 let nextEnemyId = 1;
@@ -123,16 +124,14 @@ export function createEnemy(
   kind: EnemyKind,
   x: number,
   z: number,
-  rig: SpriteRig,
+  view: FoeView,
   home: AABB,
   isElite = false,
   hpScale = 1,
   variant: BossVariant = 'sovereign',
+  // Placeholder default for headless callers: a fixed roll. The game passes Math.random.
+  rand: () => number = () => 0.5,
 ): Enemy {
-  const lane = kind === 'sentinel' ? createLane(0.55, 10.8)
-    : kind === 'mite' ? createLane(0.55, 3.2)
-      : createLane(kind === 'skeleton' ? 1.15 : 0.85, kind === 'skeleton' ? 2.4 : 5.4);
-  const disc = createDangerDisc();
   const newSpec = isNewKind(kind) ? foeSpec(kind) : null;
 
   const baseHp = newSpec?.hp ?? (kind === 'boss'
@@ -151,56 +150,6 @@ export function createEnemy(
         : kind === 'beetle' ? 0.56
           : kind === 'shade' ? 0.48
             : 0.46);
-
-  if (variant === 'warden') {
-    rig.tint.value.set(1.2, 0.95, 0.72);
-    rig.emissive.value.set(0.45, 0.22, 0.05);
-  } else if (isElite) {
-    rig.tint.value.set(1.22, 0.82, 1.25);
-  } else if (kind === 'boss') {
-    rig.tint.value.set(1.12, 0.9, 0.72);
-  } else if (kind === 'hexer') {
-    rig.tint.value.set(0.82, 0.58, 1.25);
-    rig.emissive.value.set(0.52, 0.16, 0.85);
-  } else if (kind === 'gargoyle') {
-    rig.tint.value.set(0.78, 0.82, 0.9);
-    rig.emissive.value.set(0.12, 0.16, 0.24);
-  } else if (kind === 'mite') {
-    rig.tint.value.set(1.25, 0.58, 0.22);
-    rig.emissive.value.set(1.0, 0.24, 0.04);
-  } else if (kind === 'sentinel') {
-    rig.tint.value.set(0.65, 1.1, 1.25);
-    rig.emissive.value.set(0.18, 0.65, 0.85);
-  } else if (isGaleKind(kind)) {
-    const tint = foeSpec(kind).tint;
-    const r = ((tint >> 16) & 255) / 255;
-    const g = ((tint >> 8) & 255) / 255;
-    const b = (tint & 255) / 255;
-    rig.tint.value.set(r * 1.2, g * 1.15, b * 1.2);
-    rig.emissive.value.set(r * 0.55, g * 0.4, b * 0.7);
-  } else if (kind === 'wisp') {
-    rig.emissive.value.set(0.85, 0.35, 0.08);
-  } else if (kind === 'shade') {
-    rig.tint.value.set(0.72, 0.62, 1.15);
-    rig.emissive.value.set(0.35, 0.15, 0.7);
-  } else if (kind === 'moth') {
-    rig.tint.value.set(0.7, 1.05, 1.2);
-    rig.emissive.value.set(0.15, 0.55, 0.85);
-  } else if (kind === 'beetle') {
-    rig.tint.value.set(0.86, 1.06, 0.84);
-  } else if (kind === 'bulwark') {
-    rig.tint.value.set(0.7, 0.86, 1.25);
-    rig.emissive.value.set(0.15, 0.28, 0.55);
-  } else if (kind === 'lancer') {
-    rig.tint.value.set(1.2, 0.95, 0.55);
-    rig.emissive.value.set(0.45, 0.28, 0.05);
-  } else if (kind === 'chanter') {
-    rig.tint.value.set(0.85, 0.55, 1.2);
-    rig.emissive.value.set(0.45, 0.12, 0.7);
-  } else if (kind === 'seneschal') {
-    rig.tint.value.set(1.15, 0.72, 0.42);
-    rig.emissive.value.set(0.55, 0.22, 0.05);
-  }
 
   const names: Record<EnemyKind, string> = {
     beetle: isElite ? 'Obsidian Beetle' : 'Armored Beetle',
@@ -273,11 +222,10 @@ export function createEnemy(
     mineX: x,
     mineZ: z,
     didSummon: false,
+    didPhase: -1,
     cue: null,
-    rig,
-    lane,
-    disc,
-    model: null,
+    view,
+    rand,
   };
 }
 
@@ -308,8 +256,8 @@ export function hasAnyStatus(e: Enemy): boolean {
 
 function pickGoal(e: Enemy): void {
   const pad = 1.4;
-  e.goalX = e.home.minX + pad + Math.random() * Math.max(1, e.home.maxX - e.home.minX - pad * 2);
-  e.goalZ = e.home.minZ + pad + Math.random() * Math.max(1, e.home.maxZ - e.home.minZ - pad * 2);
+  e.goalX = e.home.minX + pad + e.rand() * Math.max(1, e.home.maxX - e.home.minX - pad * 2);
+  e.goalZ = e.home.minZ + pad + e.rand() * Math.max(1, e.home.maxZ - e.home.minZ - pad * 2);
 }
 
 function faceTarget(e: Enemy, px: number, pz: number): void {
@@ -369,8 +317,8 @@ function beginRecover(e: Enemy, dur: number): void {
   e.state = 'recover';
   e.stateT = 0;
   e.recoverDur = dur;
-  e.lane.mesh.visible = false;
-  e.disc.mesh.visible = false;
+  e.view.lane.mesh.visible = false;
+  e.view.disc.mesh.visible = false;
 }
 
 function tryMove(e: Enemy, dx: number, dz: number, solids: readonly AABB[]): boolean {
@@ -405,10 +353,10 @@ export function updateEnemy(
     e.state = 'dead';
     e.stateT += dt;
   e.aliveT += dt;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
-    e.rig.walking.value = 0;
-    e.rig.alert.value = 0;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
+    e.view.walking.value = 0;
+    e.view.alert.value = 0;
     return;
   }
 
@@ -421,14 +369,14 @@ export function updateEnemy(
     if (e.burnTick >= 1.1) {
       e.burnTick = 0;
       e.hp -= 1;
-      e.rig.flash.value = 0.65;
+      e.view.flash.value = 0.65;
       if (e.hp <= 0) {
         e.hp = 0;
         e.alive = false;
         e.state = 'dead';
         e.stateT = 0;
-        e.lane.mesh.visible = false;
-        e.disc.mesh.visible = false;
+        e.view.lane.mesh.visible = false;
+        e.view.disc.mesh.visible = false;
         e.cue = 'die';
         return;
       }
@@ -438,38 +386,38 @@ export function updateEnemy(
 
   // Update emissive glow for status effects / wisp / enraged boss
   if (e.burnT > 0) {
-    e.rig.emissive.value.set(0.95, 0.34, 0.06);
+    e.view.emissive.value.set(0.95, 0.34, 0.06);
   } else if (e.chillT > 0) {
-    e.rig.emissive.value.set(0.18, 0.52, 0.95);
+    e.view.emissive.value.set(0.18, 0.52, 0.95);
   } else if (e.shockT > 0) {
-    e.rig.emissive.value.set(0.75, 0.85, 0.2);
+    e.view.emissive.value.set(0.75, 0.85, 0.2);
   } else if (e.kind === 'wisp') {
-    e.rig.emissive.value.set(0.85, 0.35, 0.08);
+    e.view.emissive.value.set(0.85, 0.35, 0.08);
   } else if (e.kind === 'boss' && e.hp <= e.maxHp * 0.5) {
-    e.rig.emissive.value.set(e.variant === 'warden' ? 0.95 : 0.65, e.variant === 'warden' ? 0.28 : 0.16, 0.08);
+    e.view.emissive.value.set(e.variant === 'warden' ? 0.95 : 0.65, e.variant === 'warden' ? 0.28 : 0.16, 0.08);
   } else if (e.variant === 'warden') {
-    e.rig.emissive.value.set(0.45, 0.22, 0.05);
+    e.view.emissive.value.set(0.45, 0.22, 0.05);
   } else if (e.kind === 'shade') {
-    e.rig.emissive.value.set(0.4, 0.16, 0.75);
+    e.view.emissive.value.set(0.4, 0.16, 0.75);
   } else if (e.kind === 'moth') {
-    e.rig.emissive.value.set(0.2, 0.62, 0.9);
+    e.view.emissive.value.set(0.2, 0.62, 0.9);
   } else if (e.kind === 'hexer') {
-    e.rig.emissive.value.set(0.52, 0.16, 0.85);
+    e.view.emissive.value.set(0.52, 0.16, 0.85);
   } else if (e.kind === 'gargoyle') {
-    e.rig.emissive.value.set(0.12, 0.16, 0.24);
+    e.view.emissive.value.set(0.12, 0.16, 0.24);
   } else if (e.kind === 'mite') {
-    e.rig.emissive.value.set(1.0, 0.24, 0.04);
+    e.view.emissive.value.set(1.0, 0.24, 0.04);
   } else if (e.kind === 'sentinel') {
-    e.rig.emissive.value.set(0.18, 0.65, 0.85);
+    e.view.emissive.value.set(0.18, 0.65, 0.85);
   } else if (e.isElite) {
-    e.rig.emissive.value.set(0.35, 0.12, 0.45);
+    e.view.emissive.value.set(0.35, 0.12, 0.45);
   } else {
-    e.rig.emissive.value.set(0, 0, 0);
+    e.view.emissive.value.set(0, 0, 0);
   }
 
   if ((e.kind === 'boss' || e.kind === 'gargoyle') && !e.awake) {
-    e.rig.walking.value = 0;
-    e.rig.alert.value = 0;
+    e.view.walking.value = 0;
+    e.view.alert.value = 0;
     if (e.kind === 'gargoyle' && Math.hypot(px - e.x, pz - e.z) <= 4.5) {
       e.awake = true;
       e.state = 'idle';
@@ -485,6 +433,7 @@ export function updateEnemy(
   const dist = Math.hypot(px - e.x, pz - e.z);
   const inRoom = contains(e.home, px, pz, 0.6);
 
+  const phase = livePhase(e);
   if (e.state === 'patrol') {
     if (e.kind === 'wisp') {
       // Orbit mid-range around the player
@@ -704,20 +653,16 @@ export function updateEnemy(
         if (Math.hypot(dx, dz) < 0.4) pickGoal(e);
         else tryMove(e, (dx / Math.hypot(dx, dz)) * 1.1 * speedMult * dt, (dz / Math.hypot(dx, dz)) * 1.1 * speedMult * dt, solids);
       }
-    } else if (e.kind === 'harrier') {
-      const phase2 = e.hp <= e.maxHp * 0.5;
+    } else if (phase) {
+      // Phased foes (src/core/foephases.ts): hold the phase's range, then cycle its moves.
       if (inRoom && seePlayer) {
         faceTarget(e, px, pz);
-        const want = phase2 ? 3.1 : 5.6;
+        const want = phase.spacing;
         const radial = dist < want - 0.7 ? -1 : dist > want + 1 ? 1 : 0;
-        const speed = phase2 ? 2.15 : 1.7;
-        tryMove(e, e.facingX * radial * speed * speedMult * dt, e.facingZ * radial * speed * speedMult * dt, solids);
-        if (e.stateT > (phase2 ? 0.55 : 0.95) && dist < 9) {
-          const mod = e.pattern % (phase2 ? 3 : 2);
+        tryMove(e, e.facingX * radial * phase.speed * speedMult * dt, e.facingZ * radial * phase.speed * speedMult * dt, solids);
+        if (e.stateT > phase.idle && dist < 9) {
+          const next = phase.moves[e.pattern % phase.moves.length];
           e.pattern += 1;
-          const next = phase2
-            ? (mod === 0 ? 'slam' : mod === 1 ? 'nova' : 'charge')
-            : (mod === 0 ? 'dive' : 'cast');
           beginTele(e, next, px, pz, pace);
         }
       } else {
@@ -752,13 +697,24 @@ export function updateEnemy(
       }
     } else {
     // Boss decision loop. The Ash Warden leans on slams, a nova, and one moth summon.
+    // The Sovereign Beetle reads FOE_PHASES.boss (#89); the warden keeps this legacy AI.
     faceTarget(e, px, pz);
     const enraged = e.hp <= e.maxHp * 0.5;
     if (e.variant === 'warden' && enraged && !e.didSummon) {
       e.didSummon = true;
       e.cue = 'summon';
     }
-    if (e.stateT > (enraged ? 0.48 : 0.68)) {
+    if (phase) {
+      if (phaseIndex(e) >= 1 && dist < 12) {
+        const radial = dist < phase.spacing - 0.7 ? -1 : dist > phase.spacing + 1 ? 1 : 0;
+        tryMove(e, e.facingX * radial * phase.speed * speedMult * dt, e.facingZ * radial * phase.speed * speedMult * dt, solids);
+      }
+      if (e.stateT > phase.idle) {
+        const next = phase.moves[e.pattern % phase.moves.length];
+        e.pattern += 1;
+        beginTele(e, next, px, pz, pace);
+      }
+    } else if (e.stateT > (enraged ? 0.48 : 0.68)) {
       const warden = e.variant === 'warden';
       const mod = e.pattern % (warden ? 3 : 4);
       e.pattern += 1;
@@ -889,7 +845,7 @@ export function updateEnemy(
       beginRecover(e, e.kind === 'boss' ? 0.72 : landing ? 1.15 : e.kind === 'harrier' ? 0.78 : 0.85);
     }
   } else if (e.state === 'recover') {
-    if (e.broken) e.rig.flash.value = Math.max(e.rig.flash.value, 0.5);
+    if (e.broken) e.view.flash.value = Math.max(e.view.flash.value, 0.5);
     if (e.stateT >= e.recoverDur) {
       e.broken = false;
       e.state = e.kind === 'boss' ? 'idle' : 'patrol';
@@ -901,7 +857,7 @@ export function updateEnemy(
     if (hitWall && speed > 5.5 && e.wallSlamCd <= 0 && hitsAny(e.x + e.vx * 0.06, e.z + e.vz * 0.06, e.r, solids)) {
       e.wallSlamCd = 0.6;
       e.hp -= wallSlamBonus;
-      e.rig.flash.value = 1;
+      e.view.flash.value = 1;
       if (e.hp <= 0) {
         e.hp = 0;
         e.alive = false;
@@ -927,17 +883,17 @@ export function updateEnemy(
     || (e.state === 'charge' && e.teleKind !== 'dive')
     || (e.state === 'cast' && e.teleKind === 'beam')
   );
-  e.lane.mesh.visible = showLane;
+  e.view.lane.mesh.visible = showLane;
   if (showLane) {
     const halfLen = e.kind === 'sentinel' ? 5.4
       : e.kind === 'mite' ? 1.6
         : e.teleKind === 'thrust' || e.kind === 'lancer' ? 4.2
           : e.kind === 'skeleton' || e.kind === 'shade' ? 1.45
             : 3.1;
-    e.lane.mesh.position.set(e.x + e.attackX * halfLen, 0.06, e.z + e.attackZ * halfLen);
-    e.lane.mesh.rotation.y = Math.atan2(e.attackX, e.attackZ);
-    e.lane.fill.value = e.state === 'charge' || e.state === 'cast' ? 1 : Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
-    e.lane.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
+    e.view.lane.mesh.position.set(e.x + e.attackX * halfLen, 0.06, e.z + e.attackZ * halfLen);
+    e.view.lane.mesh.rotation.y = Math.atan2(e.attackX, e.attackZ);
+    e.view.lane.fill.value = e.state === 'charge' || e.state === 'cast' ? 1 : Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
+    e.view.lane.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
   }
 
   const showDisc = e.alive && e.state === 'tele' && (
@@ -951,7 +907,7 @@ export function updateEnemy(
     || e.teleKind === 'dive'
     || e.teleKind === 'burrow'
   );
-  e.disc.mesh.visible = showDisc;
+  e.view.disc.mesh.visible = showDisc;
   if (showDisc) {
     const rad = e.kind === 'golem' || (e.kind === 'seneschal' && e.teleKind === 'slam') ? 2.75
     : e.teleKind === 'nova' ? 2.4
@@ -963,29 +919,31 @@ export function updateEnemy(
             : e.teleKind === 'hex' ? 1.35
               : e.teleKind === 'mine' ? 1.25
                 : 1.15;
-    e.disc.mesh.scale.setScalar(rad);
-    if (e.teleKind === 'mine' || e.teleKind === 'hex' || e.teleKind === 'dive' || e.teleKind === 'burrow') e.disc.mesh.position.set(e.mineX, 0.07, e.mineZ);
-    else e.disc.mesh.position.set(e.x, 0.07, e.z);
-    e.disc.progress.value = Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
+    e.view.disc.mesh.scale.setScalar(rad);
+    if (e.teleKind === 'mine' || e.teleKind === 'hex' || e.teleKind === 'dive' || e.teleKind === 'burrow') e.view.disc.mesh.position.set(e.mineX, 0.07, e.mineZ);
+    else e.view.disc.mesh.position.set(e.x, 0.07, e.z);
+    e.view.disc.progress.value = Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
     if (e.teleKind === 'hex') {
-      e.disc.color.value.set(highContrast ? 0.2 : 1.2, highContrast ? 1.8 : 0.3, highContrast ? 2.2 : 1.8);
+      e.view.disc.color.value.set(highContrast ? 0.2 : 1.2, highContrast ? 1.8 : 0.3, highContrast ? 2.2 : 1.8);
     } else if (e.teleKind === 'cast' || e.teleKind === 'nova') {
-      e.disc.color.value.set(highContrast ? 1.8 : 1.7, highContrast ? 0.2 : 0.72, highContrast ? 2.1 : 0.15);
+      e.view.disc.color.value.set(highContrast ? 1.8 : 1.7, highContrast ? 0.2 : 0.72, highContrast ? 2.1 : 0.15);
     } else {
-      e.disc.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
+      e.view.disc.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
     }
   }
 
-  if (e.kind === 'harrier' && e.hp <= e.maxHp * 0.5) {
-    e.rig.tint.value.set(1.35, 0.62, 0.42);
-    e.rig.emissive.value.set(0.72, 0.18, 0.05);
+  // Phase tint (#89) through the FoeView port (#113). The harrier's enrage tint is a phase row in
+  // FOE_PHASES (content/foes.ts), so this covers it with the same numbers.
+  if (phase?.tint) {
+    e.view.tint.value.set(phase.tint.tint[0], phase.tint.tint[1], phase.tint.tint[2]);
+    if (phase.tint.emissive) e.view.emissive.value.set(phase.tint.emissive[0], phase.tint.emissive[1], phase.tint.emissive[2]);
   }
 
-  e.rig.walking.value = (e.state === 'patrol' && e.kind !== 'sentinel' && e.kind !== 'swooper') || e.state === 'charge' ? 1 : 0;
-  e.rig.alert.value = e.state === 'tele' ? 1 : 0;
+  e.view.walking.value = (e.state === 'patrol' && e.kind !== 'sentinel' && e.kind !== 'swooper') || e.state === 'charge' ? 1 : 0;
+  e.view.alert.value = e.state === 'tele' ? 1 : 0;
   const wasAir = e.airT > 0;
   e.airT = Math.max(0, e.airT - dt);
-  e.rig.mesh.position.y = e.airT > 0 ? Math.sin(Math.min(1, 1 - e.airT / 0.75) * Math.PI) * 1.25 : 0;
+  e.view.mesh.position.y = e.airT > 0 ? Math.sin(Math.min(1, 1 - e.airT / 0.75) * Math.PI) * 1.25 : 0;
   if (wasAir && e.airT === 0 && e.alive && e.cue === null) e.cue = 'land';
 }
 
@@ -1029,23 +987,28 @@ export function strikeEnemy(
     e.state = 'recover';
     e.stateT = 0;
     e.recoverDur = 0.9;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
     e.cue = 'interrupt';
   }
   if (e.kind === 'hexer' && (e.state === 'tele' || e.state === 'cast') && e.teleKind === 'hex') {
     beginRecover(e, 0.9);
     e.cue = 'interrupt';
   }
-  if ((e.kind === 'caster' || (e.kind === 'harrier' && e.hp > e.maxHp * 0.5)) && e.state === 'tele' && e.teleKind === 'cast') {
+  if ((e.kind === 'caster' || (e.kind === 'harrier' && phaseIndex(e) <= 0)) && e.state === 'tele' && e.teleKind === 'cast') {
     beginRecover(e, 0.8);
     e.cue = 'interrupt';
   }
-  const enteredPhase2 = e.kind === 'harrier' && !e.didSummon && e.hp > e.maxHp * 0.5 && e.hp - damage <= e.maxHp * 0.5;
-  if (enteredPhase2) e.didSummon = true;
+  const nextPhase = phasedKind(e) ? phaseIndexAt(e.kind, e.hp - damage, e.maxHp) : -1;
+  const enteredPhase2 = phasedKind(e) && crossesPhase(e, damage) && nextPhase > e.didPhase;
+  if (enteredPhase2) {
+    e.didPhase = nextPhase;
+    // The boss keeps didSummon for the Ash Warden's enrage summon (#89); other phased foes set both (#88).
+    if (e.kind !== 'boss') e.didSummon = true;
+  }
   const groundedRecover = e.kind === 'gargoyle' && e.state === 'recover';
   e.hp -= damage;
-  e.rig.flash.value = 1;
+  e.view.flash.value = 1;
   e.invuln = 0.09;
   const heavyBody = e.kind === 'boss' || e.kind === 'golem' || e.kind === 'seneschal' || e.kind === 'gargoyle';
   const armored = !pierce && !e.broken && (heavyBody || e.isElite) && (e.state === 'charge' || e.state === 'slam' || e.state === 'tele');
@@ -1060,8 +1023,8 @@ export function strikeEnemy(
       e.state = 'recover';
       e.stateT = 0;
       e.recoverDur = e.kind === 'boss' || e.kind === 'seneschal' ? 1.35 : 1.15;
-      e.lane.mesh.visible = false;
-      e.disc.mesh.visible = false;
+      e.view.lane.mesh.visible = false;
+      e.view.disc.mesh.visible = false;
       e.cue = 'break';
     }
   }
@@ -1070,8 +1033,8 @@ export function strikeEnemy(
     e.alive = false;
     e.state = 'dead';
     e.stateT = 0;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
     e.cue = 'die';
     return 'kill';
   }
@@ -1084,6 +1047,7 @@ export function strikeEnemy(
       e.stateT = 0;
     }
   }
-  if (enteredPhase2 && e.cue !== 'break' && e.cue !== 'interrupt') e.cue = 'roar';
+  if (enteredPhase2 && e.kind === 'boss') e.cue = 'addwave'; // once per phase; wins over 'break' so the wave is never lost
+  else if (enteredPhase2 && e.cue !== 'break' && e.cue !== 'interrupt') e.cue = 'roar';
   return 'hit';
 }

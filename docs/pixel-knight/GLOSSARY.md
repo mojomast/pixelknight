@@ -68,7 +68,7 @@ Words as the code uses them. File names are the place to search. This pilot does
 
 **Hitstop.** `TUNE.hitstopLight` and its siblings in `src/tune.ts`. `frame` pauses `sim` while `hitstop` is above zero. Reduced motion skips it.
 
-**Telegraph.** The wind-up before a foe's attack. `Enemy.teleKind` names the shape (`charge`, `slam`, `dive`, …). `updateEnemy` shows `enemy.lane` and `enemy.disc` from `src/vfx.ts`. `Difficulty.teleScale` in `src/pacing.ts` lengthens or shortens that wind-up.
+**Telegraph.** The wind-up before a foe's attack; `tell` is the same thing, not a separate term. `Enemy.teleKind` names the shape (`charge`, `slam`, `dive`, …) and `teleSeconds` in `src/content/foes.ts` sets its length. `updateEnemy` shows `enemy.lane` and `enemy.disc` from `src/vfx.ts`. `Difficulty.teleScale` in `src/pacing.ts` lengthens or shortens that wind-up.
 
 **Combo.** In-run hit counter. `comboMult` uses `TUNE.comboDecay` and `TUNE.maxComboMult`. It feeds score, not the letter on the results card by itself.
 
@@ -89,6 +89,8 @@ Words as the code uses them. File names are the place to search. This pilot does
 **Bestiary.** `BESTIARY` / `foeSpec` in `src/bestiary.ts`. Stats and the counter line. The AI is not in this table. `updateEnemy` in `src/enemy.ts` branches on `EnemyKind`.
 
 **Foe kind.** `EnemyKind` in `src/enemy.ts` (`beetle` through `harrier`, plus `boss`). `BossVariant` is only `sovereign` or `warden`, and only for `kind: 'boss'`.
+
+**Ashbound Squire.** Foe kind `ashbound` in `BESTIARY` (`src/content/foes.ts`), the first chapter's foe family (card #82). See [FOE-FAMILY.md](./FOE-FAMILY.md).
 
 **Boss, miniboss, Ash Warden, Sovereign, Seneschal, Harrier.** `sanctum` is the only area with `boss: true`. `buildRoom` spawns `kind: 'boss'` there. Glass Vow passes `variant: 'warden'` (Ash Warden, golem billboard). Otherwise the variant is `sovereign` (Sovereign Beetle). `miniboss: true` marks the Chain Seneschal rooms and the Gale Aerie. The Gale Harrier is `kind: 'harrier'`, an elite with a second phase inside `strikeEnemy`, not `kind: 'boss'`.
 

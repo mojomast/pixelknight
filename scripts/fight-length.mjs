@@ -6,17 +6,38 @@
 // Usage:
 //   npm run measure:fights
 //   node --experimental-strip-types scripts/fight-length.mjs --seeds 3 --pilot press
+//   npm run measure:fights -- --build r3-t1
+//     (--build <name> measures the named loadout into fight-length/results-build.jsonl)
+//   node --experimental-strip-types scripts/fight-length.mjs --from-results
+//     (--from-results re-renders FIGHT-LENGTH.md from the committed results.jsonl; no cell runs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runCell } from '../tests/harness/sweep-encounter.mjs';
 import { DEFAULT_WEIGHT } from '../src/content/combatweight.ts';
 import { AREAS } from '../src/region.ts';
+import { SET_PIECES } from '../src/content/setpieces.ts';
 
-export const BANDS = { standard: [15, 30], puzzle: [5, 15], elite: [60, 120], boss: [120, 180] };
+export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
+
+// Card #112: the stated measurement setup, not a tuning decision. Three relics a first-chapter
+// knight can pick up (courtyard cinder_edge, cloister aegis_crest, crypt vampiric_chalice) plus
+// the first tier of the iron tree path (both root nodes, iron.vitality-1 and iron.aegis-1).
+export const BUILDS = {
+  'r3-t1': {
+    relics: ['cinder_edge', 'aegis_crest', 'vampiric_chalice'],
+    skills: ['iron.vitality-1', 'iron.aegis-1'],
+  },
+};
+
+export function buildByName(name) {
+  const build = BUILDS[name];
+  if (!build) throw new Error(`fight-length: unknown build ${name}`);
+  return build;
+}
 
 export const FOLLOW_UP = {
-  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
+  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum'],
   pilot: 'survivor',
   seeds: 6,
   seedsFor: { belfry: 24, 'bell-spire': 24 },
@@ -31,7 +52,7 @@ export const WAVE_ONE_AREAS = ['belfry', 'bell-spire'];
 export function bandFor(area, foeCount) {
   if (foeCount === 0) return 'none';
   if (area.kind === 'boss') return 'boss';
-  if (area.kind === 'elite') return 'elite';
+  if (area.kind === 'elite') return SET_PIECES.some((entry) => entry.area === area.id) ? 'arena' : 'elite';
   if (area.kind === 'puzzle') return 'puzzle';
   return 'standard';
 }
@@ -190,6 +211,46 @@ export function renderTable(rows) {
   return lines.join('\n');
 }
 
+export function buildComparison(buildCells, noBuildCells, areas) {
+  const base = summarize(noBuildCells.filter((cell) => cell.pilot === 'press'), areas);
+  const on = summarize(buildCells.filter((cell) => cell.pilot === 'press'), areas);
+  const onBy = new Map(on.map((row) => [row.area, row]));
+  return base
+    .filter((row) => row.band === 'standard')
+    .map((row) => {
+      const built = onBy.get(row.area);
+      const buildMean = built?.mean ?? null;
+      let gap = null;
+      let changes = null;
+      if (buildMean !== null) {
+        const [lo, hi] = BANDS[row.band];
+        if (buildMean > hi) gap = round1(buildMean - hi);
+        else if (buildMean < lo) gap = round1(buildMean - lo);
+        else gap = 0;
+        if (row.mean !== null) {
+          const beforeIn = row.mean >= lo && row.mean <= hi;
+          const afterIn = buildMean >= lo && buildMean <= hi;
+          changes = beforeIn !== afterIn;
+        }
+      }
+      return { area: row.area, band: row.band, baseMean: row.mean, buildMean, gap, changes };
+    });
+}
+
+export function renderBuildTable(rows) {
+  const lines = [
+    '| area | no-build mean s | band | build-on mean s | gap to band | changes band membership? |',
+    '|---|---|---|---|---|---|',
+  ];
+  for (const row of rows) {
+    const changes = row.changes === null ? 'not measured' : row.changes ? 'yes' : 'no';
+    const gap = row.gap === null ? '-' : signed(row.gap);
+    const buildMean = row.buildMean === null ? 'not measured' : num(row.buildMean);
+    lines.push(`| ${row.area} | ${num(row.baseMean)} | ${row.band} | ${buildMean} | ${gap} | ${changes} |`);
+  }
+  return lines.join('\n');
+}
+
 export function renderFollowUpTable(rows, cells) {
   const lines = [
     '| area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |',
@@ -260,19 +321,66 @@ function replaceWaveOne(md, table) {
   return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
 }
 
+function replaceBuild(md, table) {
+  const start = '<!-- build:start -->';
+  const end = '<!-- build:end -->';
+  const a = md.indexOf(start);
+  const b = md.indexOf(end);
+  if (a === -1 || b === -1 || b < a) throw new Error('FIGHT-LENGTH.md: build markers not found');
+  return md.slice(0, a + start.length) + '\n' + table + '\n' + md.slice(b);
+}
+
+export function regenerateBuildDoc(md, buildCells, noBuildCells) {
+  return replaceBuild(md, renderBuildTable(buildComparison(buildCells, noBuildCells, AREAS)));
+}
+
+export function regenerateDoc(md, cells) {
+  const press = cells.filter((cell) => cell.pilot === 'press');
+  const survivor = cells.filter((cell) => cell.pilot === 'survivor');
+  let out = replaceTable(md, renderTable(summarize(press, AREAS)));
+  out = replaceFollowUp(out, renderFollowUpTable(summarizeFollowUp(survivor, AREAS), survivor));
+  out = replaceWaveOne(out, renderWaveOneTable(waveOneComparison(press, survivor)));
+  return out;
+}
+
+function readCells(file) {
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+}
+
 async function main() {
   const flags = parseFlags(process.argv.slice(2));
   const seeds = Math.max(1, Number(flags.seeds ?? 3) || 3);
   const pilot = flags.pilot ?? 'press';
+  const build = flags.build ? buildByName(flags.build) : null;
 
   const docPath = fileURLToPath(new URL('../docs/pixel-knight/FIGHT-LENGTH.md', import.meta.url));
-  const resultsPath = fileURLToPath(new URL('../docs/pixel-knight/fight-length/results.jsonl', import.meta.url));
+  const noBuildPath = fileURLToPath(new URL('../docs/pixel-knight/fight-length/results.jsonl', import.meta.url));
+  const resultsPath = build
+    ? fileURLToPath(new URL('../docs/pixel-knight/fight-length/results-build.jsonl', import.meta.url))
+    : noBuildPath;
+
+  if ('from-results' in flags) {
+    if (build) {
+      const buildCells = readCells(resultsPath);
+      const noBuildCells = readCells(noBuildPath);
+      fs.writeFileSync(docPath, regenerateBuildDoc(fs.readFileSync(docPath, 'utf8'), buildCells, noBuildCells));
+      console.log(`fight-length: re-rendered the build table from ${buildCells.length} committed build cells`);
+    } else {
+      const cells = readCells(noBuildPath);
+      fs.writeFileSync(docPath, regenerateDoc(fs.readFileSync(docPath, 'utf8'), cells));
+      console.log(`fight-length: re-rendered the tables from ${cells.length} committed cells`);
+    }
+    return;
+  }
 
   const cells = [];
   for (const area of AREAS) {
     for (let i = 1; i <= seeds; i++) {
       const seed = 'FL-' + i;
-      const cell = await runCell({ encounter: 'area:' + area.id, seed, weight: DEFAULT_WEIGHT, pilot });
+      const cell = build
+        ? await runCell({ encounter: 'area:' + area.id, seed, weight: DEFAULT_WEIGHT, pilot, build })
+        : await runCell({ encounter: 'area:' + area.id, seed, weight: DEFAULT_WEIGHT, pilot });
       cells.push(cell);
       console.log(
         `fight-length: ${area.id} seed ${seed} foes ${cell.foeCount} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (${cells.length}/${AREAS.length * seeds})`,
@@ -285,7 +393,9 @@ async function main() {
   for (const area of FOLLOW_UP.areas) {
     for (let i = 1; i <= seedsFor(area); i++) {
       const seed = 'FL-' + i;
-      const cell = await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot });
+      const cell = build
+        ? await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot, build })
+        : await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot });
       survivorCells.push(cell);
       console.log(
         `fight-length: ${area} seed ${seed} foes ${cell.foesSeen} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (follow-up ${survivorCells.length}/${followUpTotal})`,
@@ -293,19 +403,17 @@ async function main() {
     }
   }
 
+  const all = [...cells, ...survivorCells];
   fs.mkdirSync(path.dirname(resultsPath), { recursive: true });
-  fs.writeFileSync(resultsPath, [...cells, ...survivorCells].map((cell) => JSON.stringify(cell)).join('\n') + '\n');
+  fs.writeFileSync(resultsPath, all.map((cell) => JSON.stringify(cell)).join('\n') + '\n');
 
-  const table = renderTable(summarize(cells, AREAS));
-  const followUp = renderFollowUpTable(summarizeFollowUp(survivorCells, AREAS), survivorCells);
-  const waveOne = renderWaveOneTable(waveOneComparison(cells, survivorCells));
-  let md = fs.readFileSync(docPath, 'utf8');
-  md = replaceTable(md, table);
-  md = replaceFollowUp(md, followUp);
-  md = replaceWaveOne(md, waveOne);
-  fs.writeFileSync(docPath, md);
-
-  console.log(`fight-length: wrote ${cells.length + survivorCells.length} cells and the tables`);
+  if (build) {
+    fs.writeFileSync(docPath, regenerateBuildDoc(fs.readFileSync(docPath, 'utf8'), all, readCells(noBuildPath)));
+    console.log(`fight-length: wrote ${all.length} build cells and the build table`);
+  } else {
+    fs.writeFileSync(docPath, regenerateDoc(fs.readFileSync(docPath, 'utf8'), all));
+    console.log(`fight-length: wrote ${all.length} cells and the tables`);
+  }
 }
 
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';

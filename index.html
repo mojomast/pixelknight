@@ -531,9 +531,17 @@
       @media (prefers-reduced-motion: reduce) {
         #travel-fade { transition: none !important; }
       }
+      .save-warning {
+        position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+        z-index: 60; margin: 0; background: #1a2030; color: #ffd978;
+        border: 1px solid #a8742a; border-radius: 6px; padding: 6px 10px;
+        max-width: 34em; font-size: 13px; pointer-events: none;
+      }
+      .save-warning[hidden] { display: none; }
     </style>
   </head>
   <body>
+    <p id="save-warning" class="save-warning" role="status" hidden></p>
     <div id="hud">
       <div id="top-left">
         <div class="vital-row">
