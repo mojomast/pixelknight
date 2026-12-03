@@ -1,6 +1,6 @@
 # Decision pack for the owners: route, gear farm, fight-length bands (card #74)
 
-Status: **decided.** Kyle answered all eight questions on **2026-12-02 18:42 ET** (t35s292; logged in `approvals.md`). The options, measurements and original recommendations are kept below as the record the answers were made from. Nothing in this pack is implementation.
+Status: **decided.** Kyle answered all eight questions on **2026-12-02 18:42 ET** (t35s292; recorded on this card, comment 449). The options, measurements and original recommendations are kept below as the record the answers were made from. Nothing in this pack is implementation.
 
 Sources: [FIGHT-LENGTH.md](./FIGHT-LENGTH.md) (cards #47, #54, #55, #56; all fight times are scripted-pilot times, not human times), [BUILD-SYSTEM.md](./BUILD-SYSTEM.md), [MECHANICS.md](./MECHANICS.md), [SPEC.md](../../SPEC.md), the proposed chapter in PR #40, and the combat-engagement research relayed on #55. Card counts are sizing estimates, not measurements.
 
@@ -85,7 +85,7 @@ The original recommendation was A. The new family has no name, role, tell or art
 | G2. Persistent gear | the 13 relics, kept in the profile | finding them once, then choosing a loadout | gear stats and verbs | needs a profile field, a save migration and a loadout screen | about 4-5 cards |
 | G3. Repeatable elite and arena drops | drops from re-clearing an arena or elite | the four arenas (gauntlet, rookery, belfry, bell-spire) | gear | the only model with a natural time cost (60-77 s fights); clear rates are 3-6 of 6-24 pilot runs and human clear rates are **not measured**; drop tables cannot be designed before this answer | about 5-6 cards |
 
-**Questions #67 asks, and where they stand.** Q1–Q3 and Q5 are answered by G2: the farm is the 13 relics, found once (halls, shops, arenas), kept on the profile, and chosen as a loadout; they change gear stats and verbs, and they no longer reset with a new adventure. Skills and shards already persist. Q4 (minutes per meaningful upgrade) still needs a number from the owners; none exists to measure against yet.
+**Questions #67 asks, and where they stand.** Q1–Q3 and Q5 are answered by G2: the farm is the 13 relics, found once (halls, shops, arenas), kept on the profile, and chosen as a loadout; they change gear stats and verbs, and they no longer reset with a new adventure. Skills and shards already persist. Q4 (minutes per meaningful upgrade) was answered 2026-12-02 18:50 ET (Kyle, t37s303; #67 comment 451): one meaningful upgrade every about 10 minutes, as a target, nothing measured against it yet.
 
 The original recommendation was G1.
 
@@ -157,4 +157,4 @@ These are proposed follow-up cards for frank-bot to create. This pack does not c
 - Traversal and dialogue time on the four-room route.
 - The sanctum and gale-aerie under the survivor pilot.
 - Human clear rates in the arenas.
-- Minutes per meaningful upgrade (still an open owner question on #67).
+- Minutes per meaningful upgrade: the target is about 10 min (Kyle, 18:50 ET, #67 comment 451); nothing has been measured against it.
