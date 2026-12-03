@@ -23,12 +23,12 @@ Only the run save is covered by this card's code. The others are listed so the g
 
 - `inspectRun(raw)` reports one of `none`, `ok` (with `migratedFrom`), `future` (a version newer than this build knows) or `corrupt`. `parseRun` is a thin wrapper that returns the run or `null`, so existing callers and tests behave the same.
 - `RUN_MIGRATIONS[n]` turns a version-n document into version n+1; `migrateRunDocument` walks the chain. The table is empty because version 1 is the only shape that has shipped.
-- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs in two places in `game.ts`: before an autosave replaces the key, and in `clearRun`, which deletes the key when a new adventure starts. The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran.
+- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs in two places in `game.ts`: before an autosave replaces the key, and in `clearRun`, which deletes the key when a new adventure starts. The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRun` call site is pinned by a test: removing it turns two tests red, while removing the autosave-site call leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
 - At boot, a `future` or `corrupt` save shows a short notice instead of silently hiding Continue.
 
 ## 3. The compatibility rule (proposal)
 
-1. **Additive change: no bump.** A new optional field with a default is read as that default when missing. Old saves load unchanged. The room-RNG field (#94) is an example.
+1. **Additive change: no bump.** An additive change is a new optional field whose absence is either a fixed default or a one-time degradation that loses no progress, and whose presence changes nothing for a save that has it. A missing field is read as that default. Old saves load unchanged. The room-RNG field (#94) is the second kind: a save written before it loads fine, and the only cost is that the hall it was saved in re-rolls its squad from the start of the run's seed sequence instead of continuing it. Nothing is lost, so it needs no bump.
 2. **Anything else bumps the version.** Changing the meaning or shape of a field, renaming one, or removing one needs a new `RUN_VERSION`, a migration from the previous version in `RUN_MIGRATIONS`, and a fixture of the old shape (step 4 below).
 3. **Never erase progress silently.** A save that cannot be read is copied aside, and the player is told. A save from a newer version is refused, kept, and never overwritten without that copy. At most one backup is kept.
 4. **Best effort, not a guarantee.** A save may be dropped, with the notice, only when no migration can map it (for example a removed area). Everything else is carried forward.
@@ -47,4 +47,4 @@ Only the run save is covered by this card's code. The others are listed so the g
 - No export or import path (the card says "if cheap"; it is not).
 - `extra`, `codex`, `meta`, `opts`, `setup` and `binds` have no migration chain and no stash. Section 1 shows which can lose data.
 - The player-facing notice text is a placeholder, and I have not checked where it appears on the title screen in a real browser.
-- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 added an optional field inside version 1 on purpose (rule 1).
+- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 adds an optional field inside version 1 on purpose (rule 1); that branch is in `review` with PR #46, not merged, so the field is not in version 1 on `main` yet.
