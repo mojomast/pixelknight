@@ -20,6 +20,7 @@ import { createBillboard, type SpriteRig } from './billboard';
 import type { AABB } from './collision';
 import { createEnemy, type BossVariant, type Enemy, type EnemyKind } from './enemy';
 import { attachFoeModel } from './foemodels';
+import { createFoeView, disposeFoeView, viewMesh } from './foeview';
 import { createGodRayShaft, createLavaMaterial, createWaterMaterial, tiledStandard } from './materials';
 import type { QualityTier, RoomKind } from './core/types.ts';
 import { REST_AREAS } from './pacing';
@@ -281,14 +282,7 @@ export function disposeRoom(scene: Scene, room: BuiltRoom | null): void {
   room.propLayer = null;
   disposeObject(room.group);
   for (const e of room.enemies) {
-    e.model?.dispose();
-    e.model = null;
-    scene.remove(e.rig.mesh);
-    scene.remove(e.lane.mesh);
-    scene.remove(e.disc.mesh);
-    disposeObject(e.rig.mesh);
-    disposeObject(e.lane.mesh);
-    disposeObject(e.disc.mesh);
+    disposeFoeView(e.view, scene, disposeObject);
   }
   for (const t of room.torches) {
     scene.remove(t.flame.mesh);
@@ -373,10 +367,10 @@ export function spawnFoe(
   const eliteChance = room.eliteChance ?? 0;
   const remixed = kind !== 'boss' && eliteChance > 0
     && (room.foeRandom?.() ?? Math.random()) < eliteChance;
-  const enemy = createEnemy(kind, x, z, rig, room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant);
-  enemy.model = attachFoeModel(kind, rig.mesh);
-  scene.add(enemy.lane.mesh);
-  scene.add(enemy.disc.mesh);
+  const enemy = createEnemy(kind, x, z, createFoeView(rig, kind, (opts?.elite ?? false) || remixed, variant), room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant, Math.random);
+  enemy.view.model = attachFoeModel(kind, rig.mesh);
+  scene.add(viewMesh(enemy.view.lane.mesh));
+  scene.add(viewMesh(enemy.view.disc.mesh));
   room.enemies.push(enemy);
   return enemy;
 }
@@ -925,14 +919,7 @@ export function buildRoom(
 
   if (blueprint.squad === 'seneschal' || blueprint.squad === 'empty') {
     for (const foe of enemies.splice(0, enemies.length)) {
-      foe.model?.dispose();
-      foe.model = null;
-      scene.remove(foe.rig.mesh);
-      scene.remove(foe.lane.mesh);
-      scene.remove(foe.disc.mesh);
-      disposeObject(foe.rig.mesh);
-      disposeObject(foe.lane.mesh);
-      disposeObject(foe.disc.mesh);
+      disposeFoeView(foe.view, scene, disposeObject);
     }
   }
   if (blueprint.squad === 'seneschal') spawnEnemy('seneschal', 0, -2.2);
@@ -947,14 +934,7 @@ export function buildRoom(
 
   if (area && REST_AREAS.includes(area.id)) {
     for (const foe of enemies.splice(0, enemies.length)) {
-      foe.model?.dispose();
-      foe.model = null;
-      scene.remove(foe.rig.mesh);
-      scene.remove(foe.lane.mesh);
-      scene.remove(foe.disc.mesh);
-      disposeObject(foe.rig.mesh);
-      disposeObject(foe.lane.mesh);
-      disposeObject(foe.disc.mesh);
+      disposeFoeView(foe.view, scene, disposeObject);
     }
   } else if (area) {
     const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0));
@@ -969,14 +949,7 @@ export function buildRoom(
   const squad = area ? AREA_SQUADS[area.id] : undefined;
   if (squad) {
     for (const foe of enemies.splice(0, enemies.length)) {
-      foe.model?.dispose();
-      foe.model = null;
-      scene.remove(foe.rig.mesh);
-      scene.remove(foe.lane.mesh);
-      scene.remove(foe.disc.mesh);
-      disposeObject(foe.rig.mesh);
-      disposeObject(foe.lane.mesh);
-      disposeObject(foe.disc.mesh);
+      disposeFoeView(foe.view, scene, disposeObject);
     }
     const spots: readonly (readonly [number, number])[] = [[0, -2.2], [-3.4, -5.4], [3.4, -5.2], [0.2, -6.8]];
     squad.forEach((ek, index) => {

@@ -28,6 +28,7 @@ import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear, type AABB } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
+import { syncFoeView, detachFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
@@ -1803,11 +1804,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     arenaPending = [];
     for (const enemy of arenaFoes) {
       enemy.alive = false;
-      enemy.model?.dispose();
-      enemy.model = null;
-      enemy.rig.mesh.removeFromParent();
-      enemy.lane.mesh.removeFromParent();
-      enemy.disc.mesh.removeFromParent();
+      detachFoeView(enemy.view);
     }
     arenaFoes.clear();
   };
@@ -1938,14 +1935,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     // #40: a cleared hall stays empty on revisit, so it cannot be farmed by walking out and back in
     if (cleared.has(id)) {
       for (const foe of room.enemies.splice(0, room.enemies.length)) {
-        foe.model?.dispose();
-        foe.model = null;
-        scene.remove(foe.rig.mesh);
-        scene.remove(foe.lane.mesh);
-        scene.remove(foe.disc.mesh);
-        disposeObject(foe.rig.mesh);
-        disposeObject(foe.lane.mesh);
-        disposeObject(foe.disc.mesh);
+        disposeFoeView(foe.view, scene, disposeObject);
       }
     }
     if (def.kind === 'well') wellPact = rollPact(rng);
@@ -2850,8 +2840,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const handleEnemyDeath = (enemy: Enemy) => {
     if (settledDeaths.has(enemy.id)) return;
     settledDeaths.add(enemy.id);
-    enemy.model?.dispose();
-    enemy.model = null;
+    disposeFoeModel(enemy.view);
     killsCount += 1;
     killHealCounter += 1;
     save = addKill(save, enemy.kind);
@@ -3709,41 +3698,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           const currentFeatured = activeBoss?.kind === 'boss' || activeBoss?.kind === 'harrier';
           if (!activeBoss || featured || !currentFeatured) activeBoss = enemy;
         }
-        const yaw = Math.atan2(enemy.facingX, enemy.facingZ);
-        if (!enemy.alive && enemy.model) {
-          enemy.model.dispose();
-          enemy.model = null;
-        }
-        enemy.model?.update(dt, enemy.state);
-        if (enemy.model) enemy.model.root.rotation.y = yaw;
-        placeRig(enemy.rig, enemy.x, enemy.z, yaw, true, enemy.state === 'tele');
-        const diving = (enemy.kind === 'gargoyle' || enemy.kind === 'swooper' || enemy.kind === 'harrier')
-          && enemy.state === 'charge' && enemy.teleKind === 'dive';
-        const diveHeight = diving ? Math.sin(Math.min(1, enemy.stateT / Math.max(0.05, enemy.chargeDur)) * Math.PI) * 1.15 : 0;
-        const flying = enemy.alive && !diving && enemy.state !== 'slam' && enemy.state !== 'hurt' && enemy.state !== 'recover'
-          && (enemy.kind === 'swooper' || (enemy.kind === 'harrier' && enemy.hp > enemy.maxHp * 0.5));
-        const flyY = flying ? 1.15 + Math.sin(elapsed * 4 + enemy.id) * 0.1 : 0;
-        const underground = enemy.kind === 'burrower' && enemy.teleKind === 'burrow'
-          && (enemy.state === 'charge' || (enemy.state === 'tele' && enemy.stateT > enemy.teleDur * 0.55));
-        enemy.rig.mesh.position.y = underground ? -1.3 : diveHeight + flyY + (enemy.airT > 0 ? Math.sin(Math.min(1, 1 - enemy.airT / 0.75) * Math.PI) * 1.25 : 0);
-        if (!enemy.alive) {
-          const fall = Math.min(1, enemy.stateT / 0.45);
-          enemy.rig.scaleY.value = Math.max(0.12, 1 - fall * 0.88);
-          enemy.rig.scaleX.value = 1 + fall * 0.48;
-          enemy.rig.flash.value = Math.max(enemy.rig.flash.value, (1 - fall) * 0.85);
-          enemy.rig.mesh.visible = enemy.stateT < 0.72;
-        } else if (underground) {
-          enemy.rig.mesh.visible = false;
-        } else if (enemy.kind === 'charger' && enemy.state === 'charge') {
-          enemy.rig.scaleX.value = 1.22;
-          enemy.rig.scaleY.value = 0.78;
-          enemy.rig.mesh.visible = true;
-        } else {
-          enemy.rig.scaleX.value = 1;
-          enemy.rig.scaleY.value = 1;
-          enemy.rig.mesh.visible = true;
-        }
-        decayFlash(enemy.rig, dt);
+        syncFoeView(enemy, dt, elapsed, camera.position);
       }
 
       const showRing = activeBoss !== null

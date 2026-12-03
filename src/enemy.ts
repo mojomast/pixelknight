@@ -1,7 +1,6 @@
-import type { AABB } from './collision';
-import { contains, hitsAny, moveCircle } from './collision';
-import type { SpriteRig } from './billboard';
-import { foeSpec } from './bestiary';
+import type { AABB } from './collision.ts';
+import { contains, hitsAny, moveCircle } from './collision.ts';
+import { foeSpec } from './bestiary.ts';
 import {
   applyLightHit,
   createFeelState,
@@ -9,8 +8,7 @@ import {
   tickFeel,
   type FeelState,
 } from './core/foerules.ts';
-import type { FoeModel } from './foemodels';
-import { createDangerDisc, createLane, type TelegraphLane, type TelegraphRing } from './vfx';
+import type { FoeView } from './ports/foeview.ts';
 
 export type EnemyKind =
   | 'beetle'
@@ -90,10 +88,10 @@ export type Enemy = {
   airT: number;
   /** Flinch gate and idle decision timer. */
   feel: FeelState;
-  rig: SpriteRig;
-  lane: TelegraphLane;
-  disc: TelegraphRing;
-  model: FoeModel | null;
+  /** Presentation port. The step writes slots; a render module draws them. */
+  view: FoeView;
+  /** Wander-goal roll in [0,1). Injected so the step stays free of Math.random; rooms.ts passes Math.random. */
+  rand: () => number;
 };
 
 let nextEnemyId = 1;
@@ -123,16 +121,14 @@ export function createEnemy(
   kind: EnemyKind,
   x: number,
   z: number,
-  rig: SpriteRig,
+  view: FoeView,
   home: AABB,
   isElite = false,
   hpScale = 1,
   variant: BossVariant = 'sovereign',
+  // Placeholder default for headless callers: a fixed roll. The game passes Math.random.
+  rand: () => number = () => 0.5,
 ): Enemy {
-  const lane = kind === 'sentinel' ? createLane(0.55, 10.8)
-    : kind === 'mite' ? createLane(0.55, 3.2)
-      : createLane(kind === 'skeleton' ? 1.15 : 0.85, kind === 'skeleton' ? 2.4 : 5.4);
-  const disc = createDangerDisc();
   const newSpec = isNewKind(kind) ? foeSpec(kind) : null;
 
   const baseHp = newSpec?.hp ?? (kind === 'boss'
@@ -151,56 +147,6 @@ export function createEnemy(
         : kind === 'beetle' ? 0.56
           : kind === 'shade' ? 0.48
             : 0.46);
-
-  if (variant === 'warden') {
-    rig.tint.value.set(1.2, 0.95, 0.72);
-    rig.emissive.value.set(0.45, 0.22, 0.05);
-  } else if (isElite) {
-    rig.tint.value.set(1.22, 0.82, 1.25);
-  } else if (kind === 'boss') {
-    rig.tint.value.set(1.12, 0.9, 0.72);
-  } else if (kind === 'hexer') {
-    rig.tint.value.set(0.82, 0.58, 1.25);
-    rig.emissive.value.set(0.52, 0.16, 0.85);
-  } else if (kind === 'gargoyle') {
-    rig.tint.value.set(0.78, 0.82, 0.9);
-    rig.emissive.value.set(0.12, 0.16, 0.24);
-  } else if (kind === 'mite') {
-    rig.tint.value.set(1.25, 0.58, 0.22);
-    rig.emissive.value.set(1.0, 0.24, 0.04);
-  } else if (kind === 'sentinel') {
-    rig.tint.value.set(0.65, 1.1, 1.25);
-    rig.emissive.value.set(0.18, 0.65, 0.85);
-  } else if (isGaleKind(kind)) {
-    const tint = foeSpec(kind).tint;
-    const r = ((tint >> 16) & 255) / 255;
-    const g = ((tint >> 8) & 255) / 255;
-    const b = (tint & 255) / 255;
-    rig.tint.value.set(r * 1.2, g * 1.15, b * 1.2);
-    rig.emissive.value.set(r * 0.55, g * 0.4, b * 0.7);
-  } else if (kind === 'wisp') {
-    rig.emissive.value.set(0.85, 0.35, 0.08);
-  } else if (kind === 'shade') {
-    rig.tint.value.set(0.72, 0.62, 1.15);
-    rig.emissive.value.set(0.35, 0.15, 0.7);
-  } else if (kind === 'moth') {
-    rig.tint.value.set(0.7, 1.05, 1.2);
-    rig.emissive.value.set(0.15, 0.55, 0.85);
-  } else if (kind === 'beetle') {
-    rig.tint.value.set(0.86, 1.06, 0.84);
-  } else if (kind === 'bulwark') {
-    rig.tint.value.set(0.7, 0.86, 1.25);
-    rig.emissive.value.set(0.15, 0.28, 0.55);
-  } else if (kind === 'lancer') {
-    rig.tint.value.set(1.2, 0.95, 0.55);
-    rig.emissive.value.set(0.45, 0.28, 0.05);
-  } else if (kind === 'chanter') {
-    rig.tint.value.set(0.85, 0.55, 1.2);
-    rig.emissive.value.set(0.45, 0.12, 0.7);
-  } else if (kind === 'seneschal') {
-    rig.tint.value.set(1.15, 0.72, 0.42);
-    rig.emissive.value.set(0.55, 0.22, 0.05);
-  }
 
   const names: Record<EnemyKind, string> = {
     beetle: isElite ? 'Obsidian Beetle' : 'Armored Beetle',
@@ -274,10 +220,8 @@ export function createEnemy(
     mineZ: z,
     didSummon: false,
     cue: null,
-    rig,
-    lane,
-    disc,
-    model: null,
+    view,
+    rand,
   };
 }
 
@@ -308,8 +252,8 @@ export function hasAnyStatus(e: Enemy): boolean {
 
 function pickGoal(e: Enemy): void {
   const pad = 1.4;
-  e.goalX = e.home.minX + pad + Math.random() * Math.max(1, e.home.maxX - e.home.minX - pad * 2);
-  e.goalZ = e.home.minZ + pad + Math.random() * Math.max(1, e.home.maxZ - e.home.minZ - pad * 2);
+  e.goalX = e.home.minX + pad + e.rand() * Math.max(1, e.home.maxX - e.home.minX - pad * 2);
+  e.goalZ = e.home.minZ + pad + e.rand() * Math.max(1, e.home.maxZ - e.home.minZ - pad * 2);
 }
 
 function faceTarget(e: Enemy, px: number, pz: number): void {
@@ -369,8 +313,8 @@ function beginRecover(e: Enemy, dur: number): void {
   e.state = 'recover';
   e.stateT = 0;
   e.recoverDur = dur;
-  e.lane.mesh.visible = false;
-  e.disc.mesh.visible = false;
+  e.view.lane.mesh.visible = false;
+  e.view.disc.mesh.visible = false;
 }
 
 function tryMove(e: Enemy, dx: number, dz: number, solids: readonly AABB[]): boolean {
@@ -405,10 +349,10 @@ export function updateEnemy(
     e.state = 'dead';
     e.stateT += dt;
   e.aliveT += dt;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
-    e.rig.walking.value = 0;
-    e.rig.alert.value = 0;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
+    e.view.walking.value = 0;
+    e.view.alert.value = 0;
     return;
   }
 
@@ -421,14 +365,14 @@ export function updateEnemy(
     if (e.burnTick >= 1.1) {
       e.burnTick = 0;
       e.hp -= 1;
-      e.rig.flash.value = 0.65;
+      e.view.flash.value = 0.65;
       if (e.hp <= 0) {
         e.hp = 0;
         e.alive = false;
         e.state = 'dead';
         e.stateT = 0;
-        e.lane.mesh.visible = false;
-        e.disc.mesh.visible = false;
+        e.view.lane.mesh.visible = false;
+        e.view.disc.mesh.visible = false;
         e.cue = 'die';
         return;
       }
@@ -438,38 +382,38 @@ export function updateEnemy(
 
   // Update emissive glow for status effects / wisp / enraged boss
   if (e.burnT > 0) {
-    e.rig.emissive.value.set(0.95, 0.34, 0.06);
+    e.view.emissive.value.set(0.95, 0.34, 0.06);
   } else if (e.chillT > 0) {
-    e.rig.emissive.value.set(0.18, 0.52, 0.95);
+    e.view.emissive.value.set(0.18, 0.52, 0.95);
   } else if (e.shockT > 0) {
-    e.rig.emissive.value.set(0.75, 0.85, 0.2);
+    e.view.emissive.value.set(0.75, 0.85, 0.2);
   } else if (e.kind === 'wisp') {
-    e.rig.emissive.value.set(0.85, 0.35, 0.08);
+    e.view.emissive.value.set(0.85, 0.35, 0.08);
   } else if (e.kind === 'boss' && e.hp <= e.maxHp * 0.5) {
-    e.rig.emissive.value.set(e.variant === 'warden' ? 0.95 : 0.65, e.variant === 'warden' ? 0.28 : 0.16, 0.08);
+    e.view.emissive.value.set(e.variant === 'warden' ? 0.95 : 0.65, e.variant === 'warden' ? 0.28 : 0.16, 0.08);
   } else if (e.variant === 'warden') {
-    e.rig.emissive.value.set(0.45, 0.22, 0.05);
+    e.view.emissive.value.set(0.45, 0.22, 0.05);
   } else if (e.kind === 'shade') {
-    e.rig.emissive.value.set(0.4, 0.16, 0.75);
+    e.view.emissive.value.set(0.4, 0.16, 0.75);
   } else if (e.kind === 'moth') {
-    e.rig.emissive.value.set(0.2, 0.62, 0.9);
+    e.view.emissive.value.set(0.2, 0.62, 0.9);
   } else if (e.kind === 'hexer') {
-    e.rig.emissive.value.set(0.52, 0.16, 0.85);
+    e.view.emissive.value.set(0.52, 0.16, 0.85);
   } else if (e.kind === 'gargoyle') {
-    e.rig.emissive.value.set(0.12, 0.16, 0.24);
+    e.view.emissive.value.set(0.12, 0.16, 0.24);
   } else if (e.kind === 'mite') {
-    e.rig.emissive.value.set(1.0, 0.24, 0.04);
+    e.view.emissive.value.set(1.0, 0.24, 0.04);
   } else if (e.kind === 'sentinel') {
-    e.rig.emissive.value.set(0.18, 0.65, 0.85);
+    e.view.emissive.value.set(0.18, 0.65, 0.85);
   } else if (e.isElite) {
-    e.rig.emissive.value.set(0.35, 0.12, 0.45);
+    e.view.emissive.value.set(0.35, 0.12, 0.45);
   } else {
-    e.rig.emissive.value.set(0, 0, 0);
+    e.view.emissive.value.set(0, 0, 0);
   }
 
   if ((e.kind === 'boss' || e.kind === 'gargoyle') && !e.awake) {
-    e.rig.walking.value = 0;
-    e.rig.alert.value = 0;
+    e.view.walking.value = 0;
+    e.view.alert.value = 0;
     if (e.kind === 'gargoyle' && Math.hypot(px - e.x, pz - e.z) <= 4.5) {
       e.awake = true;
       e.state = 'idle';
@@ -889,7 +833,7 @@ export function updateEnemy(
       beginRecover(e, e.kind === 'boss' ? 0.72 : landing ? 1.15 : e.kind === 'harrier' ? 0.78 : 0.85);
     }
   } else if (e.state === 'recover') {
-    if (e.broken) e.rig.flash.value = Math.max(e.rig.flash.value, 0.5);
+    if (e.broken) e.view.flash.value = Math.max(e.view.flash.value, 0.5);
     if (e.stateT >= e.recoverDur) {
       e.broken = false;
       e.state = e.kind === 'boss' ? 'idle' : 'patrol';
@@ -901,7 +845,7 @@ export function updateEnemy(
     if (hitWall && speed > 5.5 && e.wallSlamCd <= 0 && hitsAny(e.x + e.vx * 0.06, e.z + e.vz * 0.06, e.r, solids)) {
       e.wallSlamCd = 0.6;
       e.hp -= wallSlamBonus;
-      e.rig.flash.value = 1;
+      e.view.flash.value = 1;
       if (e.hp <= 0) {
         e.hp = 0;
         e.alive = false;
@@ -927,17 +871,17 @@ export function updateEnemy(
     || (e.state === 'charge' && e.teleKind !== 'dive')
     || (e.state === 'cast' && e.teleKind === 'beam')
   );
-  e.lane.mesh.visible = showLane;
+  e.view.lane.mesh.visible = showLane;
   if (showLane) {
     const halfLen = e.kind === 'sentinel' ? 5.4
       : e.kind === 'mite' ? 1.6
         : e.teleKind === 'thrust' || e.kind === 'lancer' ? 4.2
           : e.kind === 'skeleton' || e.kind === 'shade' ? 1.45
             : 3.1;
-    e.lane.mesh.position.set(e.x + e.attackX * halfLen, 0.06, e.z + e.attackZ * halfLen);
-    e.lane.mesh.rotation.y = Math.atan2(e.attackX, e.attackZ);
-    e.lane.fill.value = e.state === 'charge' || e.state === 'cast' ? 1 : Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
-    e.lane.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
+    e.view.lane.mesh.position.set(e.x + e.attackX * halfLen, 0.06, e.z + e.attackZ * halfLen);
+    e.view.lane.mesh.rotation.y = Math.atan2(e.attackX, e.attackZ);
+    e.view.lane.fill.value = e.state === 'charge' || e.state === 'cast' ? 1 : Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
+    e.view.lane.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
   }
 
   const showDisc = e.alive && e.state === 'tele' && (
@@ -951,7 +895,7 @@ export function updateEnemy(
     || e.teleKind === 'dive'
     || e.teleKind === 'burrow'
   );
-  e.disc.mesh.visible = showDisc;
+  e.view.disc.mesh.visible = showDisc;
   if (showDisc) {
     const rad = e.kind === 'golem' || (e.kind === 'seneschal' && e.teleKind === 'slam') ? 2.75
     : e.teleKind === 'nova' ? 2.4
@@ -963,29 +907,29 @@ export function updateEnemy(
             : e.teleKind === 'hex' ? 1.35
               : e.teleKind === 'mine' ? 1.25
                 : 1.15;
-    e.disc.mesh.scale.setScalar(rad);
-    if (e.teleKind === 'mine' || e.teleKind === 'hex' || e.teleKind === 'dive' || e.teleKind === 'burrow') e.disc.mesh.position.set(e.mineX, 0.07, e.mineZ);
-    else e.disc.mesh.position.set(e.x, 0.07, e.z);
-    e.disc.progress.value = Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
+    e.view.disc.mesh.scale.setScalar(rad);
+    if (e.teleKind === 'mine' || e.teleKind === 'hex' || e.teleKind === 'dive' || e.teleKind === 'burrow') e.view.disc.mesh.position.set(e.mineX, 0.07, e.mineZ);
+    else e.view.disc.mesh.position.set(e.x, 0.07, e.z);
+    e.view.disc.progress.value = Math.min(1, e.stateT / Math.max(0.01, e.teleDur));
     if (e.teleKind === 'hex') {
-      e.disc.color.value.set(highContrast ? 0.2 : 1.2, highContrast ? 1.8 : 0.3, highContrast ? 2.2 : 1.8);
+      e.view.disc.color.value.set(highContrast ? 0.2 : 1.2, highContrast ? 1.8 : 0.3, highContrast ? 2.2 : 1.8);
     } else if (e.teleKind === 'cast' || e.teleKind === 'nova') {
-      e.disc.color.value.set(highContrast ? 1.8 : 1.7, highContrast ? 0.2 : 0.72, highContrast ? 2.1 : 0.15);
+      e.view.disc.color.value.set(highContrast ? 1.8 : 1.7, highContrast ? 0.2 : 0.72, highContrast ? 2.1 : 0.15);
     } else {
-      e.disc.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
+      e.view.disc.color.value.set(hcColor[0], hcColor[1], hcColor[2]);
     }
   }
 
   if (e.kind === 'harrier' && e.hp <= e.maxHp * 0.5) {
-    e.rig.tint.value.set(1.35, 0.62, 0.42);
-    e.rig.emissive.value.set(0.72, 0.18, 0.05);
+    e.view.tint.value.set(1.35, 0.62, 0.42);
+    e.view.emissive.value.set(0.72, 0.18, 0.05);
   }
 
-  e.rig.walking.value = (e.state === 'patrol' && e.kind !== 'sentinel' && e.kind !== 'swooper') || e.state === 'charge' ? 1 : 0;
-  e.rig.alert.value = e.state === 'tele' ? 1 : 0;
+  e.view.walking.value = (e.state === 'patrol' && e.kind !== 'sentinel' && e.kind !== 'swooper') || e.state === 'charge' ? 1 : 0;
+  e.view.alert.value = e.state === 'tele' ? 1 : 0;
   const wasAir = e.airT > 0;
   e.airT = Math.max(0, e.airT - dt);
-  e.rig.mesh.position.y = e.airT > 0 ? Math.sin(Math.min(1, 1 - e.airT / 0.75) * Math.PI) * 1.25 : 0;
+  e.view.mesh.position.y = e.airT > 0 ? Math.sin(Math.min(1, 1 - e.airT / 0.75) * Math.PI) * 1.25 : 0;
   if (wasAir && e.airT === 0 && e.alive && e.cue === null) e.cue = 'land';
 }
 
@@ -1029,8 +973,8 @@ export function strikeEnemy(
     e.state = 'recover';
     e.stateT = 0;
     e.recoverDur = 0.9;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
     e.cue = 'interrupt';
   }
   if (e.kind === 'hexer' && (e.state === 'tele' || e.state === 'cast') && e.teleKind === 'hex') {
@@ -1045,7 +989,7 @@ export function strikeEnemy(
   if (enteredPhase2) e.didSummon = true;
   const groundedRecover = e.kind === 'gargoyle' && e.state === 'recover';
   e.hp -= damage;
-  e.rig.flash.value = 1;
+  e.view.flash.value = 1;
   e.invuln = 0.09;
   const heavyBody = e.kind === 'boss' || e.kind === 'golem' || e.kind === 'seneschal' || e.kind === 'gargoyle';
   const armored = !pierce && !e.broken && (heavyBody || e.isElite) && (e.state === 'charge' || e.state === 'slam' || e.state === 'tele');
@@ -1060,8 +1004,8 @@ export function strikeEnemy(
       e.state = 'recover';
       e.stateT = 0;
       e.recoverDur = e.kind === 'boss' || e.kind === 'seneschal' ? 1.35 : 1.15;
-      e.lane.mesh.visible = false;
-      e.disc.mesh.visible = false;
+      e.view.lane.mesh.visible = false;
+      e.view.disc.mesh.visible = false;
       e.cue = 'break';
     }
   }
@@ -1070,8 +1014,8 @@ export function strikeEnemy(
     e.alive = false;
     e.state = 'dead';
     e.stateT = 0;
-    e.lane.mesh.visible = false;
-    e.disc.mesh.visible = false;
+    e.view.lane.mesh.visible = false;
+    e.view.disc.mesh.visible = false;
     e.cue = 'die';
     return 'kill';
   }

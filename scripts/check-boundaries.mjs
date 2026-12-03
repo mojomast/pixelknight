@@ -34,14 +34,14 @@ export const PURE = new Set(['core', 'content', 'ports']);
 export const LEGACY_LAYER = {
   // pure rules and state
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
-  'coach.ts': 'core', 'collision.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
+  'coach.ts': 'core', 'collision.ts': 'core', 'enemy.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
   'relics.ts': 'core', 'rng.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',
   // three.js rendering
-  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'materials.ts': 'render',
+  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
   'particles.ts': 'render', 'post.ts': 'render', 'projectiles.ts': 'render', 'propkit.ts': 'render', 'vfx.ts': 'render',
   // browser devices: keyboard, gamepad, Web Audio
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
@@ -49,7 +49,7 @@ export const LEGACY_LAYER = {
   'hud.ts': 'ui', 'dialogue.ts': 'ui', 'endscreens.ts': 'ui', 'journal.ts': 'ui', 'minimap.ts': 'ui',
   'qolui.ts': 'ui', 'settingsui.ts': 'ui', 'shopui.ts': 'ui',
   // simulation entities still fused with their three.js view (to be split)
-  'enemy.ts': 'mixed', 'rooms.ts': 'mixed',
+  'rooms.ts': 'mixed',
   // composition root
   'game.ts': 'app', 'main.ts': 'app',
 };

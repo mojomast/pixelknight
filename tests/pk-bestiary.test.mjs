@@ -56,22 +56,28 @@ test('Bestiary::test_enemy_module_knows_new_kinds', async () => {
   assert.equal(typeof rooms.spawnFoe, 'function', 'rooms spawn foes');
   const { Group } = await import('three/webgpu');
   const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
+  const slot = () => ({ visible: false, position: { y: 0, set() {} }, rotation: { y: 0 }, scale: { setScalar() {} } });
   const rig = () => ({
     mesh: new Group(),
+    lane: { mesh: slot(), fill: { value: 0 }, color: { value: { set() {} } } },
+    disc: { mesh: slot(), progress: { value: 0 }, color: { value: { set() {} } } },
     tint: { value: { set() {} } },
     emissive: { value: { set() {} } },
     walking: { value: 0 },
     alert: { value: 0 },
     flash: { value: 0 },
+    scaleX: { value: 1 },
+    scaleY: { value: 1 },
+    model: null,
   });
 
   for (const kind of NEW) {
     const foe = enemyModule.createEnemy(kind, 0, 0, rig(), bounds);
     assert.equal(foe.kind, kind, `createEnemy keeps ${kind}`);
     assert.ok(foe.hp > 0 && foe.r > 0, `${kind} has combat stats`);
-    const model = foeModels.attachFoeModel(kind, foe.rig.mesh);
+    const model = foeModels.attachFoeModel(kind, foe.view.mesh);
     assert.ok(model, `foemodels.ts has no model for ${kind}`);
-    assert.equal(foe.rig.mesh.children.includes(model.root), true, `${kind} model is attached`);
+    assert.equal(foe.view.mesh.children.includes(model.root), true, `${kind} model is attached`);
     assert.ok(model.root.children.length >= 1, `${kind} model has geometry`);
     model.dispose();
   }
