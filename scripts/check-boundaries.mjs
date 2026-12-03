@@ -65,7 +65,7 @@ const FOLDER_LAYER = [['systems/', 'systems'], ['core/', 'core'], ['content/', '
 const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'HTMLElement', 'AudioContext', 'fetch', 'location'];
 
 // Line ceilings, a ratchet: lower a number when code leaves the file, never raise it.
-export const LINE_CAPS = { 'game.ts': 4662 };
+export const LINE_CAPS = { 'game.ts': 4636 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;

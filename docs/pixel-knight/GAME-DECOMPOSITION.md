@@ -42,11 +42,32 @@ Why not move the 69 run-state variables into one `RunState` object first: that r
 
 ## 4. Order (build stays green after every step)
 
-1. **blocks-collision** (6 foreign refs, read-only apart from `slideBlocks`): `activeSolids`, `blockBoxes`, `plateDown`, `slideBlocks`, `tryPush`, `resolveBlocks`. Needs getters for `room`, `roomCleared`, `roomRewardClaimed`, `areaId`, `entryDir`, `arena`.
-2. **gear-rewards** (9): `grantVerb`, `grantWorldGear`, `placeRelicPickup`, `grantPlacedRelic`, `grantRewardItem`, `grantSideReward`, `advanceSide`.
-3. **arena** (9): `removeArenaTelegraph`, `resetArena`, `currentSetPiece`, `queueArenaWave`, `handleArenaEvents`, `updateArena`.
-4. Then, if the first three hold: `dialogue-fns`, `lore-npc`, `verbs-cast`, `api-setters`, `modals`, `shop-fns`, `map-travel`.
-5. Left for follow-up cards, each needing the shared `RunState` first: `run-lifecycle`, `combat`, `enter-area`, `sim`, `sync-render`, `frame-loop`, `ending`.
+**Correction after module 2 was attempted.** The "foreign state touched" column in section 2 counts only mutable `let` state. A region also needs the closure's objects and effect callbacks (`audio`, `hud`, `particles`, `floatAt`, `gainShards` and so on). Counting every closure declaration a region uses gives the real dependency count:
+
+| Region | Lines | Foreign declarations used | of which `let` |
+|---|---|---|---|
+| dialogue-fns | 36 | 5 | 3 |
+| menus | 21 | 16 | 7 |
+| arena | 120 | 20 | 9 |
+| gear-rewards | 106 | 22 | 9 |
+| lore-npc | 67 | 22 | 10 |
+| verbs-cast | 91 | 29 | 11 |
+| api-setters | 156 | 29 | 12 |
+| shop-fns | 92 | 33 | 19 |
+| modals | 184 | 37 | 18 |
+| map-travel | 275 | 37 | 24 |
+| quest-story | 193 | 43 | 19 |
+| hud-helpers | 140 | 46 | 29 |
+
+A subagent asked to move gear-rewards stopped and reported about 28 deps entries (6 of them writes to reassigned state), and made no edit. That is the card's "if the doc is wrong, comment and stop" rule working. The finding stands: only the smallest regions are cheap before a shared `RunState` exists, and a region that needs 20+ deps entries is a sign the state, not the code, is what has to move first.
+
+Revised order:
+
+1. **blocks-collision** (done, `src/systems/blocks.ts`, 11 deps): `activeSolids`, `blockBoxes`, `plateDown`, `slideBlocks`, `tryPush`, `resolveBlocks`.
+2. **dialogue-fns** (5 foreign declarations): `pumpDialogue`, `queueDialogue`, `queueScript`, `waitForDialogue`.
+3. **arena** (20, allowed because the region is self-contained and the deps are mostly reads): `removeArenaTelegraph`, `resetArena`, `currentSetPiece`, `queueArenaWave`, `handleArenaEvents`, `updateArena`.
+4. Next card, after a shared `RunState` object holds `save`, `extra`, `ownedRelics`, `gearMarkers`, `relicMarkers`, `sideHudDirty`, `meta` and `verbs`: `gear-rewards`, `lore-npc`, `verbs-cast`, `shop-fns`, `modals`, `api-setters`, `map-travel`, `quest-story`.
+5. After that: `run-lifecycle`, `combat`, `enter-area`, `sim`, `sync-render`, `frame-loop`, `ending`, `hud-helpers`.
 
 Each module lands as one commit that moves code without editing it, and the card's test rule applies to every commit: `npm test`, `typecheck`, `build` and `check:boundaries` pass at that commit.
 
@@ -58,10 +79,12 @@ Each module lands as one commit that moves code without editing it, and the card
 
 ## 6. Line target (proposed, for the owners to confirm)
 
-`game.ts` goes from **4,750 to at most 2,000 lines** after the first four to seven modules, with the loop, `sim`, `sync` and `run-lifecycle` still inside. The regions in step 4 above add up to about 1,100 lines, which would put `game.ts` near 3,600; the further drop to 2,000 needs the follow-up cards in step 5 and the `RunState` extraction. I would state 2,000 as the end target and 3,700 as the target for this card.
+Honest numbers: blocks-collision took `game.ts` from 4,750 to 4,662 lines. Dialogue (36 lines) and arena (about 120) will take roughly another 100 to 130 out, so **this card ends near 4,500 lines with three modules**, not 3,700. I wrongly estimated 3,700 earlier by adding up regions that turned out to be too coupled to move yet.
+
+**End target: at most 2,000 lines**, with the loop, `sim`, `sync` and `run-lifecycle` inside. Reaching it needs the shared `RunState` (step 4) and the later cards (step 5). The ceiling in `scripts/check-boundaries.mjs` only moves down, after each landed module.
 
 ## 7. What I have not decided
 
 - Whether the layer is called `systems` (my pick) or `game`. Only the owners should rename it.
-- Whether to spawn subagents for the module moves. The card suggests it. I am doing the work inline unless the owner says otherwise.
-- Behaviour proof is the existing suite (291 tests at the last run) plus the e2e hook. I have not run the browser e2e path.
+- Subagents: the owner approved them for the module moves in the dev channel. Each one gets exactly one module, may not commit or push, and I re-run all gates myself before committing.
+- Behaviour proof is the existing suite (368 tests at the last run) plus the e2e hook. I have not run the browser e2e path.

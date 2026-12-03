@@ -86,6 +86,7 @@ import {
   type RoomRules,
 } from './rooms';
 import { createBlocks } from './systems/blocks';
+import { createDialogue } from './systems/dialogue';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -723,42 +724,15 @@ export async function createGame(hud: Hud): Promise<Game> {
   const focus = { x: 0, z: 6 };
   const buffers: Buffers = { attack: 0, heavy: 0, dodge: 0, spin: 0, javelin: 0 };
 
-  const pumpDialogue = (): void => {
-    if (dialoguePlaying) return;
-    const job = dialogueJobs.shift();
-    if (!job) {
-      const drained = dialogueDrain;
-      dialogueDrain = null;
-      drained?.();
-      return;
-    }
-    dialoguePlaying = true;
-    dialogue.play(job.lines, () => {
-      dialoguePlaying = false;
-      job.done?.();
-      pumpDialogue();
-    });
-    if (e2eSkipDialogue) dialogue.skip();
-  };
-  const queueDialogue = (lines: readonly Line[], done?: () => void): void => {
-    if (lines.length === 0) {
-      done?.();
-      return;
-    }
-    dialogueJobs.push({ lines, done });
-    pumpDialogue();
-  };
-  const queueScript = (key: string): void => {
-    if (key === 'ending') return;
-    const script = SCRIPTS[key];
-    if (script) queueDialogue(script);
-  };
-  const waitForDialogue = (): Promise<void> => {
-    if (!dialoguePlaying && !dialogue.isOpen() && dialogueJobs.length === 0) return Promise.resolve();
-    return new Promise((resolve) => {
-      dialogueDrain = resolve;
-    });
-  };
+  const { queueDialogue, queueScript, waitForDialogue } = createDialogue({
+    dialogue,
+    getJobs: () => dialogueJobs,
+    getPlaying: () => dialoguePlaying,
+    setPlaying: (value) => { dialoguePlaying = value; },
+    getDrain: () => dialogueDrain,
+    setDrain: (value) => { dialogueDrain = value; },
+    getE2eSkip: () => e2eSkipDialogue,
+  });
   const trackScreen = <T extends Screen>(screen: T): T => {
     activeScreen = screen;
     void screen.done.then(() => {
