@@ -14616,7 +14616,8 @@
         "readViewport"
       ],
       "tests": [
-        "pk-115-clock.test.mjs"
+        "pk-115-clock.test.mjs",
+        "pk-133-exit-visibility.test.mjs"
       ],
       "tags": []
     },
@@ -14728,6 +14729,7 @@
         "localStore"
       ],
       "tests": [
+        "pk-133-exit-visibility.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -16882,6 +16884,7 @@
         "MarkerSet"
       ],
       "tests": [
+        "pk-133-exit-visibility.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook4.test.mjs",
@@ -18135,6 +18138,7 @@
         "AreaId"
       ],
       "tests": [
+        "pk-133-exit-visibility.test.mjs",
         "pk-c117-spawn-nudge.test.mjs",
         "pk-t111-systems.test.mjs"
       ],
