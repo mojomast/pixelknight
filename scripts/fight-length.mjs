@@ -37,7 +37,7 @@ export function buildByName(name) {
 }
 
 export const FOLLOW_UP = {
-  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire'],
+  areas: ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie'],
   pilot: 'survivor',
   seeds: 6,
   seedsFor: { belfry: 24, 'bell-spire': 24 },
