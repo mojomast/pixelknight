@@ -4,7 +4,7 @@ Status: **proposal.** The code for the run save is in `src/runsave.ts`. The comp
 
 ## 1. What is stored today
 
-Nine browser `localStorage` keys. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
+Twelve browser `localStorage` keys, plus the one stash slot (`pixel-knight-neon-run-unreadable`) described in the run row. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
 
 | Key | Written by | Version handling | A newer or broken document is |
 |---|---|---|---|
@@ -15,6 +15,8 @@ Nine browser `localStorage` keys. "Version handling" is what the loader does wit
 | `pixel_knight_neon_opts_v1` | `src/meta.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_setup_v1` | `src/runmods.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_binds_v2` | `src/pad.ts` | version in the key name | replaced by defaults on a parse error |
+| `pixel_knight_neon_coach_v1` | `src/coach.ts` | none (a fixed step id; an unknown value reads as `move`) | reads as `move` again at the next load |
+| `pixel_knight_neon_meta_v1_backup` | `src/meta.ts` (`META_BACKUP_KEY`) | not versioned: it is the kept copy of a meta document that is not the current version | kept as-is; the old meta is left in place if this slot cannot be written, and at most one backup exists |
 | `pixel-knight-neon-settings-v1`, `-map-fog-v1`, `-map-markers-v1` | `src/game.ts` | not audited in this pass | not audited |
 
 Only the run save is covered by this card's code. The others are listed so the gap is visible: **`extra` and `codex` are the two that hold long-lived progress (arenas cleared, lore found, achievements) and today treat a newer version as empty and overwrite it.** That is the next thing to fix, in the same way as the run save.
@@ -23,7 +25,7 @@ Only the run save is covered by this card's code. The others are listed so the g
 
 - `inspectRun(raw)` reports one of `none`, `ok` (with `migratedFrom`), `future` (a version newer than this build knows) or `corrupt`. `parseRun` is a thin wrapper that returns the run or `null`, so existing callers and tests behave the same.
 - `RUN_MIGRATIONS[n]` turns a version-n document into version n+1; `migrateRunDocument` walks the chain. The table is empty because version 1 is the only shape that has shipped.
-- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs in two places in `game.ts`: before an autosave replaces the key, and in `clearRun`, which deletes the key when a new adventure starts. The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRun` call site is pinned by a test: removing it turns two tests red, while removing the autosave-site call leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
+- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs inside `src/runsave.ts`, called from `writeRunSave` (before an autosave replaces the key) and from `clearRunSave` (which deletes the key when a new adventure starts); `game.ts` only calls those two wrappers (`clearRunSave` at game.ts:2398, `writeRunSave` at game.ts:2453). The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRunSave` call site is pinned by a test: removing it turns two tests red, while removing the `writeRunSave` site leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
 - At boot, a `future` or `corrupt` save shows a short notice instead of silently hiding Continue.
 
 ## 3. The compatibility rule (proposal)

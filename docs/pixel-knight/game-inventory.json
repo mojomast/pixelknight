@@ -2,7 +2,7 @@
   "meta": {
     "source": "src/game.ts",
     "sourceLines": 4543,
-    "importedIdentifiers": 243,
+    "importedIdentifiers": 245,
     "cardClaim": 238,
     "total": 348,
     "module": 21,
@@ -14660,6 +14660,7 @@
         "pk-r3-wiring.test.mjs",
         "pk-r4-placement.test.mjs",
         "pk-roomrolls.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-settings.test.mjs",
         "pk-shop.test.mjs",
         "pk-side.test.mjs",
@@ -14724,6 +14725,7 @@
         "pk-s36-save.test.mjs",
         "pk-s36-title.test.mjs",
         "pk-s38-nodouble.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-t111-systems.test.mjs",
         "pk-t66-playtest.test.mjs",
         "pk-w68-browser-matrix.test.mjs",
@@ -15717,6 +15719,7 @@
         "pk-r4-route.test.mjs",
         "pk-s36-save.test.mjs",
         "pk-s38-nodouble.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-shrine-checkpoint.test.mjs",
         "pk-t111-systems.test.mjs",
         "pk-t66-playtest.test.mjs",
@@ -17166,7 +17169,8 @@
       ],
       "tests": [
         "pk-roomplan.test.mjs",
-        "pk-roomrolls.test.mjs"
+        "pk-roomrolls.test.mjs",
+        "pk-s72-save-format.test.mjs"
       ],
       "tags": []
     },
@@ -21462,6 +21466,7 @@
         "pk-s36-confirm.test.mjs",
         "pk-s36-save.test.mjs",
         "pk-s38-nodouble.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-shrine-checkpoint.test.mjs",
         "pk-w77-storage-warning.test.mjs",
         "pk-wave5.test.mjs",
@@ -21530,7 +21535,7 @@
       ],
       "inboundCount": 3,
       "outbound": [
-        "RUN_KEY",
+        "clearRunSave",
         "localStore"
       ],
       "tests": [],
@@ -21643,7 +21648,6 @@
       "inboundCount": 2,
       "outbound": [
         "FAILED_TEXT",
-        "RUN_KEY",
         "elapsed",
         "lastRunSave",
         "localStore",
@@ -21652,9 +21656,9 @@
         "saveExtra",
         "saveFailureShown",
         "saveMeta",
-        "serializeRun",
         "snapshotRun",
-        "storageHealth"
+        "storageHealth",
+        "writeRunSave"
       ],
       "tests": [],
       "tags": [
@@ -21682,6 +21686,7 @@
         "pk-b61-sanctum-gate.test.mjs",
         "pk-play-b-session.test.mjs",
         "pk-s36-save.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-w77-storage-warning.test.mjs"
       ],
       "tags": [
@@ -21711,7 +21716,8 @@
         "pk-b61-sanctum-gate.test.mjs",
         "pk-play-b-session.test.mjs",
         "pk-s36-save.test.mjs",
-        "pk-s38-nodouble.test.mjs"
+        "pk-s38-nodouble.test.mjs",
+        "pk-s72-save-format.test.mjs"
       ],
       "tags": [
         "save"
@@ -22997,6 +23003,7 @@
         "pk-s36-confirm.test.mjs",
         "pk-s36-save.test.mjs",
         "pk-s38-nodouble.test.mjs",
+        "pk-s72-save-format.test.mjs",
         "pk-w77-storage-warning.test.mjs"
       ],
       "tags": [
