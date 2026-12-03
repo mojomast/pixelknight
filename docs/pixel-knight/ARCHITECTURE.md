@@ -351,6 +351,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
 | `src/foemodels.ts` | render | Extra meshes on new foes | `attachFoeModel` |

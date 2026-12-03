@@ -33,7 +33,7 @@ import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
-import { buyMetaSkill, ensureSkills, respecFee, respecMeta, SKILL_TREE, spentPoints } from './build.ts';
+import { buyMetaSkill, ensureSkills, respecFee, respecMeta, spentPoints } from './build.ts';
 import {
   loadMeta,
   loadOpts,
@@ -87,6 +87,7 @@ import {
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
+import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
@@ -747,22 +748,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     });
     return screen;
   };
-  const codexView = (): CodexState => ({
-    lore: save.lore,
-    kills: save.kills,
-    areas: save.areas,
-    secrets: meta.foundSecrets,
-    upgrades: [
-      ...(meta.skills ?? []),
-      ...(meta.gear.dashStrike ? ['dash-strike'] : []),
-      ...(meta.gear.charmSlot ? ['charm-slot'] : []),
-    ],
-  });
-  const codexTotals = (): { areas: number; secrets: number; upgrades: number } => ({
-    areas: AREA_COUNT,
-    secrets: AREAS.filter((area) => area.secret !== undefined).length,
-    upgrades: SKILL_TREE.length + 2,
-  });
+  const codexView = (): CodexState => buildCodexView(save, meta);
+  const codexTotals = (): { areas: number; secrets: number; upgrades: number } => buildCodexTotals();
   const syncRunStats = (): void => {
     runStats.time = runElapsed;
     runStats.kills = killsCount;
