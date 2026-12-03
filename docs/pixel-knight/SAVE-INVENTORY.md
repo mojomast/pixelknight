@@ -165,7 +165,7 @@ type Key1_Codex   = { v:1; lore:string[]; kills:Record<string,number>; areas:str
                       difficulty:'story'|'normal'|'hard'; cycle:number; seenIntro:boolean;
                       textSpeed:'slow'|'normal'|'fast'|'instant'; bestTime:number|null; finished:number };
 
-type Key2_Run     = RunSave; // src/runsave.ts, 31 fields, section 2. RUN_VERSION = 1. Reject-whole on mismatch.
+type Key2_Run     = RunSave; // src/runsave.ts, 30 fields, section 2. RUN_VERSION = 1. Reject-whole on mismatch.
 
 type Key3_Extra   = { v:1; wallet:{ shards:number; bought:Record<string,number> };
                       side:{ accepted:string[]; done:string[]; progress:Record<string,number> };
