@@ -79,25 +79,97 @@ export function hashSeed(text) {
 }
 
 /**
+ * Prepare the saved profile and the starting knight for a build cell. Skills go into the same
+ * meta save the game loads; relics go through the same run save the game resumes from. Both are
+ * read by `computeBuildStats` in the real start path, so no stats are re-implemented here.
+ */
+async function prepareBuild(build) {
+  const M = await import('../../src/meta.ts');
+  const B = await import('../../src/build.ts');
+  const R = await import('../../src/relics.ts');
+  const meta = M.defaultMeta();
+  meta.skills = [...(build.skills ?? [])];
+  B.ensureSkills(meta);
+  if (meta.skills.length !== new Set(build.skills ?? []).size) {
+    throw new Error('sweep cell: unknown or locked build skill');
+  }
+  const known = new Set(R.RELICS.map((relic) => relic.id));
+  for (const id of build.relics ?? []) if (!known.has(id)) throw new Error('sweep cell: unknown build relic ' + id);
+  const store = {
+    map: new Map(),
+    getItem(key) { return this.map.has(key) ? this.map.get(key) : null; },
+    setItem(key, value) { this.map.set(key, String(value)); },
+    removeItem(key) { this.map.delete(key); },
+  };
+  M.saveMeta(meta, store);
+  return { meta, storage: Object.fromEntries(store.map) };
+}
+
+async function startBuildRun(h, seed, build, prepared) {
+  const { TUNE } = await import('../../src/tune.ts');
+  const { RUN_KEY } = await import('../../src/runsave.ts');
+  const stats = (await import('../../src/relics.ts')).computeBuildStats(build.relics ?? [], prepared.meta);
+  const maxHp = TUNE.playerHp + stats.maxHpBonus + (prepared.meta.healthShards ?? 0);
+  const run = {
+    v: 1,
+    seed: 'M5-' + seed,
+    oath: 'unbound',
+    modifiers: [],
+    area: 'courtyard',
+    entry: null,
+    x: 0,
+    z: 9,
+    hp: maxHp,
+    maxHp,
+    visited: [],
+    cleared: [],
+    verbs: [],
+    shortcuts: [],
+    checkpoint: 'courtyard',
+    revives: 2,
+    score: 0,
+    shards: 0,
+    kills: 0,
+    elapsed: 0,
+    maxCombo: 0,
+    relics: [...(build.relics ?? [])],
+    boon: null,
+    curse: null,
+    noHitRooms: 0,
+    damageTaken: 0,
+    perfectDodges: 0,
+    ripostes: 0,
+    shop: { dmg: 0, crit: 0, speed: 0, shield: 0 },
+    bosses: [],
+  };
+  h.env.storage.setItem(RUN_KEY, JSON.stringify(run));
+  if (!h.game.continueRun()) throw new Error('sweep cell: the build save was rejected');
+}
+
+/**
  * Run one cell in a fresh process.
  * `weight` is a full or partial CombatWeight row (missing levers stay at 1, today's value).
+ * `build` is optional: { relics: RelicId[], skills: string[] }. With no build the cell is exactly
+ * today's cell, including its fields.
  */
-export async function runCell({ weight = {}, encounter, seed, pilot = 'press' }) {
+export async function runCell({ weight = {}, encounter, seed, pilot = 'press', build = null }) {
   resolveEncounter(encounter);
-  const arg = JSON.stringify({ weight, encounter, seed: String(seed), pilot });
+  const arg = JSON.stringify({ weight, encounter, seed: String(seed), pilot, build });
   const out = execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', fileURLToPath(import.meta.url), arg], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const line = out.trim().split('\n').filter((l) => l.startsWith('{"cell":')).at(-1);
   if (!line) throw new Error('sweep cell: no result\n' + out.slice(-2000));
   return JSON.parse(line).cell;
 }
 
-async function runHere({ weight, encounter, seed, pilot }) {
+async function runHere({ weight, encounter, seed, pilot, build = null }) {
   const enc = resolveEncounter(encounter);
   const W = await import('../../src/content/combatweight.ts');
   Object.assign(W.COMBAT_WEIGHT.A, { ...W.NEUTRAL_WEIGHT, ...weight });
   const h0 = hashSeed(seed);
-  const h = await bootGame({ query: 'weight=a', mathSeed: h0 });
-  h.game.startRun('M5-' + seed);
+  const prepared = build ? await prepareBuild(build) : null;
+  const h = await bootGame({ query: 'weight=a', mathSeed: h0, storage: prepared?.storage });
+  if (build) await startBuildRun(h, seed, build, prepared);
+  else h.game.startRun('M5-' + seed);
   h.step(10);
   await h.clearScreens();
   const ox = (((h0 & 0xffff) / 0xffff) - 0.5) * 1.5;
@@ -107,6 +179,12 @@ async function runHere({ weight, encounter, seed, pilot }) {
   await h.clearScreens();
   const player = h.called('updatePlayer').at(-1)?.args[0];
   if (!player) throw new Error('sweep cell: no player');
+  const appliedBuild = build ? {
+    relics: [...h.pk.snap().relics],
+    skills: [...prepared.meta.skills],
+    maxHp: player.maxHp,
+    maxShield: player.maxShield,
+  } : null;
   const snapFoes = () => h.pk.snap().enemies;
   const foeHp = (list) => list.reduce((sum, e) => sum + (e.alive ? e.hp : 0), 0);
 
@@ -345,6 +423,7 @@ async function runHere({ weight, encounter, seed, pilot }) {
     cell.setPiece = setPiece;
     cell.arenaCleared = setPiece !== null && finalSnap.clearedArenas.includes(setPiece);
   }
+  if (appliedBuild) cell.build = appliedBuild;
   return cell;
 }
 

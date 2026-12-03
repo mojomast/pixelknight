@@ -58,6 +58,43 @@ Outside the band:
 - saltglass-cache: -0.9 s
 <!-- table:end -->
 
+## Fight length with a build on (card #112)
+
+Method: the same M5 cells, the same seeds (`FL-1` to `FL-3`) and the same shipped `DEFAULT_WEIGHT` as the #47 press table above, but the knight starts with the named loadout `r3-t1`. The loadout is a stated measurement setup, not a tuning decision:
+
+- **Relics:** `cinder_edge` (Sunlit Courtyard), `aegis_crest` (Flooded Cloister) and `vampiric_chalice` (Ash Crypt) — the three relic pickups on the decided first-chapter route.
+- **Skills:** `iron.vitality-1` and `iron.aegis-1` — both first-tier nodes (no prerequisite) of the one iron tree path.
+- **Pilot:** `press`. **Seeds:** `FL-1`, `FL-2`, `FL-3`, exactly as the no-build table above. The survivor follow-up cells use the same seeds as the fixed method (6 each, except belfry and bell-spire at 24).
+
+The build is applied through the game's real start path, not a copy of its stats: the tree goes into the same meta save the game loads, and the relics go through the same run save the game resumes from, so `computeBuildStats` in `src/game.ts` produces the knight's stats. No-build cells keep their old field layout and old numbers.
+
+Reproduce (writes only `docs/pixel-knight/fight-length/results-build.jsonl`; it never rewrites `results.jsonl`):
+
+```
+npm run measure:fights -- --build r3-t1
+```
+
+<!-- build:start -->
+| area | no-build mean s | band | build-on mean s | gap to band | changes band membership? |
+|---|---|---|---|---|---|
+| courtyard | 2.9 | standard | 2.9 | -9.1 | no |
+| cloister | 5.8 | standard | 6 | -6 | no |
+| forge | 11.4 | standard | 7.2 | -4.8 | no |
+| crypt | 8.4 | standard | 7.1 | -4.9 | no |
+| cinder-foundry | 14.1 | standard | 13.1 | 0 | no |
+| cinder-cache | 7.9 | standard | 8.1 | -3.9 | no |
+| sunken-undercroft | 10.1 | standard | 9.4 | -2.6 | no |
+| sunken-cache | 7.2 | standard | 6.7 | -5.3 | no |
+| bell-cache | 4.4 | standard | 4.4 | -7.6 | no |
+| ossuary-garden | 11.1 | standard | 10.8 | -1.2 | no |
+| ossuary-cache | 7.2 | standard | 6.6 | -5.4 | no |
+| saltglass-cache | 11.1 | standard | 7.8 | -4.2 | no |
+<!-- build:end -->
+
+A row says `not measured` because `results-build.jsonl` has no cell for that room yet; the reproduce command above fills it. It is never a zero.
+
+`cinder-foundry` is the standard room nearest the band floor at **14.1 s no-build** (band 12-25 s), so it had only 2.1 s of headroom. Measured with `r3-t1` it takes **13.1 s**: it stays inside the standard band, and **no room in the 12-room standard set changes band membership** with the build on. The build shortens the long rooms most (forge 11.4 -> 7.2 s, saltglass-cache 11.1 -> 7.8 s), so every under-band room sits further under the band for a player with gear. This build-on run is the #112 measurement #93's retune should be judged against.
+
 ## Rooms outside the band after card #87
 
 No room was retuned here (card #87); these rows are what the regenerated tables flag. For arenas the press row is wave one only, so the follow-up table below is the real fight.
