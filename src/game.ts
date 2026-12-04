@@ -36,6 +36,8 @@ import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from '.
 import { ensureSkills } from './build.ts';
 import {
   loadMeta,
+  metaBackupOffer,
+  recoverMetaBackup,
   loadoutIds,
   loadOpts,
   ownedRelicIds,
@@ -3443,6 +3445,9 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.refreshBinds(binds, 'key', true);
   hud.title(true, meta, opts);
   hud.bindAudioSettings(setMusicVolume, setSfxVolume);
+  hud.bindRecover(() => metaBackupOffer(localStore), () => { // card #132: swap in the backup profile
+    if (recoverMetaBackup(localStore) === 'adopted') { Object.assign(meta, loadMeta(localStore)); ensureSkills(meta); hud.title(true, meta, opts); }
+  });
   hud.bindStorySettings(setDifficulty, setTextSpeed, openJournal, openAchievements);
   hud.story(save.difficulty, save.textSpeed, save.cycle);
   applySettingsLive();
