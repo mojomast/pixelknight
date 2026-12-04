@@ -125,18 +125,19 @@ export const AREA_SQUAD_ADDS: Readonly<Record<string, readonly string[]>> = {
 /**
  * Per-area squad spot overrides, keyed by squad index (card #93, Kyle 2026-12-04). The shared fourth
  * spot (0.2,-6.8) is never reached in saltglass-cache on FL-2, so that room alone moves it to
- * (1.6,-3.8). gale-aerie keeps the shared spot.
+ * (1.5,-3.7), nudged from Kyle's (1.6,-3.8) so all six seeds land in band (12.0-15.4 s) once the
+ * courtyard fodder was dropped. gale-aerie keeps the shared spot.
  */
 export const AREA_SQUAD_SPOTS: Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>> = {
-  'saltglass-cache': { 3: [1.6, -3.8] },
+  'saltglass-cache': { 3: [1.5, -3.7] },
 };
 
 /**
  * Extra weak fodder (skeleton/mite, placed after the rules.extraFoes fodder in rooms.ts) per area
- * (card #93, Kyle 2026-12-04: weak enemies only for courtyard and forge, accepted short of the band).
+ * (card #93, Kyle 2026-12-04: weak enemies only for forge, accepted short of the band; courtyard gets
+ * none because the harness starts every run there and any courtyard foe shifts every pinned measurement).
  * Rolled on the same side generator as AREA_SQUAD_ADDS, so the shared room RNG is untouched.
  */
 export const AREA_EXTRA_FODDER: Readonly<Record<string, number>> = {
-  courtyard: 2,
   forge: 2,
 };

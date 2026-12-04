@@ -39,7 +39,7 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // sanctum, cinder-foundry and sunken-undercroft press rows (main's committed rows were stale), so this hash is the #124 re-measure.
   // Card #124 (Kyle 2026-12-04): gale-aerie's 7-elite second wave re-measured its 3 press rows (8.1-9.4 s -> 17.8-19.2 s);
   // no other press row changed.
-  // Card #93 (Kyle 2026-12-04): the courtyard and forge press rows re-measured with +2 fodder and the
+  // Card #93 (Kyle 2026-12-04): the forge press rows re-measured with +2 fodder and the
   // saltglass-cache press rows with its 5-foe lineup; no other press row changed.
   assert.equal(sha(press), 'bfe0edc8773131231d63e93450f529d6f770b5f3f134cf2d4d0dfd304adfc034', 'the press rows are the card #124 second-wave re-measure');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
