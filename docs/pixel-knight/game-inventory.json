@@ -22634,6 +22634,7 @@
         "pk-hook3.test.mjs",
         "pk-hook4.test.mjs",
         "pk-p51-perf-stats.test.mjs",
+        "pk-seneschal-patrol.test.mjs",
         "pk-w78-render-matrix.test.mjs",
         "pk-wire.test.mjs"
       ],
