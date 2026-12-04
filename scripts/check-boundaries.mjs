@@ -43,7 +43,7 @@ export const LEGACY_LAYER = {
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',
   // three.js rendering
-  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
+  'assets.ts': 'render', 'billboard.ts': 'render', 'e2ereadback.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
   'particles.ts': 'render', 'post.ts': 'render', 'projectiles.ts': 'render', 'propkit.ts': 'render', 'vfx.ts': 'render',
   // browser devices: keyboard, gamepad, Web Audio
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
@@ -87,7 +87,11 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // #110 re-merge: game.ts 3608 -> 3616 for main's #128 save-store wiring (the boot saveWarning chain over
 // savedRunProblem/savedExtraProblem/savedCodexProblem/savedMetaProblem, and writeCodexSave/writeExtraSave in the two
 // save closures). Composition-root glue: no pure code to lift, so this is the measured post-merge size.
-export const LINE_CAPS = { 'game.ts': 3616, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
+// #110 re-merge: game.ts 3616 -> 3619 for main's #97 readback hook (the e2ereadback import, the E2EHook
+// `readback` field and its one-line hook body). Composition-root glue again — the hook closes over
+// renderer/scene/camera/post/viewport — so the number is the measured post-merge size; the next card
+// to touch game.ts moves a line out rather than raising it a third time.
+export const LINE_CAPS = { 'game.ts': 3619, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;

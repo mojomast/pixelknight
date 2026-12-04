@@ -58,6 +58,7 @@ import {
   type Buffers,
 } from './player';
 import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
+import { createReadback, readbackForHook } from './e2ereadback';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
 import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
@@ -234,6 +235,7 @@ type E2EHook = {
   grant: (ability: string) => boolean;
   defeatAll: () => void;
   autoStep: () => { before: number; after: number };
+  readback: () => Promise<{ w: number; h: number; data: number[] } | null>;
 };
 
 export type Game = {
@@ -3424,6 +3426,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         }
         return { before, after: currentQuestIndex() };
       },
+      async readback() { return readbackForHook(createReadback({ renderer, scene, camera, post, width: viewport.w, height: viewport.h })); },
     };
     (window as unknown as Record<string, unknown>).__pkE2E = hook;
   }

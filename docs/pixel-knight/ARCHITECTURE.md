@@ -406,6 +406,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/story.ts` | core | Lines, area cards, barks (re-exports) | `SPEAKERS`, `SCRIPTS`, `AREA_CARDS`, `BarkScheduler` |
 | `src/coach.ts` | core | One-line hints | `loadCoach`, `advanceCoach`, `coachText` |
 | `src/post.ts` | render | Post pipeline | `createPost`, `Grade` |
+| `src/e2ereadback.ts` | render | e2e-only offscreen RenderTarget readback for the render matrix (#129) | `createReadback`, `gradeDiff` |
 | `src/particles.ts` | render | Compute or instanced particles | `ParticleSystem`, `QualityTier` |
 | `src/assets.ts` | render | Texture bank and renderer-side `pxUrl` | `pxUrl`, `loadBank` |
 | `src/audio.ts` | platform | Web Audio music and cues | `AudioBus` |
