@@ -31,6 +31,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | Make or request sprite art | [ASSET-PIPELINE.md](./ASSET-PIPELINE.md) |
 | Know the first chapter's foe family | [FOE-FAMILY.md](./FOE-FAMILY.md) |
 | See every browser and three.js touch in `src/`, by layer, with the port-inside/port-outside split | [BROWSER-COUPLING.md](./BROWSER-COUPLING.md) |
+| See what each model tier cost per run and how often its cards came back with a fix list (measurement, card #138) | [TIER-ECONOMICS.md](./TIER-ECONOMICS.md) |
 
 Diátaxis, in this folder: contributing is the setup path, the how-to is for a task, the architecture and glossary are the reference, the ADRs explain decisions.
 
