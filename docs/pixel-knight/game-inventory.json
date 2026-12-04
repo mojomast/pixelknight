@@ -10509,6 +10509,8 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
+        "pk-140-pilot-sidestep.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -10562,7 +10564,9 @@
         "readViewport"
       ],
       "tests": [
-        "pk-115-clock.test.mjs"
+        "pk-115-clock.test.mjs",
+        "pk-135-hud-caps.test.mjs",
+        "pk-135-hud-coverage.test.mjs"
       ],
       "tags": []
     },
@@ -10666,6 +10670,9 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
+        "pk-135-hud-caps.test.mjs",
+        "pk-135-hud-coverage.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -11711,6 +11718,7 @@
         "playerRig"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -11910,6 +11918,7 @@
         "save"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-hook.test.mjs",
         "pk-story.test.mjs",
         "pk-t111-systems.test.mjs"
@@ -12025,6 +12034,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-c81-first-chapter.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
@@ -12755,6 +12765,8 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
+        "pk-135-hud-coverage.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook4.test.mjs",
@@ -12986,6 +12998,7 @@
         "BuiltRoom"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -13858,6 +13871,7 @@
         "AreaId"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-b40-stays-empty.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-counter-tip.test.mjs",
@@ -14687,6 +14701,7 @@
       "tests": [
         "pk-115-clock.test.mjs",
         "pk-127-sanctum-adds.test.mjs",
+        "pk-140-pilot-sidestep.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-combat-weight.test.mjs",
@@ -15850,6 +15865,9 @@
       "tests": [
         "pk-115-clock.test.mjs",
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
+        "pk-135-hud-caps.test.mjs",
+        "pk-135-hud-coverage.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
