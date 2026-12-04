@@ -109,9 +109,17 @@ export const AREA_SECOND_WAVE: Readonly<Record<string, readonly WaveFoe[]>> = {
 /** Curated foes for the new rooms. The loft is a rest room and stays empty. */
 export const AREA_SQUADS: Readonly<Record<string, readonly string[]>> = {
   'gale-aerie': ['harrier', 'swooper', 'caster', 'swooper'],
-  // Card #93 (Kyle 2026-12-04): five foes so the cache lands in the 12-25 s standard band. The
-  // fifth takes the first spot again (rooms.ts falls back to spot 0 past the spot list).
-  'saltglass-cache': ['burrower', 'charger', 'splitter', 'burrower', 'splitter'],
+  'saltglass-cache': ['burrower', 'charger', 'splitter'],
+};
+
+/**
+ * Foes added after an area's AREA_SQUADS lineup, taking the next squad spots (card #93, Kyle
+ * 2026-12-04: saltglass-cache becomes burrower, charger, splitter, burrower, splitter so it lands in
+ * the 12-25 s standard band; the fifth foe falls back to spot 0). rooms.ts rolls them on a side
+ * generator so the run's shared room RNG, and every later room, draws exactly as before.
+ */
+export const AREA_SQUAD_ADDS: Readonly<Record<string, readonly string[]>> = {
+  'saltglass-cache': ['burrower', 'splitter'],
 };
 
 /**
@@ -124,8 +132,9 @@ export const AREA_SQUAD_SPOTS: Readonly<Record<string, Readonly<Record<number, r
 };
 
 /**
- * Extra weak fodder (skeleton/mite, the rules.extraFoes loop in rooms.ts) per area (card #93, Kyle
- * 2026-12-04: weak enemies only for courtyard and forge, and they are accepted short of the band).
+ * Extra weak fodder (skeleton/mite, placed after the rules.extraFoes fodder in rooms.ts) per area
+ * (card #93, Kyle 2026-12-04: weak enemies only for courtyard and forge, accepted short of the band).
+ * Rolled on the same side generator as AREA_SQUAD_ADDS, so the shared room RNG is untouched.
  */
 export const AREA_EXTRA_FODDER: Readonly<Record<string, number>> = {
   courtyard: 2,

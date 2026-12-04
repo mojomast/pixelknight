@@ -14,7 +14,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three/webgpu';
-import { AREA_DRESS, AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_SPOTS, AREA_SQUADS } from './areadress';
+import { AREA_DRESS, AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_ADDS, AREA_SQUAD_SPOTS, AREA_SQUADS } from './areadress';
 import type { Bank } from './assets';
 import { createBillboard, type SpriteRig } from './billboard';
 import type { AABB } from './collision';
@@ -26,7 +26,7 @@ import type { QualityTier, RoomKind } from './core/types.ts';
 import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
-import { hashSeed, type SeededRng } from './rng';
+import { hashSeed, SeededRng } from './rng';
 import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
 import { kitFor, scatter } from './scatter';
@@ -677,9 +677,9 @@ export function buildRoom(
   let interactPos: BuiltRoom['interactPos'] = null;
 
   // Room-specific architecture, hazards, swaying foliage, volumetric rays & enemy squads
-  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }) => {
+  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }, random: () => number = foeRandom) => {
     const hpScale = (1 + blueprint.index * 0.14) * (rules.thickShell ? 1.35 : 1) * (rules.foeHp ?? 1);
-    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
+    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom: random }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
       elite: isElite,
       hpScale,
       variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
@@ -891,17 +891,28 @@ export function buildRoom(
     spawnEnemy(extra, rng.range(-2.2, 2.2), -6.1, kind === 'elite');
   }
 
+  // Card #93: AREA_EXTRA_FODDER and AREA_SQUAD_ADDS roll on a side generator seeded from the room
+  // RNG's state (read, not drawn), so the shared RNG and every later room draw exactly as before.
+  const sideRng = new SeededRng(hashSeed(`${area?.id ?? kind}:adds:${rng.getState()}`));
+  const sideRandom = (): number => sideRng.next();
+
   if (area && REST_AREAS.includes(area.id)) {
     for (const foe of enemies.splice(0, enemies.length)) {
       disposeFoeView(foe.view, scene, disposeObject);
     }
   } else if (area) {
-    const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0)) + (AREA_EXTRA_FODDER[area.id] ?? 0);
+    const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0));
     const fodder: readonly EnemyKind[] = ['skeleton', 'mite'];
     for (let i = 0; i < extraFoes; i += 1) {
       const side = i % 2 === 0 ? -1 : 1;
       const row = Math.floor(i / 2);
       spawnEnemy(fodder[i % fodder.length]!, side * (2.4 + (row % 3) * 1.2), -1.8 - (row % 2) * 2.2);
+    }
+    const areaFodder = AREA_EXTRA_FODDER[area.id] ?? 0;
+    for (let i = extraFoes; i < extraFoes + areaFodder; i += 1) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const row = Math.floor(i / 2);
+      spawnEnemy(fodder[i % fodder.length]!, side * (2.4 + (row % 3) * 1.2), -1.8 - (row % 2) * 2.2, false, undefined, sideRandom);
     }
   }
 
@@ -915,6 +926,12 @@ export function buildRoom(
     squad.forEach((ek, index) => {
       const spot = spotOverrides?.[index] ?? spots[index] ?? spots[0]!;
       spawnEnemy(ek as EnemyKind, spot[0], spot[1]);
+    });
+    const adds = area ? AREA_SQUAD_ADDS[area.id] ?? [] : [];
+    adds.forEach((ek, i) => {
+      const index = squad.length + i;
+      const spot = spotOverrides?.[index] ?? spots[index] ?? spots[0]!;
+      spawnEnemy(ek as EnemyKind, spot[0], spot[1], false, undefined, sideRandom);
     });
   }
 
