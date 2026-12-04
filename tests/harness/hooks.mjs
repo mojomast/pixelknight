@@ -17,6 +17,8 @@ const FAKES = { 'three/webgpu': 'fakes/three-webgpu.mjs', assets: 'fakes/assets.
 const SPIED_BY = {
   [SRC + 'projectiles.ts']: [SRC + 'core/projectilesim.ts'],
   [SRC + 'rooms.ts']: [SRC + 'propkit.ts', SRC + 'scatter.ts', SRC + 'roomsize.ts'],
+  // #110: the map/travel panel moved out of game.ts, so `pk-hook4` sees canTravel only through here.
+  [SRC + 'systems/map-travel.ts']: [SRC + 'travel.ts'],
 };
 let ts = null;
 
