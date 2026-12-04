@@ -25,7 +25,7 @@ import { loadBank } from './assets';
 import { AudioBus } from './audio';
 import { combatLevel, type CombatInput } from './sound/cues';
 import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from './billboard';
-import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
+import { GEAR_PLACEMENTS, hasGear } from './gear';
 import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
 import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
@@ -59,7 +59,7 @@ import {
 import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
-import { RELIC_PLACEMENTS, SANCTUARY_SHARDS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { SANCTUARY_SHARDS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -93,6 +93,8 @@ import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
+import { createGearRewards } from './systems/gear-rewards';
+import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
 import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
 import { performanceClock as clock } from './adapters/clock';
 import { fullViewport, type Viewport } from './ports/viewport';
@@ -151,11 +153,10 @@ import { ShopPanel } from './shopui.ts';
 import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
-  onEvent,
   SIDE_QUESTS,
+  onEvent,
   sideStatus,
   turnIn,
-  type SideEvent,
   type SideQuest,
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
@@ -524,9 +525,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     merchantStallGeometry, merchantStallMaterial, merchantLanternGeometry, merchantLanternMaterial,
     loreGeometry, loreMaterial, gearGeometry, gearMaterial,
   );
-  type GearMarker = { id: GearId; mesh: Mesh; phase: number };
   let gearMarkers: GearMarker[] = [];
-  let relicMarkers: { id: string; mesh: Mesh; phase: number }[] = [];
+  let relicMarkers: RelicMarker[] = [];
   const dialogueJobs: { lines: readonly Line[]; done?: () => void }[] = [];
   let dialoguePlaying = false;
   let dialogueDrain: (() => void) | null = null;
@@ -731,6 +731,23 @@ export async function createGame(hud: Hud): Promise<Game> {
   let shopSpeedMult = 1;
   let shopShieldBonus = 0;
   let sideHudDirty = true;
+  // Shared-state view for systems (GAME-DECOMPOSITION.md section 5): accessors over the lets above.
+  const run: RunState = {
+    get save() { return save; },
+    set save(value) { save = value; },
+    get extra() { return extra; },
+    set extra(value) { extra = value; },
+    get ownedRelics() { return ownedRelics; },
+    set ownedRelics(value) { ownedRelics = value; },
+    get gearMarkers() { return gearMarkers; },
+    set gearMarkers(value) { gearMarkers = value; },
+    get relicMarkers() { return relicMarkers; },
+    set relicMarkers(value) { relicMarkers = value; },
+    get sideHudDirty() { return sideHudDirty; },
+    set sideHudDirty(value) { sideHudDirty = value; },
+    meta,
+    verbs,
+  };
   let arena: { piece: SetPiece; run: ArenaRun } | null = null;
   const arenaFoes = new Set<Enemy>();
   let arenaPending: PendingArenaSpawn[] = [];
@@ -1472,111 +1489,14 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
   };
 
-  const grantVerb = (verb: Verb, x: number, z: number): void => {
-    if (verbs.has(verb)) return;
-    verbs.add(verb);
-    player.phaseVerb = verbs.has('phase');
-    audio.relic();
-    audio.stinger('grant');
-    particles.emitBurst(x, 1.1, z, 24, 'loot', 0x9cefff, 4.4);
-    floatAt(x, 1.8, z, verbName(verb), 'relic');
-    pushTags();
-  };
-
-  const grantWorldGear = (id: GearId, x: number, z: number): void => {
-    if (hasGear(meta.gear, id)) return;
-    meta.gear = grantGear(meta.gear, id);
-    saveMeta(meta, localStore);
-    syncBuild();
-    if (id === 'charm-slot') {
-      player.maxHp += 1;
-      player.hp += 1;
-      player.maxShield = buildStats.roomShields;
-      player.shield = Math.min(player.maxShield, player.shield + 1);
-    }
-    const marker = gearMarkers.find((item) => item.id === id);
-    marker?.mesh.removeFromParent();
-    gearMarkers = gearMarkers.filter((item) => item.id !== id);
-    audio.relic();
-    audio.stinger('grant');
-    particles.emitBurst(x, 1.1, z, 22, 'loot', id === 'dash-strike' ? 0x7cefff : 0xffd27a, 4.2);
-    floatAt(x, 1.8, z, id === 'dash-strike' ? 'GALE DASH' : 'HEART LOCKET', 'relic');
-    showPickup(id === 'dash-strike' ? 'Gale Dash' : 'Heart Locket');
-    pushTags();
-  };
-
-  const placeRelicPickup = (areaIdArg: AreaId): void => {
-    const p = RELIC_PLACEMENTS.find((placement) => placement.area === areaIdArg);
-    if (!p || !room || ownedRelics.includes(p.relic)) return;
-    const id = `${areaIdArg}-relic-${p.relic}`;
-    if (room.extras.some((extra) => extra.id === id)) return;
-    room.extras.push({ x: p.x, z: p.z, kind: 'relic', relic: p.relic, id });
-    const mesh = new Mesh(gearGeometry, gearMaterial);
-    mesh.position.set(p.x, 0.85, p.z);
-    room.group.add(mesh);
-    relicMarkers.push({ id: p.relic, mesh, phase: 0.8 });
-  };
-
-  const grantPlacedRelic = (id: RelicId, x: number, z: number): void => {
-    const def = RELICS.find((relic) => relic.id === id);
-    if (!def || ownedRelics.includes(id)) return;
-    ownedRelics = [...ownedRelics, id];
-    syncBuild();
-    player.maxShield = buildStats.roomShields;
-    player.shield = Math.max(player.shield, buildStats.roomShields);
-    hud.relics(ownedRelics);
-    audio.relic();
-    particles.emitBurst(x, 1.1, z, 26, 'loot', 0xffd255, 4.5);
-    floatAt(x, 1.9, z, `+ ${def.name}`, 'relic');
-    const marker = relicMarkers.find((item) => item.id === id);
-    marker?.mesh.removeFromParent();
-    relicMarkers = relicMarkers.filter((item) => item.id !== id);
-    const extraId = areaId ? `${areaId}-relic-${id}` : null;
-    const extraIndex = room?.extras.findIndex((extra) => extra.id === extraId) ?? -1;
-    if (room && extraIndex >= 0) room.extras.splice(extraIndex, 1);
-  };
-
-  const grantRewardItem = (item: string | undefined): void => {
-    if (!item) return;
-    const def = RELICS.find((relic) => relic.id === item);
-    if (!def) return;
-    if (!extra.items.includes(item)) {
-      extra = { ...extra, items: [...extra.items, item] };
-      saveExtra();
-    }
-    if (!ownedRelics.includes(def.id)) ownedRelics = [...ownedRelics, def.id];
-    syncBuild();
-    player.maxShield = buildStats.roomShields;
-    player.shield = Math.max(player.shield, buildStats.roomShields);
-    hud.relics(ownedRelics);
-    audio.relic();
-    particles.emitBurst(player.x, 1.1, player.z, 24, 'loot', 0xffd255, 4.5);
-    floatAt(player.x, 1.9, player.z, `+ ${def.name}`, 'relic');
-  };
-
-  const grantSideReward = (reward: SideQuest['reward']): void => {
-    if (reward.shards > 0) gainShards(reward.shards);
-    if (reward.lore) {
-      save = addLore(save, reward.lore);
-      saveCodex();
-      showPickup(reward.loreTitle ?? 'Side-story fragment');
-    }
-    grantRewardItem(reward.item);
-  };
-
-  const advanceSide = (event: SideEvent): void => {
-    const previous = extra.side;
-    const next = onEvent(previous, event);
-    if (next === previous) return;
-    extra = { ...extra, side: next };
-    sideHudDirty = true;
-    saveExtra();
-    for (const quest of SIDE_QUESTS) {
-      if (sideStatus(quest, previous) !== 'ready' && sideStatus(quest, next) === 'ready') {
-        hud.questToast('SIDE QUEST READY', quest.title, `Return to ${SPEAKERS[quest.giver]?.name ?? quest.giver} in ${ALL_AREA_IDS.has(quest.area as AreaId) ? areaById(quest.area as AreaId).title : quest.area}.`, '');
-      }
-    }
-  };
+  const { grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide } = createGearRewards({
+    run, player, audio, hud, particles, localStore, gearGeometry, gearMaterial,
+    allAreaIds: ALL_AREA_IDS, onEvent, sideStatus, showPickup,
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getBuildStats: () => buildStats,
+    syncBuild, floatAt, pushTags, gainShards, saveCodex, saveExtra,
+  });
 
   const applyShopEffect = (plan: EffectPlan): void => {
     if (plan.maxHp !== undefined) player.maxHp += plan.maxHp;

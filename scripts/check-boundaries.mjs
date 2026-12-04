@@ -75,7 +75,9 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // wiring (requestStart, the panel's pad routing and the loadout-seeded owned relics) is
 // three hunks of composition-root glue with nothing pure left to lift into src/core/, so the
 // number is the measured post-merge size. Card #84; the next extraction lowers it again.
-export const LINE_CAPS = { 'game.ts': 4543, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
+// #110: game.ts 4529 -> 4449 with gear-rewards moved out; the cap table now covers every file in
+// src/systems/ (codex, travelfade, runstate and gear-rewards added), each at its measured size.
+export const LINE_CAPS = { 'game.ts': 4449, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;
