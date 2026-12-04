@@ -1,6 +1,38 @@
 {
   "meta": {
     "source": "src/game.ts",
+    "notScanned": [
+      {
+        "file": "src/systems/arena.ts",
+        "lines": 185,
+        "declarations": 3
+      },
+      {
+        "file": "src/systems/blocks.ts",
+        "lines": 138,
+        "declarations": 2
+      },
+      {
+        "file": "src/systems/codex.ts",
+        "lines": 36,
+        "declarations": 2
+      },
+      {
+        "file": "src/systems/dialogue.ts",
+        "lines": 57,
+        "declarations": 2
+      },
+      {
+        "file": "src/systems/exitindicator.ts",
+        "lines": 86,
+        "declarations": 7
+      },
+      {
+        "file": "src/systems/travelfade.ts",
+        "lines": 27,
+        "declarations": 6
+      }
+    ],
     "sourceLines": 4542,
     "importedIdentifiers": 264,
     "cardClaim": 238,
