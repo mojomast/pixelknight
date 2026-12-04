@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,4 +58,23 @@ test('artifact lists the test files that mention a declaration', () => {
   const withTests = inv.rows.filter((r) => Array.isArray(r.tests) && r.tests.length > 0);
   assert.ok(withTests.length > 90, `only ${withTests.length} rows list a test file`);
   assert.ok(inv.rows.find((r) => r.name === 'createGame').tests.includes('pk-game-inventory.test.mjs'));
+});
+
+// #142: the scan covers src/game.ts only; every src/systems module is named in the Scope section with its counts,
+// so adding a declaration outside the scanned file without regenerating the scope note fails here.
+test('scope note names every unscanned src/systems module with its declaration count', () => {
+  const md = readFileSync(mdPath, 'utf8');
+  assert.match(md, /^## Scope$/m, 'doc has a Scope section');
+  assert.match(md, /scans `src\/game\.ts` only/, 'doc states the scope in one sentence');
+  const dir = join(root, 'src/systems');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.ts')).sort();
+  assert.ok(files.length > 0, 'src/systems has modules');
+  const decl = /^(?:export\s+)?(?:declare\s+)?(?:async\s+)?(const|type|interface|class|function)\s+[A-Za-z_$]/;
+  for (const f of files) {
+    const n = readFileSync(join(dir, f), 'utf8').split('\n').filter((l) => decl.test(l)).length;
+    const row = md.split('\n').find((l) => l.startsWith(`| \`src/systems/${f}\` |`));
+    assert.ok(row, `Scope section lists src/systems/${f}`);
+    assert.equal(Number(row.split('|')[3].trim()), n, `src/systems/${f}: scope note says ${row.split('|')[3].trim()} declarations, file has ${n}`);
+  }
+  assert.equal(inv.meta.notScanned.length, files.length, 'JSON meta lists the same modules');
 });
