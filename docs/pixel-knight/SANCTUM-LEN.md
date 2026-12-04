@@ -1,4 +1,4 @@
-# Sanctum boss length (card #140, slices C-D)
+# Sanctum boss length (card #140, slices C-E)
 
 This page classifies the six `FL` sanctum seeds as boss-engaged or not and reports the survivor fight length. Slice C retunes the fight with add waves only: the phase table owes several sequential waves per phase and the boss stays warded until the current wave is cleared, so no boss HP is inflated (still 21 in this setup; `18` base). The 60-90 s band is recorded in [FIGHT-LENGTH.md](FIGHT-LENGTH.md).
 
@@ -15,16 +15,40 @@ The fix is in [`src/core/foephases.ts`](../../src/core/foephases.ts) and
 shade, and the shade patrol branch closes on the knight for those foes even when sight is blocked.
 Ordinary shades keep their sight-gated patrol, and the ward check is unchanged.
 
-The retune only changes the phase table's `waves` counts in [`src/content/foes.ts`](../../src/content/foes.ts):
-phase 2 owes 7 waves of 2 shades and phase 3 owes 6 waves of 3, 32 shades total instead of 40. `adds`
-and the boss HP are untouched. Estimate, from the slice C runs (roughly linear in shades killed): at
-the same per-shade cost, 32 shades is four fifths of the 40-shade time, and the 8-wave FL-1 outlier
-should fall further once its stranded shade hunts. That keeps every seed well under the 240 s cap and
-the mean inside 60-90 s. The table below is regenerated from a real run; do not edit it by hand.
+## Slice E: eight waves per phase
+
+Slice D measured a mean fight of 56.7 s over 13 waves (32 shades): all six seeds engaged and cleared,
+but the mean was a few seconds under the 60-90 s band. Time in this fight is roughly linear in the
+number of shades killed, so slice E raises only the phase table's `waves` counts in
+[`src/content/foes.ts`](../../src/content/foes.ts): phase 2 owes 8 waves of 2 shades and phase 3 owes
+8 waves of 3, 40 shades total instead of 32. `adds` and the boss HP are untouched, so the fight gets
+longer through phases and waves, not HP inflation.
+
+Estimate: at the slice D per-shade cost, 40 shades is 40/32 = 1.25 times the 32-shade fight, which
+puts the mean near 70 s, comfortably inside 60-90 s and still far under the 240 s cap. This is an
+estimate only; the table below is regenerated from a real run and is never edited by hand.
+
+## Slice E: the FL-1 control seed
+
+`huntsKnight` in [`src/core/foephases.ts`](../../src/core/foephases.ts) is already restricted to
+wave-spawned shades: it returns true only for a shade whose `summonedBy` is set, and only
+[`src/systems/bosswave.ts`](../../src/systems/bosswave.ts) sets that field. Ordinary shades and every
+other foe kind keep their sight-gated patrol, so slice D did not change fights outside the sanctum
+wave.
+
+The unblocked control in `tests/pk-140-pilot-sidestep.test.mjs` nevertheless moved on FL-1. The
+reason is the add-wave fight, not a broader hunt: FL-1 is unblocked on the **spawn-to-boss lane**
+(which is what the control seed was chosen for), but slice C's sequential waves now send the pilot
+after shades around the boss room's scattered solid props, and the sidestep can round one of those
+during that chase. The control therefore compares two full runs on the same build, and on FL-1 the
+whole run is no longer guaranteed to be sidestep-free even though the opening approach is. Restoring
+whole-run equality needs a control scenario that is unblocked end to end (or a decision to accept the
+sidestep during wave chases); both are measurement choices for the owner, not a change to the hunt
+rule.
 
 ## Method
 
-Each seed is run through the M5 sweep harness cell `area:sanctum` with pilot `survivor`, the shipped `DEFAULT_WEIGHT` and the slice-A pilot `sidestep` enabled. The sidestep only rounds a solid prop the straight-line pilot would wedge on, so all six seeds reach the boss; the control test (`tests/pk-140-pilot-sidestep.test.mjs`) proves it never changes an unblocked run. The harness runs every cell in its own process, so a seed reproduces independently of the other five. Background: [LEVER-SWEEP.md](LEVER-SWEEP.md) and `tests/harness/sweep-encounter.mjs`.
+Each seed is run through the M5 sweep harness cell `area:sanctum` with pilot `survivor`, the shipped `DEFAULT_WEIGHT` and the slice-A pilot `sidestep` enabled. The sidestep only rounds a solid prop the straight-line pilot would wedge on, so all six seeds reach the boss. The control test (`tests/pk-140-pilot-sidestep.test.mjs`) compares the two modes on the same build; its FL-1 premise and the slice E finding are recorded above. The harness runs every cell in its own process, so a seed reproduces independently of the other five. Background: [LEVER-SWEEP.md](LEVER-SWEEP.md) and `tests/harness/sweep-encounter.mjs`.
 
 Per seed the table records:
 
