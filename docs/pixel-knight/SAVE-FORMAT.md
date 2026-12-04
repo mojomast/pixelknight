@@ -25,7 +25,7 @@ This card's code covers the run save. Card #128 extends the same keep-and-tell r
 
 - `inspectRun(raw)` reports one of `none`, `ok` (with `migratedFrom`), `future` (a version newer than this build knows) or `corrupt`. `parseRun` is a thin wrapper that returns the run or `null`, so existing callers and tests behave the same.
 - `RUN_MIGRATIONS[n]` turns a version-n document into version n+1; `migrateRunDocument` walks the chain. The table is empty because version 1 is the only shape that has shipped.
-- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs inside `src/runsave.ts`, called from `writeRunSave` (before an autosave replaces the key) and from `clearRunSave` (which deletes the key when a new adventure starts); `game.ts` only calls those two wrappers (`clearRunSave` at game.ts:2370, `writeRunSave` at game.ts:2426). The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRunSave` call site is pinned by a test: removing it turns two tests red, while removing the `writeRunSave` site leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
+- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs inside `src/runsave.ts`, called from `writeRunSave` (before an autosave replaces the key) and from `clearRunSave` (which deletes the key when a new adventure starts); `game.ts` only calls those two wrappers (`clearRunSave` at game.ts:2381, `writeRunSave` at game.ts:2437). The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRunSave` call site is pinned by a test: removing it turns two tests red, while removing the `writeRunSave` site leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
 - At boot, a `future` or `corrupt` save shows a short notice instead of silently hiding Continue.
 
 ## 3. The compatibility rule (proposal)
@@ -49,7 +49,7 @@ This card's code covers the run save. Card #128 extends the same keep-and-tell r
 - No export or import path (the card says "if cheap"; it is not).
 - `extra`, `codex` and `meta` have no migration chain but keep a one-slot stash (section 6). `opts`, `setup` and `binds` have neither. Section 1 shows which can lose data.
 - The player-facing notice text is a placeholder, and I have not checked where it appears on the title screen in a real browser.
-- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 adds an optional field inside version 1 on purpose (rule 1); that branch is in `review` with PR #46, not merged, so the field is not in version 1 on `main` yet.
+- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 added an optional `rng` field inside version 1 on purpose (rule 1). It is in version 1 on `main` since `d7b12b5` (PR #46). No bump was needed. A save written before the field loads with the hall it was saved in re-rolled from the start of the run's seed sequence.
 
 ## 6. Other stores (#128)
 
