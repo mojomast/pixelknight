@@ -33,6 +33,8 @@ export type FoePhase = {
   /** Cycled in order by `pattern`. */
   moves: readonly TeleKind[];
   tint?: PhaseTint;
+  /** Number of add-wave shades the boss calls when it enters this phase (#140). */
+  adds?: number;
 };
 
 export type PhasedFoe = { kind: string; hp: number; maxHp: number };
@@ -83,4 +85,23 @@ export function phaseOf(foe: PhasedFoe): FoePhase | null {
 export function crossesPhase(foe: PhasedFoe, damage: number): boolean {
   if (!FOE_PHASES[foe.kind]) return false;
   return phaseIndexAt(foe.kind, foe.hp - damage, foe.maxHp) > phaseIndex(foe);
+}
+
+/** The parts of a boss and its summons that the add-wave ward needs (#140). */
+export type WardBoss = { id: number; waveId?: number };
+export type WardFoe = {
+  alive: boolean;
+  kind: string;
+  summonedBy?: number;
+  waveId?: number;
+};
+
+/**
+ * True while a shade from the boss's current add wave is still alive. Wave membership is explicit
+ * (`summonedBy` + `waveId`); a shade from another wave or another summoner does not ward the boss.
+ */
+export function bossWarded(boss: WardBoss, foes: readonly WardFoe[]): boolean {
+  if (boss.waveId === undefined) return false;
+  return foes.some((foe) => foe.alive && foe.kind === 'shade'
+    && foe.summonedBy === boss.id && foe.waveId === boss.waveId);
 }

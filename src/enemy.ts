@@ -61,6 +61,9 @@ export type Enemy = {
   didSummon: boolean;
   /** Highest phase index already announced (#89). -1 = none. Separate from didSummon, which is the Ash Warden's. */
   didPhase: number;
+  /** For an add-wave shade: the boss id that summoned it and the wave it belongs to (#140). */
+  summonedBy?: number;
+  waveId?: number;
   teleDur: number;
   recoverDur: number;
   chargeDur: number;
@@ -1000,7 +1003,11 @@ export function strikeEnemy(
     e.cue = 'interrupt';
   }
   const nextPhase = phasedKind(e) ? phaseIndexAt(e.kind, e.hp - damage, e.maxHp) : -1;
-  const enteredPhase2 = phasedKind(e) && crossesPhase(e, damage) && nextPhase > e.didPhase;
+  // The boss also announces a phase it is already in but has not announced yet (a resumed or
+  // debug-set fight can sit below a threshold without having crossed it). nextPhase 0 is its
+  // whole-health row, which has no add wave, so it never announces there.
+  const enteredPhase2 = phasedKind(e) && nextPhase > e.didPhase
+    && (e.kind === 'boss' ? nextPhase >= 1 : crossesPhase(e, damage));
   if (enteredPhase2) {
     e.didPhase = nextPhase;
     // The boss keeps didSummon for the Ash Warden's enrage summon (#89); other phased foes set both (#88).

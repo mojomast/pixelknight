@@ -28,6 +28,7 @@ import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
+import { bossWarded, phaseOf } from './core/foephases.ts';
 import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
@@ -701,6 +702,8 @@ export async function createGame(hud: Hud): Promise<Game> {
   let mapOpen = false;
   let silenceT = 0;
   let shrineCd = 0;
+  /** Last time the boss ward floated its WARDED note, so hits do not spam it (#140). */
+  let wardTextAt = -1;
   const phaseHits = new Set<number>();
   const seenFoes = new Set<string>();
   const pendingTips: string[] = [];
@@ -2474,6 +2477,17 @@ export async function createGame(hud: Hud): Promise<Game> {
     onPushDust: (x, z) => spawn(dusts, x, 0.04, z, 0.28),
   });
 
+  /** True while the Sovereign Beetle is warded by its live add-wave shades (#140). */
+  const isWarded = (enemy: Enemy): boolean => {
+    if (enemy.kind !== 'boss' || !room) return false;
+    return bossWarded(enemy, room.enemies);
+  };
+  const showWard = (enemy: Enemy): void => {
+    if (elapsed - wardTextAt < 1) return;
+    wardTextAt = elapsed;
+    floatAt(enemy.x, 1.5, enemy.z, 'WARDED', 'hurt');
+  };
+
   /** Apply damage + elemental relic procs + Thermal Shock synergy + scoring to an enemy. */
   const damageEnemy = (
     enemy: Enemy,
@@ -2493,6 +2507,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     },
   ) => {
     if (!enemy.alive || !room || (enemy.kind === 'gargoyle' && !enemy.awake)) return;
+    const warded = isWarded(enemy);
 
     // Elemental status application BEFORE crit evaluation
     const wasChilled = enemy.chillT > 0;
@@ -2538,7 +2553,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     const pierce = Boolean(optsHit.pierce) || Boolean(optsHit.heavy) || Boolean(optsHit.charged)
       || optsHit.source === 'spin' || optsHit.source === 'javelin' || optsHit.source === 'deflect';
-    const res = strikeEnemy(enemy, dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
+    const res = strikeEnemy(enemy, warded ? 0 : dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
     if (res === 'no') return;
 
     // Ricochet Rune: melee hits cool down Runic Javelin 45% faster!
@@ -2559,13 +2574,17 @@ export async function createGame(hud: Hud): Promise<Game> {
       critRoll ? 0xffe066 : optsHit.source === 'javelin' ? 0x6be5ff : 0xff9e44,
       critRoll ? 5.6 : 4.0,
     );
-    floatAt(
-      enemy.x,
-      1.5,
-      enemy.z,
-      optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`,
-      optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg',
-    );
+    if (warded) {
+      showWard(enemy);
+    } else {
+      floatAt(
+        enemy.x,
+        1.5,
+        enemy.z,
+        optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`,
+        optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg',
+      );
+    }
     if (optsHit.launch) enemy.airT = Math.max(enemy.airT, 0.75);
 
     if (enemy.cue === 'break') {
@@ -2618,7 +2637,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       for (const other of room.enemies) {
         if (!other.alive) continue;
         if (Math.hypot(other.x - enemy.x, other.z - enemy.z) < 3.8) {
-          strikeEnemy(other, 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8);
+          const otherWarded = isWarded(other);
+          strikeEnemy(other, otherWarded ? 0 : 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8);
+          if (otherWarded) showWard(other);
           if (!other.alive) handleEnemyDeath(other);
         }
       }
@@ -3124,7 +3145,21 @@ export async function createGame(hud: Hud): Promise<Game> {
       } else if (enemy.cue === 'summon') {
         audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
-      } else if (enemy.cue === 'addwave') { audio.roar(); floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt'); for (const s of [1, -1]) spawnFoe(scene, bank, room, 'shade', enemy.x + 2.4 * s, enemy.z + 1.2 * s, { hpScale: foeScale() }); // boss phase add wave (#89): two shades flank the Sovereign Beetle
+      } else if (enemy.cue === 'addwave') {
+        // Boss phase add wave (#89/#140): size comes from the phase row, and every shade is tagged
+        // with this boss and wave so the ward only counts that wave.
+        audio.roar();
+        floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt');
+        const adds = phaseOf(enemy)?.adds ?? 0;
+        const waveId = enemy.id * 100 + enemy.didPhase;
+        enemy.waveId = waveId;
+        const spots = [{ x: 2.4, z: 1.2 }, { x: -2.4, z: -1.2 }, { x: 0, z: 2.4 }];
+        for (let i = 0; i < adds; i++) {
+          const spot = spots[i] ?? spots[spots.length - 1]!;
+          const shade = spawnFoe(scene, bank, room, 'shade', enemy.x + spot.x, enemy.z + spot.z, { hpScale: foeScale() });
+          shade.summonedBy = enemy.id;
+          shade.waveId = waveId;
+        }
       } else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
@@ -4001,9 +4036,11 @@ export async function createGame(hud: Hud): Promise<Game> {
       const dz = enemy.z - player.z;
       const dist = Math.hypot(dx, dz) || 1;
       const hooked = player.hookT > 0;
-      const res = strikeEnemy(enemy, 3 + bonus + (hooked ? 2 : 0), dx / dist, dz / dist, 1.4, true, 4);
+      const warded = isWarded(enemy);
+      const res = strikeEnemy(enemy, warded ? 0 : 3 + bonus + (hooked ? 2 : 0), dx / dist, dz / dist, 1.4, true, 4);
       if (res === 'no') continue;
-      floatAt(enemy.x, 1.6, enemy.z, hooked ? 'HOOK RIPOSTE' : `${3 + bonus}`, 'synergy');
+      if (warded) showWard(enemy);
+      else floatAt(enemy.x, 1.6, enemy.z, hooked ? 'HOOK RIPOSTE' : `${3 + bonus}`, 'synergy');
       addComboHit(80);
       if (res === 'kill') {
         handleEnemyDeath(enemy);

@@ -1,0 +1,80 @@
+// Sovereign Beetle length, slice B (card #140). Pure module tests, no game boot:
+//   node --experimental-strip-types --test tests/pk-140-sanctum-phases.test.mjs
+// The boss gets a third phase at one third health, its add waves grow from the phase data, and the
+// boss is warded while a shade from its current wave is alive.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { harnessImport } from './harness/game.mjs';
+
+const enemyModule = await harnessImport('../../src/enemy.ts');
+const phases = await harnessImport('../../src/core/foephases.ts');
+const foes = await harnessImport('../../src/content/foes.ts');
+const { fakeFoeView } = await import('./harness/foeview.mjs');
+
+const bounds = { minX: -12, maxX: 12, minZ: -12, maxZ: 12 };
+
+function spawnBoss() {
+  const foe = enemyModule.createEnemy('boss', 0, 0, fakeFoeView(), bounds, false, 1, 'sovereign');
+  foe.awake = true;
+  foe.state = 'idle';
+  foe.stateT = 0;
+  return foe;
+}
+
+test('SanctumPhases::test_boss_has_three_phases_and_growing_add_waves', () => {
+  const rows = foes.FOE_PHASES.boss;
+  assert.equal(rows.length, 3, 'phase 1, 2 and 3');
+  assert.deepEqual(rows.map((row) => row.atHp), [1, 0.66, 0.33], 'three thresholds');
+  assert.equal(rows[0].adds, undefined, 'the whole-health row has no add wave');
+  assert.equal(rows[1].adds, 2, 'phase 2 calls two shades');
+  assert.equal(rows[2].adds, 3, 'phase 3 calls three shades');
+});
+
+test('SanctumPhases::test_each_crossing_cues_addwave_once', () => {
+  const foe = spawnBoss();
+  const max = foe.maxHp;
+
+  // Cross 0.66 from just above it.
+  foe.hp = Math.ceil(max * 0.67);
+  foe.cue = null;
+  foe.invuln = 0;
+  const toPhase2 = foe.hp - Math.floor(max * 0.65);
+  assert.equal(enemyModule.strikeEnemy(foe, toPhase2, 1, 0, 1, false, 0), 'hit');
+  assert.equal(phases.phaseIndex(foe), 1);
+  assert.equal(foe.didPhase, 1);
+  assert.equal(foe.cue, 'addwave', 'the 0.66 crossing calls a wave');
+
+  // Cross 0.33 from just above it.
+  foe.cue = null;
+  foe.invuln = 0;
+  foe.hp = Math.ceil(max * 0.34);
+  assert.equal(phases.phaseIndex(foe), 1, 'still in phase 2 before the hit');
+  const toPhase3 = foe.hp - Math.floor(max * 0.32);
+  assert.equal(enemyModule.strikeEnemy(foe, toPhase3, 1, 0, 1, false, 0), 'hit');
+  assert.equal(phases.phaseIndex(foe), 2);
+  assert.equal(foe.didPhase, 2);
+  assert.equal(foe.cue, 'addwave', 'the 0.33 crossing calls another wave');
+
+  // No second wave for the same phase.
+  foe.cue = null;
+  foe.invuln = 0;
+  assert.equal(enemyModule.strikeEnemy(foe, 1, 1, 0, 1, false, 0), 'hit');
+  assert.notEqual(foe.cue, 'addwave', 'the wave fires once per phase entry');
+});
+
+test('SanctumPhases::test_boss_ward_tracks_only_its_live_wave_shades', () => {
+  const boss = { id: 7, waveId: 101 };
+  const wave = { alive: true, kind: 'shade', summonedBy: 7, waveId: 101 };
+
+  assert.equal(phases.bossWarded(boss, [wave]), true, 'a live wave shade wards the boss');
+  assert.equal(phases.bossWarded(boss, []), false, 'no shades means no ward');
+  assert.equal(phases.bossWarded(boss, [{ ...wave, alive: false }]), false, 'the last shade died');
+  assert.equal(phases.bossWarded(boss, [{ ...wave, waveId: 100 }]), false, 'an older wave does not ward');
+  assert.equal(phases.bossWarded(boss, [{ ...wave, summonedBy: 8 }]), false, 'another summoner does not ward');
+  assert.equal(phases.bossWarded({ id: 7 }, [wave]), false, 'a boss with no wave is not warded');
+  assert.equal(
+    phases.bossWarded(boss, [{ alive: true, kind: 'moth', summonedBy: 7, waveId: 101 }]),
+    false,
+    'only wave shades count',
+  );
+});
