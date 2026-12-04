@@ -10686,6 +10686,7 @@
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs",
+        "pk-139-build-stamp.test.mjs",
         "pk-143-hud-overlap.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
@@ -11799,6 +11800,7 @@
         "Input"
       ],
       "tests": [
+        "pk-139-build-stamp.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-hook.test.mjs",
