@@ -14563,7 +14563,7 @@
         "weightVariant"
       ],
       "tests": [
-        "pk-124-gale-aerie-reach.test.mjs",
+        "pk-127-sanctum-adds.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -14729,6 +14729,7 @@
         "localStore"
       ],
       "tests": [
+        "pk-127-sanctum-adds.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -15820,7 +15821,6 @@
         "playerRig"
       ],
       "tests": [
-        "pk-124-gale-aerie-reach.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -16890,6 +16890,7 @@
         "MarkerSet"
       ],
       "tests": [
+        "pk-127-sanctum-adds.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook4.test.mjs",
@@ -17346,7 +17347,6 @@
         "BuiltRoom"
       ],
       "tests": [
-        "pk-124-gale-aerie-reach.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -22593,6 +22593,7 @@
       ],
       "tests": [
         "pk-115-clock.test.mjs",
+        "pk-127-sanctum-adds.test.mjs",
         "pk-boss-phases.test.mjs",
         "pk-combatmath.test.mjs",
         "pk-e79-encounters.test.mjs",
