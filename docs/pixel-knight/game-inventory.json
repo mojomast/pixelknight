@@ -14617,6 +14617,7 @@
       ],
       "tests": [
         "pk-115-clock.test.mjs",
+        "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs"
       ],
       "tags": []
@@ -14729,6 +14730,7 @@
         "localStore"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
@@ -16034,6 +16036,7 @@
         "save"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-hook.test.mjs",
         "pk-story.test.mjs",
         "pk-t111-systems.test.mjs"
@@ -16151,6 +16154,7 @@
         "started"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-c81-first-chapter.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
