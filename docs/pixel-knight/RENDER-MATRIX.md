@@ -16,6 +16,7 @@ Options:
 - `--frames <n>` is how many requestAnimationFrame deltas are collected per cell. Default 120.
 - `--port <n>` is the Vite dev server port. Default 5174.
 - `--cdp-port <n>` is the base Chrome DevTools port; cell *i* uses base + *i*. Default 9300.
+- `--readback` also measures the grade difference from an offscreen render-target readback (see below) and adds a `readback diff` column.
 - `--write-doc` rewrites the table between the markers below.
 
 Each cell gets a new Chrome on a fresh temporary profile. Before the page loads, the driver writes the quality tier and the `hd2d` grade into the stored options key, navigates to the game with `?e2e=1` (plus `&gl=1` for WebGL2), starts an adventure, skips the introduction, teleports to the fixed `forge` encounter, waits 30 frames, then samples `--frames` frame deltas. It screenshots the HD-2D frame, cycles the game's own grade key to `clean`, screenshots again, and saves `matrix.json` with the judged cells and the machine name.
@@ -57,6 +58,16 @@ Measured on: Chrome/158.0.8127.107 · ANGLE (Google, Vulkan 1.3.0 (SwiftShader D
 - Measured: every number in the table above, on the machine named on the first line.
 - Not measured (predictions only): performance on real GPUs. Software-rasteriser frame times are ratios between cells, not hardware predictions.
 <!-- render-matrix:end -->
+
+## Readback (#129)
+
+On WebGPU the presented canvas cannot be read back under headless Chrome + SwiftShader: CDP screenshots barely change between grades, `toDataURL` is black after present, and `drawImage(canvas)` is black. With `--readback`, each cell calls `window.__pkE2E.readback()`, which renders one frame through the same `RenderPipeline` used to present, but into an offscreen `RenderTarget`, and reads it back with `renderer.readRenderTargetPixelsAsync`. The driver does this once for the `hd2d` grade and once for `clean`, then reports the same pixel rule as the screenshot column: the share of pixels whose RGB differs by more than 8 in any channel. This gives a grade measurement that works the same way on WebGPU and on the WebGL2 control.
+
+The numbers below come from the `--readback` check run; replace the placeholder row with that run's output. No numbers are recorded here until then.
+
+| backend | tier | readback HD-2D diff |
+|---|---|---|
+| _(placeholder: run `--readback`, do not invent)_ | _(placeholder)_ | _(placeholder)_ |
 
 ## Failures and cards
 

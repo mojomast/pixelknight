@@ -43,7 +43,7 @@ export const LEGACY_LAYER = {
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',
   // three.js rendering
-  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
+  'assets.ts': 'render', 'billboard.ts': 'render', 'e2ereadback.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
   'particles.ts': 'render', 'post.ts': 'render', 'projectiles.ts': 'render', 'propkit.ts': 'render', 'vfx.ts': 'render',
   // browser devices: keyboard, gamepad, Web Audio
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',
