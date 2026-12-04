@@ -9,7 +9,7 @@ import {
   type FeelState,
 } from './core/foerules.ts';
 import type { FoeView } from './ports/foeview.ts';
-import { crossesPhase, livePhase, phaseIndex, phaseIndexAt, phasedKind, type TeleKind } from './core/foephases.ts';
+import { crossesPhase, huntsKnight, livePhase, phaseIndex, phaseIndexAt, phasedKind, type TeleKind } from './core/foephases.ts';
 
 export type EnemyKind =
   | 'beetle'
@@ -508,7 +508,7 @@ export function updateEnemy(
         else tryMove(e, (dx / Math.hypot(dx, dz)) * speedMult * dt, (dz / Math.hypot(dx, dz)) * speedMult * dt, solids);
       }
     } else if (e.kind === 'shade') {
-      if (inRoom && seePlayer) {
+      if ((inRoom && seePlayer) || huntsKnight(e)) {
         faceTarget(e, px, pz);
         tryMove(e, e.facingX * 2.35 * speedMult * dt, e.facingZ * 2.35 * speedMult * dt, solids);
         if (dist < 4.5 && e.stateT > 0.65) beginTele(e, 'blink', px, pz, pace);

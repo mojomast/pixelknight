@@ -62,11 +62,11 @@ export const FOE_PHASES: Readonly<Record<string, readonly FoePhase[]>> = {
     { atHp: 1, speed: 0, spacing: 0, idle: 0.68, moves: ['charge', 'charge', 'slam', 'charge'] },
     {
       atHp: 0.66, speed: 1.9, spacing: 3.4, idle: 0.45, moves: ['slam', 'nova', 'charge', 'charge'],
-      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] }, adds: 2, waves: 8,
+      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] }, adds: 2, waves: 7,
     },
     {
       atHp: 0.33, speed: 2.0, spacing: 3.0, idle: 0.4, moves: ['nova', 'slam', 'charge', 'nova', 'charge'],
-      tint: { tint: [1.45, 0.55, 0.32], emissive: [0.8, 0.12, 0.04] }, adds: 3, waves: 8,
+      tint: { tint: [1.45, 0.55, 0.32], emissive: [0.8, 0.12, 0.04] }, adds: 3, waves: 6,
     },
   ],
   seneschal: [

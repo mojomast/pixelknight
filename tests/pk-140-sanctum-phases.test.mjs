@@ -114,6 +114,45 @@ test('SanctumPhases::test_boss_ward_tracks_only_its_live_wave_shades', () => {
   );
 });
 
+test('SanctumPhases::test_wave_shade_hunts_without_line_of_sight', () => {
+  // Slice D root cause: spawnFoe leaves a shade in 'patrol', and patrol only closes when the
+  // knight is in line of sight. A wave shade behind a prop therefore wandered while the boss
+  // stayed warded. Wave shades (summonedBy set) must hunt regardless; ordinary shades must not.
+  assert.equal(phases.huntsKnight({ kind: 'shade', summonedBy: 7 }), true, 'a summoned shade hunts');
+  assert.equal(phases.huntsKnight({ kind: 'shade' }), false, 'an ordinary shade still uses sight');
+  assert.equal(phases.huntsKnight({ kind: 'skeleton', summonedBy: 7 }), false, 'only shades hunt this way');
+
+  const player = { x: 0, z: 0 };
+  const make = () => {
+    // rand() === 1 makes the wander goal the far corner, so an un-aggro'd shade moves away.
+    const foe = enemyModule.createEnemy('shade', 5, 0, fakeFoeView(), bounds, false, 1, 'sovereign', () => 1);
+    foe.awake = true;
+    foe.state = 'patrol';
+    foe.stateT = 0;
+    return foe;
+  };
+
+  const ordinary = make();
+  const wave = make();
+  wave.summonedBy = 7;
+  wave.waveId = 7001;
+  const start = Math.hypot(wave.x - player.x, wave.z - player.z);
+
+  for (let i = 0; i < 15; i += 1) {
+    // seePlayer === false simulates the prop that used to strand the wave shade.
+    enemyModule.updateEnemy(ordinary, 1 / 60, player.x, player.z, [], false, false, 0, 1);
+    enemyModule.updateEnemy(wave, 1 / 60, player.x, player.z, [], false, false, 0, 1);
+  }
+
+  const ordinaryDist = Math.hypot(ordinary.x - player.x, ordinary.z - player.z);
+  const waveDist = Math.hypot(wave.x - player.x, wave.z - player.z);
+  assert.ok(
+    waveDist < start - 0.3,
+    'the wave shade closes on the knight without line of sight, got ' + waveDist.toFixed(2),
+  );
+  assert.ok(waveDist < ordinaryDist, 'the wave shade hunts while the ordinary shade wanders');
+});
+
 test('SanctumPhases::test_mean_fight_length_in_band', async () => {
   const report = await collectReport();
   assert.equal(report.rows.length, 6, 'all six survivor seeds are measured');

@@ -101,6 +101,16 @@ export type WaveSubject = { kind: string; didPhase: number; wavePhase?: number }
 export function bossWaveDue(foe: WaveSubject): boolean {
   return foe.kind === 'boss' && foe.didPhase >= 1 && foe.wavePhase !== foe.didPhase;
 }
+
+/**
+ * A shade summoned by a boss add wave hunts the knight even when a room prop blocks its line of
+ * sight (#140 slice D). Ordinary shades keep their sight-gated patrol, so this only changes wave
+ * shades that would otherwise wander while the warded boss waits for them.
+ */
+export function huntsKnight(foe: { kind: string; summonedBy?: number }): boolean {
+  return foe.kind === 'shade' && foe.summonedBy !== undefined;
+}
+
 export type WardFoe = {
   alive: boolean;
   kind: string;

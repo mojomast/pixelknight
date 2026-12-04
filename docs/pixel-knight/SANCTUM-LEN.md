@@ -1,6 +1,26 @@
-# Sanctum boss length (card #140, slice C)
+# Sanctum boss length (card #140, slices C-D)
 
 This page classifies the six `FL` sanctum seeds as boss-engaged or not and reports the survivor fight length. Slice C retunes the fight with add waves only: the phase table owes several sequential waves per phase and the boss stays warded until the current wave is cleared, so no boss HP is inflated (still 21 in this setup; `18` base). The 60-90 s band is recorded in [FIGHT-LENGTH.md](FIGHT-LENGTH.md).
+
+## Slice D: the stranded wave shade
+
+Slice C left FL-4 and FL-6 capped at 240 s with the boss warded and one wave shade still at full HP in
+`patrol`. The cause is the spawn state, not the ward rule: `spawnFoe` starts a shade in `patrol`, and
+the shade patrol only walks at the knight when `lineClear` is true. When a solid prop sits between the
+shade and the knight, the shade wanders on its seeded goal while the warded boss waits for that wave,
+so neither side can end the fight. A real player can be stuck the same way.
+
+The fix is in [`src/core/foephases.ts`](../../src/core/foephases.ts) and
+[`src/enemy.ts`](../../src/enemy.ts): `huntsKnight` marks a shade whose `summonedBy` is set as a wave
+shade, and the shade patrol branch closes on the knight for those foes even when sight is blocked.
+Ordinary shades keep their sight-gated patrol, and the ward check is unchanged.
+
+The retune only changes the phase table's `waves` counts in [`src/content/foes.ts`](../../src/content/foes.ts):
+phase 2 owes 7 waves of 2 shades and phase 3 owes 6 waves of 3, 32 shades total instead of 40. `adds`
+and the boss HP are untouched. Estimate, from the slice C runs (roughly linear in shades killed): at
+the same per-shade cost, 32 shades is four fifths of the 40-shade time, and the 8-wave FL-1 outlier
+should fall further once its stranded shade hunts. That keeps every seed well under the 240 s cap and
+the mean inside 60-90 s. The table below is regenerated from a real run; do not edit it by hand.
 
 ## Method
 
