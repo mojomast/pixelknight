@@ -289,7 +289,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `createGame` | module | 267-4529 | 4263 | 0 | frame | pk-g84-runstart.test.mjs, pk-game-inventory.test.mjs, pk-play-b-session.test.mjs |
 | `params` | createGame | 268 | 1 | 2 | - | pk-w68-browser-matrix.test.mjs |
 | `storageAtBoot` | createGame | 269 | 1 | 0 | - | - |
-| `weight` | createGame | 272 | 1 | 1 | - | pk-127-sanctum-adds.test.mjs, pk-131-sanctum-len.test.mjs, pk-combat-weight.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-m112-build.test.mjs, pk-m4-mix.test.mjs, pk-m5-design.test.mjs, pk-m5-encounter.test.mjs, pk-m5-report.test.mjs, pk-m5-runner.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-t66-playtest.test.mjs |
+| `weight` | createGame | 272 | 1 | 1 | - | pk-127-sanctum-adds.test.mjs, pk-131-sanctum-len.test.mjs, pk-140-pilot-sidestep.test.mjs, pk-combat-weight.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-m112-build.test.mjs, pk-m4-mix.test.mjs, pk-m5-design.test.mjs, pk-m5-encounter.test.mjs, pk-m5-report.test.mjs, pk-m5-runner.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-t66-playtest.test.mjs |
 | `forceGl` | createGame | 273 | 1 | 1 | - | - |
 | `viewport` | createGame | 274 | 1 | 6 | - | pk-115-clock.test.mjs, pk-135-hud-caps.test.mjs, pk-135-hud-coverage.test.mjs |
 | `renderer` | createGame | 275 | 1 | 4 | frame | pk-foestep.test.mjs, pk-map.test.mjs |
