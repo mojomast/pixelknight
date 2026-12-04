@@ -42,6 +42,7 @@ import {
   recordRunResult,
   saveMeta,
   saveOpts,
+  savedMetaProblem,
   setLoadout,
   type AccessibilityOpts,
   type MetaState,
@@ -91,6 +92,7 @@ import {
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
+import { exitMarkersForRoom } from './systems/exitindicator';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
@@ -140,7 +142,9 @@ import {
   parseSave,
   questBeats,
   SAVE_KEY,
+  savedCodexProblem,
   serialize,
+  writeCodexSave,
   type CodexSave,
 } from './storyflow';
 import { BESTIARY } from './bestiary';
@@ -160,7 +164,7 @@ import {
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
 import { RUN_KEY, clearRunSave, parseRun, savedRunProblem, writeRunSave, type RunSave } from './runsave.ts';
-import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
+import { effectPlan, EXTRA_KEY, parseExtra, savedExtraProblem, serializeExtra, writeExtraSave, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
   TEXT_SCALE,
@@ -267,7 +271,12 @@ export type Game = {
 export async function createGame(hud: Hud): Promise<Game> {
   const params = new URLSearchParams(location.search);
   const storageAtBoot = probeStorage();
-  hud.saveWarning(storageAtBoot === 'blocked' ? BLOCKED_TEXT : savedRunProblem(localStore));
+  hud.saveWarning(storageAtBoot === 'blocked'
+    ? BLOCKED_TEXT
+    : savedRunProblem(localStore)
+      ?? savedExtraProblem(localStore)
+      ?? savedCodexProblem(localStore)
+      ?? savedMetaProblem(localStore));
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
@@ -296,7 +305,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   }
   const saveCodex = (): void => {
     try {
-      localStore.setItem(SAVE_KEY, serialize(save));
+      writeCodexSave(localStore, serialize(save));
     } catch {
     }
   };
@@ -308,7 +317,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   }
   const saveExtra = (): void => {
     try {
-      localStore.setItem(EXTRA_KEY, serializeExtra(extra));
+      writeExtraSave(localStore, serializeExtra(extra));
     } catch {
     }
   };
@@ -3509,6 +3518,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
       const flames = room.torches.map((t) => t.flame);
       updateFlipbooks([...flames, ...bursts], dt, camera.position.x, camera.position.z);
+      hud.setExitMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? exitMarkersForRoom(camera, viewport, room.exits) : []);
 
       // World-projected Door Reward Labels once gates unlock
       if (started && !runOver && roomCleared && roomRewardClaimed && modalMode === 'none') {
