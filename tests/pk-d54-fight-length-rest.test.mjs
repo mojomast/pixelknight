@@ -93,10 +93,8 @@ test('FightLengthRest::the committed follow-up table and results come from a rea
   for (const area of FL.FOLLOW_UP.areas) {
     const mine = cells.filter((x) => x.pilot === 'survivor' && x.area === area);
     assert.equal(mine.length, FL.seedsFor(area), area + ' has one survivor cell per seed');
-    // Card #88: gale-aerie stalls under the survivor pilot (4 of 6 seeds cap at 150 s with a caster and a
-    // swooper left untouched). That stall is a separate open defect, so it is held at the 2 clears measured
-    // rather than hidden; every other area still needs 3.
-    const need = area === 'gale-aerie' ? 2 : 3;
+    // Card #124 fixed the gale-aerie stall (#88 held it at 2 clears), so every area needs 3 again.
+    const need = 3;
     assert.ok(mine.filter((x) => x.fightS !== null).length >= need, area + ' clears on at least ' + need + ' seeds');
   }
   const doc = fs.readFileSync(DOC, 'utf8');
