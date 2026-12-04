@@ -36,6 +36,10 @@ Each cell gets a new Chrome on a fresh temporary profile. Before the page loads,
 
 The driver runs Chrome with SwiftShader when no GPU is available. Every frame time is a **ratio between cells on the same machine**, not a hardware prediction. A real GPU will rank the cells differently in absolute milliseconds. The pass/fail checks are about boot, errors, backend, first-frame latency and whether the grade applied; the frame columns are context only.
 
+## First-frame threshold (#120)
+
+The 3 s first-frame limit applies to **hardware** cells. On a software-rasteriser run (SwiftShader, llvmpipe, softpipe, or another software renderer), the driver still records the first-frame time, but it does not judge it: the cell is scored on boot, backend, console errors and the HD-2D grade. The table marks those values as `(software, not judged)`. Real-GPU confirmation of the 3 s limit is still owed by the owners; this page records no hardware numbers.
+
 ## Results
 
 <!-- render-matrix:start -->

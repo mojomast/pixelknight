@@ -1,11 +1,25 @@
 export const BACKENDS = ['webgpu', 'webgl2'];
 export const TIERS = ['low', 'medium', 'high', 'ultra'];
 
+export const FIRST_FRAME_MS = {
+  hardware: 3000,
+  software: null,
+};
+
 export const THRESHOLDS = {
-  firstFrameMs: 3000,
+  firstFrameMs: FIRST_FRAME_MS.hardware,
   maxConsoleErrors: 0,
   minGradeDiff: 0.02,
 };
+
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i;
+
+export function machineClass(measuredOn) {
+  if (measuredOn === null || measuredOn === undefined) return 'unknown';
+  const text = String(measuredOn).trim();
+  if (text === '') return 'unknown';
+  return SOFTWARE_RENDERER.test(text) ? 'software' : 'hardware';
+}
 
 const EXPECTED_BACKEND = {
   webgpu: 'WebGPU',
@@ -29,21 +43,24 @@ export function summarizeFrames(msList) {
   return { n, median, p95, mean };
 }
 
-export function judgeCell(cell) {
+export function judgeCell(cell, { machineClass: cls = 'hardware' } = {}) {
   const frames = summarizeFrames(cell.frameMs);
   const consoleErrors = Array.isArray(cell.consoleErrors) ? cell.consoleErrors : [];
   const firstFrameMs = cell.firstFrameMs ?? null;
   const gradeDiff = cell.gradeDiff ?? null;
   const actualBackend = cell.actualBackend ?? null;
   const expectedBackend = EXPECTED_BACKEND[cell.backend];
+  const software = cls === 'software';
 
   const checks = {
     boots: cell.booted === true,
     backend: actualBackend === expectedBackend,
     errors: consoleErrors.length <= THRESHOLDS.maxConsoleErrors,
-    firstFrame: firstFrameMs !== null && firstFrameMs < THRESHOLDS.firstFrameMs,
     grade: gradeDiff !== null && gradeDiff >= THRESHOLDS.minGradeDiff,
   };
+  if (!software) {
+    checks.firstFrame = firstFrameMs !== null && firstFrameMs < FIRST_FRAME_MS.hardware;
+  }
 
   const reasons = [];
   if (!checks.boots) reasons.push('did not boot');
@@ -54,11 +71,11 @@ export function judgeCell(cell) {
   if (!checks.errors) {
     reasons.push(`${consoleErrors.length} console error(s), max ${THRESHOLDS.maxConsoleErrors}`);
   }
-  if (!checks.firstFrame) {
+  if (!software && !checks.firstFrame) {
     reasons.push(
       firstFrameMs === null
         ? 'no first frame'
-        : `first frame ${firstFrameMs} ms, max ${THRESHOLDS.firstFrameMs} ms`,
+        : `first frame ${firstFrameMs} ms, max ${FIRST_FRAME_MS.hardware} ms`,
     );
   }
   if (!checks.grade) {
@@ -81,8 +98,17 @@ const formatGrade = (cell) =>
     : `${cell.checks.grade ? 'yes' : 'no'} (${(cell.gradeDiff * 100).toFixed(1)}%)`;
 
 export function renderMatrix(judged, { measuredOn } = {}) {
+  const cls = machineClass(measuredOn);
+  const classLine =
+    cls === 'software'
+      ? 'Machine class: software (SwiftShader) - first-frame limit applies to hardware only'
+      : cls === 'unknown'
+        ? `Machine class: unknown - first frame must be < ${FIRST_FRAME_MS.hardware} ms`
+        : `Machine class: hardware - first frame must be < ${FIRST_FRAME_MS.hardware} ms`;
+  const firstFrameSuffix = cls === 'software' ? ' (software, not judged)' : '';
   const lines = [];
   lines.push(`Measured on: ${measuredOn ?? 'unknown'}`);
+  lines.push(classLine);
   lines.push('');
   lines.push('| backend | tier | boots | backend used | console errors | first frame ms | frame ms median / p95 | HD-2D applied | result |');
   lines.push('|---|---|---|---|---:|---:|---|---|---|');
@@ -104,6 +130,7 @@ export function renderMatrix(judged, { measuredOn } = {}) {
         errors +
         ' | ' +
         formatFirst(cell.firstFrameMs ?? null) +
+        firstFrameSuffix +
         ' | ' +
         `${formatMs(median)} / ${formatMs(p95)}` +
         ' | ' +
