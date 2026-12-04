@@ -48,7 +48,7 @@ By these tests the current gates fail all three, which is the structural reason 
 
 ## 2. The constraint: there is no height
 
-The player is top-down on the XZ plane, with no jump, no gravity and no vertical velocity. `src/player.ts` has no Y movement. Characters are billboards at a fixed height. The camera does not pitch to show height. So "climb" today is a fade to the next room: no climbing motion exists, and the dust burst at `src/game.ts:3304-3345` is the whole animation.
+The player is top-down on the XZ plane, with no jump, no gravity and no vertical velocity. `src/player.ts` has no Y movement. Characters are billboards at a fixed height. The camera does not pitch to show height. So "climb" today is a fade to the next room: no climbing motion exists, and the dust burst at `src/game.ts:3328` is the whole animation.
 
 So every verb here is planar: a movement state with a timer, a stamina or focus cost, or a world anchor. For each I say how it **reads on a camera that cannot show height**. The rule I use: a verb may only change how far the knight goes, through what, and what it lands on. It may not rely on the player seeing "up".
 
@@ -56,7 +56,7 @@ Facts I rely on, all in the current code:
 - The dodge is `state === 'dodge'`, `TUNE.dodgeTime` 0.28 s, `TUNE.dodgeSpeed` 13.4, cooldown `TUNE.dodgeCd` 0.42 s (`src/content/tune.ts`; the movement code is in `src/player.ts` around line 473). By my arithmetic from those constants, the dodge covers about 2.6 u (13.4 × 0.28 × the 0.69 average of the `0.38 + 0.62k` speed curve). **Verify this number in the build card before relying on it.**
 - During a dodge the knight is not burned by lava (`src/game.ts:2801`, `player.state !== 'dodge'`).
 - A phase door already is a solid the dodge can pass: `src/systems/blocks.ts:52` pushes `{ ...ex.solid, phase: true }`, and `src/player.ts:476` filters `phase` solids out of the dodge's collision list when `phaseDash` is true (passed from `verbs.has('phase')` at `src/game.ts:2764`). **So Phase is already the one real spatial verb. It is only used on an exit pad.** This is the key finding for V1.
-- Lava channels are 3.6 u wide by 8.2 u deep in the forge, with a hazard box inset 0.15 u (`src/rooms.ts` `addLavaChannel`, and the `forge` branch). They flank a central bridge, so they are scenery, not a gap, today.
+- Lava channels are 3.6 u wide by 8.2 u deep in the forge, with a 3.3 u hazard box (0.15 u inset) (`src/rooms.ts` `addLavaChannel`, and the `forge` branch). They flank a central bridge, so they are scenery, not a gap, today.
 - `Player` already has `hopT` and `landT` (`src/player.ts`). They are a hop animation, relevant to V4.
 
 ## 3. Why the current gates read as keys (graph evidence)
@@ -64,11 +64,11 @@ Facts I rely on, all in the current code:
 From `AREAS` in `src/content/areas.ts` (26 areas): 3 phase links, 2 climb, 5 grapple, 12 shortcut, the rest open.
 
 1. **Every gate is one-way.** `courtyard→crypt` is `phase`; `crypt→courtyard` is `open`. Once through, the way back is always free, so nothing you learned changes any route you already used.
-2. **The three verbs live at doors.** `openWalk` rejects phase, climb and grapple links, and the verb check is inside the single `for (const ex of room.exits)` loop at `src/game.ts:3304-3345`. Phase additionally needs `player.state === 'dodge'` and a cleared room. Climb needs `verbs.has('climb')`, 16 stamina, and a cleared room or the entrance. Grapple is checked by `castGrapple` (`src/game.ts:3929`): it finds an exit with `gate === 'grapple'` within 1.8 u, then costs 22 stamina.
+2. **The three verbs live at doors.** `openWalk` rejects phase, climb and grapple links, and the verb check is inside the single `for (const ex of room.exits)` loop at `src/game.ts:3296-3332` (climb branch `3326-3331`, dust burst `3328`). Phase additionally needs `player.state === 'dodge'` and a cleared room. Climb needs `verbs.has('climb')`, 16 stamina, and a cleared room or the entrance. Grapple is checked by `castGrapple` (`src/game.ts:3929`): it finds an exit with `gate === 'grapple'` within 1.8 u, then costs 22 stamina.
 3. **Grant sites are the dead ends that precede the gates.** `cloister` grants `phase`, `crypt` grants `climb`, `rookery` grants `grapple`. This is the key-then-door pattern in its plainest form.
 4. **Gale Dash is the closest thing to a traversal unlock in the build and it moves nobody.** `GearId 'dash-strike'` in `src/gear.ts`, placed in `gale-loft`, is turned into `dashStrike` by `computeBuildStats` and adds damage to a dodge that overlaps a foe ([GLOSSARY.md](./GLOSSARY.md), Phase and Gear entries). The dodge distance is unchanged. A "movement" unlock that is a damage number is a key by another name.
 
-The intended first chapter ([FIRST-CHAPTER.md](./FIRST-CHAPTER.md)) walks `courtyard → cloister → back → crypt`, because the Crypt door is a phase gate. That is exactly the "go and get the key, then come back to the door" loop.
+The intended first chapter ([FIRST-CHAPTER.md](./FIRST-CHAPTER.md), steps 1-6) walks `courtyard → cloister → back → sanctuary → back → crypt`, because the Crypt door is a phase gate and the Sanctuary stop (rest, shop) is required by the chapter plan though not enforced by the game. That is exactly the "go and get the key, then come back to the door" loop.
 
 ## 4. Candidate verbs
 
@@ -86,7 +86,7 @@ Each entry: what it does to movement, what it makes traversable, what it makes *
 ### V2. Gale Dash as movement (change an existing gear item)
 
 - **Movement.** While Gale Dash is owned, the dodge goes further (a placeholder +40% distance, to be tuned) and the dash strike stays as it is.
-- **Makes traversable.** Lava channels and any future gap wider than the base dodge's 2.6 u. The dodge is already burn-free (`src/game.ts:2801`), so lava is crossable *if the distance suffices*. The forge channels are 3.3 u of hazard box, wider than the base dodge and narrower than a lengthened one. **This is a measurement, to be checked on the real room.**
+- **Makes traversable.** Lava channels and any future gap wider than the base dodge's 2.6 u. The dodge is already burn-free (`src/game.ts:2801`), so lava is crossable *if the distance suffices*. The forge channel is 3.6 u wide with a 3.3 u hazard box (section 2), wider than the base dodge and narrower than a lengthened one. **This is a measurement, to be checked on the real room.**
 - **Makes skippable.** The central bridge in `forge`, with whatever fights are on it.
 - **Combat.** Best of the four. A longer dodge is a gap-closer and an escape on every encounter, and the dash strike rider is already there.
 - **Camera.** Reads as a longer roll. Add a visible dash trail for distance, which is cheap.
