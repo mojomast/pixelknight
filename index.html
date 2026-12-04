@@ -509,6 +509,15 @@
         #quest { width: min(210px, 36vw); }
         #boss { margin-top: 43px; }
         body #coach { top: 210px; bottom: auto; }
+        /* Slice B: override the 230px show-touch bottom so the coach is
+           anchored by top only and shrinks to its content. */
+        body.show-touch #coach {
+          top: 210px;
+          bottom: auto;
+          width: fit-content;
+          max-width: min(560px, 70vw);
+          height: auto;
+        }
       }
 
       /* Card #135 text-panel cap (TEXT_PANEL_MAX_VH = 35): content scrolls, never grows. */
@@ -522,6 +531,10 @@
       /* Shop dialog on the phone tier: modal, scrolls, capped at SHOP_MAX_VH_PHONE = 80. */
       @media (max-width: 599px) {
         body .shopui-dialog { max-height: 80vh; max-height: 80dvh; }
+        /* Slice B: keep the single-column shop cards at their content height
+           so a description cannot overflow into the next card's title; the
+           stock scrolls instead of squeezing the rows. */
+        body .shopui-item { min-height: 156px; }
       }
       @media (min-width: 1024px) {
         /* Keep the combo bar clear of the top-right button row on desktop. */
