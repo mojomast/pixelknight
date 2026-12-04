@@ -506,3 +506,27 @@ test('the gallery autopilot is core.autopilot, not a second implementation', () 
     assert.doesNotMatch(view, /autopilot/, `${id} view has no autopilot of its own`);
   }
 });
+
+// --- the showcase ----------------------------------------------------------------------------
+
+test("the combined level uses the registry's built ids in the documented order, none dangling", async () => {
+  const { MECHANICS } = await import('../src/rooms/mechanics/index.ts');
+  const { DEMO_LEVEL, DEMO_ORDER, CAPTIONS, ROOM_BOX } = await import('../src/core/mechanics/showcase-data.ts');
+  const built = MECHANICS.map((m) => m.id);
+  assert.deepEqual(
+    DEMO_LEVEL.map((r) => r.elements),
+    [['spike-gate-dash-window'], ['spike-pit-lure', 'primed-egg-blast'], ['crossbow-sentry-line', 'parry-volley-riposte']],
+    'room order from the card: gate; pit + egg; sentry + parry',
+  );
+  assert.equal(new Set(DEMO_ORDER).size, DEMO_ORDER.length, 'no element twice');
+  for (const id of DEMO_ORDER) {
+    assert.ok(built.includes(id), `${id} is in the registry`);
+    assert.ok(fs.existsSync(new URL(`../src/core/mechanics/${id}.ts`, import.meta.url)), `${id} has a pure core`);
+  }
+  for (const id of built) {
+    assert.ok(CAPTIONS[id]?.does && CAPTIONS[id]?.reference, `${id} has a caption`);
+    assert.ok(ROOM_BOX[id], `${id} has a dressed-room footprint`);
+  }
+  const doc = fs.readFileSync(new URL('../docs/pixel-knight/ROOM-MECHANICS.md', import.meta.url), 'utf8');
+  for (const id of DEMO_ORDER) assert.match(doc, new RegExp(`\\| \`${id}\` \\|.*\\| built \\|`), `${id} is marked built in the document`);
+});

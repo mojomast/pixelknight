@@ -20,7 +20,7 @@ export default defineConfig(({ command }) => {
     // Top-level await is not required (startup is an async function), but r187's
     // WebGPU + TSL examples are authored for an esnext bundle target.
     // mechanics.html is the room-mechanics gallery (card #148); index.html stays the game.
-    build: { target: 'esnext', rollupOptions: { input: { index: 'index.html', mechanics: 'mechanics.html' } } },
+    build: { target: 'esnext', rollupOptions: { input: { index: 'index.html', mechanics: 'mechanics.html', showcase: 'showcase.html' } } },
     server: { open: true },
     // A JSON string; the app parses and validates it (src/adapters/dom/buildstamp.ts).
     // `vite:define` skips the client environment in dev (`transform` returns early when

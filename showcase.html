@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Knight - room mechanics showcase</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #121722; color: #f4e6c8; font-family: system-ui, "Segoe UI", sans-serif; }
+      #stage { position: fixed; inset: 0; }
+      canvas { display: block; }
+      #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(6, 8, 14, 0.8) 100%); }
+      #card {
+        position: fixed; left: 16px; bottom: 16px; width: 360px; padding: 12px 14px; z-index: 2;
+        background: rgba(18, 23, 34, 0.92); border: 1px solid #2a3246; border-radius: 8px; font-size: 14px; line-height: 1.4;
+      }
+      #card h1 { margin: 0 0 2px; font-size: 17px; color: #7ce8ff; }
+      #card p { margin: 6px 0; }
+      #card .meta { color: #b9ab8d; font-size: 12px; margin-top: 0; }
+      #card .ref { color: #b9ab8d; font-size: 12px; }
+      #card .keys { color: #b9ab8d; font-size: 12px; }
+      #card .status { padding: 6px 8px; background: #1d2433; border-left: 3px solid #7ce8ff; }
+      #card .status.done { border-left-color: #55ff99; }
+      #card .status.failed { border-left-color: #ff6b5a; }
+      #strip {
+        position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; padding: 6px 16px;
+        background: rgba(18, 23, 34, 0.92); border: 1px solid #2a3246; border-radius: 6px; color: #f4e6c8; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
+      }
+      #nav { position: fixed; top: 12px; right: 12px; z-index: 3; display: flex; gap: 8px; }
+      #nav a { padding: 6px 10px; background: rgba(18, 23, 34, 0.92); border: 1px solid #2a3246; border-radius: 6px; color: #7ce8ff; text-decoration: none; font-size: 13px; }
+      #nav a:hover, #nav a:focus-visible { background: #1d2433; outline: none; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="vignette"></div>
+    <div id="strip"></div>
+    <nav id="nav"></nav>
+    <aside id="card"></aside>
+    <script type="module" src="/src/rooms/mechanics/showcase.ts"></script>
+  </body>
+</html>

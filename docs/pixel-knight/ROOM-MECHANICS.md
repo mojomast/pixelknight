@@ -59,6 +59,8 @@ Card #93 (BAND-RETUNE) measured the short standard rooms against the 12-25 s ban
 | `barrel-on-plate` | `mechanics.html?el=barrel-on-plate` | 527 frames (8.8 s) |
 | `crossbow-sentry-line` | `mechanics.html?el=crossbow-sentry-line` | 314 frames (5.2 s) |
 
+**Showcase.** `showcase.html?el=<id>` plays one element in a dressed room (walls, torches, caption card) and loops its autopilot; `showcase.html?level=demo` joins five elements into three adjacent rooms (gate; pit + egg; sentry + parry) in one scene, with `&auto=1` to run it unattended. Caption text and the level's room order are plain data in `src/core/mechanics/showcase-data.ts`; the view is `src/rooms/mechanics/showcase.ts`. Between elements the actor is carried to the next start point by a scripted walk, because each core owns its own actor and floor; a real level would need one shared actor and floor, which this does not claim.
+
 Screenshots (headless Chrome, software GL, autopilot) are in [room-mechanics/](./room-mechanics/): `spike-gate-dash-window.png` (just after the dash), `spike-pit-lure.png`, `primed-egg-blast.png` (fuse nearly out, foes inside the ring). The five phase B elements (`saw-corridor-climb`, `grapple-ring-chain`, `parry-volley-riposte`, `barrel-on-plate`, `crossbow-sentry-line`) have no screenshots yet; this run could not take them. They are taken with `&ff=<seconds>`, which pre-plays that much autopilot at the fixed timestep before the first render; the scene is the real core state at that frame, not a mock-up. The autopilot is a bot that does it perfectly, so the times above are the floor. A human adds reading and positioning time; the "Adds" column is the estimate for a person.
 
 ## Elements
