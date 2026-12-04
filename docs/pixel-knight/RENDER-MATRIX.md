@@ -63,11 +63,25 @@ Measured on: Chrome/158.0.8127.107 · ANGLE (Google, Vulkan 1.3.0 (SwiftShader D
 
 On WebGPU the presented canvas cannot be read back under headless Chrome + SwiftShader: CDP screenshots barely change between grades, `toDataURL` is black after present, and `drawImage(canvas)` is black. With `--readback`, each cell calls `window.__pkE2E.readback()`, which renders one frame through the same `RenderPipeline` used to present, but into an offscreen `RenderTarget`, and reads it back with `renderer.readRenderTargetPixelsAsync`. The driver does this once for the `hd2d` grade and once for `clean`, then reports the same pixel rule as the screenshot column: the share of pixels whose RGB differs by more than 8 in any channel. This gives a grade measurement that works the same way on WebGPU and on the WebGL2 control.
 
-The numbers below come from the `--readback` check run; replace the placeholder row with that run's output. No numbers are recorded here until then.
+Two numbers per cell, and they measure different things:
 
-| backend | tier | readback HD-2D diff |
-|---|---|---|
-| _(placeholder: run `--readback`, do not invent)_ | _(placeholder)_ | _(placeholder)_ |
+- **screenshot grade diff** (the `HD-2D applied` column in the main table): `hd2d` vs `clean` CDP screenshots of the *presented* canvas. On WebGPU under SwiftShader the presented frame is stale, so this reads ~0-2 %; it is the number #119 flagged, not evidence that the grade is missing.
+- **readback grade diff** (`readback diff`): the same pixel rule (RGB differs by more than 8 in any channel), applied to the `hd2d` vs `clean` frames rendered into the offscreen `RenderTarget` and read back. This is the grade measurement for #129. It is not a lit-pixel share and not frame-to-frame.
+
+Measured with `node scripts/render-matrix/run.mjs --frames 10 --readback` on head 1bc5d10 (bee check run G129b), Chrome 158 over SwiftShader (no GPU):
+
+| backend | tier | screenshot grade diff | readback grade diff |
+|---|---|---:|---:|
+| webgpu | low | 2.1% | 90.0% |
+| webgpu | medium | 1.9% | 91.0% |
+| webgpu | high | 2.0% | 91.9% |
+| webgpu | ultra | 0.1% | 87.4% |
+| webgl2 | low | 57.8% | 85.8% |
+| webgl2 | medium | 2.8% | 84.3% |
+| webgl2 | high | 62.2% | 89.3% |
+| webgl2 | ultra | 62.9% | 91.6% |
+
+The readback grade diff is 84-92 % on all 8 cells, WebGPU and the WebGL2 control alike, so in the offscreen render the HD-2D pipeline changes the WebGPU frame about as much as the WebGL2 one; the low WebGPU screenshot numbers point at the capture path, not the grade. An earlier run at 6f55dc1 (G129a) gave the same picture (readback 86.4-92.9 %, screenshot WebGPU 1.6-2.4 %).
 
 ## Failures and cards
 
