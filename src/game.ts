@@ -94,6 +94,7 @@ import {
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
+import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { exitMarkersForRoom } from './systems/exitindicator';
 import { createBlocks } from './systems/blocks';
@@ -1778,6 +1779,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     onPushDust: (x, z) => spawn(dusts, x, 0.04, z, 0.28),
   });
 
+  const { onAddWave, isWarded, showWard } = createBossWave({ scene, bank, audio, getRoom: () => room, foeScale, getElapsed: () => elapsed, showText: floatAt });
+
   /** Apply damage + elemental relic procs + Thermal Shock synergy + scoring to an enemy. */
   const damageEnemy = (
     enemy: Enemy,
@@ -1797,6 +1800,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     },
   ) => {
     if (!enemy.alive || !room || (enemy.kind === 'gargoyle' && !enemy.awake)) return;
+    const warded = isWarded(enemy);
 
     // Elemental status application BEFORE crit evaluation
     const wasChilled = enemy.chillT > 0;
@@ -1842,7 +1846,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     const pierce = Boolean(optsHit.pierce) || Boolean(optsHit.heavy) || Boolean(optsHit.charged)
       || optsHit.source === 'spin' || optsHit.source === 'javelin' || optsHit.source === 'deflect';
-    const res = strikeEnemy(enemy, dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
+    const res = strikeEnemy(enemy, warded ? 0 : dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
     if (res === 'no') return;
 
     // Ricochet Rune: melee hits cool down Runic Javelin 45% faster!
@@ -1863,13 +1867,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       critRoll ? 0xffe066 : optsHit.source === 'javelin' ? 0x6be5ff : 0xff9e44,
       critRoll ? 5.6 : 4.0,
     );
-    floatAt(
-      enemy.x,
-      1.5,
-      enemy.z,
-      optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`,
-      optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg',
-    );
+    if (warded) showWard(enemy);
+    else floatAt(enemy.x, 1.5, enemy.z, optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`, optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg');
     if (optsHit.launch) enemy.airT = Math.max(enemy.airT, 0.75);
 
     if (enemy.cue === 'break') {
@@ -1922,7 +1921,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       for (const other of room.enemies) {
         if (!other.alive) continue;
         if (Math.hypot(other.x - enemy.x, other.z - enemy.z) < 3.8) {
-          strikeEnemy(other, 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8);
+          const otherWarded = isWarded(other); strikeEnemy(other, otherWarded ? 0 : 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8); if (otherWarded) showWard(other); // joined for the game.ts line ceiling (#140)
           if (!other.alive) handleEnemyDeath(other);
         }
       }
@@ -2202,6 +2201,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         buildStats.wallSlamBonus,
         (modifiers.includes('keenHunt') ? 0.82 : 1) * runMods.teleScale,
       );
+      if (enemy.kind === 'boss') onAddWave(enemy);
 
       if (enemy.alive && enemy.awake && Math.hypot(player.x - enemy.x, player.z - enemy.z) <= 14) {
         const tip = counterTip(seenFoes, enemy.kind, BESTIARY);
@@ -2428,8 +2428,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       } else if (enemy.cue === 'summon') {
         audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
-      } else if (enemy.cue === 'addwave') { audio.roar(); floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt'); for (const s of [1, -1]) spawnFoe(scene, bank, room, 'shade', enemy.x + 2.4 * s, enemy.z + 1.2 * s, { hpScale: foeScale() }); // boss phase add wave (#89): two shades flank the Sovereign Beetle
-      } else if (enemy.cue === 'die') {
+      } else if (enemy.cue === 'addwave') onAddWave(enemy);
+      else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
         audio.roar();

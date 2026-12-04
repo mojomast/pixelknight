@@ -133,6 +133,12 @@
       #pause-btn { display: none; }
       body.playing #pause-btn { display: inline-block; }
       #backend { font-size: 12px; letter-spacing: 0.06em; color: #b7d4f2; }
+      #build-stamp {
+        position: fixed; z-index: 50; right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+        font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: 0.06em; text-align: right;
+        white-space: pre-line; color: #eaf3fc; background: #0d1220e6;
+        border: 1px solid #55708f; padding: 3px 7px; font-variant-numeric: tabular-nums; pointer-events: none;
+      }
 
       #opts-popover {
         pointer-events: auto; width: min(280px, 80vw);
@@ -180,7 +186,10 @@
         position: absolute;
         bottom: max(10px, env(safe-area-inset-bottom));
         left: max(16px, env(safe-area-inset-left));
-        right: max(16px, env(safe-area-inset-right));
+        /* 176 px = build stamp width (146 px) + its 10 px right margin + 20 px gutter.
+           Keeps the centred legend out of the stamp's lane. Without this, viewports
+           of 861-1128 px wide let the legend run under the stamp. */
+        right: max(176px, calc(16px + env(safe-area-inset-right)));
         margin: 0; font-size: 12px; color: #d5deea; text-align: center;
       }
 
@@ -898,6 +907,8 @@
         </div>
       </div>
     </div>
+    <!-- Provenance, not HUD: a body-level stamp so it is never covered by a full-screen overlay (title, pause, map). -->
+    <div id="build-stamp" aria-hidden="true"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

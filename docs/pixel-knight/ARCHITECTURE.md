@@ -345,6 +345,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/adapters/dom/viewport.ts` | ui | Reads `window.innerWidth`/`innerHeight`, owns the resize listener and the HUD rect layout | `readViewport`, `watchViewport`, `collectHudRects` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
+| `src/adapters/dom/buildstamp.ts` | ui | Build-time short SHA and date from `vite define`, written once into `#build-stamp` so a screenshot proves its build (card #139) | `BuildInfo`, `readBuildInfo`, `formatBuildLabel`, `mountBuildStamp` |
+| `src/globals.d.ts` | app | Ambient `__PK_BUILD__` (a JSON string injected by `vite define`) and the `node:child_process` shim the config uses | `__PK_BUILD__` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
@@ -356,6 +358,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/bosswave.ts` | systems | Boss add-wave spawn and ward: phase wave shades, ward while a current-wave shade lives, WARDED note | `createBossWave`, `BossWaveDeps` |
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/systems/exitindicator.ts` | systems | Off-screen exit edge markers for the current room: projects exits and clamps hidden ones inside the viewport (card #133 CAM-EXIT) | `projectExitMarkers`, `exitMarkersForRoom` |
