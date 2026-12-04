@@ -14651,6 +14651,7 @@
         "forceGl"
       ],
       "tests": [
+        "pk-120-machine-class.test.mjs",
         "pk-foestep.test.mjs",
         "pk-map.test.mjs"
       ],
@@ -14695,6 +14696,7 @@
         "isWebGPU"
       ],
       "tests": [
+        "pk-120-machine-class.test.mjs",
         "pk-p51-perf-stats.test.mjs",
         "pk-w78-render-matrix.test.mjs"
       ],
@@ -22628,6 +22630,7 @@
       ],
       "tests": [
         "pk-115-clock.test.mjs",
+        "pk-120-machine-class.test.mjs",
         "pk-127-sanctum-adds.test.mjs",
         "pk-boss-phases.test.mjs",
         "pk-combatmath.test.mjs",
