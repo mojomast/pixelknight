@@ -10,6 +10,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | Find the file and function for a task | [HOWTO.md](./HOWTO.md) |
 | Verify area encounters (spawns, wake order, waves) | [ENCOUNTERS.md](./ENCOUNTERS.md) |
 | See how modules connect, including the engine seams | [ARCHITECTURE.md](./ARCHITECTURE.md) |
+| Know how the saves are versioned, migrated and protected, and how to bump one | [SAVE-FORMAT.md](./SAVE-FORMAT.md) |
 | See how `game.ts` is to be split into systems (proposal, card #70) | [GAME-DECOMPOSITION.md](./GAME-DECOMPOSITION.md) |
 | See the measured fight length against the designed intensity, and the pacing curve | [PACE-CURVE.md](./PACE-CURVE.md) |
 | See every area's measured fight length against its band, with deltas (card #98) | [FIGHT-LENGTH-TABLE.md](./FIGHT-LENGTH-TABLE.md) |
