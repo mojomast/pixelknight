@@ -62,7 +62,7 @@ import { createReadback, readbackForHook } from './e2ereadback';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
 import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
-import { AREA_SECOND_WAVE } from './areadress';
+import { nextRoomWave } from './core/roomwaves';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -89,7 +89,6 @@ import {
   updateRoomProps,
   type BuiltRoom,
   type RoomBlueprint,
-  type RoomKind,
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
@@ -2484,31 +2483,14 @@ export async function createGame(hud: Hud): Promise<Game> {
         player.hp = Math.min(player.maxHp, player.hp + healAmount(2));
         floatAt(7.2, 1.6, -4.4, `VAULT OPEN! +${healAmount(2)} HP`, 'heal');
       }
-      const waveKinds: RoomKind[] = ['courtyard', 'crypt', 'forge', 'elite'];
-      const secondWave = room.blueprint.areaId ? AREA_SECOND_WAVE[room.blueprint.areaId] : undefined;
-      const swarmAt = secondWave ? 1 : 0;
-      if (!waitingWell && allDead && puzzleSolved && room.wave === 0 && secondWave && !cleared.has(room.blueprint.areaId as AreaId)) {
-        room.wave = 1;
-        for (const foe of secondWave) {
-          spawnFoe(scene, bank, room, foe.kind, foe.x, foe.z, { hpScale: foeScale(), elite: foe.elite });
-        }
+      const nextWave = !waitingWell && allDead && puzzleSolved
+        ? nextRoomWave({ areaId: room.blueprint.areaId, kind: room.blueprint.kind, wave: room.wave, swarm: oathId === 'swarm', areaCleared: !!room.blueprint.areaId && cleared.has(room.blueprint.areaId as AreaId) })
+        : null;
+      if (nextWave) {
+        room.wave = nextWave.wave;
+        for (const [ek, x, z, elite] of nextWave.foes) spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
         audio.roar();
-        hud.flashRoomBanner('ANOTHER WAVE', 'More swoopers ride the gale into the nest.');
-      } else if (!waitingWell && allDead && puzzleSolved && room.wave === swarmAt && oathId === 'swarm' && waveKinds.includes(room.blueprint.kind)) {
-        room.wave = swarmAt + 1;
-        const kind = room.blueprint.kind;
-        const pack: [Enemy['kind'], number, number, boolean][] = kind === 'elite'
-          ? [['shade', -2.2, -3.2, true], ['moth', 2.4, -4.4, false]]
-          : kind === 'forge'
-            ? [['moth', -2.1, -4.2, false], ['wisp', 2.2, -5.1, false]]
-            : kind === 'crypt'
-              ? [['shade', 0.2, -3.4, false], ['skeleton', 3.1, -4.6, false]]
-              : [['shade', -2.2, -2.4, false], ['beetle', 2.4, -3.2, false]];
-        for (const [ek, x, z, elite] of pack) {
-          spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
-        }
-        audio.roar();
-        hud.flashRoomBanner('ANOTHER WAVE', 'Swarm Pact — the next pack heard the first fall.');
+        hud.flashRoomBanner('ANOTHER WAVE', nextWave.banner);
       } else if (!waitingWell && allDead && puzzleSolved) {
         roomCleared = true;
         if (room.blueprint.areaId) {
