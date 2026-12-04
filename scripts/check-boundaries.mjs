@@ -38,12 +38,12 @@ export const LEGACY_LAYER = {
   'achievements.ts': 'core', 'areadress.ts': 'core', 'bestiary.ts': 'core', 'codex.ts': 'core',
   'coach.ts': 'core', 'collision.ts': 'core', 'enemy.ts': 'core', 'player.ts': 'core', 'extrasave.ts': 'core', 'gear.ts': 'core', 'loadout.ts': 'core', 'mapfog.ts': 'core',
   'build.ts': 'core', 'meta.ts': 'core', 'pacing.ts': 'core', 'qol.ts': 'core', 'quest.ts': 'core', 'region.ts': 'core',
-  'relics.ts': 'core', 'rng.ts': 'core', 'roomplan.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core',
+  'relics.ts': 'core', 'rng.ts': 'core', 'roomplan.ts': 'core', 'roomsize.ts': 'core', 'runmods.ts': 'core', 'runsave.ts': 'core', 'savestore.ts': 'core',
   'scatter.ts': 'core', 'setpieces.ts': 'core', 'settings.ts': 'core', 'shop.ts': 'core',
   'sidequests.ts': 'core', 'story.ts': 'core', 'storyflow.ts': 'core', 'travel.ts': 'core',
   'tune.ts': 'core', 'sound/cues.ts': 'core', 'sound/mix.ts': 'core', 'sound/score.ts': 'core',
   // three.js rendering
-  'assets.ts': 'render', 'billboard.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
+  'assets.ts': 'render', 'billboard.ts': 'render', 'e2ereadback.ts': 'render', 'foemodels.ts': 'render', 'foeview.ts': 'render', 'materials.ts': 'render',
   'particles.ts': 'render', 'post.ts': 'render', 'projectiles.ts': 'render', 'propkit.ts': 'render', 'vfx.ts': 'render',
   // browser devices: keyboard, gamepad, Web Audio
   'input.ts': 'platform', 'pad.ts': 'platform', 'audio.ts': 'platform',

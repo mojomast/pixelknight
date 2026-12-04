@@ -390,12 +390,14 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |
 | `src/extrasave.ts` | core | Shop / quest / arena save | `EXTRA_KEY`, `parseExtra`, `serializeExtra`, `effectPlan` |
 | `src/runsave.ts` | core | Adventure-in-progress save (save and continue) | `RUN_KEY`, `RunSave`, `parseRun`, `serializeRun` |
+| `src/savestore.ts` | core | Shared store version inspection and unreadable-copy stash for extra, codex and meta | `inspectVersioned`, `stashIfUnreadable`, `storeProblemText`, `unreadableKey` |
 | `src/storyflow.ts` | core | Codex save | `SAVE_KEY`, `parseSave`, `serialize`, `addLore`, `questBeats` |
 | `src/achievements.ts` | core | Run achievements and rank | `ACHIEVEMENTS`, `evaluate`, `rank`, `emptyStats` |
 | `src/codex.ts` | core | Lore pages and bestiary notes (re-exports `LORE`) | `LORE`, `JOURNAL`, `journalTier`, `completion` |
 | `src/story.ts` | core | Lines, area cards, barks (re-exports) | `SPEAKERS`, `SCRIPTS`, `AREA_CARDS`, `BarkScheduler` |
 | `src/coach.ts` | core | One-line hints | `loadCoach`, `advanceCoach`, `coachText` |
 | `src/post.ts` | render | Post pipeline | `createPost`, `Grade` |
+| `src/e2ereadback.ts` | render | e2e-only offscreen RenderTarget readback for the render matrix (#129) | `createReadback`, `gradeDiff` |
 | `src/particles.ts` | render | Compute or instanced particles | `ParticleSystem`, `QualityTier` |
 | `src/assets.ts` | render | Texture bank and renderer-side `pxUrl` | `pxUrl`, `loadBank` |
 | `src/audio.ts` | platform | Web Audio music and cues | `AudioBus` |
