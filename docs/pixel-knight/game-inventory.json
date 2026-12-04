@@ -14565,6 +14565,7 @@
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
         "pk-131-sanctum-len.test.mjs",
+        "pk-140-pilot-sidestep.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
