@@ -354,14 +354,6 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/rooms/mechanics/spike-gate-dash-window.ts` | render | View half of the shutter PoC: gate pillars, spike bed and the open/closed anim | `descriptor` |
 | `src/rooms/mechanics/spike-pit-lure.ts` | render | View half of the spike-pit PoC: plate, spike bed, chasing foe | `descriptor` |
 | `src/rooms/mechanics/primed-egg-blast.ts` | render | View half of the primed-egg PoC: egg, pulse, blast ring, patrol lane | `descriptor` |
-| `src/core/mechanics/bash-launch-off-projectile.ts` | core | Pure core of the parry-the-orb PoC (card #148): orb schedule, parry window, launch arc over a pit band onto a ledge | `ID`, `TURRET`, `PARRY_FRAMES`, `PIT`, `LEDGE`, `core` |
-| `src/core/mechanics/riposte-deathblow-duel.ts` | core | Pure core of the parry-then-riposte duel PoC: elite swing beat with a tell, parry window, stagger and three ripostes | `ID`, `SWING_PERIOD`, `TELL_FRAMES`, `STAGGER_FRAMES`, `core` |
-| `src/core/mechanics/grapple-pull-block-bridge.ts` | core | Pure core of the hook-the-block PoC: aim gate, pull travel, socket snap and the bridged/lost outcomes | `ID`, `SLOT`, `SNAP_R`, `AIM_COS`, `core` |
-| `src/core/mechanics/rubble-pillar-drop.ts` | core | Pure core of the break-the-pillar PoC: javelin at a base, telegraphed fall, crush radius and the two-kill rule | `ID`, `PILLARS`, `RUBBLE_R`, `FALL_FRAMES`, `core` |
-| `src/rooms/mechanics/bash-launch-off-projectile.ts` | render | View half of the bash-launch PoC: turret, orb, pit band, ledge and the launch flash | `descriptor` |
-| `src/rooms/mechanics/riposte-deathblow-duel.ts` | render | View half of the riposte-duel PoC: shielded elite, swing tell, stagger flash, riposte count | `descriptor` |
-| `src/rooms/mechanics/grapple-pull-block-bridge.ts` | render | View half of the hook-block PoC: wedged block, hook line, socket and the bridge slab | `descriptor` |
-| `src/rooms/mechanics/rubble-pillar-drop.ts` | render | View half of the pillar-drop PoC: four cracked pillars, javelin, shadow tell and falling rubble | `descriptor` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
