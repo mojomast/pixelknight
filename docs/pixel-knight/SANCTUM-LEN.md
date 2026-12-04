@@ -28,23 +28,18 @@ Estimate: at the slice D per-shade cost, 40 shades is 40/32 = 1.25 times the 32-
 puts the mean near 70 s, comfortably inside 60-90 s and still far under the 240 s cap. This is an
 estimate only; the table below is regenerated from a real run and is never edited by hand.
 
-## Slice E: the FL-1 control seed
+## Slice E: the sidestep control seeds
 
-`huntsKnight` in [`src/core/foephases.ts`](../../src/core/foephases.ts) is already restricted to
-wave-spawned shades: it returns true only for a shade whose `summonedBy` is set, and only
-[`src/systems/bosswave.ts`](../../src/systems/bosswave.ts) sets that field. Ordinary shades and every
-other foe kind keep their sight-gated patrol, so slice D did not change fights outside the sanctum
-wave.
+`huntsKnight` in [`src/core/foephases.ts`](../../src/core/foephases.ts) is restricted to wave-spawned
+shades: it returns true only for a shade whose `summonedBy` is set, and only
+[`src/systems/bosswave.ts`](../../src/systems/bosswave.ts) sets that field, so fights outside the
+sanctum wave keep their sight-gated patrol.
 
-The unblocked control in `tests/pk-140-pilot-sidestep.test.mjs` nevertheless moved on FL-1. The
-reason is the add-wave fight, not a broader hunt: FL-1 is unblocked on the **spawn-to-boss lane**
-(which is what the control seed was chosen for), but slice C's sequential waves now send the pilot
-after shades around the boss room's scattered solid props, and the sidestep can round one of those
-during that chase. The control therefore compares two full runs on the same build, and on FL-1 the
-whole run is no longer guaranteed to be sidestep-free even though the opening approach is. Restoring
-whole-run equality needs a control scenario that is unblocked end to end (or a decision to accept the
-sidestep during wave chases); both are measurement choices for the owner, not a change to the hunt
-rule.
+Measured at 2e2f8d3 (check run G140j), each seed run with the sidestep off and on: FL-3, FL-5 and FL-6
+are identical in both modes (ttk, duration, fightS, engageS, hitsTaken, damageFrames). FL-1, FL-2 and
+FL-4 cap at 240 s without the sidestep (FL-1 engages at 1.25 s, then the straight pilot wedges during
+the add-wave chase; FL-2 and FL-4 never reach the boss). So FL-1 is no longer an unblocked control,
+and `tests/pk-140-pilot-sidestep.test.mjs` now checks FL-3, FL-5 and FL-6 instead.
 
 ## Method
 
@@ -80,14 +75,14 @@ The block below is the last committed run. Slice C changed the phase waves, so r
 <!-- sanctum-len:start -->
 | seed | outcome | duration s | first boss hit s | hits taken | damage frames | boss HP at end | foes seen | classification |
 |---|---|---|---|---|---|---|---|---|
-| FL-1 | cleared | 9.7 | 1.25 | 3 | 18 | 0/21 | 3 | engaged |
-| FL-2 | capped | 240 | - | 0 | 0 | 21/21 | 1 | not engaged |
-| FL-3 | cleared | 12.03 | 1.25 | 5 | 19 | 0/21 | 3 | engaged |
-| FL-4 | capped | 240 | - | 0 | 0 | 21/21 | 1 | not engaged |
-| FL-5 | died | 8.65 | 1.25 | 3 | 15 | 0/21 | 3 | engaged |
-| FL-6 | cleared | 9.62 | 1.25 | 3 | 18 | 0/21 | 3 | engaged |
+| FL-1 | cleared | 88.08 | 1.25 | 34 | 150 | 0/- | 41 | engaged |
+| FL-2 | cleared | 77.52 | 2.18 | 21 | 125 | 0/- | 41 | engaged |
+| FL-3 | cleared | 77.22 | 1.25 | 23 | 134 | 0/- | 41 | engaged |
+| FL-4 | cleared | 57.97 | 2.07 | 6 | 125 | 0/- | 41 | engaged |
+| FL-5 | cleared | 92.78 | 1.25 | 36 | 139 | 0/- | 41 | engaged |
+| FL-6 | cleared | 71.05 | 1.25 | 27 | 130 | 0/- | 41 | engaged |
 
-Cleared: 3/6. Mean fight time (first boss hit to clear): 9.2 s, spread 1.1 s. Engaged: 4/6; not engaged: 2/6.
+Cleared: 6/6. Mean fight time (first boss hit to clear): 75.9 s, spread 11.6 s. Engaged: 6/6; not engaged: 0/6.
 <!-- sanctum-len:end -->
 
 ## Which side the gap was on (pre-slice-C)

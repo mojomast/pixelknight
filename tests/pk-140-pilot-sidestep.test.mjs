@@ -48,13 +48,17 @@ test('PilotSidestep::blocked seeds engage the boss before the cap', async () => 
 });
 
 test('PilotSidestep::the unblocked control seed is unchanged', async () => {
-  // FL-1 has no solid on the spawn-to-boss lane, so the movement tracker never stays stuck and the
-  // axes are exactly the straight steering they were before the sidestep existed. Compare both
-  // modes on this build rather than pinning a tuning constant, so retunes do not break the intent.
-  const straight = await runSanctum('FL-1', false);
-  const sidestepped = await runSanctum('FL-1', true);
-
-  for (const field of ['ttk', 'duration', 'fightS', 'engageS', 'hitsTaken', 'damageFrames']) {
-    assert.equal(sidestepped[field], straight[field], 'FL-1 ' + field + ' is unchanged by the sidestep');
+  // The sidestep only acts when the movement tracker stays stuck, so on a seed where the straight
+  // pilot never wedges, the two modes must produce identical runs. With slice E's eight-wave phases
+  // the straight pilot wedges on FL-1 during the add-wave chase (it caps at 240 s, measured in
+  // G140j at 2e2f8d3), so FL-1 no longer qualifies; FL-3, FL-5 and FL-6 clear identically in both
+  // modes there. Compare both modes on this build rather than pinning a tuning constant.
+  for (const seed of ['FL-3', 'FL-5', 'FL-6']) {
+    const straight = await runSanctum(seed, false);
+    const sidestepped = await runSanctum(seed, true);
+    assert.ok(straight.ttk !== null, seed + ' clears without the sidestep (a real control)');
+    for (const field of ['ttk', 'duration', 'fightS', 'engageS', 'hitsTaken', 'damageFrames']) {
+      assert.equal(sidestepped[field], straight[field], seed + ' ' + field + ' is unchanged by the sidestep');
+    }
   }
 });
