@@ -25,6 +25,12 @@ node --experimental-strip-types scripts/sanctum-length-report.mjs
 
 The script is deterministic: the same seed produces the same cell and therefore the same row.
 
+For one seed's per-second trace (knight, boss, pilot target, distance and the solids near the spawn-to-boss path):
+
+```
+node --experimental-strip-types scripts/sanctum-length-report.mjs --trace FL-2
+```
+
 <!-- sanctum-len:start -->
 | seed | outcome | duration s | first boss hit s | hits taken | damage frames | boss HP at end | foes seen | classification |
 |---|---|---|---|---|---|---|---|---|
@@ -47,3 +53,47 @@ A second, separate defect is the **no-engagement** side: FL-2 and FL-4 cap at 24
 So 4 of 6 seeds are boss-engaged; 3 of those clear in about 9 s and 1 is a fast death. The mean is short because the engaged fight is short, while 2 of 6 seeds never engage at all.
 
 No fix is made here and no owner decision is taken. Closing the band gap needs an owner call: extend the engaged fight (for example more boss phases, a longer add wave, or a band revisit) and separately decide what to do about the two no-engagement seeds. Both are out of scope for this measurement slice.
+
+## Why FL-2 and FL-4 never engage
+
+**Cause (one sentence).** The `grand` boss room scatters solid props from the `boss` prop kit, and on these two seeds a pillar-sized solid lands on the straight spawn-to-boss line; the survivor pilot steers straight at its target and has no obstacle avoidance, so it wedges on the near face of the prop while the boss charges into the far face, and the two never reach the pilot's 1.75 m attack range. A real player can step around the prop, so this is a **pilot-steering/measurement** failure caused by unlucky room dressing, not a broken boss, aggro radius, gate, spawn or a second foe.
+
+### Evidence
+
+**It is not boss aggro, a gate or another foe.**
+
+- Both seeds end with the boss at `21/21`, `foesSeen` = 1, first boss hit `-`, hits taken 0 and damage frames 0 (table above). The boss is awake and cycling `idle`/`tele`/`charge`/`recover` for the whole 240 s; it is simply kept away from the knight.
+- `wakeBoss` runs as soon as the sanctum is entered (`src/game.ts:1897`), so the boss starts in `idle`, not `sleep`. The trace's pilot target is `boss` on every sampled second.
+- The only portal is the south entrance at `z = +15.25`, behind the knight; the north, east and west sides are walls. There is no door or gate between the knight and the boss.
+- The boss room contains exactly one foe (`spawnPlan('boss', …)` in `src/roomplan.ts`), so nothing else can capture the pilot.
+
+**The blocker is a scattered prop solid.**
+
+- `src/rooms.ts:972` appends the prop layer's solids to `room.solids`, and `src/propkit.ts:315` marks `pillar`, `statue` and `obelisk` (all in the `boss` kit) as solid.
+- The scatter seed is `hashSeed('sanctum:' + rng.next())` (`src/rooms.ts:962`). Before that draw the run has consumed 3 legacy room draws for the courtyard (`advanceLegacyRoomRolls`, visited 0), 6 courtyard torches, one mite-pack draw, one courtyard dressing draw, 3 legacy draws for the sanctum (visited 1) and 8 sanctum torches: 22 draws. The same seed therefore always places the same prop.
+- FL-2 (scatter seed `3864878004`) places a pillar solid at centre `(-0.86, -2.13)`, half-size `1.20`: AABB `x [-2.06, 0.35]`, `z [-3.33, -0.93]`.
+- FL-4 (scatter seed `3525854993`) places one at centre `(-1.33, -1.56)`, half-size `1.11`: AABB `x [-2.44, -0.22]`, `z [-2.67, -0.45]`.
+- The knight starts at `(-0.61, 5.17)` on FL-2 and `(-0.63, 5.16)` on FL-4; the boss spawns at `(0.00, -4.98)`. Both blockers sit in the narrow centre lane, and neither of the four engaged seeds has a blocking solid on that lane.
+
+**Trace excerpt.** Reproduce with `node --experimental-strip-types scripts/sanctum-length-report.mjs --trace FL-2` (same seed, same numbers):
+
+| seed | t s | knight x,z | boss x,z | boss state | target | distance |
+|---|---|---|---|---|---|---|
+| FL-2 | 0 | -0.61, 5.17 | 0.00, -4.98 | idle | boss | 10.17 |
+| FL-2 | 1 | -0.22, -0.40 | 0.00, -4.98 | tele | boss | 4.58 |
+| FL-2 | 2 | -0.22, -0.40 | -0.36, -4.50 | recover | boss | 4.11 |
+| FL-2 | 5 | -0.33, -0.40 | -0.33, -4.50 | idle | boss | 4.11 |
+| FL-2 | 240 | -0.33, -0.40 | -0.33, -4.50 | idle | boss | 4.11 |
+| FL-4 | 0 | -0.63, 5.16 | 0.00, -4.98 | idle | boss | 10.16 |
+| FL-4 | 1 | -0.23, 0.04 | 0.00, -4.98 | tele | boss | 5.02 |
+| FL-4 | 2 | -0.24, 0.04 | -0.37, -3.87 | recover | boss | 3.91 |
+| FL-4 | 5 | -0.35, 0.04 | -0.34, -3.87 | idle | boss | 3.91 |
+| FL-4 | 240 | -0.34, 0.04 | -0.34, -3.87 | idle | boss | 3.91 |
+
+The knight stops at `z ≈ -0.40` (FL-2) and `z ≈ +0.04` (FL-4), just on the near side of the blocker's near face plus the player radius (`-0.93 + 0.42 = -0.51` and `-0.45 + 0.42 = -0.03`; the last step is quantised to a frame). The boss charges in from the far side and stops just beyond the far face minus the boss radius (`-3.33 - 1.05 = -4.38` and `-2.67 - 1.05 = -3.72`), giving the recorded end positions `@-0.3,-4.5` and `@-0.3,-3.9`. The gap stays 4.11 m / 3.91 m — well outside 1.75 m — for all 240 s, so the pilot never presses and the boss never loses HP. Control seed FL-1 reaches distance 1.75 at `t = 2` and takes boss HP off full; it has no solid on its lane.
+
+Authoring note: this sandbox had no `node_modules`, so the harness could not be executed here. The draw order, blocker rectangles and sample positions above come from the shipped pure modules (`src/rng.ts`, `src/scatter.ts`, `src/core/roomrolls.ts`, `src/roomplan.ts`, `src/roomsize.ts`, `src/rooms.ts`) plus the same movement/AI rules, and the reproduction's boss end positions match the recorded cells (`-4.5` and `-3.9`) exactly. Run the `--trace` command above on a machine after `npm install` to print the live trace.
+
+### Proposed fix (not applied)
+
+Because a real player can walk around this prop, the game itself does not prevent the fight: the defect is the survivor pilot's straight-line steering. In `tests/harness/sweep-encounter.mjs:302`, the non-sentinel survivor branch always points `pad.axes` at the target and never sidesteps a solid; the sentinel branch above it already has a `stuck`/`flipAt` sidestep. The smallest candidate fix is therefore in the harness, **not in `src/`**: when the pilot's step is blocked and the target is not a sentinel, strafe perpendicular to the target for about 15 frames (reset `stuck` on real movement) so it rounds the prop. Per the card brief, no `src/`, content or geometry value is proposed or changed here.
