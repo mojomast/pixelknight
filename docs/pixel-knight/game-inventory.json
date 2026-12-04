@@ -12023,6 +12023,7 @@
         "pk-combatmath.test.mjs",
         "pk-d116-sanctuary-skip.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
+        "pk-d86-persistent-gear.test.mjs",
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
         "pk-f82-foe-family.test.mjs",
@@ -12661,6 +12662,7 @@
         "loadBank"
       ],
       "tests": [
+        "pk-d86-persistent-gear.test.mjs",
         "pk-t111-systems.test.mjs"
       ],
       "tags": []
@@ -13375,6 +13377,7 @@
       ],
       "tests": [
         "pk-c81-first-chapter.test.mjs",
+        "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
@@ -16342,6 +16345,7 @@
         "pk-c53-validator-coverage.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
+        "pk-d86-persistent-gear.test.mjs",
         "pk-e79-encounters.test.mjs",
         "pk-hook3.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
