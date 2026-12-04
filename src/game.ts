@@ -99,10 +99,13 @@ import { createModals } from './systems/modals';
 import { createVerbsCast } from './systems/verbs-cast';
 import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
 import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
-import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
+import { stepTravelFade, type TravelFade } from './systems/travelfade';
+import { MAP_BOUNDS, createMapTravel } from './systems/map-travel';
+import { FogGrid, MarkerSet } from './mapfog.ts';
+import { Minimap } from './minimap.ts';
 import { performanceClock as clock } from './adapters/clock';
-import { fullViewport, type Viewport } from './ports/viewport';
-import { collectHudRects, readViewport, watchViewport } from './adapters/dom/viewport';
+import type { Viewport } from './ports/viewport';
+import { readViewport, watchViewport } from './adapters/dom/viewport';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -125,9 +128,9 @@ import { QUESTS, nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
 import { DialoguePanel, showAreaCard, showBark } from './dialogue';
-import { completion, LORE, type CodexState } from './codex';
+import { completion, type CodexState } from './codex';
 import { JournalPanel, showPickup } from './journal';
-import { difficulty, foeBudget, INTENSITY, ngPlus, REST_AREAS, restDuration } from './pacing';
+import { difficulty, foeBudget, INTENSITY, ngPlus, restDuration } from './pacing';
 import { ACHIEVEMENTS, emptyStats, evaluate, statsRows, type RunStats } from './achievements';
 import {
   showAchievementToast,
@@ -175,9 +178,6 @@ import {
   type Settings,
 } from './settings.ts';
 import { SettingsMenu } from './settingsui.ts';
-import { FogGrid, MARKER_ICONS, MarkerSet, layoutMap, type Rect } from './mapfog.ts';
-import { TRAVEL_NODES, canTravel, unlockedNodes, type TravelNode } from './travel.ts';
-import { Minimap, type MapCellView, type MinimapState } from './minimap.ts';
 import { AutoSave, DamageNumbers, detectScheme, glyphFor, type DamageItem } from './qol.ts';
 import { DamageLayer, SaveIndicator, type DamagePalette } from './qolui.ts';
 import { localStore, probeStorage, storageHealth } from './adapters/storage-local.ts';
@@ -196,10 +196,6 @@ const SETTINGS_KEY = 'pixel-knight-neon-settings-v1';
 const FOG_KEY = 'pixel-knight-neon-map-fog-v1';
 const MARKER_KEY = 'pixel-knight-neon-map-markers-v1';
 const SHRINE_REVIVES = 2; // revives granted at run start and refilled at every shrine checkpoint
-const MAP_MIN_X = Math.min(...AREAS.map((area) => area.col)) - 0.5;
-const MAP_MAX_X = Math.max(...AREAS.map((area) => area.col)) + 1;
-const MAP_MIN_Z = Math.min(...AREAS.map((area) => area.row)) - 0.5;
-const MAP_MAX_Z = Math.max(...AREAS.map((area) => area.row)) + 1;
 const NO_DAMAGE: readonly DamageItem[] = [];
 
 type GameOpts = AccessibilityOpts & {
@@ -555,15 +551,17 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
   const autoSave = new AutoSave();
   const saveIndicator = new SaveIndicator();
+  // Built here, not in systems/map-travel.ts: the headless harness spies only the modules
+  // game.ts imports, so these constructors must stay on this side of the seam (pk-hook4, pk-f43).
   const minimap = new Minimap({ size: 160, corner: 'br', clock, viewport: () => viewport });
   let fog: FogGrid;
   try {
     const rawFog = localStore.getItem(FOG_KEY);
     fog = rawFog
-      ? FogGrid.parse(rawFog, MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1)
-      : new FogGrid(MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1);
+      ? FogGrid.parse(rawFog, MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1)
+      : new FogGrid(MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1);
   } catch {
-    fog = new FogGrid(MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1);
+    fog = new FogGrid(MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1);
   }
   let markers: MarkerSet;
   try {
@@ -571,42 +569,11 @@ export async function createGame(hud: Hud): Promise<Game> {
   } catch {
     markers = new MarkerSet();
   }
-  let mapCellViews: MapCellView[] = [];
-  const minimapState: MinimapState = {
-    cells: mapCellViews,
-    bounds: { minX: MAP_MIN_X, maxX: MAP_MAX_X, minZ: MAP_MIN_Z, maxZ: MAP_MAX_Z },
-    player: { x: 0, z: 0, heading: 0 },
-    quest: null,
-  };
-  let lastFogArea: AreaId | null = null;
-  let lastFogCX = 0;
-  let lastFogCZ = 0;
-  let lastFogSave = 0;
-  let fogDirty = false;
-  let lastMapDraw = 0;
   let chartDirty = true;
   let lastChartArea: AreaId | null = null;
   let lastChartCount = -1;
   let lastChartTarget: AreaId | null = null;
   let lastChartHop: AreaId | null = null;
-  let travelOptions: TravelNode[] = [];
-  let travelSelected = 0;
-
-  const saveFog = (): void => {
-    try {
-      localStore.setItem(FOG_KEY, fog.serialize());
-    } catch {
-      // Ignore private-mode quota failures.
-    }
-  };
-  const saveMarkers = (): void => {
-    try {
-      localStore.setItem(MARKER_KEY, markers.serialize());
-    } catch {
-      // Ignore private-mode quota failures.
-    }
-  };
-
   /** Push every live preference into audio, input, CSS and HUD toggles. */
   const applySettingsLive = (): void => {
     damageNumbers.enabled = settings.damageNumbers;
@@ -1044,7 +1011,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     lastChartHop = hopId;
     const cells = mapCells(chartVisited, areaId, target, hopId);
     hud.chart(cells);
-    refreshMinimapCells(cells);
+    map.refreshCells(cells);
   };
 
   const DIR_NAME: Record<Dir, string> = { n: 'North', e: 'East', s: 'South', w: 'West' };
@@ -1053,233 +1020,37 @@ export async function createGame(hud: Hud): Promise<Game> {
   const mapTravelList = document.getElementById('map-travel-list');
   const mapStatusEl = document.getElementById('map-status');
 
-  const refreshMinimapMarkers = (): void => {
-    const views = markers.list().map((pin) => ({
-      id: pin.id,
-      kind: pin.kind,
-      x: pin.x,
-      z: pin.z,
-      label: pin.label,
-    }));
-    minimap.setMarkers(views, MARKER_ICONS);
-  };
-
-  const rebuildMarkers = (): void => {
-    for (const pin of markers.list()) {
-      if (pin.kind !== 'custom') markers.remove(pin.id);
-    }
-    const target = questTarget();
-    if (target) {
-      const area = areaById(target);
-      markers.add('quest', area.col + 0.5, area.row + 0.5, 'Objective');
-    }
-    for (const id of visited) {
-      const area = areaById(id);
-      const isShop = Boolean(merchantAt(id));
-      const isRest = Boolean(area.shrine || REST_AREAS.includes(id));
-      // #43: a tile that is both a shop and a rest spot shows both pins side by side
-      if (isShop) markers.add('shop', area.col + (isRest ? 0.3 : 0.5), area.row + 0.5, 'Merchant');
-      if (isRest) {
-        markers.add('rest', area.col + (isShop ? 0.7 : 0.5), area.row + 0.5, area.title.slice(0, 16));
-      }
-    }
-    for (const node of unlockedNodes([...visited])) {
-      const area = areaById(node.area as AreaId);
-      markers.add('travel', area.col + 0.5, area.row + 0.5, node.name);
-    }
-    const loreAreas = new Set<string>();
-    for (const page of LORE) {
-      if (save.lore.includes(page.id)) loreAreas.add(page.area);
-    }
-    for (const id of loreAreas) {
-      if (!ALL_AREA_IDS.has(id as AreaId)) continue;
-      const area = areaById(id as AreaId);
-      markers.add('lore', area.col + 0.5, area.row + 0.5, 'Lore');
-    }
-    saveMarkers();
-    refreshMinimapMarkers();
-  };
-
-  const refreshMinimapCells = (cells: readonly { col: number; row: number; name: string; state: string; mark: string; quest?: boolean; route?: boolean }[]): void => {
-    mapCellViews = cells.map((cell) => ({
-      col: cell.col,
-      row: cell.row,
-      revealed: cell.state !== 'seen' || fog.isRevealed(cell.col + 0.5, cell.row + 0.5),
-      visited: cell.state === 'visited' || cell.state === 'here',
-      here: cell.state === 'here',
-      title: cell.name,
-      mark: cell.quest ? '◆' : cell.route ? '·' : cell.mark,
-    }));
-    minimapState.cells = mapCellViews;
-    const target = questTarget();
-    if (target) {
-      const area = areaById(target);
-      minimapState.quest = { col: area.col, row: area.row };
-    } else {
-      minimapState.quest = null;
-    }
-  };
-
-  const placeMapTravel = (rect: Rect): void => {
-    if (!mapTravelEl) return;
-    const width = Math.max(220, Math.min(300, rect.w * 0.38));
-    mapTravelEl.style.left = `${Math.round(rect.x + 14)}px`;
-    mapTravelEl.style.top = `${Math.round(rect.y + rect.h - 196)}px`;
-    mapTravelEl.style.bottom = 'auto';
-    mapTravelEl.style.width = `${Math.round(width)}px`;
-  };
-
-  const currentTravelNode = (): TravelNode | undefined => (
-    areaId ? TRAVEL_NODES.find((node) => node.area === areaId) : undefined
-  );
-
-  const showMapStatus = (text: string): void => {
-    if (mapStatusEl) mapStatusEl.textContent = text;
-  };
-
-  const paintTravelSelection = (): void => {
-    if (!mapTravelList) return;
-    const buttons = mapTravelList.querySelectorAll<HTMLButtonElement>('.map-travel-btn');
-    buttons.forEach((button, index) => {
-      button.classList.toggle('selected', index === travelSelected);
-    });
-  };
-
-  const renderTravelPanel = (): void => {
-    if (!mapTravelEl || !mapTravelList) return;
-    const node = currentTravelNode();
-    if (!mapOpen || !node) {
-      mapTravelEl.hidden = true;
-      return;
-    }
-    travelOptions = unlockedNodes([...visited]).filter((entry) => entry.id !== node.id);
-    travelSelected = Math.max(0, Math.min(travelSelected, travelOptions.length - 1));
-    mapTravelList.replaceChildren();
-    travelOptions.forEach((entry, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'map-travel-btn';
-      button.textContent = entry.name;
-      button.addEventListener('click', () => travelTo(entry));
-      if (index === travelSelected) button.classList.add('selected');
-      mapTravelList.append(button);
-    });
-    mapTravelEl.hidden = false;
-    showMapStatus(travelOptions.length > 0
-      ? 'Up / Down choose · Enter travels · E pins this room'
-      : 'Visit another shrine to unlock travel. E pins this room.');
-  };
-
-  const travelTo = (node: TravelNode): void => {
-    const from = currentTravelNode();
-    if (!from) {
-      showMapStatus('Stand at a shrine or rest area to travel.');
-      return;
-    }
-    const inCombat = Boolean(room && room.enemies.some((foe) => (
-      foe.alive && (foe.kind !== 'gargoyle' || foe.awake)
-    ))) || Boolean(arena?.run.sealed);
-    const check = canTravel(from.id, node.id, [...visited], inCombat);
-    if (!check.ok) {
-      const reason = check.reason === 'combat'
-        ? 'Foes still stir; travel is sealed in combat.'
-        : check.reason === 'locked'
-          ? 'Visit that shrine before you can return to it.'
-          : check.reason === 'same'
-            ? 'You are already here.'
-            : 'That waypoint is unknown.';
-      showMapStatus(reason);
-      audio.uiBack();
-      return;
-    }
-    audio.uiConfirm();
-    setMapOpen(false);
-    paused = true;
-    hud.paused(false);
-    audio.setPaused(true);
-    const fade = document.getElementById('travel-fade');
-    if (fade) {
-      fade.hidden = false;
-      fade.classList.add('on');
-    }
-    travelFade = { node: node.area as AreaId, timer: startTravelFade(lastMs, opts.reducedMotion ? 0 : TRAVEL_ENTER_MS) };
-  };
-
-  const toggleCustomMarker = (): void => {
-    if (!areaId) return;
-    const area = areaById(areaId);
-    const x = area.col + 0.5;
-    const z = area.row + 0.5;
-    const existing = markers.list().find((pin) => (
-      pin.kind === 'custom' && Math.abs(pin.x - x) < 0.01 && Math.abs(pin.z - z) < 0.01
-    ));
-    if (existing) {
-      markers.remove(existing.id);
-      saveMarkers();
-      refreshMinimapMarkers();
-      showMapStatus('Pin removed.');
-      audio.uiBack();
-      return;
-    }
-    if (markers.list().filter((pin) => pin.kind === 'custom').length >= 8) {
-      showMapStatus('Eight pins is the limit.');
-      audio.uiBack();
-      return;
-    }
-    markers.add('custom', x, z, 'Pin');
-    saveMarkers();
-    refreshMinimapMarkers();
-    showMapStatus('Pin dropped here.');
-    audio.uiConfirm();
-  };
-
-  const setMapOpen = (open: boolean): void => {
-    mapOpen = open;
-    hud.mapOpen(false);
-    minimap.setMode(open ? 'full' : 'mini');
-    if (open) {
-      const view = fullViewport(viewport);
-      const hudRects = collectHudRects();
-      placeMapTravel(layoutMap(view, hudRects, 0.8));
-      minimap.resize(view, hudRects);
-      rebuildMarkers();
-      renderTravelPanel();
-    } else if (mapTravelEl) {
-      mapTravelEl.hidden = true;
-      showMapStatus('');
-    }
-  };
-
-  const revealFog = (): void => {
-    if (!started || !areaId) return;
-    const area = areaById(areaId);
-    const cx = Math.floor(player.x / 4);
-    const cz = Math.floor(player.z / 4);
-    if (areaId === lastFogArea && cx === lastFogCX && cz === lastFogCZ) return;
-    lastFogArea = areaId;
-    lastFogCX = cx;
-    lastFogCZ = cz;
-    fog.reveal(area.col + 0.5, area.row + 0.5, 1.6);
-    fogDirty = true;
-    chartDirty = true;
-    paintChart();
-  };
-
-  const drawMinimap = (): void => {
-    if (elapsed - lastMapDraw < 0.1) return;
-    lastMapDraw = elapsed;
-    const mp = minimapState.player;
-    const area = areaId ? areaById(areaId) : null;
-    if (mp && area) {
-      const ext = roomExtent(area.size, area.kind);
-      const fx = Math.max(-0.42, Math.min(0.42, player.x / Math.max(1, ext.halfW * 2)));
-      const fz = Math.max(-0.42, Math.min(0.42, player.z / Math.max(1, ext.halfD * 2)));
-      mp.x = area.col + 0.5 + fx;
-      mp.z = area.row + 0.5 + fz;
-      mp.heading = Math.atan2(player.facingX, player.facingZ);
-    }
-    minimap.draw(minimapState);
-  };
+  const map = createMapTravel({
+    hud,
+    audio,
+    localStore,
+    minimap,
+    fog,
+    markers,
+    keys: { fog: FOG_KEY, markers: MARKER_KEY },
+    run,
+    player,
+    visited,
+    opts,
+    els: { panel: mapTravelEl, list: mapTravelList, status: mapStatusEl },
+    questTarget,
+    allAreaIds: ALL_AREA_IDS,
+    repaintChart: () => {
+      chartDirty = true;
+      paintChart();
+    },
+    getViewport: () => viewport,
+    getAreaId: () => areaId,
+    getRoom: () => room,
+    getArena: () => arena,
+    getStarted: () => started,
+    getLastMs: () => lastMs,
+    readMapOpen: () => mapOpen,
+    writeMapOpen: (open) => { mapOpen = open; },
+    setPausedState: (next) => { paused = next; },
+    setTravelFade: (next) => { travelFade = next; },
+  });
+  const setMapOpen = map.setOpen;
 
   const questGlyphs = () => ({
     dodge: promptGlyph('dodge'),
@@ -1698,10 +1469,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     visited.add(id);
     chartDirty = true;
     autoSave.mark('travel');
-    lastFogArea = null;
-    fog.reveal(def.col + 0.5, def.row + 0.5, 1.6);
-    fogDirty = true;
-    rebuildMarkers();
+    map.onAreaEntered(def);
     advanceSide({ type: 'enter', area: id });
     if (!save.areas.includes(id)) {
       save = addArea(save, id);
@@ -1961,9 +1729,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     checkpoint = 'courtyard';
     questShown = -1;
     revives = SHRINE_REVIVES;
-    mapOpen = false;
-    minimap.setMode('mini');
-    if (mapTravelEl) mapTravelEl.hidden = true;
+    map.reset();
     silenceT = 0;
     areaId = null;
     entryDir = null;
@@ -3239,13 +3005,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       projectToScreen,
       damagePalette,
     );
-    revealFog();
-    drawMinimap();
-    if (fogDirty && elapsed - lastFogSave > 6) {
-      lastFogSave = elapsed;
-      fogDirty = false;
-      saveFog();
-    }
+    map.frame(elapsed);
     if (autoSave.tick(elapsed)) {
       saveMeta(meta, localStore);
       saveCodex();
@@ -3496,23 +3256,10 @@ export async function createGame(hud: Hud): Promise<Game> {
       }
     }
     if (mapOpen) {
-      if (travelOptions.length > 0) {
-        if (edges.menuUp) {
-          travelSelected = (travelSelected - 1 + travelOptions.length) % travelOptions.length;
-          paintTravelSelection();
-          audio.uiMove();
-        }
-        if (edges.menuDown) {
-          travelSelected = (travelSelected + 1) % travelOptions.length;
-          paintTravelSelection();
-          audio.uiMove();
-        }
-        if (edges.menuConfirm) {
-          const node = travelOptions[travelSelected];
-          if (node) travelTo(node);
-        }
-      }
-      if (edges.interact) toggleCustomMarker();
+      if (edges.menuUp) map.moveSelection(-1);
+      if (edges.menuDown) map.moveSelection(1);
+      if (edges.menuConfirm) map.confirmSelection();
+      if (edges.interact) map.togglePin();
       sync(0);
       post.pipeline.render();
       input.endFrame();
@@ -3871,12 +3618,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     camera.aspect = viewport.w / viewport.h;
     camera.updateProjectionMatrix();
     renderer.setSize(viewport.w, viewport.h);
-    if (mapOpen) {
-      const view = fullViewport(viewport);
-      const hudRects = collectHudRects();
-      placeMapTravel(layoutMap(view, hudRects, 0.8));
-      minimap.resize(view, hudRects);
-    }
+    map.relayout();
   });
   renderer.setAnimationLoop(frame);
 

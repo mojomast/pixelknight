@@ -78,7 +78,9 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // #110: game.ts 4529 -> 4449 with gear-rewards moved out; the cap table now covers every file in
 // src/systems/ (codex, travelfade, runstate and gear-rewards added), each at its measured size.
 // #110: game.ts 4167 -> 4018 with the modals region moved to systems/modals.ts (245 lines, with its deps interface).
-export const LINE_CAPS = { 'game.ts': 4018, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245 };
+// #110: game.ts 4018 -> 3760 with the map-travel region moved to systems/map-travel.ts (395 lines, with its deps
+// interface). game.ts keeps the FogGrid/MarkerSet/Minimap constructors: the harness spies only its imports.
+export const LINE_CAPS = { 'game.ts': 3760, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;
