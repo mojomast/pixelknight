@@ -151,17 +151,19 @@ async function startBuildRun(h, seed, build, prepared) {
  * `weight` is a full or partial CombatWeight row (missing levers stay at 1, today's value).
  * `build` is optional: { relics: RelicId[], skills: string[] }. With no build the cell is exactly
  * today's cell, including its fields.
+ * `sidestep` is optional and off by default: the survivor pilot strafes around a solid only when
+ * it has been stuck for more than 20 frames while approaching. With it off the axes are unchanged.
  */
-export async function runCell({ weight = {}, encounter, seed, pilot = 'press', build = null }) {
+export async function runCell({ weight = {}, encounter, seed, pilot = 'press', build = null, sidestep = false }) {
   resolveEncounter(encounter);
-  const arg = JSON.stringify({ weight, encounter, seed: String(seed), pilot, build });
+  const arg = JSON.stringify({ weight, encounter, seed: String(seed), pilot, build, sidestep });
   const out = execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', fileURLToPath(import.meta.url), arg], { encoding: 'utf8', maxBuffer: 1 << 24 });
   const line = out.trim().split('\n').filter((l) => l.startsWith('{"cell":')).at(-1);
   if (!line) throw new Error('sweep cell: no result\n' + out.slice(-2000));
   return JSON.parse(line).cell;
 }
 
-async function runHere({ weight, encounter, seed, pilot, build = null }) {
+async function runHere({ weight, encounter, seed, pilot, build = null, sidestep = false }) {
   const enc = resolveEncounter(encounter);
   const W = await import('../../src/content/combatweight.ts');
   Object.assign(W.COMBAT_WEIGHT.A, { ...W.NEUTRAL_WEIGHT, ...weight });
@@ -198,6 +200,11 @@ async function runHere({ weight, encounter, seed, pilot, build = null }) {
   let stuck = 0;
   let flipAt = -999;
   let lastPos = [player.x, player.z];
+  let approachStuck = 0;
+  let sidestepLeft = 0;
+  let sidestepDir = [0, 0];
+  let approachSign = 1;
+  let approachPos = [player.x, player.z];
   let hp = h.e2e.state().hp;
   let hitsTaken = 0;
   let damageTaken = 0;
@@ -302,9 +309,46 @@ async function runHere({ weight, encounter, seed, pilot, build = null }) {
         if (!circling) {
           const dist = Math.hypot(tx, tz) || 1;
           if (dist > 1.75) {
-            pad.axes = [tx / dist, tz / dist, 0, 0];
-            cadenceT = 0;
+            const canSidestep = sidestep && target.kind !== 'sentinel';
+            if (canSidestep && sidestepLeft > 0) {
+              sidestepLeft -= 1;
+              pad.axes = [sidestepDir[0], sidestepDir[1], 0, 0];
+              cadenceT = 0;
+              approachPos = [player.x, player.z];
+              if (sidestepLeft === 0) approachStuck = 0;
+            } else if (canSidestep) {
+              if (frames > 0) {
+                const moved = Math.hypot(player.x - approachPos[0], player.z - approachPos[1]);
+                approachStuck = moved < 0.005 ? approachStuck + 1 : 0;
+              }
+              approachPos = [player.x, player.z];
+              if (approachStuck > 20) {
+                const blocked = (x, z) => solids.some((b) => x > b.minX - 0.45 && x < b.maxX + 0.45 && z > b.minZ - 0.45 && z < b.maxZ + 0.45);
+                const perp = (sg) => [(-tz / dist) * sg, (tx / dist) * sg];
+                const probeBlocked = (sg) => {
+                  const p = perp(sg);
+                  return blocked(player.x + p[0] * 0.5, player.z + p[1] * 0.5);
+                };
+                if (probeBlocked(approachSign)) approachSign = -approachSign;
+                sidestepDir = perp(approachSign);
+                sidestepLeft = 15;
+                approachStuck = 0;
+                pad.axes = [sidestepDir[0], sidestepDir[1], 0, 0];
+                cadenceT = 0;
+              } else {
+                pad.axes = [tx / dist, tz / dist, 0, 0];
+                cadenceT = 0;
+              }
+            } else {
+              pad.axes = [tx / dist, tz / dist, 0, 0];
+              cadenceT = 0;
+            }
           } else {
+            if (sidestep) {
+              approachStuck = 0;
+              sidestepLeft = 0;
+              approachPos = [player.x, player.z];
+            }
             pad.axes = [(tx / dist) * 0.3, (tz / dist) * 0.3, 0, 0];
             if (cadenceT % 6 < 2) pad.buttons[7] = true;
             if (cadenceT % 6 === 0) {
