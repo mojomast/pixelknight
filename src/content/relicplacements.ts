@@ -3,7 +3,8 @@
  *
  * Owner answers (Kyle, 2026-12-02 06:44 ET, card #31): a hall relic appears only after the hall is cleared;
  * two shops (Mira at the Lantern Sanctuary, a second shelf at Silent Clapper Chapel); prices greed_crown 90 and
- * thermal_shock 130; Lantern Sanctuary is heal or shards; relics last one adventure; the four arena-reward relics stay.
+ * thermal_shock 130; Lantern Sanctuary is heal or shards; relics last one adventure (superseded by G2: relics persist on the
+ * profile, docs/pixel-knight/BUILD-SYSTEM.md section 10); the four arena-reward relics stay.
  * PLACEHOLDER still: pickup positions and the remaining hall assignments (one data edit to change). The validator in
  * src/core/contentcheck.ts keeps it honest: every relic is placed exactly once, in a hall, a shop, or an arena reward.
  *

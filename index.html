@@ -446,10 +446,11 @@
         .recap-grid { grid-template-columns: repeat(2, 1fr); }
         #top-right .hud-btn { padding: 8px; }
       }
-      /* Phone: one column of status, compact bars, prompts stacked above the stick. */
-      @media (max-width: 560px) {
-        #post-toggle, #quality-toggle, #backend { display: none; }
+      /* Tier phone: width < 600 (TIER_PHONE_MAX_W = 599). */
+      @media (max-width: 599px) {
+        #post-toggle, #quality-toggle, #backend, #help, #quest-kicker { display: none; }
         #top-left { max-width: calc(100vw - 168px); }
+        #run-tags { margin-top: 53px; }
         #top-center {
           top: max(8px, env(safe-area-inset-top));
           left: auto;
@@ -458,14 +459,26 @@
           width: auto;
           align-items: flex-end;
         }
-        #top-right { top: 46px; }
+        #top-right { top: 56px; }
         #score-bar { padding: 4px 8px; font-size: 12px; gap: 8px; }
+        body:has(#combo-wrap:not([hidden])) #combo-wrap { position: fixed; top: 180px; left: 50%; transform: translateX(-50%); }
+        body:has(#boss:not([hidden])) #boss { position: fixed; top: 209px; left: 50%; transform: translateX(-50%); margin: 0; }
+        body:has(#combo-wrap:not([hidden])) #coach,
+        body:has(#boss:not([hidden])) #coach { top: 251px; }
+        /* Collapsed quest: one title line; tap the title to reveal the next step. */
+        #quest { pointer-events: auto; }
+        #quest-title { cursor: pointer; }
+        #quest-next { display: none; }
+        #quest.expanded #quest-next { display: flex; }
+        #quest.expanded #quest-hint { display: block; }
+        #quest.expanded #side-quest-lines:not([hidden]) { display: block; }
+        .hud-btn { min-width: 44px; }
         #pips i { width: 16px; height: 12px; }
         .pill, .tag { font-size: 11px; padding: 3px 6px; }
         body.show-touch #weapon-box {
           left: max(8px, env(safe-area-inset-left));
           right: max(8px, env(safe-area-inset-right));
-          bottom: 172px;
+          bottom: 182px;
           padding: 4px 8px;
         }
         body.show-touch #weapon-icon { width: 28px; height: 28px; }
@@ -489,11 +502,36 @@
           max-width: none;
         }
         body.show-touch #objective { bottom: 228px; padding: 6px 10px; font-size: 13px; }
-        body.show-touch #coach { bottom: 276px; padding: 6px 10px; font-size: 13px; }
+        body #coach { top: 200px; bottom: auto; padding: 6px 10px; font-size: 13px; }
         #touch-pad { grid-template-columns: repeat(3, 56px); gap: 6px; }
         #touch-pad button { min-width: 56px; min-height: 48px; }
         #stick { width: 112px; height: 112px; }
         #knob { left: 36px; top: 36px; }
+      }
+
+      /* Tier tablet: 600-1023 (TIER_TABLET_MAX_W = 1023). */
+      @media (min-width: 600px) and (max-width: 1023px) {
+        #top-center { top: 64px; }
+        #quest { width: min(210px, 36vw); }
+        #boss { margin-top: 43px; }
+        body #coach { top: 210px; bottom: auto; }
+      }
+
+      /* Card #135 text-panel cap (TEXT_PANEL_MAX_VH = 35): content scrolls, never grows. */
+      #coach, #recap-body { max-height: 35vh; max-height: 35dvh; overflow-y: auto; }
+      /* Dialogue and shop are not usable with the pad or hint on top of them. */
+      body:has(.dialogue-panel:not([hidden])) #touch,
+      body:has(.dialogue-panel:not([hidden])) #coach { display: none; }
+      body:has(.shopui-overlay:not([hidden])) #touch,
+      body:has(.shopui-overlay:not([hidden])) #coach { display: none; }
+      body:has(.shopui-overlay:not([hidden])) #hud { visibility: hidden; }
+      /* Shop dialog on the phone tier: modal, scrolls, capped at SHOP_MAX_VH_PHONE = 80. */
+      @media (max-width: 599px) {
+        body .shopui-dialog { max-height: 80vh; max-height: 80dvh; }
+      }
+      @media (min-width: 1024px) {
+        /* Keep the combo bar clear of the top-right button row on desktop. */
+        #combo-wrap { margin-top: 18px; }
       }
 
       :root {
