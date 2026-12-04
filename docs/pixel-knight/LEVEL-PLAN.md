@@ -30,13 +30,13 @@ Reach order is the game's own audit, converted to hops from the courtyard (secti
 room-mechanic element; every other room keeps whatever it already is: a fight, a puzzle, a rest, an arena
 or the boss.
 
-### Chapter 1 — hops 0–2 (8 rooms, 3 element rooms)
+### Chapter 1 — hops 0–2 (8 rooms, 2 element rooms)
 
 | # | Area | Kind | Band | Element(s) | Position (room-local m) | Why this room wants it | Verb gate |
 |---|---|---|---|---|---|---|---|
 | 1 | `courtyard` | courtyard | standard | `spike-pit-lure` | (0, 4.6) | The hub's first pack walks the spawn-to-centre line; the plate sits on it, and the floor kills a 3 HP foe in one press where the sword needs two. This is the teaching instance: one rule, met on the way in, no new key. | none |
 | 2 | `cloister` | crypt | standard | **none** | — | This is the room that *grants* Phase Step. The dash is the mechanic here and it teaches itself at the gate. A second element in the same room competes with the lesson. | — |
-| 3 | `forge` | forge | standard | `primed-egg-blast` | (0, −2.6) | Eight foes funnelled onto one 8.8 m bridge between two lava trenches; the egg gives the pack a cluster to be herded onto and turns the javelin into a spend-or-hold decision. The room is 0.6 s off its band floor, the cheapest seconds in the game. | none (javelin is a starting key) |
+| 3 | `forge` | forge | standard | **none — cut to hold the chapter-1 cap** | — | Eight foes funnelled onto one 8.8 m bridge between two lava trenches is the room where `primed-egg-blast` pays most, and it is also where the plan's density broke: with `courtyard` and `crypt` it put chapter 1 at 3 element rooms of 8, one in 2.7, over the one-in-three cap this card sets. It is the cheapest of the three to cut, because the same element keeps an honest home in `cinder-foundry` (13 foes, hop 3), the `crypt` lanes are the placement the plan argues for hardest, and the `courtyard` pit is the teaching instance. Cost of the cut: forge stays at 11.4 s, 0.6 s under its floor (section 5) — a fodder question that #93 owns, not an element question. Kyle can restore it; chapter 1 then reads 3 of 8 and the deviation is his call, made in the open. | none (javelin is a starting key) |
 | 4 | `sanctuary` | sanctuary | none | **none** | — | Rest room, no fight. An element replaces the breather. | — |
 | 5 | `well` | well | none | **none** | — | Rest room between the cloister and a 60–120 s arena; it is the pacing trough that makes both legible. | — |
 | 6 | `crypt` | crypt | standard | `crossbow-sentry-line` | (7.2, 1.4), rot π | Entered through the phase gate, both of its other doors are grapple-gated, so it has exactly **one** traffic line. Three sentry lanes cross it: the room becomes read-the-metronome rather than walk-through. | none |
@@ -57,13 +57,13 @@ or the boss.
 | 16 | **`cinder-cache`** | forge | standard | **`parry-volley-riposte` (0, −3.0) + `spike-pit-lure` (0, −5.6)** | — | **The one combination room.** The three-bolt turret fires a 7.4 m lane across the only bridge between the lava trenches, and the plate sits one lane-width south of it: the player must take the parry beat and the plate timing in the same crossing. Both effects are the room's own damage, no new system. | none |
 | 17 | `sunken-cache` | crypt | standard | `spike-pit-lure` | (0, 2.2) | A 2.4 m throat in a new full-width bulkhead is the only way south into the pack, so the lure is the crossing decision rather than decoration. Needs the geometry in section 4. | none |
 | 18 | `ossuary-garden` | courtyard | standard (grand) | `crossbow-sentry-line` | (6.0, −1.2), rot π | The hall's fight ends in its eastern third; three lanes running west across the north–south column put the metronome on the route the fight already uses. | none |
-| 19 | `ossuary-memorial` | courtyard | none | **none** (remove the saw) | — | Rest room (`rest: true`, intensity 0.01, shrine). The current `saw-corridor-climb` here is a 12 s no-combat gauntlet standing in the one place the run stops taxing the player, and it gates nothing: the marrow cache is through the east door, not past the saw. | — |
 
 ### Chapter 3 — hops 5–7 (8 rooms, 2 element rooms)
 
 | # | Area | Kind | Band | Element(s) | Position | Why this room | Verb gate |
 |---|---|---|---|---|---|---|---|
-| 20 | `bell-spire` | elite | arena | **none** | — | Wave arena (71.4 s survivor, in band); its two lava channels plus four pillars leave less free floor than a sentry footprint or a blast ring needs. | — |
+| 19 | `bell-spire` | elite | arena | **none** | — | Wave arena (71.4 s survivor, in band); its two lava channels plus four pillars leave less free floor than a sentry footprint or a blast ring needs. | — |
+| 20 | `ossuary-memorial` | courtyard | none | **none** (remove the saw) | — | Rest room (`rest: true`, intensity 0.01, shrine). The current `saw-corridor-climb` here is a 12 s no-combat gauntlet standing in the one place the run stops taxing the player, and it gates nothing: the marrow cache is through the east door, not past the saw. | — |
 | 21 | `ossuary-cache` | crypt | standard | **none — prerequisite fails** | — | Wisp, chanter and hexer all stand on the exit column, and the wisp is lava-immune, so any hazard element leaves a third of the stack untouched. Fix the squad placement first (section 4, item 4), then this room takes `spike-pit-lure` at (−4.2, −5.6). | — |
 | 22 | `gale-aerie` | elite | elite 15–25 | **none** | — | Already in band at 18.5 s, and every damage element *subtracts* from a room that is short: one egg throw gutting the 7-swooper wave removes the seconds the wave exists to supply. Any new solid in x ±5, z −8..−1 risks the #124 150 s stall coming back. | — |
 | 23 | `bell-chapel` | sanctuary | none | **none** | — | The only heal between the spire and the cache. | — |
@@ -71,7 +71,7 @@ or the boss.
 | 25 | `saltglass-cache` | crypt | standard | `grapple-ring-chain` | (−1.0, −1.0) over a new lava band (section 4) | The room is **grapple-gated** (`gale-aerie → saltglass-cache: grapple`), so it is the one room where the Hook is already in hand and the room is only reachable because of it. A ring chain over a crossing nothing else can make is the honest use. | grapple (granted hop 3, room is hop 6) |
 | 26 | `bell-cache` | courtyard | standard | `spike-pit-lure` | (0, −3.2) | Between the pillar pair, a 2.4 m throat is the only way from the entry chamber to the west door, splitting the 8-foe pack so the lure fires mid-fight. Replaces all three current placeholders — the dash gate there is a free-standing shutter in open floor and the volley turret sits on the spawn pad firing down the spawn lane. | none |
 
-**Summary: 9 of 26 rooms carry a mechanic (10 placements), 1 of them a combination room.** The rest take
+**Summary: 8 of 26 rooms carry a mechanic (9 placements), 1 of them a combination room.** The rest take
 none, and every one of those "none" answers is a stated reason, not an omission.
 
 ---
@@ -106,7 +106,6 @@ Reach hops (audit, breadth-major):
 | Room | Hop | Element | Verb needed | Grant hop | Legal? |
 |---|---|---|---|---|---|
 | courtyard | 0 | spike-pit-lure | none | — | ✅ |
-| forge | 1 | primed-egg-blast | none (javelin is a starting key) | — | ✅ |
 | crypt | 2 | crossbow-sentry-line | none | — | ✅ |
 | cinder-foundry | 3 | primed-egg-blast | none | — | ✅ |
 | cinder-cache | 4 | parry-volley-riposte + spike-pit-lure | none | — | ✅ |
@@ -115,8 +114,8 @@ Reach hops (audit, breadth-major):
 | saltglass-cache | 6 | grapple-ring-chain | **grapple** | 3 | ✅ (3 hops of slack) |
 | bell-cache | 7 | spike-pit-lure | none | — | ✅ |
 
-Every other one of the 12 built elements is gated by a verb, and the rule is why four of them have no
-placement: `saw-corridor-climb` (needs climb, and the only climb-adjacent rooms are arenas),
+Seven of the 12 built elements have no placement in this plan, and the grant rule explains most of them:
+`saw-corridor-climb` (needs climb, and the only climb-adjacent rooms are arenas),
 `barrel-on-plate` (no verb, but needs a vault-shaped room), `spike-gate-dash-window` (needs phase **and**
 a throat), `bash-launch-off-projectile`/`grapple-pull-block-bridge`/`riposte-deathblow-duel`/
 `rubble-pillar-drop` (no live room adapter yet — gallery PoCs).
@@ -137,13 +136,20 @@ a throat), `bash-launch-off-projectile`/`grapple-pull-block-bridge`/`riposte-dea
 
 | Chapter | Hops | Rooms | Element rooms | Placement | Combination rooms |
 |---|---|---|---|---|---|
-| 1 | 0–2 | 8 | 3 | courtyard, forge, crypt | none |
+| 1 | 0–2 | 8 | 2 | courtyard, crypt | none |
 | 2 | 3–4 | 10 | 4 | cinder-foundry, cinder-cache, sunken-cache, ossuary-garden | **cinder-cache** (volley + pit) |
 | 3 | 5–7 | 8 | 2 | saltglass-cache, bell-cache | none |
 
-Chapter 1 is 1 in 2.7 rooms, chapter 2 is 1 in 2.5, chapter 3 is 1 in 4. The later drop is deliberate: the
-endgame is where the arenas and the boss sit, and those are excluded by rule, so the rooms that remain
-are caches and rests.
+Chapter 1 is 1 in 4 rooms, chapter 2 is 1 in 2.5, chapter 3 is 1 in 4. The cap holds: chapter 1 sits
+under one element room in three, and the density rises out of it into chapter 2. Chapter 3 returns to the
+chapter-1 rate instead of rising again, and that is the exclusion rule working rather than a miss: the
+endgame's rooms are arenas (`bell-spire`, `gale-aerie`) and the boss (`sanctum`), which take no element, so
+the eight chapter-3 rooms hold only two honest hosts — `saltglass-cache` (the one grapple-gated room) and
+`bell-cache` (the throat). Raising chapter 3 means adding a side room for an element that has no host
+(section 7), not downgrading an arena.
+
+The chapter-1 count moved from 3 to 2 to meet the cap; the cut is `forge`'s `primed-egg-blast`, and the
+row in section 1 states the cost and the alternative Kyle can choose instead.
 
 **Combination room, justified:** `cinder-cache`. It is a 7.9 s forge room that needs about +6 s, it has
 the only bridge between two lava trenches, and both of its effects are the room's own damage. The parry
@@ -179,7 +185,7 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 | Room | Band | Now (press) | Element adds (est.) | Expected after | Honest statement |
 |---|---|---|---|---|---|
 | courtyard | standard 12–25 | 2.9 | +5 | ~8 (if engaged) | **Miss, and it stays a miss.** The 9.1 s gap is a foe-count problem; one element cannot close it and three stacked elements already measured 2.9 s. |
-| forge | standard | 11.4 | +5 | ~16 | In band. Cheapest seconds in the game. |
+| forge | standard | 11.4 | — (placement cut) | ~11.4 | **Miss by 0.6 s.** The element that closed the gap was cut to hold the chapter-1 density cap (section 1, row 3); 0.6 s under an 8-foe floor is a fodder count, which #93 owns, not an element. |
 | crypt | standard | 8.4 | +5 | ~13 | In band, if the lanes are on the traffic line (that is the whole point of the move). |
 | cinder-foundry | standard | 12.7 | +5 | ~18 | In band. |
 | cinder-cache | standard | 7.9 | +6 +5 | ~19 | In band; the combination room. |
@@ -188,7 +194,7 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 | saltglass-cache | standard | 11.1 | +6 | ~17 | In band. |
 | bell-cache | standard | 4.4 | +5 | ~9 | **Miss.** Needs +1–2 fodder from #93 as well; two elements would crowd a 2.4 m throat. |
 
-So: 7 rooms reach their band by estimate, 2 do not and say so. **No band target is changed by this plan.**
+So: 6 rooms reach their band by estimate, 3 do not and say so. **No band target is changed by this plan.**
 
 The measurement caveat, stated for the owner: if `measure:fights` still reads 0 s movement after these
 placements, that is the pilot, not the room — it walks at the nearest foe and never herds. The plan's
@@ -211,7 +217,7 @@ acceptance is a *human* reading each room, not a scripted pilot clearing it.
 
 ## 7. What I would build, if the owner wants the elements that have no home
 
-Four of the twelve have no honest placement in the 26 rooms as built. Rather than force them:
+Seven of the twelve have no honest placement in the 26 rooms as built. Rather than force them:
 
 - `saw-corridor-climb` — wants a bespoke climb shaft (9.4 m, two ledges, two saws). The honest host is a
   new side room off `rookery` or `bell-spire`, not a rest room.
