@@ -67,12 +67,16 @@ test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and th
 
 test('Remeasure::two pinned cells reproduce exactly, same seed same number', async () => {
   const a = await runCell({ encounter: 'area:belfry', seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(a.fightS, 50.77); // 51.07 before the seneschal's phase 2 (card #88)
+  // Card #126: the phase-1 seneschal keeps its own idle loop above half health instead of falling through to the
+  // beetle charge, so both pinned cells move. These are the post-fix values on the merged tree; the 24-seed mean in
+  // FIGHT-LENGTH.md (60.1 s belfry, 71.4 s bell-spire) is still the pre-fix baseline and is owed a re-measure if the
+  // owners accept the fix. 50.77 was the pre-#126 value (51.07 before card #88).
+  assert.equal(a.fightS, 51.18); // +0.41 s vs main's 50.77
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);
   const b = await runCell({ encounter: 'area:bell-spire', seed: 'FL-3', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(b.fightS, 58.25); // 58.93 before the seneschal's phase 2 (card #88)
+  assert.equal(b.fightS, 54.13); // -4.12 s vs main's 58.25; under the doc's pre-fix minimum, see the note above
   assert.equal(b.foesSeen, 17);
   assert.equal(b.setPiece, 'bell-spire-last-watch');
   assert.equal(b.arenaCleared, true);

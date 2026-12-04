@@ -12836,7 +12836,8 @@
         "pk-mod-types.test.mjs",
         "pk-p51-budget-doc.test.mjs",
         "pk-p51-dof-kernel.test.mjs",
-        "pk-p51-perf-stats.test.mjs"
+        "pk-p51-perf-stats.test.mjs",
+        "pk-p56-remeasure.test.mjs"
       ],
       "tags": [
         "frame"

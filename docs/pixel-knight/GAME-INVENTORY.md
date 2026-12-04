@@ -349,7 +349,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `raycaster` | createGame | 555 | 1 | 1 | - | - |
 | `ndc` | createGame | 556 | 1 | 1 | - | - |
 | `projVec` | createGame | 557 | 1 | 1 | - | - |
-| `post` | createGame | 559 | 1 | 4 | frame | pk-mod-types.test.mjs, pk-p51-budget-doc.test.mjs, pk-p51-dof-kernel.test.mjs, pk-p51-perf-stats.test.mjs |
+| `post` | createGame | 559 | 1 | 4 | frame | pk-mod-types.test.mjs, pk-p51-budget-doc.test.mjs, pk-p51-dof-kernel.test.mjs, pk-p51-perf-stats.test.mjs, pk-p56-remeasure.test.mjs |
 | `grade` | createGame | 560 | 1 | 4 | - | pk-w78-render-matrix.test.mjs |
 | `quality` | createGame | 561 | 1 | 5 | - | pk-hook4.test.mjs, pk-p51-dof-kernel.test.mjs, pk-scatter.test.mjs, pk-w68-browser-matrix.test.mjs |
 | `damageNumbers` | createGame | 564 | 1 | 3 | - | pk-hook4.test.mjs, pk-settings.test.mjs |
