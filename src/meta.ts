@@ -3,10 +3,12 @@ import { RELICS, type RelicId } from './content/relics.ts';
 import { normalizeLoadout } from './loadout.ts';
 import type { QualityTier } from './core/types.ts';
 import type { KeyValueStore } from './ports/storage.ts';
-import { inspectVersioned, storeProblemText, type StoreInspect } from './savestore.ts';
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey, type StoreInspect } from './savestore.ts';
 
 const META_KEY = 'pixel_knight_neon_meta_v1';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1';
+const OPTS_VERSION = 1;
+const OPTS_BACKUP_KEY = unreadableKey(OPTS_KEY);
 
 /** Verbatim copy of an older, newer or unreadable profile, written once before it is replaced. Version-neutral (card #132). */
 export const META_BACKUP_KEY = 'pixel_knight_neon_meta_backup';
@@ -359,7 +361,7 @@ export function loadOpts(store: KeyValueStore): AccessibilityOpts {
   try {
     const raw = store.getItem(OPTS_KEY);
     if (!raw) return defaultOpts();
-    const parsed = JSON.parse(raw) as Partial<AccessibilityOpts>;
+    const { v: _v, ...parsed } = JSON.parse(raw) as Partial<AccessibilityOpts> & { v?: unknown };
     return { ...defaultOpts(), ...parsed };
   } catch {
     return defaultOpts();
@@ -368,8 +370,13 @@ export function loadOpts(store: KeyValueStore): AccessibilityOpts {
 
 export function saveOpts(opts: AccessibilityOpts, store: KeyValueStore): void {
   try {
-    store.setItem(OPTS_KEY, JSON.stringify(opts));
+    stashIfUnreadable(store, OPTS_KEY, OPTS_BACKUP_KEY, OPTS_VERSION, 1);
+    store.setItem(OPTS_KEY, JSON.stringify({ ...opts, v: OPTS_VERSION }));
   } catch {
     // Ignore storage failures
   }
+}
+
+export function savedOptsProblem(store: KeyValueStore): string | null {
+  return storeProblemText('options', inspectVersioned(store.getItem(OPTS_KEY), OPTS_VERSION, 1));
 }

@@ -306,7 +306,7 @@ export const AREAS: readonly AreaDef[] = [
     ],
   },
   {
-    id: 'gale-aerie', kind: 'elite', col: 2, row: 5, size: 'large', title: 'Gale Aerie', squad: 'default',
+    id: 'gale-aerie', kind: 'elite', col: 2, row: 5, size: 'normal', title: 'Gale Aerie', squad: 'default',
     intensity: 0.68, subtitle: 'A stormglass nest hangs in the open wind', theme: 'gale-aerie',
     landmark: 'Stormglass rook nest', miniboss: true, fogNear: 16, fogFar: 50, fill: 0x8ee7ff,
     links: [
