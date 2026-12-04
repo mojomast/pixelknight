@@ -22634,6 +22634,7 @@
         "pk-115-clock.test.mjs",
         "pk-120-machine-class.test.mjs",
         "pk-127-sanctum-adds.test.mjs",
+        "pk-145-harness-clock.test.mjs",
         "pk-boss-phases.test.mjs",
         "pk-combatmath.test.mjs",
         "pk-e79-encounters.test.mjs",

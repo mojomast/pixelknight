@@ -263,6 +263,21 @@ export function installDom({ search = '', html = 'index.html' } = {}) {
   const timers = new Map();
   let nextId = 1;
   let now = 0;
+  // A virtual performance clock: the game's only clock read is performance.now(), so it must
+  // follow the fake timers (advanceTimers), not Node's real process uptime. Other members
+  // delegate to the real object so code that touches marks/measures still works.
+  const realPerformance = globalThis.performance;
+  const virtualPerformance = {
+    now: () => now,
+    get timeOrigin() { return realPerformance?.timeOrigin ?? 0; },
+    mark: (...args) => realPerformance?.mark?.(...args),
+    measure: (...args) => realPerformance?.measure?.(...args),
+    getEntriesByName: (...args) => realPerformance?.getEntriesByName?.(...args) ?? [],
+    getEntriesByType: (...args) => realPerformance?.getEntriesByType?.(...args) ?? [],
+    clearMarks: (...args) => realPerformance?.clearMarks?.(...args),
+    clearMeasures: (...args) => realPerformance?.clearMeasures?.(...args),
+    toJSON: () => ({ ...(realPerformance?.toJSON?.() ?? {}), now, timeOrigin: realPerformance?.timeOrigin ?? 0 }),
+  };
   const win = new FakeTarget();
   const storage = new MemoryStorage();
   // Every localStorage touch made by app code is logged with the src/ file that made it.
@@ -309,7 +324,7 @@ export function installDom({ search = '', html = 'index.html' } = {}) {
     open() { return null; },
     isSecureContext: false,
     navigator: { userAgent: 'node-harness', language: 'en', languages: ['en'], maxTouchPoints: 0, getGamepads: () => [], vibrate: () => false },
-    performance: globalThis.performance,
+    performance: virtualPerformance,
   });
   win.window = win;
   win.self = win;
@@ -334,6 +349,7 @@ export function installDom({ search = '', html = 'index.html' } = {}) {
   set('navigator', win.navigator);
   set('location', win.location);
   set('localStorage', trackedStorage);
+  set('performance', virtualPerformance);
   for (const k of ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'getComputedStyle', 'innerWidth', 'innerHeight', 'devicePixelRatio']) set(k, win[k]);
   set('HTMLElement', FakeElement);
   // Tag-specific element classes: `x instanceof HTMLInputElement` checks the tag name.
@@ -356,5 +372,14 @@ export function installDom({ search = '', html = 'index.html' } = {}) {
   });
   set('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   set('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
-  return { window: win, document: doc, storage, storageAccess, advanceTimers, now: () => now };
+  // Restore every global this install replaced, newest first. The real performance object comes
+  // back exactly as it was, so a later install starts from the same state.
+  const teardown = () => {
+    for (const k of Object.keys(prev).reverse()) {
+      const desc = prev[k];
+      if (desc) Object.defineProperty(globalThis, k, desc);
+      else delete globalThis[k];
+    }
+  };
+  return { window: win, document: doc, storage, storageAccess, advanceTimers, now: () => now, teardown };
 }
