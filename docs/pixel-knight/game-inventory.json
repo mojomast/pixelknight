@@ -14648,7 +14648,8 @@
         "pk-133-exit-indicator.test.mjs",
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-caps.test.mjs",
-        "pk-135-hud-coverage.test.mjs"
+        "pk-135-hud-coverage.test.mjs",
+        "pk-143-hud-overlap.test.mjs"
       ],
       "tags": []
     },
@@ -14768,6 +14769,7 @@
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs",
+        "pk-143-hud-overlap.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -16197,6 +16199,7 @@
       ],
       "tests": [
         "pk-135-hud-caps.test.mjs",
+        "pk-143-hud-overlap.test.mjs",
         "pk-c81-first-chapter.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
@@ -16887,6 +16890,7 @@
         "viewport"
       ],
       "tests": [
+        "pk-143-hud-overlap.test.mjs",
         "pk-hook4.test.mjs",
         "pk-map.test.mjs"
       ],
@@ -16942,6 +16946,7 @@
         "pk-133-exit-indicator.test.mjs",
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-coverage.test.mjs",
+        "pk-143-hud-overlap.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook4.test.mjs",
