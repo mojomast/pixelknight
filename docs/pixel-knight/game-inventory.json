@@ -1,36 +1,36 @@
 {
   "meta": {
     "source": "src/game.ts",
-    "sourceLines": 4363,
-    "importedIdentifiers": 258,
+    "sourceLines": 4234,
+    "importedIdentifiers": 254,
     "cardClaim": 238,
-    "total": 344,
+    "total": 326,
     "module": 21,
-    "createGame": 323,
+    "createGame": 305,
     "kinds": {
-      "const": 226,
+      "const": 208,
       "function": 1,
       "let": 113,
       "type": 4
     },
     "mutableLet": 113,
-    "functionExpressionConsts": 103,
-    "nestedDeclarationsExcluded": 335,
-    "createGameStart": 269,
-    "createGameEnd": 4363,
+    "functionExpressionConsts": 85,
+    "nestedDeclarationsExcluded": 326,
+    "createGameStart": 270,
+    "createGameEnd": 4234,
     "createGameNonRowLines": 403,
     "clusterCount": 23,
     "nonLooseClusters": 18,
     "looseClusters": 5,
-    "largestCluster": 153,
+    "largestCluster": 148,
     "largestNonLooseCluster": 29,
-    "rowsCovered": 344,
-    "strongComponents": 118,
+    "rowsCovered": 326,
+    "strongComponents": 113,
     "splitComponents": [
       {
-        "size": 226,
-        "first": 186,
-        "removals": 44
+        "size": 213,
+        "first": 187,
+        "removals": 41
       }
     ]
   },
@@ -46,14 +46,12 @@
         "runMods",
         "codexView",
         "healAmount",
-        "questGlyphs",
-        "setDifficulty",
-        "setTextSpeed"
+        "questGlyphs"
       ],
-      "startLine": 186,
-      "endLine": 3944,
+      "startLine": 187,
+      "endLine": 1287,
       "id": "cluster-01",
-      "memberCount": 10,
+      "memberCount": 8,
       "foreignRefs": [
         "meta",
         "audio",
@@ -69,14 +67,12 @@
         "saveSettings",
         "binds",
         "applySettingsLive",
-        "promptGlyph",
-        "armRebind",
-        "resetBinds"
+        "promptGlyph"
       ],
-      "startLine": 192,
-      "endLine": 3968,
+      "startLine": 193,
+      "endLine": 856,
       "id": "cluster-02",
-      "memberCount": 8,
+      "memberCount": 6,
       "foreignRefs": [
         "input",
         "opts",
@@ -84,9 +80,7 @@
         "audio",
         "damageNumbers",
         "damagePalette",
-        "setVolume",
-        "setMusicVolume",
-        "setSfxVolume"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ]
     },
     {
@@ -100,8 +94,8 @@
         "saveFog",
         "refreshMinimapCells"
       ],
-      "startLine": 193,
-      "endLine": 1118,
+      "startLine": 194,
+      "endLine": 1119,
       "id": "cluster-03",
       "memberCount": 6,
       "foreignRefs": [
@@ -123,8 +117,8 @@
         "saveMarkers",
         "refreshMinimapMarkers"
       ],
-      "startLine": 194,
-      "endLine": 1062,
+      "startLine": 195,
+      "endLine": 1063,
       "id": "cluster-04",
       "memberCount": 4,
       "foreignRefs": [
@@ -142,8 +136,8 @@
         "revives",
         "tryRevive"
       ],
-      "startLine": 195,
-      "endLine": 1837,
+      "startLine": 196,
+      "endLine": 1838,
       "id": "cluster-05",
       "memberCount": 4,
       "foreignRefs": [
@@ -190,8 +184,8 @@
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
         "aimPoint"
       ],
-      "startLine": 207,
-      "endLine": 3274,
+      "startLine": 208,
+      "endLine": 3275,
       "id": "cluster-06",
       "memberCount": 29,
       "foreignRefs": [
@@ -234,56 +228,56 @@
       ]
     },
     {
-      "label": "cluster-07 (run-*)",
+      "label": "cluster-07 (open-*)",
       "loose": false,
       "members": [
         "viewport",
-        "oathId",
-        "modifiers",
         "camera",
-        "ownedRelics",
-        "buildStats",
-        "player",
+        "journal",
+        "shopCloseGuard",
+        "shop",
+        "shopGreeting",
         "minimap",
         "started",
         "runOver",
-        "riposteGauge",
+        "runElapsed",
+        "curse",
+        "boonName",
+        "curseName",
+        "wellPact",
         "paused",
         "mapOpen",
-        "silenceT",
+        "modalMode",
+        "sanctuaryOptions",
+        "modalSelected",
         "projectToScreen",
-        "runScoreMult",
-        "runShardMult",
-        "gainFocus",
         "setMapOpen",
+        "openShop",
+        "openShrineModal",
+        "openWellModal",
         "continueRun",
         "saveOnLeave",
-        "openMapFromPause",
-        "setPaused",
-        "setOath",
-        "toggleModifier",
-        "respecSkills",
-        "closeMap"
+        "openMapFromPause"
       ],
-      "startLine": 276,
-      "endLine": 3973,
+      "startLine": 277,
+      "endLine": 3525,
       "id": "cluster-07",
       "memberCount": 27,
       "foreignRefs": [
         "audio",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+        "dialogue",
         "meta",
-        "setup",
-        "opts",
-        "playerRig",
         "projVec",
-        "FOCUS_MAX",
         "run",
-        "syncBuild",
         "mapTravelEl",
         "rebuildMarkers",
         "placeMapTravel",
         "showMapStatus",
         "renderTravelPanel",
+        "merchantHere",
+        "shopData",
+        "buyFromMerchant",
         "beginRun",
         "writeRun",
         "frame"
@@ -296,8 +290,8 @@
         "isWebGPU",
         "backend"
       ],
-      "startLine": 287,
-      "endLine": 288,
+      "startLine": 288,
+      "endLine": 289,
       "id": "cluster-08",
       "memberCount": 2,
       "foreignRefs": [
@@ -305,7 +299,33 @@
       ]
     },
     {
-      "label": "cluster-09 (dialogue-*)",
+      "label": "cluster-09 (run-*)",
+      "loose": false,
+      "members": [
+        "oathId",
+        "modifiers",
+        "ownedRelics",
+        "buildStats",
+        "player",
+        "riposteGauge",
+        "silenceT",
+        "runScoreMult",
+        "runShardMult",
+        "gainFocus"
+      ],
+      "startLine": 339,
+      "endLine": 895,
+      "id": "cluster-09",
+      "memberCount": 10,
+      "foreignRefs": [
+        "setup",
+        "meta",
+        "playerRig",
+        "FOCUS_MAX"
+      ]
+    },
+    {
+      "label": "cluster-10 (dialogue-*)",
       "loose": false,
       "members": [
         "dialoguePlaying",
@@ -313,9 +333,9 @@
         "e2eSkipDialogue",
         "{queueDialogue, queueScript, waitForDialogue}"
       ],
-      "startLine": 531,
-      "endLine": 773,
-      "id": "cluster-09",
+      "startLine": 532,
+      "endLine": 774,
+      "id": "cluster-10",
       "memberCount": 4,
       "foreignRefs": [
         "dialogue",
@@ -323,16 +343,16 @@
       ]
     },
     {
-      "label": "cluster-10 (active-*)",
+      "label": "cluster-11 (active-*)",
       "loose": false,
       "members": [
         "activeScreen",
         "trackScreen",
         "openJournal"
       ],
-      "startLine": 534,
-      "endLine": 3499,
-      "id": "cluster-10",
+      "startLine": 535,
+      "endLine": 3500,
+      "id": "cluster-11",
       "memberCount": 3,
       "foreignRefs": [
         "audio",
@@ -340,73 +360,68 @@
         "journal",
         "shop",
         "journalData",
-        "setPaused"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ]
     },
     {
-      "label": "cluster-11 (cycle-*)",
+      "label": "cluster-12 (apply-*)",
       "loose": false,
       "members": [
         "grade",
         "quality",
-        "applyQuality",
-        "cycleGrade",
-        "cycleQuality",
-        "setQuality",
-        "setGrade"
+        "applyQuality"
       ],
-      "startLine": 541,
-      "endLine": 3882,
-      "id": "cluster-11",
-      "memberCount": 7,
+      "startLine": 542,
+      "endLine": 968,
+      "id": "cluster-12",
+      "memberCount": 3,
       "foreignRefs": [
-        "post",
-        "GRADES",
-        "QUALITIES",
         "opts",
         "renderer",
         "sun",
-        "particles"
+        "particles",
+        "post",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ]
     },
     {
-      "label": "cluster-12 (paint-*)",
+      "label": "cluster-13 (paint-*)",
       "loose": false,
       "members": [
         "travelSelected",
         "paintTravelSelection"
       ],
-      "startLine": 590,
-      "endLine": 1143,
-      "id": "cluster-12",
+      "startLine": 591,
+      "endLine": 1144,
+      "id": "cluster-13",
       "memberCount": 2,
       "foreignRefs": [
         "mapTravelList"
       ]
     },
     {
-      "label": "cluster-13 (current-*)",
+      "label": "cluster-14 (current-*)",
       "loose": false,
       "members": [
         "currentSeed",
         "rng"
       ],
-      "startLine": 653,
-      "endLine": 654,
-      "id": "cluster-13",
+      "startLine": 654,
+      "endLine": 655,
+      "id": "cluster-14",
       "memberCount": 2,
       "foreignRefs": []
     },
     {
-      "label": "cluster-14 (quest-*)",
+      "label": "cluster-15 (quest-*)",
       "loose": false,
       "members": [
         "won",
         "questTarget"
       ],
-      "startLine": 658,
-      "endLine": 1025,
-      "id": "cluster-14",
+      "startLine": 659,
+      "endLine": 1026,
+      "id": "cluster-15",
       "memberCount": 2,
       "foreignRefs": [
         "visited",
@@ -415,7 +430,7 @@
       ]
     },
     {
-      "label": "cluster-15 (combo-*)",
+      "label": "cluster-16 (combo-*)",
       "loose": false,
       "members": [
         "score",
@@ -426,34 +441,12 @@
         "comboMult",
         "addComboHit"
       ],
-      "startLine": 665,
-      "endLine": 889,
-      "id": "cluster-15",
+      "startLine": 666,
+      "endLine": 890,
+      "id": "cluster-16",
       "memberCount": 7,
       "foreignRefs": [
         "runScoreMult"
-      ]
-    },
-    {
-      "label": "cluster-16 (curse-*)",
-      "loose": false,
-      "members": [
-        "curse",
-        "boonName",
-        "curseName",
-        "wellPact",
-        "modalMode",
-        "sanctuaryOptions",
-        "modalSelected",
-        "openShrineModal",
-        "openWellModal"
-      ],
-      "startLine": 676,
-      "endLine": 1914,
-      "id": "cluster-16",
-      "memberCount": 9,
-      "foreignRefs": [
-        "meta"
       ]
     },
     {
@@ -463,8 +456,8 @@
         "coachStep",
         "noteCoach"
       ],
-      "startLine": 684,
-      "endLine": 947,
+      "startLine": 685,
+      "endLine": 948,
       "id": "cluster-17",
       "memberCount": 2,
       "foreignRefs": []
@@ -476,8 +469,8 @@
         "trauma",
         "addShake"
       ],
-      "startLine": 714,
-      "endLine": 951,
+      "startLine": 715,
+      "endLine": 952,
       "id": "cluster-18",
       "memberCount": 2,
       "foreignRefs": []
@@ -513,53 +506,49 @@
         "sim",
         "sync",
         "openAchievements",
-        "toggleOption",
-        "setDeadzone",
-        "setVolume",
-        "setMusicVolume",
-        "setSfxVolume",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "abandon",
         "presentEnding"
       ],
-      "startLine": 235,
-      "endLine": 4057,
+      "startLine": 236,
+      "endLine": 3928,
       "id": "cluster-19",
-      "memberCount": 34,
+      "memberCount": 30,
       "foreignRefs": [
-        "audio",
-        "meta",
-        "save",
         "player",
-        "extra",
-        "opts",
-        "room",
+        "save",
+        "audio",
         "runOver",
-        "areaId",
+        "extra",
+        "room",
+        "meta",
         "saveCodex",
-        "saveExtra",
+        "areaId",
         "started",
+        "saveExtra",
+        "buildStats",
         "score",
         "runStats",
         "modalMode",
+        "opts",
         "particles",
         "ownedRelics",
-        "buildStats",
         "shop",
         "roomCleared",
         "killsCount",
         "runShards",
+        "paused",
         "visited",
         "cleared",
         "verbs",
         "settings",
+        "oathId",
+        "modifiers",
         "won",
         "runElapsed",
-        "paused",
         "entryDir",
         "elapsed",
         "gainShards",
-        "oathId",
-        "modifiers",
         "scene",
         "bank",
         "input",
@@ -572,6 +561,7 @@
         "sideHudDirty",
         "arena",
         "pushTags",
+        "dialogue",
         "gearMarkers",
         "relicMarkers",
         "currentSeed",
@@ -598,9 +588,9 @@
         "floatAt",
         "runScoreMult",
         "runShardMult",
+        "syncBuild",
         "foeScale",
         "startRun",
-        "setPaused",
         "ALL_AREA_IDS",
         "SHRINE_REVIVES",
         "viewport",
@@ -608,13 +598,15 @@
         "heroFill",
         "smokes",
         "heals",
-        "dialogue",
         "barks",
         "journal",
         "loreMarkers",
         "gearGeometry",
         "gearMaterial",
         "activeScreen",
+        "post",
+        "grade",
+        "quality",
         "markers",
         "fogDirty",
         "saveMarkers",
@@ -652,15 +644,17 @@
         "arenaEntryZ",
         "buffers",
         "comboMult",
-        "syncBuild",
         "healAmount",
         "addShake",
         "paintChart",
         "refreshMinimapMarkers",
+        "setMapOpen",
         "questGlyphs",
         "merchantHere",
         "coachGlyphs",
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
+        "GRADES",
+        "QUALITIES",
         "QUEST_IDS",
         "FOE_NAMES",
         "NO_DAMAGE",
@@ -682,6 +676,7 @@
         "ices",
         "bursts",
         "bossRing",
+        "binds",
         "shopGreeting",
         "lastShopBuyAt",
         "lastShopBuyId",
@@ -689,9 +684,6 @@
         "dialogueJobs",
         "dialoguePlaying",
         "dialogueDrain",
-        "post",
-        "grade",
-        "quality",
         "damageNumbers",
         "damageLayer",
         "damagePalette",
@@ -714,6 +706,7 @@
         "gainFocus",
         "rulesFor",
         "noteCoach",
+        "applyQuality",
         "resetBursts",
         "buildTitleRoom",
         "questTarget",
@@ -721,7 +714,6 @@
         "DIR_NAME",
         "mapTravelEl",
         "showMapStatus",
-        "setMapOpen",
         "revealFog",
         "drawMinimap",
         "addStoryToRoom",
@@ -740,18 +732,7 @@
         "saveOnLeave",
         "damageEnemy",
         "applyPlayerHurt",
-        "placeRig",
-        "cycleGrade",
-        "cycleQuality",
-        "setQuality",
-        "setGrade",
-        "setOath",
-        "toggleModifier",
-        "buySkill",
-        "respecSkills",
-        "armRebind",
-        "resetBinds",
-        "closeMap"
+        "placeRig"
       ]
     },
     {
@@ -777,8 +758,8 @@
         "frame",
         "{castGrapple, castRiposte}"
       ],
-      "startLine": 661,
-      "endLine": 3852,
+      "startLine": 662,
+      "endLine": 3853,
       "id": "cluster-20",
       "memberCount": 18,
       "foreignRefs": [
@@ -808,6 +789,7 @@
         "gainFocus",
         "noteCoach",
         "addShake",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "extra",
         "scene",
         "bank",
@@ -843,7 +825,6 @@
         "enterArea",
         "handleEnemyDeath",
         "lastMs",
-        "setPaused",
         "ALL_AREA_IDS",
         "weight",
         "hemi",
@@ -915,12 +896,7 @@
         "sim",
         "aimPoint",
         "sync",
-        "openJournal",
-        "cycleGrade",
-        "cycleQuality",
-        "setOath",
-        "respecSkills",
-        "toggleOption"
+        "openJournal"
       ]
     },
     {
@@ -928,30 +904,20 @@
       "loose": true,
       "members": [
         "shrineCd",
-        "openShop",
         "openSanctuaryModal"
       ],
-      "startLine": 703,
-      "endLine": 1861,
+      "startLine": 704,
+      "endLine": 1862,
       "id": "cluster-21",
-      "memberCount": 3,
+      "memberCount": 2,
       "foreignRefs": [
-        "modalMode",
         "extra",
         "oathId",
-        "audio",
-        "shop",
-        "shopGreeting",
-        "started",
-        "runOver",
-        "runElapsed",
+        "modalMode",
         "sanctuaryOptions",
         "modalSelected",
         "runShardMult",
-        "healAmount",
-        "merchantHere",
-        "shopData",
-        "setPaused"
+        "healAmount"
       ]
     },
     {
@@ -962,29 +928,20 @@
         "renderer",
         "particles",
         "post",
-        "coachGlyphs",
-        "buySkill"
+        "coachGlyphs"
       ],
-      "startLine": 269,
-      "endLine": 4363,
+      "startLine": 270,
+      "endLine": 4234,
       "id": "cluster-22",
-      "memberCount": 6,
+      "memberCount": 5,
       "foreignRefs": [
         "scene",
         "Game",
         "forceGl",
         "isWebGPU",
-        "meta",
-        "opts",
-        "oathId",
         "camera",
-        "buildStats",
-        "player",
         "input",
-        "audio",
-        "started",
-        "promptGlyph",
-        "syncBuild"
+        "promptGlyph"
       ]
     },
     {
@@ -1039,10 +996,6 @@
         "audio",
         "combatInput",
         "barks",
-        "journal",
-        "shopCloseGuard",
-        "shop",
-        "shopGreeting",
         "lastShopBuyAt",
         "lastShopBuyId",
         "npcGeometry",
@@ -1081,7 +1034,6 @@
         "killsCount",
         "killHealCounter",
         "hallRng",
-        "runElapsed",
         "lavaBurnCd",
         "boon",
         "travelFade",
@@ -1145,17 +1097,13 @@
         "openSettingsMenu",
         "lastMs"
       ],
-      "startLine": 183,
-      "endLine": 3526,
+      "startLine": 184,
+      "endLine": 3527,
       "id": "cluster-23",
-      "memberCount": 153,
+      "memberCount": 148,
       "foreignRefs": [
-        "started",
-        "paused",
-        "mapOpen",
-        "setPaused",
         "player",
-        "dialogue",
+        "started",
         "E2EState",
         "settings",
         "oathId",
@@ -1166,34 +1114,26 @@
         "runOver",
         "boonName",
         "curseName",
+        "paused",
         "revives",
+        "mapOpen",
         "projectToScreen",
         "setMapOpen",
-        "buyFromMerchant",
         "beginRun",
-        "loadoutPanel"
+        "loadoutPanel",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ]
     }
   ],
   "edges": [
     {
       "a": "GRADES",
-      "b": "cycleGrade",
-      "weight": 1
-    },
-    {
-      "a": "GRADES",
-      "b": "setGrade",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
       "a": "QUALITIES",
-      "b": "cycleQuality",
-      "weight": 1
-    },
-    {
-      "a": "QUALITIES",
-      "b": "setQuality",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -1279,16 +1219,6 @@
     {
       "a": "FAILED_TEXT",
       "b": "openAchievements",
-      "weight": 2
-    },
-    {
-      "a": "FAILED_TEXT",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "FAILED_TEXT",
-      "b": "setTextSpeed",
       "weight": 2
     },
     {
@@ -1618,82 +1548,7 @@
     },
     {
       "a": "Game",
-      "b": "cycleGrade",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "cycleQuality",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setQuality",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setGrade",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setOath",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "toggleModifier",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "buySkill",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "respecSkills",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "toggleOption",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setDeadzone",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "armRebind",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "resetBinds",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "closeMap",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setVolume",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setMusicVolume",
-      "weight": 1
-    },
-    {
-      "a": "Game",
-      "b": "setSfxVolume",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -1868,41 +1723,6 @@
     },
     {
       "a": "meta",
-      "b": "buySkill",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "respecSkills",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "toggleOption",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "setDeadzone",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "setVolume",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "setMusicVolume",
-      "weight": 1
-    },
-    {
-      "a": "meta",
-      "b": "setSfxVolume",
-      "weight": 1
-    },
-    {
-      "a": "meta",
       "b": "abandon",
       "weight": 1
     },
@@ -1979,16 +1799,6 @@
     {
       "a": "save",
       "b": "openAchievements",
-      "weight": 3
-    },
-    {
-      "a": "save",
-      "b": "setDifficulty",
-      "weight": 3
-    },
-    {
-      "a": "save",
-      "b": "setTextSpeed",
       "weight": 3
     },
     {
@@ -2098,13 +1908,8 @@
     },
     {
       "a": "saveCodex",
-      "b": "setDifficulty",
-      "weight": 3
-    },
-    {
-      "a": "saveCodex",
-      "b": "setTextSpeed",
-      "weight": 3
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 1
     },
     {
       "a": "saveCodex",
@@ -2348,37 +2153,7 @@
     },
     {
       "a": "opts",
-      "b": "buySkill",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "respecSkills",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "toggleOption",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "setDeadzone",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "setVolume",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "setMusicVolume",
-      "weight": 1
-    },
-    {
-      "a": "opts",
-      "b": "setSfxVolume",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -2538,17 +2313,7 @@
     },
     {
       "a": "oathId",
-      "b": "setOath",
-      "weight": 3
-    },
-    {
-      "a": "oathId",
-      "b": "toggleModifier",
-      "weight": 3
-    },
-    {
-      "a": "oathId",
-      "b": "buySkill",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -2603,12 +2368,7 @@
     },
     {
       "a": "modifiers",
-      "b": "setOath",
-      "weight": 3
-    },
-    {
-      "a": "modifiers",
-      "b": "toggleModifier",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -3213,12 +2973,7 @@
     },
     {
       "a": "buildStats",
-      "b": "buySkill",
-      "weight": 3
-    },
-    {
-      "a": "buildStats",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -3393,12 +3148,7 @@
     },
     {
       "a": "player",
-      "b": "buySkill",
-      "weight": 3
-    },
-    {
-      "a": "player",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -3468,17 +3218,7 @@
     },
     {
       "a": "input",
-      "b": "setDeadzone",
-      "weight": 1
-    },
-    {
-      "a": "input",
-      "b": "armRebind",
-      "weight": 1
-    },
-    {
-      "a": "input",
-      "b": "resetBinds",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -3488,12 +3228,7 @@
     },
     {
       "a": "binds",
-      "b": "armRebind",
-      "weight": 3
-    },
-    {
-      "a": "binds",
-      "b": "resetBinds",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -3643,37 +3378,7 @@
     },
     {
       "a": "audio",
-      "b": "setPaused",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "buySkill",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "toggleOption",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "closeMap",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "setVolume",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "setMusicVolume",
-      "weight": 1
-    },
-    {
-      "a": "audio",
-      "b": "setSfxVolume",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -3788,13 +3493,8 @@
     },
     {
       "a": "dialogue",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "dialogue",
-      "b": "setTextSpeed",
-      "weight": 3
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 1
     },
     {
       "a": "dialogue",
@@ -3938,23 +3638,8 @@
     },
     {
       "a": "journal",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "journal",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "journal",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "journal",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "journal",
@@ -4098,23 +3783,8 @@
     },
     {
       "a": "shop",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "shop",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "shop",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "shop",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "shop",
@@ -4418,12 +4088,7 @@
     },
     {
       "a": "post",
-      "b": "cycleGrade",
-      "weight": 1
-    },
-    {
-      "a": "post",
-      "b": "setGrade",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -4443,12 +4108,7 @@
     },
     {
       "a": "grade",
-      "b": "cycleGrade",
-      "weight": 3
-    },
-    {
-      "a": "grade",
-      "b": "setGrade",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -4473,17 +4133,7 @@
     },
     {
       "a": "quality",
-      "b": "cycleGrade",
-      "weight": 3
-    },
-    {
-      "a": "quality",
-      "b": "cycleQuality",
-      "weight": 3
-    },
-    {
-      "a": "quality",
-      "b": "setGrade",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -4823,28 +4473,8 @@
     },
     {
       "a": "applySettingsLive",
-      "b": "armRebind",
-      "weight": 2
-    },
-    {
-      "a": "applySettingsLive",
-      "b": "resetBinds",
-      "weight": 2
-    },
-    {
-      "a": "applySettingsLive",
-      "b": "setVolume",
-      "weight": 1
-    },
-    {
-      "a": "applySettingsLive",
-      "b": "setMusicVolume",
-      "weight": 1
-    },
-    {
-      "a": "applySettingsLive",
-      "b": "setSfxVolume",
-      "weight": 1
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 3
     },
     {
       "a": "applySettingsLive",
@@ -4973,23 +4603,8 @@
     },
     {
       "a": "settingsMenu",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "settingsMenu",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "settingsMenu",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "settingsMenu",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "settingsMenu",
@@ -5228,17 +4843,7 @@
     },
     {
       "a": "started",
-      "b": "setPaused",
-      "weight": 3
-    },
-    {
-      "a": "started",
-      "b": "buySkill",
-      "weight": 3
-    },
-    {
-      "a": "started",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -5313,7 +4918,7 @@
     },
     {
       "a": "runOver",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -5973,12 +5578,7 @@
     },
     {
       "a": "paused",
-      "b": "setPaused",
-      "weight": 3
-    },
-    {
-      "a": "paused",
-      "b": "closeMap",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -6923,16 +6523,6 @@
     },
     {
       "a": "runMods",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "runMods",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "runMods",
       "b": "abandon",
       "weight": 2
     },
@@ -7323,13 +6913,8 @@
     },
     {
       "a": "run",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "run",
-      "b": "setTextSpeed",
-      "weight": 2
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 1
     },
     {
       "a": "run",
@@ -7673,16 +7258,6 @@
     },
     {
       "a": "codexView",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "codexView",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "codexView",
       "b": "abandon",
       "weight": 2
     },
@@ -7793,16 +7368,6 @@
     },
     {
       "a": "syncRunStats",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "syncRunStats",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "syncRunStats",
       "b": "abandon",
       "weight": 2
     },
@@ -7874,16 +7439,6 @@
     {
       "a": "checkAchievements",
       "b": "openAchievements",
-      "weight": 2
-    },
-    {
-      "a": "checkAchievements",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "checkAchievements",
-      "b": "setTextSpeed",
       "weight": 2
     },
     {
@@ -8083,12 +7638,7 @@
     },
     {
       "a": "tickAudio",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "tickAudio",
-      "b": "closeMap",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -8353,22 +7903,7 @@
     },
     {
       "a": "runScoreMult",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "runScoreMult",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "runScoreMult",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "runScoreMult",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -8473,22 +8008,7 @@
     },
     {
       "a": "runShardMult",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "runShardMult",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "runShardMult",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "runShardMult",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -8698,12 +8218,7 @@
     },
     {
       "a": "gainFocus",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "gainFocus",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -8788,12 +8303,7 @@
     },
     {
       "a": "syncBuild",
-      "b": "buySkill",
-      "weight": 3
-    },
-    {
-      "a": "syncBuild",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
     },
     {
@@ -8868,17 +8378,7 @@
     },
     {
       "a": "rulesFor",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "rulesFor",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "rulesFor",
-      "b": "buySkill",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -9018,12 +8518,7 @@
     },
     {
       "a": "foeScale",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "foeScale",
-      "b": "toggleModifier",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -9163,27 +8658,7 @@
     },
     {
       "a": "pushTags",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "pushTags",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "pushTags",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "pushTags",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "pushTags",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -9278,23 +8753,8 @@
     },
     {
       "a": "applyQuality",
-      "b": "cycleGrade",
-      "weight": 2
-    },
-    {
-      "a": "applyQuality",
-      "b": "cycleQuality",
-      "weight": 3
-    },
-    {
-      "a": "applyQuality",
-      "b": "setQuality",
-      "weight": 2
-    },
-    {
-      "a": "applyQuality",
-      "b": "setGrade",
-      "weight": 2
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 4
     },
     {
       "a": "resetBursts",
@@ -9433,27 +8893,7 @@
     },
     {
       "a": "buildTitleRoom",
-      "b": "cycleGrade",
-      "weight": 2
-    },
-    {
-      "a": "buildTitleRoom",
-      "b": "cycleQuality",
-      "weight": 2
-    },
-    {
-      "a": "buildTitleRoom",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "buildTitleRoom",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "buildTitleRoom",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -9833,16 +9273,6 @@
     },
     {
       "a": "rebuildMarkers",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "rebuildMarkers",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "rebuildMarkers",
       "b": "abandon",
       "weight": 2
     },
@@ -10218,13 +9648,8 @@
     },
     {
       "a": "travelTo",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "travelTo",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "travelTo",
@@ -10338,7 +9763,7 @@
     },
     {
       "a": "setMapOpen",
-      "b": "closeMap",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
@@ -10438,17 +9863,7 @@
     },
     {
       "a": "revealFog",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "revealFog",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "revealFog",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -10574,16 +9989,6 @@
     {
       "a": "questGlyphs",
       "b": "openAchievements",
-      "weight": 2
-    },
-    {
-      "a": "questGlyphs",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "questGlyphs",
-      "b": "setTextSpeed",
       "weight": 2
     },
     {
@@ -10758,22 +10163,7 @@
     },
     {
       "a": "tickQuest",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "tickQuest",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "tickQuest",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "tickQuest",
-      "b": "closeMap",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11078,12 +10468,7 @@
     },
     {
       "a": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11183,12 +10568,7 @@
     },
     {
       "a": "applyShopEffect",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "applyShopEffect",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11254,16 +10634,6 @@
     {
       "a": "shopData",
       "b": "frame",
-      "weight": 2
-    },
-    {
-      "a": "shopData",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "shopData",
-      "b": "setTextSpeed",
       "weight": 2
     },
     {
@@ -11363,18 +10733,8 @@
     },
     {
       "a": "openShop",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "openShop",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "openShop",
-      "b": "respecSkills",
-      "weight": 2
     },
     {
       "a": "openShop",
@@ -11448,16 +10808,6 @@
     },
     {
       "a": "buyFromMerchant",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "buyFromMerchant",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "buyFromMerchant",
       "b": "abandon",
       "weight": 2
     },
@@ -11643,7 +10993,7 @@
     },
     {
       "a": "talkToNpc",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11748,7 +11098,7 @@
     },
     {
       "a": "{resetArena, currentSetPiece, updateArena}",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11858,42 +11208,7 @@
     },
     {
       "a": "enterArea",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "cycleGrade",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "cycleQuality",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "enterArea",
-      "b": "setTextSpeed",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -11993,17 +11308,7 @@
     },
     {
       "a": "openSanctuaryModal",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "openSanctuaryModal",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "openSanctuaryModal",
-      "b": "buySkill",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12158,23 +11463,8 @@
     },
     {
       "a": "pickModal",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "pickModal",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "pickModal",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "pickModal",
-      "b": "respecSkills",
-      "weight": 1
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 3
     },
     {
       "a": "pickModal",
@@ -12243,32 +11533,7 @@
     },
     {
       "a": "finishRun",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "finishRun",
-      "b": "cycleGrade",
-      "weight": 2
-    },
-    {
-      "a": "finishRun",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "finishRun",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "finishRun",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "finishRun",
-      "b": "buySkill",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12383,43 +11648,8 @@
     },
     {
       "a": "beginRun",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "beginRun",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "beginRun",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "beginRun",
@@ -12533,27 +11763,7 @@
     },
     {
       "a": "snapshotRun",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "snapshotRun",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "snapshotRun",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "snapshotRun",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "snapshotRun",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12628,17 +11838,7 @@
     },
     {
       "a": "continueRun",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "continueRun",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "continueRun",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12673,17 +11873,7 @@
     },
     {
       "a": "saveOnLeave",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "saveOnLeave",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "saveOnLeave",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12763,22 +11953,7 @@
     },
     {
       "a": "damageEnemy",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "damageEnemy",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "damageEnemy",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "damageEnemy",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12818,22 +11993,7 @@
     },
     {
       "a": "handleEnemyDeath",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "handleEnemyDeath",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "handleEnemyDeath",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "handleEnemyDeath",
-      "b": "setTextSpeed",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12868,22 +12028,7 @@
     },
     {
       "a": "applyPlayerHurt",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "applyPlayerHurt",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "applyPlayerHurt",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "applyPlayerHurt",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12918,27 +12063,7 @@
     },
     {
       "a": "sim",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "sim",
-      "b": "setOath",
-      "weight": 2
-    },
-    {
-      "a": "sim",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "sim",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "sim",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -12993,22 +12118,7 @@
     },
     {
       "a": "sync",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "sync",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "sync",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "sync",
-      "b": "closeMap",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -13033,22 +12143,12 @@
     },
     {
       "a": "openJournal",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 1
     },
     {
       "a": "openAchievements",
       "b": "frame",
-      "weight": 2
-    },
-    {
-      "a": "openAchievements",
-      "b": "setDifficulty",
-      "weight": 2
-    },
-    {
-      "a": "openAchievements",
-      "b": "setTextSpeed",
       "weight": 2
     },
     {
@@ -13078,23 +12178,8 @@
     },
     {
       "a": "openSettingsMenu",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "openSettingsMenu",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "openSettingsMenu",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "openSettingsMenu",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "openSettingsMenu",
@@ -13113,13 +12198,8 @@
     },
     {
       "a": "openMapFromPause",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "openMapFromPause",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "openMapFromPause",
@@ -13138,48 +12218,8 @@
     },
     {
       "a": "frame",
-      "b": "setPaused",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 3
-    },
-    {
-      "a": "frame",
-      "b": "cycleGrade",
-      "weight": 3
-    },
-    {
-      "a": "frame",
-      "b": "cycleQuality",
-      "weight": 3
-    },
-    {
-      "a": "frame",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "frame",
-      "b": "setOath",
-      "weight": 1
-    },
-    {
-      "a": "frame",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "frame",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "frame",
-      "b": "toggleOption",
-      "weight": 1
-    },
-    {
-      "a": "frame",
-      "b": "closeMap",
-      "weight": 2
     },
     {
       "a": "frame",
@@ -13188,17 +12228,7 @@
     },
     {
       "a": "{castGrapple, castRiposte}",
-      "b": "setPaused",
-      "weight": 2
-    },
-    {
-      "a": "{castGrapple, castRiposte}",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "{castGrapple, castRiposte}",
-      "b": "respecSkills",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "weight": 2
     },
     {
@@ -13207,104 +12237,9 @@
       "weight": 2
     },
     {
-      "a": "setPaused",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "setPaused",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "setPaused",
-      "b": "closeMap",
-      "weight": 3
-    },
-    {
-      "a": "setPaused",
+      "a": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "b": "abandon",
       "weight": 3
-    },
-    {
-      "a": "cycleGrade",
-      "b": "cycleQuality",
-      "weight": 2
-    },
-    {
-      "a": "cycleGrade",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "cycleQuality",
-      "b": "setGrade",
-      "weight": 2
-    },
-    {
-      "a": "setOath",
-      "b": "toggleModifier",
-      "weight": 2
-    },
-    {
-      "a": "setOath",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "toggleModifier",
-      "b": "buySkill",
-      "weight": 2
-    },
-    {
-      "a": "buySkill",
-      "b": "respecSkills",
-      "weight": 2
-    },
-    {
-      "a": "buySkill",
-      "b": "abandon",
-      "weight": 2
-    },
-    {
-      "a": "respecSkills",
-      "b": "abandon",
-      "weight": 2
-    },
-    {
-      "a": "setDifficulty",
-      "b": "setTextSpeed",
-      "weight": 2
-    },
-    {
-      "a": "setDifficulty",
-      "b": "abandon",
-      "weight": 2
-    },
-    {
-      "a": "setDifficulty",
-      "b": "presentEnding",
-      "weight": 2
-    },
-    {
-      "a": "setTextSpeed",
-      "b": "abandon",
-      "weight": 2
-    },
-    {
-      "a": "setTextSpeed",
-      "b": "presentEnding",
-      "weight": 2
-    },
-    {
-      "a": "armRebind",
-      "b": "resetBinds",
-      "weight": 2
-    },
-    {
-      "a": "closeMap",
-      "b": "abandon",
-      "weight": 2
     },
     {
       "a": "abandon",
@@ -13317,14 +12252,13 @@
       "name": "GRADES",
       "kind": "const",
       "scope": "module",
-      "startLine": 183,
-      "endLine": 183,
+      "startLine": 184,
+      "endLine": 184,
       "loc": 1,
       "inbound": [
-        "cycleGrade",
-        "setGrade"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 2,
+      "inboundCount": 1,
       "outbound": [
         "Grade"
       ],
@@ -13335,14 +12269,13 @@
       "name": "QUALITIES",
       "kind": "const",
       "scope": "module",
-      "startLine": 184,
-      "endLine": 184,
+      "startLine": 185,
+      "endLine": 185,
       "loc": 1,
       "inbound": [
-        "cycleQuality",
-        "setQuality"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 2,
+      "inboundCount": 1,
       "outbound": [
         "QualityTier"
       ],
@@ -13353,8 +12286,8 @@
       "name": "BLOCKED_TEXT",
       "kind": "const",
       "scope": "module",
-      "startLine": 185,
-      "endLine": 185,
+      "startLine": 186,
+      "endLine": 186,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -13366,8 +12299,8 @@
       "name": "FAILED_TEXT",
       "kind": "const",
       "scope": "module",
-      "startLine": 186,
-      "endLine": 186,
+      "startLine": 187,
+      "endLine": 187,
       "loc": 1,
       "inbound": [
         "writeRun"
@@ -13385,8 +12318,8 @@
       "name": "QUEST_IDS",
       "kind": "const",
       "scope": "module",
-      "startLine": 187,
-      "endLine": 187,
+      "startLine": 188,
+      "endLine": 188,
       "loc": 1,
       "inbound": [
         "tickQuest"
@@ -13402,8 +12335,8 @@
       "name": "FOE_NAMES",
       "kind": "const",
       "scope": "module",
-      "startLine": 188,
-      "endLine": 190,
+      "startLine": 189,
+      "endLine": 191,
       "loc": 3,
       "inbound": [
         "journalData",
@@ -13420,8 +12353,8 @@
       "name": "ALL_AREA_IDS",
       "kind": "const",
       "scope": "module",
-      "startLine": 191,
-      "endLine": 191,
+      "startLine": 192,
+      "endLine": 192,
       "loc": 1,
       "inbound": [
         "paintChart",
@@ -13440,8 +12373,8 @@
       "name": "SETTINGS_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 192,
-      "endLine": 192,
+      "startLine": 193,
+      "endLine": 193,
       "loc": 1,
       "inbound": [
         "saveSettings"
@@ -13461,8 +12394,8 @@
       "name": "FOG_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 193,
-      "endLine": 193,
+      "startLine": 194,
+      "endLine": 194,
       "loc": 1,
       "inbound": [
         "saveFog"
@@ -13480,8 +12413,8 @@
       "name": "MARKER_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 194,
-      "endLine": 194,
+      "startLine": 195,
+      "endLine": 195,
       "loc": 1,
       "inbound": [
         "saveMarkers"
@@ -13499,8 +12432,8 @@
       "name": "SHRINE_REVIVES",
       "kind": "const",
       "scope": "module",
-      "startLine": 195,
-      "endLine": 195,
+      "startLine": 196,
+      "endLine": 196,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13521,23 +12454,6 @@
       "name": "MAP_MIN_X",
       "kind": "const",
       "scope": "module",
-      "startLine": 196,
-      "endLine": 196,
-      "loc": 1,
-      "inbound": [
-        "minimapState"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "AREAS"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "MAP_MAX_X",
-      "kind": "const",
-      "scope": "module",
       "startLine": 197,
       "endLine": 197,
       "loc": 1,
@@ -13552,7 +12468,7 @@
       "tags": []
     },
     {
-      "name": "MAP_MIN_Z",
+      "name": "MAP_MAX_X",
       "kind": "const",
       "scope": "module",
       "startLine": 198,
@@ -13569,7 +12485,7 @@
       "tags": []
     },
     {
-      "name": "MAP_MAX_Z",
+      "name": "MAP_MIN_Z",
       "kind": "const",
       "scope": "module",
       "startLine": 199,
@@ -13586,11 +12502,28 @@
       "tags": []
     },
     {
-      "name": "NO_DAMAGE",
+      "name": "MAP_MAX_Z",
       "kind": "const",
       "scope": "module",
       "startLine": 200,
       "endLine": 200,
+      "loc": 1,
+      "inbound": [
+        "minimapState"
+      ],
+      "inboundCount": 1,
+      "outbound": [
+        "AREAS"
+      ],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "NO_DAMAGE",
+      "kind": "const",
+      "scope": "module",
+      "startLine": 201,
+      "endLine": 201,
       "loc": 1,
       "inbound": [
         "sync"
@@ -13606,8 +12539,8 @@
       "name": "GameOpts",
       "kind": "type",
       "scope": "module",
-      "startLine": 202,
-      "endLine": 205,
+      "startLine": 203,
+      "endLine": 206,
       "loc": 4,
       "inbound": [
         "opts"
@@ -13623,8 +12556,8 @@
       "name": "E2EState",
       "kind": "type",
       "scope": "module",
-      "startLine": 207,
-      "endLine": 224,
+      "startLine": 208,
+      "endLine": 225,
       "loc": 18,
       "inbound": [
         "E2EHook"
@@ -13646,8 +12579,8 @@
       "name": "E2EHook",
       "kind": "type",
       "scope": "module",
-      "startLine": 226,
-      "endLine": 233,
+      "startLine": 227,
+      "endLine": 234,
       "loc": 8,
       "inbound": [],
       "inboundCount": 0,
@@ -13661,8 +12594,8 @@
       "name": "Game",
       "kind": "type",
       "scope": "module",
-      "startLine": 235,
-      "endLine": 267,
+      "startLine": 236,
+      "endLine": 268,
       "loc": 33,
       "inbound": [
         "createGame"
@@ -13677,29 +12610,14 @@
         "QualityTier",
         "TouchAction",
         "abandon",
-        "armRebind",
         "backend",
-        "buySkill",
-        "closeMap",
         "continueRun",
-        "cycleGrade",
-        "cycleQuality",
         "hasSavedRun",
         "pickModal",
         "requestStart",
-        "resetBinds",
-        "respecSkills",
         "run",
-        "setDeadzone",
-        "setGrade",
-        "setMusicVolume",
-        "setOath",
-        "setQuality",
-        "setSfxVolume",
-        "setVolume",
         "startRun",
-        "toggleModifier",
-        "toggleOption"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": [
@@ -13712,9 +12630,9 @@
       "name": "createGame",
       "kind": "function",
       "scope": "module",
-      "startLine": 269,
-      "endLine": 4363,
-      "loc": 4095,
+      "startLine": 270,
+      "endLine": 4234,
+      "loc": 3965,
       "inbound": [],
       "inboundCount": 0,
       "outbound": [
@@ -13734,8 +12652,8 @@
       "name": "params",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 270,
-      "endLine": 270,
+      "startLine": 271,
+      "endLine": 271,
       "loc": 1,
       "inbound": [
         "forceGl",
@@ -13752,8 +12670,8 @@
       "name": "storageAtBoot",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 271,
-      "endLine": 271,
+      "startLine": 272,
+      "endLine": 272,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -13767,8 +12685,8 @@
       "name": "weight",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 274,
-      "endLine": 274,
+      "startLine": 275,
+      "endLine": 275,
       "loc": 1,
       "inbound": [
         "frame"
@@ -13799,8 +12717,8 @@
       "name": "forceGl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 275,
-      "endLine": 275,
+      "startLine": 276,
+      "endLine": 276,
       "loc": 1,
       "inbound": [
         "renderer"
@@ -13816,8 +12734,8 @@
       "name": "viewport",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 276,
-      "endLine": 276,
+      "startLine": 277,
+      "endLine": 277,
       "loc": 1,
       "inbound": [
         "camera",
@@ -13841,8 +12759,8 @@
       "name": "renderer",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 277,
-      "endLine": 277,
+      "startLine": 278,
+      "endLine": 278,
       "loc": 1,
       "inbound": [
         "applyQuality",
@@ -13866,8 +12784,8 @@
       "name": "isWebGPU",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 287,
-      "endLine": 287,
+      "startLine": 288,
+      "endLine": 288,
       "loc": 1,
       "inbound": [
         "backend",
@@ -13887,8 +12805,8 @@
       "name": "backend",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 288,
-      "endLine": 288,
+      "startLine": 289,
+      "endLine": 289,
       "loc": 1,
       "inbound": [
         "Game",
@@ -13908,14 +12826,13 @@
       "name": "meta",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 291,
-      "endLine": 291,
+      "startLine": 292,
+      "endLine": 292,
       "loc": 1,
       "inbound": [
         "abandon",
         "beginRun",
         "buildStats",
-        "buySkill",
         "codexView",
         "enterArea",
         "finishRun",
@@ -13925,20 +12842,14 @@
         "pickModal",
         "pushTags",
         "requestStart",
-        "respecSkills",
         "run",
-        "setDeadzone",
-        "setMusicVolume",
-        "setSfxVolume",
-        "setVolume",
         "sim",
         "sync",
         "syncBuild",
         "tickQuest",
-        "toggleOption",
         "writeRun"
       ],
-      "inboundCount": 25,
+      "inboundCount": 18,
       "outbound": [
         "MetaState",
         "loadMeta",
@@ -14013,8 +12924,8 @@
       "name": "save",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 293,
-      "endLine": 293,
+      "startLine": 294,
+      "endLine": 294,
       "loc": 1,
       "inbound": [
         "FAILED_TEXT",
@@ -14033,12 +12944,10 @@
         "run",
         "runMods",
         "saveCodex",
-        "setDifficulty",
-        "setTextSpeed",
         "shopData",
         "syncRunStats"
       ],
-      "inboundCount": 20,
+      "inboundCount": 18,
       "outbound": [
         "CodexSave"
       ],
@@ -14076,8 +12985,8 @@
       "name": "saveCodex",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 299,
-      "endLine": 304,
+      "startLine": 300,
+      "endLine": 305,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -14086,14 +12995,13 @@
         "finishRun",
         "handleEnemyDeath",
         "presentEnding",
-        "setDifficulty",
-        "setTextSpeed",
         "sync",
         "writeRun",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
-        "{placeLorePages, collectLore}"
+        "{placeLorePages, collectLore}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 12,
+      "inboundCount": 11,
       "outbound": [
         "SAVE_KEY",
         "localStore",
@@ -14109,8 +13017,8 @@
       "name": "extra",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 305,
-      "endLine": 305,
+      "startLine": 306,
+      "endLine": 306,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14154,8 +13062,8 @@
       "name": "saveExtra",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 311,
-      "endLine": 316,
+      "startLine": 312,
+      "endLine": 317,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -14185,8 +13093,8 @@
       "name": "storedOpts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 317,
-      "endLine": 317,
+      "startLine": 318,
+      "endLine": 318,
       "loc": 1,
       "inbound": [
         "opts"
@@ -14204,8 +13112,8 @@
       "name": "opts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 318,
-      "endLine": 322,
+      "startLine": 319,
+      "endLine": 323,
       "loc": 5,
       "inbound": [
         "abandon",
@@ -14213,23 +13121,17 @@
         "applyQuality",
         "applySettingsLive",
         "beginRun",
-        "buySkill",
         "damageEnemy",
         "finishRun",
         "frame",
         "quality",
-        "respecSkills",
-        "setDeadzone",
-        "setMusicVolume",
-        "setSfxVolume",
-        "setVolume",
         "sim",
         "sync",
-        "toggleOption",
         "travelTo",
-        "{castGrapple, castRiposte}"
+        "{castGrapple, castRiposte}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 20,
+      "inboundCount": 14,
       "outbound": [
         "GameOpts",
         "storedOpts"
@@ -14243,8 +13145,8 @@
       "name": "settings",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 323,
-      "endLine": 323,
+      "startLine": 324,
+      "endLine": 324,
       "loc": 1,
       "inbound": [
         "SETTINGS_KEY",
@@ -14278,8 +13180,8 @@
       "name": "saveSettings",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 330,
-      "endLine": 336,
+      "startLine": 331,
+      "endLine": 337,
       "loc": 7,
       "inbound": [
         "settingsMenu"
@@ -14300,8 +13202,8 @@
       "name": "setup",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 337,
-      "endLine": 337,
+      "startLine": 338,
+      "endLine": 338,
       "loc": 1,
       "inbound": [
         "modifiers",
@@ -14321,12 +13223,11 @@
       "name": "oathId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 338,
-      "endLine": 338,
+      "startLine": 339,
+      "endLine": 339,
       "loc": 1,
       "inbound": [
         "beginRun",
-        "buySkill",
         "damageEnemy",
         "finishRun",
         "openSanctuaryModal",
@@ -14335,12 +13236,11 @@
         "rulesFor",
         "runScoreMult",
         "runShardMult",
-        "setOath",
         "sim",
         "snapshotRun",
-        "toggleModifier"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 14,
+      "inboundCount": 12,
       "outbound": [
         "OathId",
         "setup"
@@ -14352,8 +13252,8 @@
       "name": "modifiers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 339,
-      "endLine": 339,
+      "startLine": 340,
+      "endLine": 340,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14364,12 +13264,11 @@
         "rulesFor",
         "runScoreMult",
         "runShardMult",
-        "setOath",
         "sim",
         "snapshotRun",
-        "toggleModifier"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 12,
+      "inboundCount": 11,
       "outbound": [
         "ModifierId",
         "setup"
@@ -14384,8 +13283,8 @@
       "name": "scene",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 341,
-      "endLine": 341,
+      "startLine": 342,
+      "endLine": 342,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -14412,8 +13311,8 @@
       "name": "camera",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 345,
-      "endLine": 345,
+      "startLine": 346,
+      "endLine": 346,
       "loc": 1,
       "inbound": [
         "aimPoint",
@@ -14436,8 +13335,8 @@
       "name": "hemi",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 348,
-      "endLine": 348,
+      "startLine": 349,
+      "endLine": 349,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -14452,8 +13351,8 @@
       "name": "sun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 351,
-      "endLine": 351,
+      "startLine": 352,
+      "endLine": 352,
       "loc": 1,
       "inbound": [
         "applyQuality",
@@ -14472,8 +13371,8 @@
       "name": "heroFill",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 362,
-      "endLine": 362,
+      "startLine": 363,
+      "endLine": 363,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -14488,8 +13387,8 @@
       "name": "ridgeMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 366,
-      "endLine": 372,
+      "startLine": 367,
+      "endLine": 373,
       "loc": 7,
       "inbound": [
         "enterArea",
@@ -14504,8 +13403,8 @@
       "name": "ridge",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 373,
-      "endLine": 373,
+      "startLine": 374,
+      "endLine": 374,
       "loc": 1,
       "inbound": [
         "sync"
@@ -14521,8 +13420,8 @@
       "name": "moonMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 376,
-      "endLine": 381,
+      "startLine": 377,
+      "endLine": 382,
       "loc": 6,
       "inbound": [
         "moon"
@@ -14536,8 +13435,8 @@
       "name": "moon",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 382,
-      "endLine": 382,
+      "startLine": 383,
+      "endLine": 383,
       "loc": 1,
       "inbound": [
         "sync"
@@ -14556,8 +13455,8 @@
       "name": "mistMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 385,
-      "endLine": 392,
+      "startLine": 386,
+      "endLine": 393,
       "loc": 8,
       "inbound": [
         "enterArea",
@@ -14572,8 +13471,8 @@
       "name": "mist",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 393,
-      "endLine": 393,
+      "startLine": 394,
+      "endLine": 394,
       "loc": 1,
       "inbound": [
         "sync"
@@ -14589,8 +13488,8 @@
       "name": "bank",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 398,
-      "endLine": 398,
+      "startLine": 399,
+      "endLine": 399,
       "loc": 1,
       "inbound": [
         "bolts",
@@ -14622,8 +13521,8 @@
       "name": "particles",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 400,
-      "endLine": 400,
+      "startLine": 401,
+      "endLine": 401,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14658,8 +13557,8 @@
       "name": "projectiles",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 404,
-      "endLine": 404,
+      "startLine": 405,
+      "endLine": 405,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -14680,8 +13579,8 @@
       "name": "slashes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 407,
-      "endLine": 407,
+      "startLine": 408,
+      "endLine": 408,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14700,8 +13599,8 @@
       "name": "dusts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 408,
-      "endLine": 408,
+      "startLine": 409,
+      "endLine": 409,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14720,8 +13619,8 @@
       "name": "impacts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 409,
-      "endLine": 409,
+      "startLine": 410,
+      "endLine": 410,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14740,8 +13639,8 @@
       "name": "sparks",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 410,
-      "endLine": 410,
+      "startLine": 411,
+      "endLine": 411,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14759,8 +13658,8 @@
       "name": "smokes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 411,
-      "endLine": 411,
+      "startLine": 412,
+      "endLine": 412,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14779,8 +13678,8 @@
       "name": "bolts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 412,
-      "endLine": 412,
+      "startLine": 413,
+      "endLine": 413,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14801,8 +13700,8 @@
       "name": "ices",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 413,
-      "endLine": 413,
+      "startLine": 414,
+      "endLine": 414,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -14821,8 +13720,8 @@
       "name": "heals",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 414,
-      "endLine": 414,
+      "startLine": 415,
+      "endLine": 415,
       "loc": 1,
       "inbound": [
         "applyShopEffect",
@@ -14845,8 +13744,8 @@
       "name": "bursts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 415,
-      "endLine": 415,
+      "startLine": 416,
+      "endLine": 416,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -14870,8 +13769,8 @@
       "name": "bossRing",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 418,
-      "endLine": 418,
+      "startLine": 419,
+      "endLine": 419,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -14888,8 +13787,8 @@
       "name": "ownedRelics",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 421,
-      "endLine": 421,
+      "startLine": 422,
+      "endLine": 422,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14916,30 +13815,29 @@
       "name": "buildStats",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 422,
-      "endLine": 422,
+      "startLine": 423,
+      "endLine": 423,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
         "applyShopEffect",
         "beginRun",
         "buildTitleRoom",
-        "buySkill",
         "damageEnemy",
         "enterArea",
         "gainFocus",
         "handleEnemyDeath",
         "player",
-        "respecSkills",
         "runScoreMult",
         "runShardMult",
         "sim",
         "sync",
         "syncBuild",
         "{castGrapple, castRiposte}",
-        "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}"
+        "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 18,
+      "inboundCount": 17,
       "outbound": [
         "BuildStats",
         "computeBuildStats",
@@ -14953,8 +13851,8 @@
       "name": "playerRig",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 424,
-      "endLine": 427,
+      "startLine": 425,
+      "endLine": 428,
       "loc": 4,
       "inbound": [
         "player"
@@ -14971,8 +13869,8 @@
       "name": "player",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 429,
-      "endLine": 429,
+      "startLine": 430,
+      "endLine": 430,
       "loc": 1,
       "inbound": [
         "aimPoint",
@@ -14982,7 +13880,6 @@
         "beginRun",
         "buildTitleRoom",
         "buyFromMerchant",
-        "buySkill",
         "damageEnemy",
         "damagePalette",
         "drawMinimap",
@@ -14993,7 +13890,6 @@
         "handleEnemyDeath",
         "minimapState",
         "pickModal",
-        "respecSkills",
         "revealFog",
         "sim",
         "snapshotRun",
@@ -15006,9 +13902,10 @@
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
         "{castGrapple, castRiposte}",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
-        "{resetArena, currentSetPiece, updateArena}"
+        "{resetArena, currentSetPiece, updateArena}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 32,
+      "inboundCount": 31,
       "outbound": [
         "buildStats",
         "createPlayer",
@@ -15053,28 +13950,26 @@
       "name": "input",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 432,
-      "endLine": 432,
+      "startLine": 433,
+      "endLine": 433,
       "loc": 1,
       "inbound": [
         "aimPoint",
         "applyPlayerHurt",
         "applySettingsLive",
-        "armRebind",
         "beginRun",
         "coachGlyphs",
         "damageEnemy",
         "frame",
         "promptGlyph",
-        "resetBinds",
         "saveMarkers",
-        "setDeadzone",
         "sim",
         "sync",
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
-        "{castGrapple, castRiposte}"
+        "{castGrapple, castRiposte}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 16,
+      "inboundCount": 14,
       "outbound": [
         "Input"
       ],
@@ -15102,15 +13997,14 @@
       "name": "binds",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 435,
-      "endLine": 435,
+      "startLine": 436,
+      "endLine": 436,
       "loc": 1,
       "inbound": [
         "applySettingsLive",
-        "armRebind",
-        "resetBinds"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 3,
+      "inboundCount": 2,
       "outbound": [
         "Binds",
         "loadBinds",
@@ -15126,8 +14020,8 @@
       "name": "audio",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 439,
-      "endLine": 439,
+      "startLine": 440,
+      "endLine": 440,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -15135,8 +14029,6 @@
         "applySettingsLive",
         "beginRun",
         "buyFromMerchant",
-        "buySkill",
-        "closeMap",
         "damageEnemy",
         "dialogue",
         "enterArea",
@@ -15150,25 +14042,21 @@
         "openShop",
         "pickModal",
         "saveMarkers",
-        "setMusicVolume",
-        "setPaused",
-        "setSfxVolume",
-        "setVolume",
         "settingsMenu",
         "shop",
         "sim",
         "tickAudio",
         "toggleCustomMarker",
-        "toggleOption",
         "travelTo",
         "tryRevive",
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
         "{castGrapple, castRiposte}",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
         "{placeLorePages, collectLore}",
-        "{resetArena, currentSetPiece, updateArena}"
+        "{resetArena, currentSetPiece, updateArena}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 37,
+      "inboundCount": 31,
       "outbound": [
         "AudioBus"
       ],
@@ -15186,8 +14074,8 @@
       "name": "combatInput",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 444,
-      "endLine": 449,
+      "startLine": 445,
+      "endLine": 450,
       "loc": 6,
       "inbound": [
         "tickAudio"
@@ -15203,8 +14091,8 @@
       "name": "dialogue",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 450,
-      "endLine": 455,
+      "startLine": 451,
+      "endLine": 456,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -15213,10 +14101,10 @@
         "merchantBark",
         "openAchievements",
         "openJournal",
-        "setTextSpeed",
         "shop",
         "tickAudio",
-        "{queueDialogue, queueScript, waitForDialogue}"
+        "{queueDialogue, queueScript, waitForDialogue}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "inboundCount": 10,
       "outbound": [
@@ -15237,8 +14125,8 @@
       "name": "barks",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 456,
-      "endLine": 456,
+      "startLine": 457,
+      "endLine": 457,
       "loc": 1,
       "inbound": [
         "sim",
@@ -15260,8 +14148,8 @@
       "name": "journal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 457,
-      "endLine": 459,
+      "startLine": 458,
+      "endLine": 460,
       "loc": 3,
       "inbound": [
         "beginRun",
@@ -15278,8 +14166,8 @@
         "dialogue",
         "mapOpen",
         "paused",
-        "setPaused",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-c52-content-text.test.mjs",
@@ -15297,8 +14185,8 @@
       "name": "shopCloseGuard",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 460,
-      "endLine": 460,
+      "startLine": 461,
+      "endLine": 461,
       "loc": 1,
       "inbound": [
         "frame",
@@ -15313,8 +14201,8 @@
       "name": "shop",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 461,
-      "endLine": 467,
+      "startLine": 462,
+      "endLine": 468,
       "loc": 7,
       "inbound": [
         "abandon",
@@ -15337,9 +14225,9 @@
         "journal",
         "mapOpen",
         "paused",
-        "setPaused",
         "shopCloseGuard",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-c81-first-chapter.test.mjs",
@@ -15362,8 +14250,8 @@
       "name": "shopGreeting",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 468,
-      "endLine": 468,
+      "startLine": 469,
+      "endLine": 469,
       "loc": 1,
       "inbound": [
         "applyShopEffect",
@@ -15381,8 +14269,8 @@
       "name": "lastShopBuyAt",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 469,
-      "endLine": 469,
+      "startLine": 470,
+      "endLine": 470,
       "loc": 1,
       "inbound": [
         "buyFromMerchant"
@@ -15396,8 +14284,8 @@
       "name": "lastShopBuyId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 470,
-      "endLine": 470,
+      "startLine": 471,
+      "endLine": 471,
       "loc": 1,
       "inbound": [
         "buyFromMerchant"
@@ -15411,8 +14299,8 @@
       "name": "npcGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 471,
-      "endLine": 471,
+      "startLine": 472,
+      "endLine": 472,
       "loc": 1,
       "inbound": [
         "addStoryToRoom"
@@ -15426,8 +14314,8 @@
       "name": "npcMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 472,
-      "endLine": 478,
+      "startLine": 473,
+      "endLine": 479,
       "loc": 7,
       "inbound": [
         "addStoryToRoom"
@@ -15441,8 +14329,8 @@
       "name": "merchantMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 479,
-      "endLine": 485,
+      "startLine": 480,
+      "endLine": 486,
       "loc": 7,
       "inbound": [
         "addStoryToRoom"
@@ -15456,8 +14344,8 @@
       "name": "questAlertMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 486,
-      "endLine": 491,
+      "startLine": 487,
+      "endLine": 492,
       "loc": 6,
       "inbound": [
         "addStoryToRoom"
@@ -15469,21 +14357,6 @@
     },
     {
       "name": "questAlertStemGeometry",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 492,
-      "endLine": 492,
-      "loc": 1,
-      "inbound": [
-        "addStoryToRoom"
-      ],
-      "inboundCount": 1,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "questAlertDotGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 493,
@@ -15498,7 +14371,7 @@
       "tags": []
     },
     {
-      "name": "merchantStallGeometry",
+      "name": "questAlertDotGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 494,
@@ -15513,7 +14386,7 @@
       "tags": []
     },
     {
-      "name": "merchantStallMaterial",
+      "name": "merchantStallGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 495,
@@ -15528,7 +14401,7 @@
       "tags": []
     },
     {
-      "name": "merchantLanternGeometry",
+      "name": "merchantStallMaterial",
       "kind": "const",
       "scope": "createGame",
       "startLine": 496,
@@ -15543,11 +14416,26 @@
       "tags": []
     },
     {
-      "name": "merchantLanternMaterial",
+      "name": "merchantLanternGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 497,
-      "endLine": 502,
+      "endLine": 497,
+      "loc": 1,
+      "inbound": [
+        "addStoryToRoom"
+      ],
+      "inboundCount": 1,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "merchantLanternMaterial",
+      "kind": "const",
+      "scope": "createGame",
+      "startLine": 498,
+      "endLine": 503,
       "loc": 6,
       "inbound": [
         "addStoryToRoom"
@@ -15561,8 +14449,8 @@
       "name": "loreGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 503,
-      "endLine": 503,
+      "startLine": 504,
+      "endLine": 504,
       "loc": 1,
       "inbound": [
         "{placeLorePages, collectLore}"
@@ -15576,8 +14464,8 @@
       "name": "loreMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 504,
-      "endLine": 509,
+      "startLine": 505,
+      "endLine": 510,
       "loc": 6,
       "inbound": [
         "sync",
@@ -15592,8 +14480,8 @@
       "name": "npcMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 511,
-      "endLine": 511,
+      "startLine": 512,
+      "endLine": 512,
       "loc": 1,
       "inbound": [
         "addStoryToRoom",
@@ -15613,8 +14501,8 @@
       "name": "loreMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 512,
-      "endLine": 512,
+      "startLine": 513,
+      "endLine": 513,
       "loc": 1,
       "inbound": [
         "addStoryToRoom",
@@ -15634,8 +14522,8 @@
       "name": "gearGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 513,
-      "endLine": 513,
+      "startLine": 514,
+      "endLine": 514,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15650,8 +14538,8 @@
       "name": "gearMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 514,
-      "endLine": 521,
+      "startLine": 515,
+      "endLine": 522,
       "loc": 8,
       "inbound": [
         "enterArea",
@@ -15666,8 +14554,8 @@
       "name": "gearMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 528,
-      "endLine": 528,
+      "startLine": 529,
+      "endLine": 529,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15685,8 +14573,8 @@
       "name": "relicMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 529,
-      "endLine": 529,
+      "startLine": 530,
+      "endLine": 530,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15704,8 +14592,8 @@
       "name": "dialogueJobs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 530,
-      "endLine": 530,
+      "startLine": 531,
+      "endLine": 531,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -15722,8 +14610,8 @@
       "name": "dialoguePlaying",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 531,
-      "endLine": 531,
+      "startLine": 532,
+      "endLine": 532,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -15738,8 +14626,8 @@
       "name": "dialogueDrain",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 532,
-      "endLine": 532,
+      "startLine": 533,
+      "endLine": 533,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -15754,8 +14642,8 @@
       "name": "e2eSkipDialogue",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 533,
-      "endLine": 533,
+      "startLine": 534,
+      "endLine": 534,
       "loc": 1,
       "inbound": [
         "{queueDialogue, queueScript, waitForDialogue}"
@@ -15769,8 +14657,8 @@
       "name": "activeScreen",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 534,
-      "endLine": 534,
+      "startLine": 535,
+      "endLine": 535,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15791,8 +14679,8 @@
       "name": "raycaster",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 536,
-      "endLine": 536,
+      "startLine": 537,
+      "endLine": 537,
       "loc": 1,
       "inbound": [
         "aimPoint"
@@ -15806,8 +14694,8 @@
       "name": "ndc",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 537,
-      "endLine": 537,
+      "startLine": 538,
+      "endLine": 538,
       "loc": 1,
       "inbound": [
         "aimPoint"
@@ -15821,8 +14709,8 @@
       "name": "projVec",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 538,
-      "endLine": 538,
+      "startLine": 539,
+      "endLine": 539,
       "loc": 1,
       "inbound": [
         "projectToScreen"
@@ -15836,17 +14724,16 @@
       "name": "post",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 540,
-      "endLine": 540,
+      "startLine": 541,
+      "endLine": 541,
       "loc": 1,
       "inbound": [
         "applyQuality",
-        "cycleGrade",
         "frame",
-        "setGrade",
-        "sync"
+        "sync",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 5,
+      "inboundCount": 4,
       "outbound": [
         "camera",
         "createPost",
@@ -15867,17 +14754,16 @@
       "name": "grade",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 541,
-      "endLine": 541,
+      "startLine": 542,
+      "endLine": 542,
       "loc": 1,
       "inbound": [
         "applyQuality",
-        "cycleGrade",
         "finishRun",
         "frame",
-        "setGrade"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 5,
+      "inboundCount": 4,
       "outbound": [
         "Grade"
       ],
@@ -15890,19 +14776,17 @@
       "name": "quality",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 542,
-      "endLine": 542,
+      "startLine": 543,
+      "endLine": 543,
       "loc": 1,
       "inbound": [
         "applyQuality",
         "buildTitleRoom",
-        "cycleGrade",
-        "cycleQuality",
         "enterArea",
         "frame",
-        "setGrade"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 7,
+      "inboundCount": 5,
       "outbound": [
         "QualityTier",
         "opts"
@@ -15919,8 +14803,8 @@
       "name": "damageNumbers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 545,
-      "endLine": 545,
+      "startLine": 546,
+      "endLine": 546,
       "loc": 1,
       "inbound": [
         "applySettingsLive",
@@ -15941,8 +14825,8 @@
       "name": "damageLayer",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 546,
-      "endLine": 546,
+      "startLine": 547,
+      "endLine": 547,
       "loc": 1,
       "inbound": [
         "sync"
@@ -15958,8 +14842,8 @@
       "name": "damagePalette",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 547,
-      "endLine": 552,
+      "startLine": 548,
+      "endLine": 553,
       "loc": 6,
       "inbound": [
         "applySettingsLive",
@@ -15977,8 +14861,8 @@
       "name": "autoSave",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 553,
-      "endLine": 553,
+      "startLine": 554,
+      "endLine": 554,
       "loc": 1,
       "inbound": [
         "buyFromMerchant",
@@ -16000,8 +14884,8 @@
       "name": "saveIndicator",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 554,
-      "endLine": 554,
+      "startLine": 555,
+      "endLine": 555,
       "loc": 1,
       "inbound": [
         "sync"
@@ -16019,8 +14903,8 @@
       "name": "minimap",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 555,
-      "endLine": 555,
+      "startLine": 556,
+      "endLine": 556,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16044,8 +14928,8 @@
       "name": "fog",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 556,
-      "endLine": 556,
+      "startLine": 557,
+      "endLine": 557,
       "loc": 1,
       "inbound": [
         "FOG_KEY",
@@ -16070,8 +14954,8 @@
       "name": "markers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 565,
-      "endLine": 565,
+      "startLine": 566,
+      "endLine": 566,
       "loc": 1,
       "inbound": [
         "MARKER_KEY",
@@ -16098,8 +14982,8 @@
       "name": "mapCellViews",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 571,
-      "endLine": 571,
+      "startLine": 572,
+      "endLine": 572,
       "loc": 1,
       "inbound": [
         "minimapState",
@@ -16116,8 +15000,8 @@
       "name": "minimapState",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 572,
-      "endLine": 577,
+      "startLine": 573,
+      "endLine": 578,
       "loc": 6,
       "inbound": [
         "drawMinimap",
@@ -16140,8 +15024,8 @@
       "name": "lastFogArea",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 578,
-      "endLine": 578,
+      "startLine": 579,
+      "endLine": 579,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -16158,8 +15042,8 @@
       "name": "lastFogCX",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 579,
-      "endLine": 579,
+      "startLine": 580,
+      "endLine": 580,
       "loc": 1,
       "inbound": [
         "revealFog"
@@ -16173,8 +15057,8 @@
       "name": "lastFogCZ",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 580,
-      "endLine": 580,
+      "startLine": 581,
+      "endLine": 581,
       "loc": 1,
       "inbound": [
         "revealFog"
@@ -16188,8 +15072,8 @@
       "name": "lastFogSave",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 581,
-      "endLine": 581,
+      "startLine": 582,
+      "endLine": 582,
       "loc": 1,
       "inbound": [
         "sync"
@@ -16205,8 +15089,8 @@
       "name": "fogDirty",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 582,
-      "endLine": 582,
+      "startLine": 583,
+      "endLine": 583,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -16222,8 +15106,8 @@
       "name": "lastMapDraw",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 583,
-      "endLine": 583,
+      "startLine": 584,
+      "endLine": 584,
       "loc": 1,
       "inbound": [
         "drawMinimap"
@@ -16237,8 +15121,8 @@
       "name": "chartDirty",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 584,
-      "endLine": 584,
+      "startLine": 585,
+      "endLine": 585,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -16254,8 +15138,8 @@
       "name": "lastChartArea",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 585,
-      "endLine": 585,
+      "startLine": 586,
+      "endLine": 586,
       "loc": 1,
       "inbound": [
         "paintChart"
@@ -16271,8 +15155,8 @@
       "name": "lastChartCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 586,
-      "endLine": 586,
+      "startLine": 587,
+      "endLine": 587,
       "loc": 1,
       "inbound": [
         "paintChart"
@@ -16284,23 +15168,6 @@
     },
     {
       "name": "lastChartTarget",
-      "kind": "let",
-      "scope": "createGame",
-      "startLine": 587,
-      "endLine": 587,
-      "loc": 1,
-      "inbound": [
-        "paintChart"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "AreaId"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "lastChartHop",
       "kind": "let",
       "scope": "createGame",
       "startLine": 588,
@@ -16317,11 +15184,28 @@
       "tags": []
     },
     {
-      "name": "travelOptions",
+      "name": "lastChartHop",
       "kind": "let",
       "scope": "createGame",
       "startLine": 589,
       "endLine": 589,
+      "loc": 1,
+      "inbound": [
+        "paintChart"
+      ],
+      "inboundCount": 1,
+      "outbound": [
+        "AreaId"
+      ],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "travelOptions",
+      "kind": "let",
+      "scope": "createGame",
+      "startLine": 590,
+      "endLine": 590,
       "loc": 1,
       "inbound": [
         "frame",
@@ -16338,8 +15222,8 @@
       "name": "travelSelected",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 590,
-      "endLine": 590,
+      "startLine": 591,
+      "endLine": 591,
       "loc": 1,
       "inbound": [
         "frame",
@@ -16355,8 +15239,8 @@
       "name": "saveFog",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 592,
-      "endLine": 598,
+      "startLine": 593,
+      "endLine": 599,
       "loc": 7,
       "inbound": [
         "sync"
@@ -16377,8 +15261,8 @@
       "name": "saveMarkers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 599,
-      "endLine": 607,
+      "startLine": 600,
+      "endLine": 608,
       "loc": 9,
       "inbound": [
         "rebuildMarkers",
@@ -16402,8 +15286,8 @@
       "name": "applySettingsLive",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 608,
-      "endLine": 628,
+      "startLine": 609,
+      "endLine": 629,
       "loc": 21,
       "inbound": [
         "settingsMenu"
@@ -16419,10 +15303,8 @@
         "input",
         "opts",
         "player",
-        "setMusicVolume",
-        "setSfxVolume",
-        "setVolume",
-        "settings"
+        "settings",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": []
@@ -16431,8 +15313,8 @@
       "name": "settingsMenu",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 630,
-      "endLine": 643,
+      "startLine": 631,
+      "endLine": 644,
       "loc": 14,
       "inbound": [
         "abandon",
@@ -16447,9 +15329,9 @@
         "paused",
         "runOver",
         "saveSettings",
-        "setPaused",
         "settings",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": [
@@ -16460,8 +15342,8 @@
       "name": "currentSeed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 653,
-      "endLine": 653,
+      "startLine": 654,
+      "endLine": 654,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16480,8 +15362,8 @@
       "name": "rng",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 654,
-      "endLine": 654,
+      "startLine": 655,
+      "endLine": 655,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16506,8 +15388,8 @@
       "name": "room",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 655,
-      "endLine": 655,
+      "startLine": 656,
+      "endLine": 656,
       "loc": 1,
       "inbound": [
         "addStoryToRoom",
@@ -16583,13 +15465,12 @@
       "name": "started",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 656,
-      "endLine": 656,
+      "startLine": 657,
+      "endLine": 657,
       "loc": 1,
       "inbound": [
         "abandon",
         "beginRun",
-        "buySkill",
         "continueRun",
         "enterArea",
         "frame",
@@ -16597,17 +15478,16 @@
         "openSettingsMenu",
         "openShop",
         "pushTags",
-        "respecSkills",
         "revealFog",
         "saveOnLeave",
-        "setPaused",
         "settingsMenu",
         "shop",
         "snapshotRun",
         "sync",
-        "tickQuest"
+        "tickQuest",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 19,
+      "inboundCount": 17,
       "outbound": [],
       "tests": [
         "pk-e79-encounters.test.mjs",
@@ -16620,8 +15500,8 @@
       "name": "runOver",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 657,
-      "endLine": 657,
+      "startLine": 658,
+      "endLine": 658,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -16631,7 +15511,6 @@
         "openSettingsMenu",
         "openShop",
         "saveOnLeave",
-        "setPaused",
         "settingsMenu",
         "sim",
         "snapshotRun",
@@ -16639,7 +15518,8 @@
         "talkToNpc",
         "tickQuest",
         "{castGrapple, castRiposte}",
-        "{resetArena, currentSetPiece, updateArena}"
+        "{resetArena, currentSetPiece, updateArena}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "inboundCount": 16,
       "outbound": [],
@@ -16655,8 +15535,8 @@
       "name": "won",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 658,
-      "endLine": 658,
+      "startLine": 659,
+      "endLine": 659,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16677,8 +15557,8 @@
       "name": "roomCleared",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 659,
-      "endLine": 659,
+      "startLine": 660,
+      "endLine": 660,
       "loc": 1,
       "inbound": [
         "E2EState",
@@ -16712,8 +15592,8 @@
       "name": "roomRewardClaimed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 660,
-      "endLine": 660,
+      "startLine": 661,
+      "endLine": 661,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -16736,8 +15616,8 @@
       "name": "roomTookDamage",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 661,
-      "endLine": 661,
+      "startLine": 662,
+      "endLine": 662,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -16756,8 +15636,8 @@
       "name": "roomsClearedCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 662,
-      "endLine": 662,
+      "startLine": 663,
+      "endLine": 663,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16777,8 +15657,8 @@
       "name": "killsCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 663,
-      "endLine": 663,
+      "startLine": 664,
+      "endLine": 664,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16797,8 +15677,8 @@
       "name": "killHealCounter",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 664,
-      "endLine": 664,
+      "startLine": 665,
+      "endLine": 665,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16813,8 +15693,8 @@
       "name": "score",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 665,
-      "endLine": 665,
+      "startLine": 666,
+      "endLine": 666,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -16847,8 +15727,8 @@
       "name": "runShards",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 666,
-      "endLine": 666,
+      "startLine": 667,
+      "endLine": 667,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16874,8 +15754,8 @@
       "name": "hallEntry",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 667,
-      "endLine": 668,
+      "startLine": 668,
+      "endLine": 669,
       "loc": 2,
       "inbound": [
         "enterArea",
@@ -16895,8 +15775,8 @@
       "name": "hallRng",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 669,
-      "endLine": 669,
+      "startLine": 670,
+      "endLine": 670,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -16911,8 +15791,8 @@
       "name": "combo",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 670,
-      "endLine": 670,
+      "startLine": 671,
+      "endLine": 671,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -16931,8 +15811,8 @@
       "name": "maxCombo",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 671,
-      "endLine": 671,
+      "startLine": 672,
+      "endLine": 672,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -16954,8 +15834,8 @@
       "name": "comboTimer",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 672,
-      "endLine": 672,
+      "startLine": 673,
+      "endLine": 673,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -16973,8 +15853,8 @@
       "name": "runElapsed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 673,
-      "endLine": 673,
+      "startLine": 674,
+      "endLine": 674,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -16993,8 +15873,8 @@
       "name": "lavaBurnCd",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 674,
-      "endLine": 674,
+      "startLine": 675,
+      "endLine": 675,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -17010,8 +15890,8 @@
       "name": "boon",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 675,
-      "endLine": 675,
+      "startLine": 676,
+      "endLine": 676,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17034,8 +15914,8 @@
       "name": "curse",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 676,
-      "endLine": 676,
+      "startLine": 677,
+      "endLine": 677,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17057,8 +15937,8 @@
       "name": "boonName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 677,
-      "endLine": 677,
+      "startLine": 678,
+      "endLine": 678,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17076,8 +15956,8 @@
       "name": "curseName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 678,
-      "endLine": 678,
+      "startLine": 679,
+      "endLine": 679,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17095,8 +15975,8 @@
       "name": "wellPact",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 679,
-      "endLine": 679,
+      "startLine": 680,
+      "endLine": 680,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17117,8 +15997,8 @@
       "name": "riposteGauge",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 680,
-      "endLine": 680,
+      "startLine": 681,
+      "endLine": 681,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17137,26 +16017,25 @@
       "name": "paused",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 681,
-      "endLine": 682,
+      "startLine": 682,
+      "endLine": 683,
       "loc": 2,
       "inbound": [
         "abandon",
         "beginRun",
-        "closeMap",
         "frame",
         "journal",
         "openMapFromPause",
         "openSettingsMenu",
-        "setPaused",
         "settingsMenu",
         "shop",
         "sync",
         "tickAudio",
         "tickQuest",
-        "travelTo"
+        "travelTo",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 14,
+      "inboundCount": 13,
       "outbound": [
         "frame"
       ],
@@ -17169,8 +16048,8 @@
       "name": "travelFade",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 683,
-      "endLine": 683,
+      "startLine": 684,
+      "endLine": 684,
       "loc": 1,
       "inbound": [
         "frame",
@@ -17188,8 +16067,8 @@
       "name": "coachStep",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 684,
-      "endLine": 684,
+      "startLine": 685,
+      "endLine": 685,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17209,8 +16088,8 @@
       "name": "perfectDodges",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 685,
-      "endLine": 685,
+      "startLine": 686,
+      "endLine": 686,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17229,8 +16108,8 @@
       "name": "riposteCasts",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 686,
-      "endLine": 686,
+      "startLine": 687,
+      "endLine": 687,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17247,8 +16126,8 @@
       "name": "damageTaken",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 687,
-      "endLine": 687,
+      "startLine": 688,
+      "endLine": 688,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17271,8 +16150,8 @@
       "name": "noHitRooms",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 688,
-      "endLine": 688,
+      "startLine": 689,
+      "endLine": 689,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17293,8 +16172,8 @@
       "name": "bossName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 689,
-      "endLine": 689,
+      "startLine": 690,
+      "endLine": 690,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -17310,8 +16189,8 @@
       "name": "areaId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 690,
-      "endLine": 690,
+      "startLine": 691,
+      "endLine": 691,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17349,8 +16228,8 @@
       "name": "entryDir",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 691,
-      "endLine": 691,
+      "startLine": 692,
+      "endLine": 692,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17372,8 +16251,8 @@
       "name": "visited",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 692,
-      "endLine": 692,
+      "startLine": 693,
+      "endLine": 693,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17406,8 +16285,8 @@
       "name": "cleared",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 693,
-      "endLine": 693,
+      "startLine": 694,
+      "endLine": 694,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17444,8 +16323,8 @@
       "name": "verbs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 694,
-      "endLine": 694,
+      "startLine": 695,
+      "endLine": 695,
       "loc": 1,
       "inbound": [
         "E2EState",
@@ -17481,8 +16360,8 @@
       "name": "shortcuts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 695,
-      "endLine": 695,
+      "startLine": 696,
+      "endLine": 696,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17504,8 +16383,8 @@
       "name": "SANCTUM_HALLS",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 696,
-      "endLine": 696,
+      "startLine": 697,
+      "endLine": 697,
       "loc": 1,
       "inbound": [
         "sanctumOpen"
@@ -17521,8 +16400,8 @@
       "name": "sanctumOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 697,
-      "endLine": 697,
+      "startLine": 698,
+      "endLine": 698,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -17541,8 +16420,8 @@
       "name": "linkOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 698,
-      "endLine": 698,
+      "startLine": 699,
+      "endLine": 699,
       "loc": 1,
       "inbound": [
         "sim",
@@ -17566,8 +16445,8 @@
       "name": "checkpoint",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 699,
-      "endLine": 699,
+      "startLine": 700,
+      "endLine": 700,
       "loc": 1,
       "inbound": [
         "SHRINE_REVIVES",
@@ -17592,8 +16471,8 @@
       "name": "revives",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 700,
-      "endLine": 700,
+      "startLine": 701,
+      "endLine": 701,
       "loc": 1,
       "inbound": [
         "SHRINE_REVIVES",
@@ -17619,8 +16498,8 @@
       "name": "mapOpen",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 701,
-      "endLine": 701,
+      "startLine": 702,
+      "endLine": 702,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -17646,8 +16525,8 @@
       "name": "silenceT",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 702,
-      "endLine": 702,
+      "startLine": 703,
+      "endLine": 703,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17663,8 +16542,8 @@
       "name": "shrineCd",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 703,
-      "endLine": 703,
+      "startLine": 704,
+      "endLine": 704,
       "loc": 1,
       "inbound": [
         "sim"
@@ -17680,8 +16559,8 @@
       "name": "phaseHits",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 704,
-      "endLine": 704,
+      "startLine": 705,
+      "endLine": 705,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -17694,22 +16573,6 @@
     },
     {
       "name": "seenFoes",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 705,
-      "endLine": 705,
-      "loc": 1,
-      "inbound": [
-        "beginRun",
-        "sim"
-      ],
-      "inboundCount": 2,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "pendingTips",
       "kind": "const",
       "scope": "createGame",
       "startLine": 706,
@@ -17725,8 +16588,8 @@
       "tags": []
     },
     {
-      "name": "tipDelay",
-      "kind": "let",
+      "name": "pendingTips",
+      "kind": "const",
       "scope": "createGame",
       "startLine": 707,
       "endLine": 707,
@@ -17741,11 +16604,27 @@
       "tags": []
     },
     {
-      "name": "reachProblems",
-      "kind": "const",
+      "name": "tipDelay",
+      "kind": "let",
       "scope": "createGame",
       "startLine": 708,
       "endLine": 708,
+      "loc": 1,
+      "inbound": [
+        "beginRun",
+        "sim"
+      ],
+      "inboundCount": 2,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "reachProblems",
+      "kind": "const",
+      "scope": "createGame",
+      "startLine": 709,
+      "endLine": 709,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -17759,8 +16638,8 @@
       "name": "questShown",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 709,
-      "endLine": 709,
+      "startLine": 710,
+      "endLine": 710,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17775,8 +16654,8 @@
       "name": "settledDeaths",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 710,
-      "endLine": 710,
+      "startLine": 711,
+      "endLine": 711,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17791,8 +16670,8 @@
       "name": "FOCUS_MAX",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 711,
-      "endLine": 711,
+      "startLine": 712,
+      "endLine": 712,
       "loc": 1,
       "inbound": [
         "applyShopEffect",
@@ -17809,8 +16688,8 @@
       "name": "hitstop",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 712,
-      "endLine": 712,
+      "startLine": 713,
+      "endLine": 713,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17835,8 +16714,8 @@
       "name": "slowmoT",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 713,
-      "endLine": 713,
+      "startLine": 714,
+      "endLine": 714,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17854,8 +16733,8 @@
       "name": "trauma",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 714,
-      "endLine": 714,
+      "startLine": 715,
+      "endLine": 715,
       "loc": 1,
       "inbound": [
         "addShake",
@@ -17871,8 +16750,8 @@
       "name": "acc",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 715,
-      "endLine": 715,
+      "startLine": 716,
+      "endLine": 716,
       "loc": 1,
       "inbound": [
         "frame"
@@ -17886,8 +16765,8 @@
       "name": "elapsed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 716,
-      "endLine": 716,
+      "startLine": 717,
+      "endLine": 717,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -17911,8 +16790,8 @@
       "name": "attackTrail",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 717,
-      "endLine": 717,
+      "startLine": 718,
+      "endLine": 718,
       "loc": 1,
       "inbound": [
         "sim"
@@ -17926,8 +16805,8 @@
       "name": "runStats",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 718,
-      "endLine": 718,
+      "startLine": 719,
+      "endLine": 719,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17954,8 +16833,8 @@
       "name": "runMods",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 719,
-      "endLine": 719,
+      "startLine": 720,
+      "endLine": 720,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17980,8 +16859,8 @@
       "name": "damageFraction",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 720,
-      "endLine": 720,
+      "startLine": 721,
+      "endLine": 721,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -17998,8 +16877,8 @@
       "name": "bossTookDamage",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 721,
-      "endLine": 721,
+      "startLine": 722,
+      "endLine": 722,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -18016,8 +16895,8 @@
       "name": "calmRemaining",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 722,
-      "endLine": 722,
+      "startLine": 723,
+      "endLine": 723,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18033,8 +16912,8 @@
       "name": "endingRequested",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 723,
-      "endLine": 723,
+      "startLine": 724,
+      "endLine": 724,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18050,8 +16929,8 @@
       "name": "presentingEnding",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 724,
-      "endLine": 724,
+      "startLine": 725,
+      "endLine": 725,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18067,8 +16946,8 @@
       "name": "endingReached",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 725,
-      "endLine": 725,
+      "startLine": 726,
+      "endLine": 726,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18083,8 +16962,8 @@
       "name": "storyGeneration",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 726,
-      "endLine": 726,
+      "startLine": 727,
+      "endLine": 727,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18099,8 +16978,8 @@
       "name": "defeatedBosses",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 727,
-      "endLine": 727,
+      "startLine": 728,
+      "endLine": 728,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18116,8 +16995,8 @@
       "name": "newAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 728,
-      "endLine": 728,
+      "startLine": 729,
+      "endLine": 729,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18133,8 +17012,8 @@
       "name": "shopDamageMult",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 729,
-      "endLine": 729,
+      "startLine": 730,
+      "endLine": 730,
       "loc": 1,
       "inbound": [
         "applyShopEffect",
@@ -18153,24 +17032,6 @@
       "name": "shopCritBonus",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 730,
-      "endLine": 730,
-      "loc": 1,
-      "inbound": [
-        "applyShopEffect",
-        "beginRun",
-        "snapshotRun",
-        "syncBuild"
-      ],
-      "inboundCount": 4,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "shopSpeedMult",
-      "kind": "let",
-      "scope": "createGame",
       "startLine": 731,
       "endLine": 731,
       "loc": 1,
@@ -18186,7 +17047,7 @@
       "tags": []
     },
     {
-      "name": "shopShieldBonus",
+      "name": "shopSpeedMult",
       "kind": "let",
       "scope": "createGame",
       "startLine": 732,
@@ -18204,11 +17065,29 @@
       "tags": []
     },
     {
-      "name": "sideHudDirty",
+      "name": "shopShieldBonus",
       "kind": "let",
       "scope": "createGame",
       "startLine": 733,
       "endLine": 733,
+      "loc": 1,
+      "inbound": [
+        "applyShopEffect",
+        "beginRun",
+        "snapshotRun",
+        "syncBuild"
+      ],
+      "inboundCount": 4,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "sideHudDirty",
+      "kind": "let",
+      "scope": "createGame",
+      "startLine": 734,
+      "endLine": 734,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18225,8 +17104,8 @@
       "name": "run",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 735,
-      "endLine": 750,
+      "startLine": 736,
+      "endLine": 751,
       "loc": 16,
       "inbound": [
         "Game",
@@ -18239,9 +17118,10 @@
         "writeRun",
         "{castGrapple, castRiposte}",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
-        "{placeLorePages, collectLore}"
+        "{placeLorePages, collectLore}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 11,
+      "inboundCount": 12,
       "outbound": [
         "RunState",
         "extra",
@@ -18300,8 +17180,8 @@
       "name": "arena",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 751,
-      "endLine": 751,
+      "startLine": 752,
+      "endLine": 752,
       "loc": 1,
       "inbound": [
         "sim",
@@ -18338,8 +17218,8 @@
       "name": "arenaFoes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 752,
-      "endLine": 752,
+      "startLine": 753,
+      "endLine": 753,
       "loc": 1,
       "inbound": [
         "handleEnemyDeath",
@@ -18356,8 +17236,8 @@
       "name": "arenaPending",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 753,
-      "endLine": 753,
+      "startLine": 754,
+      "endLine": 754,
       "loc": 1,
       "inbound": [
         "{resetArena, currentSetPiece, updateArena}"
@@ -18373,8 +17253,8 @@
       "name": "arenaEntryX",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 754,
-      "endLine": 754,
+      "startLine": 755,
+      "endLine": 755,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -18389,8 +17269,8 @@
       "name": "arenaEntryZ",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 755,
-      "endLine": 755,
+      "startLine": 756,
+      "endLine": 756,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -18405,8 +17285,8 @@
       "name": "modalMode",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 758,
-      "endLine": 758,
+      "startLine": 759,
+      "endLine": 759,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -18440,8 +17320,8 @@
       "name": "sanctuaryOptions",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 759,
-      "endLine": 759,
+      "startLine": 760,
+      "endLine": 760,
       "loc": 1,
       "inbound": [
         "frame",
@@ -18462,8 +17342,8 @@
       "name": "modalSelected",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 760,
-      "endLine": 760,
+      "startLine": 761,
+      "endLine": 761,
       "loc": 1,
       "inbound": [
         "frame",
@@ -18482,8 +17362,8 @@
       "name": "focus",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 762,
-      "endLine": 762,
+      "startLine": 763,
+      "endLine": 763,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18504,8 +17384,8 @@
       "name": "buffers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 763,
-      "endLine": 763,
+      "startLine": 764,
+      "endLine": 764,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -18526,8 +17406,8 @@
       "name": "{queueDialogue, queueScript, waitForDialogue}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 765,
-      "endLine": 773,
+      "startLine": 766,
+      "endLine": 774,
       "loc": 9,
       "inbound": [
         "presentEnding",
@@ -18552,8 +17432,8 @@
       "name": "trackScreen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 774,
-      "endLine": 780,
+      "startLine": 775,
+      "endLine": 781,
       "loc": 7,
       "inbound": [
         "beginRun",
@@ -18572,8 +17452,8 @@
       "name": "codexView",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 781,
-      "endLine": 781,
+      "startLine": 782,
+      "endLine": 782,
       "loc": 1,
       "inbound": [
         "journalData",
@@ -18595,8 +17475,8 @@
       "name": "codexTotals",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 782,
-      "endLine": 782,
+      "startLine": 783,
+      "endLine": 783,
       "loc": 1,
       "inbound": [
         "journalData",
@@ -18613,8 +17493,8 @@
       "name": "syncRunStats",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 783,
-      "endLine": 790,
+      "startLine": 784,
+      "endLine": 791,
       "loc": 8,
       "inbound": [
         "checkAchievements",
@@ -18641,8 +17521,8 @@
       "name": "checkAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 791,
-      "endLine": 802,
+      "startLine": 792,
+      "endLine": 803,
       "loc": 12,
       "inbound": [
         "enterArea",
@@ -18673,8 +17553,8 @@
       "name": "journalData",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 803,
-      "endLine": 816,
+      "startLine": 804,
+      "endLine": 817,
       "loc": 14,
       "inbound": [
         "openJournal"
@@ -18698,8 +17578,8 @@
       "name": "tickAudio",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 818,
-      "endLine": 838,
+      "startLine": 819,
+      "endLine": 839,
       "loc": 21,
       "inbound": [
         "frame"
@@ -18729,8 +17609,8 @@
       "name": "projectToScreen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 840,
-      "endLine": 848,
+      "startLine": 841,
+      "endLine": 849,
       "loc": 9,
       "inbound": [
         "floatAt",
@@ -18752,8 +17632,8 @@
       "name": "promptGlyph",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 850,
-      "endLine": 855,
+      "startLine": 851,
+      "endLine": 856,
       "loc": 6,
       "inbound": [
         "coachGlyphs",
@@ -18774,8 +17654,8 @@
       "name": "floatAt",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 857,
-      "endLine": 873,
+      "startLine": 858,
+      "endLine": 874,
       "loc": 17,
       "inbound": [
         "applyPlayerHurt",
@@ -18803,8 +17683,8 @@
       "name": "comboMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 875,
-      "endLine": 875,
+      "startLine": 876,
+      "endLine": 876,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -18825,8 +17705,8 @@
       "name": "runScoreMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 877,
-      "endLine": 877,
+      "startLine": 878,
+      "endLine": 878,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -18849,8 +17729,8 @@
       "name": "runShardMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 878,
-      "endLine": 878,
+      "startLine": 879,
+      "endLine": 879,
       "loc": 1,
       "inbound": [
         "finishRun",
@@ -18873,8 +17753,8 @@
       "name": "gainShards",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 879,
-      "endLine": 882,
+      "startLine": 880,
+      "endLine": 883,
       "loc": 4,
       "inbound": [
         "finishRun",
@@ -18898,8 +17778,8 @@
       "name": "addComboHit",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 884,
-      "endLine": 889,
+      "startLine": 885,
+      "endLine": 890,
       "loc": 6,
       "inbound": [
         "applyPlayerHurt",
@@ -18923,8 +17803,8 @@
       "name": "gainFocus",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 891,
-      "endLine": 894,
+      "startLine": 892,
+      "endLine": 895,
       "loc": 4,
       "inbound": [
         "applyPlayerHurt",
@@ -18946,18 +17826,17 @@
       "name": "syncBuild",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 896,
-      "endLine": 907,
+      "startLine": 897,
+      "endLine": 908,
       "loc": 12,
       "inbound": [
         "applyShopEffect",
         "beginRun",
-        "buySkill",
         "pickModal",
-        "respecSkills",
-        "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}"
+        "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 6,
+      "inboundCount": 5,
       "outbound": [
         "TUNE",
         "boon",
@@ -18981,8 +17860,8 @@
       "name": "rulesFor",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 909,
-      "endLine": 919,
+      "startLine": 910,
+      "endLine": 920,
       "loc": 11,
       "inbound": [
         "enterArea"
@@ -19007,8 +17886,8 @@
       "name": "foeScale",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 921,
-      "endLine": 922,
+      "startLine": 922,
+      "endLine": 923,
       "loc": 2,
       "inbound": [
         "handleEnemyDeath",
@@ -19033,8 +17912,8 @@
       "name": "healAmount",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 923,
-      "endLine": 923,
+      "startLine": 924,
+      "endLine": 924,
       "loc": 1,
       "inbound": [
         "handleEnemyDeath",
@@ -19053,8 +17932,8 @@
       "name": "pushTags",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 925,
-      "endLine": 940,
+      "startLine": 926,
+      "endLine": 941,
       "loc": 16,
       "inbound": [
         "beginRun",
@@ -19086,8 +17965,8 @@
       "name": "noteCoach",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 942,
-      "endLine": 947,
+      "startLine": 943,
+      "endLine": 948,
       "loc": 6,
       "inbound": [
         "applyPlayerHurt",
@@ -19111,8 +17990,8 @@
       "name": "addShake",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 949,
-      "endLine": 951,
+      "startLine": 950,
+      "endLine": 952,
       "loc": 3,
       "inbound": [
         "applyPlayerHurt",
@@ -19132,14 +18011,13 @@
       "name": "applyQuality",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 953,
-      "endLine": 967,
+      "startLine": 954,
+      "endLine": 968,
       "loc": 15,
       "inbound": [
-        "cycleQuality",
-        "setQuality"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 2,
+      "inboundCount": 1,
       "outbound": [
         "QUALITY_LABEL",
         "QualityTier",
@@ -19151,8 +18029,8 @@
         "quality",
         "renderer",
         "saveOpts",
-        "setQuality",
-        "sun"
+        "sun",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": [
@@ -19164,8 +18042,8 @@
       "name": "resetBursts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 969,
-      "endLine": 977,
+      "startLine": 970,
+      "endLine": 978,
       "loc": 9,
       "inbound": [
         "buildTitleRoom",
@@ -19187,8 +18065,8 @@
       "name": "buildTitleRoom",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 979,
-      "endLine": 1020,
+      "startLine": 980,
+      "endLine": 1021,
       "loc": 42,
       "inbound": [
         "abandon"
@@ -19233,8 +18111,8 @@
       "name": "questTarget",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1022,
-      "endLine": 1025,
+      "startLine": 1023,
+      "endLine": 1026,
       "loc": 4,
       "inbound": [
         "paintChart",
@@ -19258,8 +18136,8 @@
       "name": "sideQuestAtMarker",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1026,
-      "endLine": 1028,
+      "startLine": 1027,
+      "endLine": 1029,
       "loc": 3,
       "inbound": [
         "talkToNpc"
@@ -19281,8 +18159,8 @@
       "name": "paintChart",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1030,
-      "endLine": 1045,
+      "startLine": 1031,
+      "endLine": 1046,
       "loc": 16,
       "inbound": [
         "applyShopEffect",
@@ -19317,8 +18195,8 @@
       "name": "DIR_NAME",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1047,
-      "endLine": 1047,
+      "startLine": 1048,
+      "endLine": 1048,
       "loc": 1,
       "inbound": [
         "tickQuest"
@@ -19334,8 +18212,8 @@
       "name": "mapTravelEl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1049,
-      "endLine": 1049,
+      "startLine": 1050,
+      "endLine": 1050,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -19352,8 +18230,8 @@
       "name": "mapTravelList",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1050,
-      "endLine": 1050,
+      "startLine": 1051,
+      "endLine": 1051,
       "loc": 1,
       "inbound": [
         "paintTravelSelection",
@@ -19368,8 +18246,8 @@
       "name": "mapStatusEl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1051,
-      "endLine": 1051,
+      "startLine": 1052,
+      "endLine": 1052,
       "loc": 1,
       "inbound": [
         "showMapStatus"
@@ -19383,8 +18261,8 @@
       "name": "refreshMinimapMarkers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1053,
-      "endLine": 1062,
+      "startLine": 1054,
+      "endLine": 1063,
       "loc": 10,
       "inbound": [
         "rebuildMarkers",
@@ -19403,8 +18281,8 @@
       "name": "rebuildMarkers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1064,
-      "endLine": 1098,
+      "startLine": 1065,
+      "endLine": 1099,
       "loc": 35,
       "inbound": [
         "enterArea",
@@ -19438,8 +18316,8 @@
       "name": "refreshMinimapCells",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1100,
-      "endLine": 1118,
+      "startLine": 1101,
+      "endLine": 1119,
       "loc": 19,
       "inbound": [
         "paintChart"
@@ -19460,8 +18338,8 @@
       "name": "placeMapTravel",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1120,
-      "endLine": 1127,
+      "startLine": 1121,
+      "endLine": 1128,
       "loc": 8,
       "inbound": [
         "setMapOpen"
@@ -19478,8 +18356,8 @@
       "name": "currentTravelNode",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1129,
-      "endLine": 1131,
+      "startLine": 1130,
+      "endLine": 1132,
       "loc": 3,
       "inbound": [
         "renderTravelPanel",
@@ -19500,8 +18378,8 @@
       "name": "showMapStatus",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1133,
-      "endLine": 1135,
+      "startLine": 1134,
+      "endLine": 1136,
       "loc": 3,
       "inbound": [
         "renderTravelPanel",
@@ -19520,8 +18398,8 @@
       "name": "paintTravelSelection",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1137,
-      "endLine": 1143,
+      "startLine": 1138,
+      "endLine": 1144,
       "loc": 7,
       "inbound": [
         "frame"
@@ -19538,8 +18416,8 @@
       "name": "renderTravelPanel",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1145,
-      "endLine": 1168,
+      "startLine": 1146,
+      "endLine": 1169,
       "loc": 24,
       "inbound": [
         "setMapOpen"
@@ -19569,8 +18447,8 @@
       "name": "travelTo",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1170,
-      "endLine": 1203,
+      "startLine": 1171,
+      "endLine": 1204,
       "loc": 34,
       "inbound": [
         "frame",
@@ -19591,11 +18469,11 @@
         "room",
         "run",
         "setMapOpen",
-        "setPaused",
         "showMapStatus",
         "startTravelFade",
         "travelFade",
-        "visited"
+        "visited",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": [
@@ -19607,8 +18485,8 @@
       "name": "toggleCustomMarker",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1205,
-      "endLine": 1231,
+      "startLine": 1206,
+      "endLine": 1232,
       "loc": 27,
       "inbound": [
         "frame"
@@ -19633,16 +18511,16 @@
       "name": "setMapOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1233,
-      "endLine": 1248,
+      "startLine": 1234,
+      "endLine": 1249,
       "loc": 16,
       "inbound": [
         "abandon",
-        "closeMap",
         "frame",
         "openMapFromPause",
         "openSettingsMenu",
-        "travelTo"
+        "travelTo",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "inboundCount": 6,
       "outbound": [
@@ -19667,8 +18545,8 @@
       "name": "revealFog",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1250,
-      "endLine": 1263,
+      "startLine": 1251,
+      "endLine": 1264,
       "loc": 14,
       "inbound": [
         "sync"
@@ -19696,8 +18574,8 @@
       "name": "drawMinimap",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1265,
-      "endLine": 1279,
+      "startLine": 1266,
+      "endLine": 1280,
       "loc": 15,
       "inbound": [
         "sync"
@@ -19722,8 +18600,8 @@
       "name": "questGlyphs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1281,
-      "endLine": 1286,
+      "startLine": 1282,
+      "endLine": 1287,
       "loc": 6,
       "inbound": [
         "sim",
@@ -19744,8 +18622,8 @@
       "name": "tickQuest",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1287,
-      "endLine": 1406,
+      "startLine": 1288,
+      "endLine": 1407,
       "loc": 120,
       "inbound": [
         "sync"
@@ -19807,8 +18685,8 @@
       "name": "addStoryToRoom",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1408,
-      "endLine": 1465,
+      "startLine": 1409,
+      "endLine": 1466,
       "loc": 58,
       "inbound": [
         "enterArea"
@@ -19847,8 +18725,8 @@
       "name": "merchantHere",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1467,
-      "endLine": 1467,
+      "startLine": 1468,
+      "endLine": 1468,
       "loc": 1,
       "inbound": [
         "buyFromMerchant",
@@ -19871,8 +18749,8 @@
       "name": "merchantBark",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1469,
-      "endLine": 1484,
+      "startLine": 1470,
+      "endLine": 1485,
       "loc": 16,
       "inbound": [
         "buyFromMerchant"
@@ -19897,8 +18775,8 @@
       "name": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1486,
-      "endLine": 1493,
+      "startLine": 1487,
+      "endLine": 1494,
       "loc": 8,
       "inbound": [
         "buyFromMerchant",
@@ -19947,8 +18825,8 @@
       "name": "applyShopEffect",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1495,
-      "endLine": 1528,
+      "startLine": 1496,
+      "endLine": 1529,
       "loc": 34,
       "inbound": [
         "buyFromMerchant"
@@ -19983,8 +18861,8 @@
       "name": "shopData",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1530,
-      "endLine": 1539,
+      "startLine": 1531,
+      "endLine": 1540,
       "loc": 10,
       "inbound": [
         "buyFromMerchant",
@@ -20008,8 +18886,8 @@
       "name": "openShop",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1540,
-      "endLine": 1548,
+      "startLine": 1541,
+      "endLine": 1549,
       "loc": 9,
       "inbound": [
         "talkToNpc"
@@ -20021,11 +18899,11 @@
         "modalMode",
         "runElapsed",
         "runOver",
-        "setPaused",
         "shop",
         "shopData",
         "shopGreeting",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": [
@@ -20036,8 +18914,8 @@
       "name": "buyFromMerchant",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1549,
-      "endLine": 1585,
+      "startLine": 1550,
+      "endLine": 1586,
       "loc": 37,
       "inbound": [
         "shop"
@@ -20076,8 +18954,8 @@
       "name": "{placeLorePages, collectLore}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1587,
-      "endLine": 1592,
+      "startLine": 1588,
+      "endLine": 1593,
       "loc": 6,
       "inbound": [
         "addStoryToRoom",
@@ -20111,8 +18989,8 @@
       "name": "talkToNpc",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1594,
-      "endLine": 1645,
+      "startLine": 1595,
+      "endLine": 1646,
       "loc": 52,
       "inbound": [
         "frame"
@@ -20152,8 +19030,8 @@
       "name": "{resetArena, currentSetPiece, updateArena}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1647,
-      "endLine": 1673,
+      "startLine": 1648,
+      "endLine": 1674,
       "loc": 27,
       "inbound": [
         "buildTitleRoom",
@@ -20199,8 +19077,8 @@
       "name": "enterArea",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1675,
-      "endLine": 1819,
+      "startLine": 1676,
+      "endLine": 1820,
       "loc": 145,
       "inbound": [
         "beginRun",
@@ -20308,8 +19186,8 @@
       "name": "tryRevive",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1821,
-      "endLine": 1837,
+      "startLine": 1822,
+      "endLine": 1838,
       "loc": 17,
       "inbound": [
         "applyPlayerHurt"
@@ -20334,8 +19212,8 @@
       "name": "openSanctuaryModal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1839,
-      "endLine": 1861,
+      "startLine": 1840,
+      "endLine": 1862,
       "loc": 23,
       "inbound": [
         "sim"
@@ -20360,8 +19238,8 @@
       "name": "openShrineModal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1863,
-      "endLine": 1889,
+      "startLine": 1864,
+      "endLine": 1890,
       "loc": 27,
       "inbound": [
         "frame"
@@ -20385,8 +19263,8 @@
       "name": "openWellModal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1891,
-      "endLine": 1914,
+      "startLine": 1892,
+      "endLine": 1915,
       "loc": 24,
       "inbound": [
         "sim"
@@ -20411,8 +19289,8 @@
       "name": "pickModal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1916,
-      "endLine": 2003,
+      "startLine": 1917,
+      "endLine": 2004,
       "loc": 88,
       "inbound": [
         "Game",
@@ -20442,7 +19320,6 @@
         "particles",
         "player",
         "pushTags",
-        "respecSkills",
         "room",
         "roomCleared",
         "roomRewardClaimed",
@@ -20455,7 +19332,8 @@
         "spawn",
         "spawnFoe",
         "syncBuild",
-        "wellPact"
+        "wellPact",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-play-b-session.test.mjs",
@@ -20472,8 +19350,8 @@
       "name": "finishRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2005,
-      "endLine": 2062,
+      "startLine": 2006,
+      "endLine": 2063,
       "loc": 58,
       "inbound": [
         "handleEnemyDeath",
@@ -20536,8 +19414,8 @@
       "name": "coachGlyphs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2064,
-      "endLine": 2074,
+      "startLine": 2065,
+      "endLine": 2075,
       "loc": 11,
       "inbound": [
         "beginRun",
@@ -20557,8 +19435,8 @@
       "name": "beginRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2076,
-      "endLine": 2256,
+      "startLine": 2077,
+      "endLine": 2257,
       "loc": 181,
       "inbound": [
         "continueRun",
@@ -20656,7 +19534,6 @@
         "saveSetup",
         "score",
         "seenFoes",
-        "setPaused",
         "settings",
         "settledDeaths",
         "shop",
@@ -20679,7 +19556,8 @@
         "verbs",
         "visited",
         "wellPact",
-        "won"
+        "won",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-g84-runstart.test.mjs"
@@ -20695,8 +19573,8 @@
       "name": "startRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2258,
-      "endLine": 2258,
+      "startLine": 2259,
+      "endLine": 2259,
       "loc": 1,
       "inbound": [
         "Game",
@@ -20744,8 +19622,8 @@
       "name": "loadoutPanel",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2262,
-      "endLine": 2268,
+      "startLine": 2263,
+      "endLine": 2269,
       "loc": 7,
       "inbound": [
         "frame",
@@ -20769,8 +19647,8 @@
       "name": "requestStart",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2269,
-      "endLine": 2273,
+      "startLine": 2270,
+      "endLine": 2274,
       "loc": 5,
       "inbound": [
         "Game",
@@ -20791,8 +19669,8 @@
       "name": "clearRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2276,
-      "endLine": 2279,
+      "startLine": 2277,
+      "endLine": 2280,
       "loc": 4,
       "inbound": [
         "beginRun",
@@ -20813,8 +19691,8 @@
       "name": "snapshotRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2281,
-      "endLine": 2322,
+      "startLine": 2282,
+      "endLine": 2323,
       "loc": 42,
       "inbound": [
         "writeRun"
@@ -20871,8 +19749,8 @@
       "name": "lastRunSave",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 2323,
-      "endLine": 2323,
+      "startLine": 2324,
+      "endLine": 2324,
       "loc": 1,
       "inbound": [
         "sync",
@@ -20889,8 +19767,8 @@
       "name": "saveFailureShown",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 2324,
-      "endLine": 2324,
+      "startLine": 2325,
+      "endLine": 2325,
       "loc": 1,
       "inbound": [
         "writeRun"
@@ -20906,8 +19784,8 @@
       "name": "writeRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2325,
-      "endLine": 2344,
+      "startLine": 2326,
+      "endLine": 2345,
       "loc": 20,
       "inbound": [
         "saveOnLeave",
@@ -20938,8 +19816,8 @@
       "name": "hasSavedRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2346,
-      "endLine": 2346,
+      "startLine": 2347,
+      "endLine": 2347,
       "loc": 1,
       "inbound": [
         "Game",
@@ -20967,8 +19845,8 @@
       "name": "continueRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2348,
-      "endLine": 2357,
+      "startLine": 2349,
+      "endLine": 2358,
       "loc": 10,
       "inbound": [
         "Game",
@@ -20999,8 +19877,8 @@
       "name": "titleCase",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2359,
-      "endLine": 2359,
+      "startLine": 2360,
+      "endLine": 2360,
       "loc": 1,
       "inbound": [
         "beginRun"
@@ -21014,8 +19892,8 @@
       "name": "saveOnLeave",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2361,
-      "endLine": 2363,
+      "startLine": 2362,
+      "endLine": 2364,
       "loc": 3,
       "inbound": [
         "abandon"
@@ -21035,8 +19913,8 @@
       "name": "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2370,
-      "endLine": 2384,
+      "startLine": 2371,
+      "endLine": 2385,
       "loc": 15,
       "inbound": [
         "sim",
@@ -21069,8 +19947,8 @@
       "name": "damageEnemy",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2385,
-      "endLine": 2537,
+      "startLine": 2386,
+      "endLine": 2538,
       "loc": 153,
       "inbound": [
         "sim",
@@ -21117,8 +19995,8 @@
       "name": "handleEnemyDeath",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2539,
-      "endLine": 2595,
+      "startLine": 2540,
+      "endLine": 2596,
       "loc": 57,
       "inbound": [
         "damageEnemy",
@@ -21178,8 +20056,8 @@
       "name": "applyPlayerHurt",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2597,
-      "endLine": 2651,
+      "startLine": 2598,
+      "endLine": 2652,
       "loc": 55,
       "inbound": [
         "sim"
@@ -21226,8 +20104,8 @@
       "name": "sim",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2653,
-      "endLine": 3242,
+      "startLine": 2654,
+      "endLine": 3243,
       "loc": 590,
       "inbound": [
         "frame"
@@ -21363,8 +20241,8 @@
       "name": "aimPoint",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3244,
-      "endLine": 3274,
+      "startLine": 3245,
+      "endLine": 3275,
       "loc": 31,
       "inbound": [
         "frame"
@@ -21389,8 +20267,8 @@
       "name": "placeRig",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3276,
-      "endLine": 3287,
+      "startLine": 3277,
+      "endLine": 3288,
       "loc": 12,
       "inbound": [
         "sync"
@@ -21409,8 +20287,8 @@
       "name": "sync",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3289,
-      "endLine": 3492,
+      "startLine": 3290,
+      "endLine": 3493,
       "loc": 204,
       "inbound": [
         "frame"
@@ -21511,8 +20389,8 @@
       "name": "openJournal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3494,
-      "endLine": 3499,
+      "startLine": 3495,
+      "endLine": 3500,
       "loc": 6,
       "inbound": [
         "frame"
@@ -21524,8 +20402,8 @@
         "dialogue",
         "journal",
         "journalData",
-        "setPaused",
-        "shop"
+        "shop",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": []
@@ -21534,8 +20412,8 @@
       "name": "openAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3500,
-      "endLine": 3503,
+      "startLine": 3501,
+      "endLine": 3504,
       "loc": 4,
       "inbound": [],
       "inboundCount": 0,
@@ -21557,8 +20435,8 @@
       "name": "openSettingsMenu",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3504,
-      "endLine": 3514,
+      "startLine": 3505,
+      "endLine": 3515,
       "loc": 11,
       "inbound": [],
       "inboundCount": 0,
@@ -21568,10 +20446,10 @@
         "paused",
         "runOver",
         "setMapOpen",
-        "setPaused",
         "settings",
         "settingsMenu",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": []
@@ -21580,8 +20458,8 @@
       "name": "openMapFromPause",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3515,
-      "endLine": 3524,
+      "startLine": 3516,
+      "endLine": 3525,
       "loc": 10,
       "inbound": [],
       "inboundCount": 0,
@@ -21590,7 +20468,7 @@
         "mapOpen",
         "paused",
         "setMapOpen",
-        "setPaused"
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [],
       "tags": []
@@ -21599,8 +20477,8 @@
       "name": "lastMs",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 3526,
-      "endLine": 3526,
+      "startLine": 3527,
+      "endLine": 3527,
       "loc": 1,
       "inbound": [
         "frame",
@@ -21617,8 +20495,8 @@
       "name": "frame",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3527,
-      "endLine": 3834,
+      "startLine": 3528,
+      "endLine": 3835,
       "loc": 308,
       "inbound": [
         "paused"
@@ -21633,8 +20511,6 @@
         "audio",
         "buffers",
         "continueRun",
-        "cycleGrade",
-        "cycleQuality",
         "dialogue",
         "elapsed",
         "enterArea",
@@ -21666,8 +20542,6 @@
         "runOver",
         "sanctuaryOptions",
         "setMapOpen",
-        "setOath",
-        "setPaused",
         "settingsMenu",
         "shop",
         "shopCloseGuard",
@@ -21679,13 +20553,13 @@
         "talkToNpc",
         "tickAudio",
         "toggleCustomMarker",
-        "toggleOption",
         "travelFade",
         "travelOptions",
         "travelSelected",
         "travelTo",
         "weight",
-        "{castGrapple, castRiposte}"
+        "{castGrapple, castRiposte}",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-115-clock.test.mjs",
@@ -21712,8 +20586,8 @@
       "name": "{castGrapple, castRiposte}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3836,
-      "endLine": 3852,
+      "startLine": 3837,
+      "endLine": 3853,
       "loc": 17,
       "inbound": [
         "frame"
@@ -21759,468 +20633,73 @@
       ]
     },
     {
-      "name": "setPaused",
+      "name": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3854,
-      "endLine": 3859,
-      "loc": 6,
+      "startLine": 3855,
+      "endLine": 3865,
+      "loc": 11,
       "inbound": [
+        "Game",
         "abandon",
+        "applyQuality",
+        "applySettingsLive",
         "beginRun",
-        "closeMap",
         "frame",
         "journal",
         "openJournal",
         "openMapFromPause",
         "openSettingsMenu",
         "openShop",
+        "pickModal",
         "settingsMenu",
         "shop",
         "travelTo"
       ],
-      "inboundCount": 12,
-      "outbound": [
-        "audio",
-        "paused",
-        "runOver",
-        "started"
-      ],
-      "tests": [
-        "pk-wire.test.mjs"
-      ],
-      "tags": []
-    },
-    {
-      "name": "cycleGrade",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3861,
-      "endLine": 3865,
-      "loc": 5,
-      "inbound": [
-        "Game",
-        "frame"
-      ],
-      "inboundCount": 2,
+      "inboundCount": 15,
       "outbound": [
         "GRADES",
-        "GRADE_LABEL",
-        "grade",
-        "post",
-        "quality"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "cycleQuality",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3867,
-      "endLine": 3870,
-      "loc": 4,
-      "inbound": [
-        "Game",
-        "frame"
-      ],
-      "inboundCount": 2,
-      "outbound": [
         "QUALITIES",
         "applyQuality",
-        "quality"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "setQuality",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3872,
-      "endLine": 3875,
-      "loc": 4,
-      "inbound": [
-        "Game",
-        "applyQuality"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "QUALITIES",
-        "QualityTier",
-        "applyQuality"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "setGrade",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3877,
-      "endLine": 3882,
-      "loc": 6,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "GRADES",
-        "GRADE_LABEL",
-        "Grade",
-        "grade",
-        "post",
-        "quality"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "setOath",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3884,
-      "endLine": 3888,
-      "loc": 5,
-      "inbound": [
-        "Game",
-        "frame"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "OathId",
-        "localStore",
-        "modifiers",
-        "oathId",
-        "saveSetup"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "toggleModifier",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3890,
-      "endLine": 3894,
-      "loc": 5,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "ModifierId",
-        "localStore",
-        "modifiers",
-        "oathId",
-        "saveSetup"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "buySkill",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3896,
-      "endLine": 3911,
-      "loc": 16,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
         "audio",
+        "binds",
         "buildStats",
-        "buyMetaSkill",
+        "createApiSetters",
+        "dialogue",
+        "grade",
+        "input",
         "localStore",
-        "meta",
+        "modifiers",
         "oathId",
         "opts",
+        "paused",
         "player",
+        "post",
+        "quality",
+        "run",
+        "runOver",
+        "saveCodex",
+        "setMapOpen",
         "started",
         "syncBuild"
       ],
       "tests": [
         "pk-r3-build.test.mjs",
-        "pk-r3-wiring.test.mjs"
-      ],
-      "tags": [
-        "frame"
-      ]
-    },
-    {
-      "name": "respecSkills",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3913,
-      "endLine": 3925,
-      "loc": 13,
-      "inbound": [
-        "Game",
-        "pickModal"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "buildStats",
-        "localStore",
-        "meta",
-        "opts",
-        "player",
-        "respecMeta",
-        "started",
-        "syncBuild"
-      ],
-      "tests": [
-        "pk-r3-wiring.test.mjs"
-      ],
-      "tags": [
-        "frame"
-      ]
-    },
-    {
-      "name": "toggleOption",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3927,
-      "endLine": 3932,
-      "loc": 6,
-      "inbound": [
-        "Game",
-        "frame"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "AccessibilityOpts",
-        "audio",
-        "localStore",
-        "meta",
-        "opts",
-        "saveOpts"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "setDifficulty",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3934,
-      "endLine": 3938,
-      "loc": 5,
-      "inbound": [],
-      "inboundCount": 0,
-      "outbound": [
-        "DifficultyId",
-        "difficulty",
-        "save",
-        "saveCodex"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "setTextSpeed",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3939,
-      "endLine": 3944,
-      "loc": 6,
-      "inbound": [],
-      "inboundCount": 0,
-      "outbound": [
-        "CodexSave",
-        "dialogue",
-        "difficulty",
-        "save",
-        "saveCodex"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "setDeadzone",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3946,
-      "endLine": 3951,
-      "loc": 6,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "input",
-        "localStore",
-        "meta",
-        "opts",
-        "saveOpts"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "armRebind",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3953,
-      "endLine": 3961,
-      "loc": 9,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "Action",
-        "binds",
-        "input",
-        "localStore",
-        "saveBinds"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "resetBinds",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3963,
-      "endLine": 3968,
-      "loc": 6,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "binds",
-        "defaultBinds",
-        "input",
-        "localStore",
-        "saveBinds"
-      ],
-      "tests": [
-        "pk-settings.test.mjs"
-      ],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "closeMap",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3970,
-      "endLine": 3973,
-      "loc": 4,
-      "inbound": [
-        "Game"
-      ],
-      "inboundCount": 1,
-      "outbound": [
-        "audio",
-        "paused",
-        "setMapOpen",
-        "setPaused"
-      ],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "setVolume",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3975,
-      "endLine": 3980,
-      "loc": 6,
-      "inbound": [
-        "Game",
-        "applySettingsLive"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "audio",
-        "localStore",
-        "meta",
-        "opts",
-        "saveOpts"
-      ],
-      "tests": [],
-      "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "setMusicVolume",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3982,
-      "endLine": 3987,
-      "loc": 6,
-      "inbound": [
-        "Game",
-        "applySettingsLive"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "audio",
-        "localStore",
-        "meta",
-        "opts",
-        "saveOpts"
-      ],
-      "tests": [
+        "pk-r3-wiring.test.mjs",
+        "pk-settings.test.mjs",
         "pk-wire.test.mjs"
       ],
       "tags": [
-        "save"
-      ]
-    },
-    {
-      "name": "setSfxVolume",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 3989,
-      "endLine": 3994,
-      "loc": 6,
-      "inbound": [
-        "Game",
-        "applySettingsLive"
-      ],
-      "inboundCount": 2,
-      "outbound": [
-        "audio",
-        "localStore",
-        "meta",
-        "opts",
-        "saveOpts"
-      ],
-      "tests": [
-        "pk-wire.test.mjs"
-      ],
-      "tags": [
-        "save"
+        "save",
+        "frame"
       ]
     },
     {
       "name": "abandon",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3996,
-      "endLine": 4015,
+      "startLine": 3867,
+      "endLine": 3886,
       "loc": 20,
       "inbound": [
         "Game",
@@ -22241,10 +20720,10 @@
         "save",
         "saveOnLeave",
         "setMapOpen",
-        "setPaused",
         "settingsMenu",
         "shop",
-        "started"
+        "started",
+        "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
         "pk-b61-sanctum-gate.test.mjs",
@@ -22268,8 +20747,8 @@
       "name": "presentEnding",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 4017,
-      "endLine": 4057,
+      "startLine": 3888,
+      "endLine": 3928,
       "loc": 41,
       "inbound": [
         "tickQuest"

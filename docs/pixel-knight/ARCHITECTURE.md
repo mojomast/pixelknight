@@ -360,6 +360,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/systems/gear-rewards.ts` | systems | Verb, world-gear, relic and side-quest reward grants, and side-quest event advance (card #110, first module over `RunState`) | `createGearRewards`, `GearRewardsDeps` |
 | `src/systems/verbs-cast.ts` | systems | Hook (`castGrapple`) and Riposte (`castRiposte`) casts (card #110, over `RunState`) | `createVerbsCast`, `VerbsCastDeps` |
 | `src/systems/lore-npc.ts` | systems | Lore-page pickup placement and collection; NPC markers and barks stay in `game.ts` (card #110, over `RunState`) | `createLoreNpc`, `LoreNpcDeps`, `LoreMarker` |
+| `src/systems/api-setters.ts` | systems | Pause, grade/quality, oath/modifier, meta-skill, option, difficulty, text-speed, deadzone, rebind, map-close and volume setters (card #110, over `RunState`) | `createApiSetters`, `ApiSettersDeps` |
 | `src/systems/runstate.ts` | systems | `RunState`: the shared-state view (save, extra, relics, markers, meta, verbs) modules receive as one `run` dep; see GAME-DECOMPOSITION.md section 5 | `RunState`, `GearMarker`, `RelicMarker` |
 | `src/systems/travelfade.ts` | systems | Travel fade timer stepped by the frame loop, replacing the `setTimeout` that changed game state | `startTravelFade`, `stepTravelFade`, `TRAVEL_ENTER_MS`, `TRAVEL_HIDE_MS` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |

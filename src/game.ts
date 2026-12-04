@@ -33,7 +33,7 @@ import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type
 import type { Hud, SanctuaryOption, WellCard } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
-import { buyMetaSkill, ensureSkills, respecFee, respecMeta, spentPoints } from './build.ts';
+import { ensureSkills, respecFee, spentPoints } from './build.ts';
 import {
   loadMeta,
   loadoutIds,
@@ -94,6 +94,7 @@ import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
+import { createApiSetters } from './systems/api-setters';
 import { createVerbsCast } from './systems/verbs-cast';
 import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
 import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
@@ -118,14 +119,14 @@ import {
   type Link,
   type Verb,
 } from './region';
-import { defaultBinds, loadBinds, saveBinds, type Action, type Binds } from './pad';
+import { loadBinds, type Action, type Binds } from './pad';
 import { QUESTS, nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
 import { DialoguePanel, showAreaCard, showBark } from './dialogue';
 import { completion, LORE, type CodexState } from './codex';
 import { JournalPanel, showPickup } from './journal';
-import { difficulty, foeBudget, INTENSITY, ngPlus, REST_AREAS, restDuration, type DifficultyId } from './pacing';
+import { difficulty, foeBudget, INTENSITY, ngPlus, REST_AREAS, restDuration } from './pacing';
 import { ACHIEVEMENTS, emptyStats, evaluate, statsRows, type RunStats } from './achievements';
 import {
   showAchievementToast,
@@ -3851,147 +3852,17 @@ export async function createGame(hud: Hud): Promise<Game> {
     sanctumOpen, linkOpen, strikeEnemy, damageEnemy, handleEnemyDeath, enterArea, floatAt, gainFocus, addComboHit, addShake, noteCoach,
   });
 
-  const setPaused = (on: boolean) => {
-    if (!started || runOver) return;
-    paused = on;
-    audio.setPaused(on);
-    hud.paused(on);
-  };
-
-  const cycleGrade = () => {
-    grade = GRADES[(GRADES.indexOf(grade) + 1) % GRADES.length];
-    post.apply(grade, quality);
-    hud.grade(GRADE_LABEL[grade], grade);
-  };
-
-  const cycleQuality = () => {
-    const next = QUALITIES[(QUALITIES.indexOf(quality) + 1) % QUALITIES.length];
-    applyQuality(next);
-  };
-
-  const setQuality = (tier: QualityTier) => {
-    if (!QUALITIES.includes(tier)) return;
-    applyQuality(tier);
-  };
-
-  const setGrade = (next: Grade) => {
-    if (!GRADES.includes(next)) return;
-    grade = next;
-    post.apply(grade, quality);
-    hud.grade(GRADE_LABEL[grade], grade);
-  };
-
-  const setOath = (id: OathId) => {
-    oathId = id;
-    saveSetup({ oath: oathId, modifiers }, localStore);
-    hud.refreshSetup(oathId, modifiers);
-  };
-
-  const toggleModifier = (id: ModifierId) => {
-    modifiers = modifiers.includes(id) ? modifiers.filter((m) => m !== id) : [...modifiers, id];
-    saveSetup({ oath: oathId, modifiers }, localStore);
-    hud.refreshSetup(oathId, modifiers);
-  };
-
-  const buySkill = (id: string): boolean => {
-    const before = buildStats.maxHpBonus;
-    const result = buyMetaSkill(meta, oathId, id, localStore);
-    if (result.ok) {
-      audio.relic();
-      syncBuild();
-      if (started) {
-        const after = buildStats.maxHpBonus;
-        const delta = after - before;
-        player.maxHp = Math.max(1, player.maxHp + delta);
-        player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
-      }
-      hud.refreshMeta(meta, opts);
-    }
-    return result.ok;
-  };
-
-  const respecSkills = (): { refund: number; fee: number } => {
-    const before = buildStats.maxHpBonus;
-    const result = respecMeta(meta, localStore);
-    syncBuild();
-    if (started) {
-      const after = buildStats.maxHpBonus;
-      const delta = after - before;
-      player.maxHp = Math.max(1, player.maxHp + delta);
-      player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
-    }
-    hud.refreshMeta(meta, opts);
-    return result;
-  };
-
-  const toggleOption = (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => {
-    opts[key] = !opts[key];
-    saveOpts(opts, localStore);
-    if (key === 'muted') audio.setMuted(opts.muted);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setDifficulty = (id: DifficultyId): void => {
-    save = { ...save, difficulty: id };
-    saveCodex();
-    hud.story(save.difficulty, save.textSpeed, save.cycle);
-  };
-  const setTextSpeed = (speed: CodexSave['textSpeed']): void => {
-    save = { ...save, textSpeed: speed };
-    dialogue.setSpeed(speed);
-    saveCodex();
-    hud.story(save.difficulty, save.textSpeed, save.cycle);
-  };
-
-  const setDeadzone = (deadzone: number) => {
-    opts.deadzone = Math.max(0.05, Math.min(0.45, deadzone));
-    input.setDeadzone(opts.deadzone);
-    saveOpts(opts, localStore);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const armRebind = (action: Action) => {
-    input.armCapture((event) => {
-      if (event.kind === 'key') binds = { ...binds, keys: { ...binds.keys, [action]: event.code } };
-      else binds = { ...binds, pads: { ...binds.pads, [action]: event.index } };
-      saveBinds(binds, localStore);
-      input.setBinds(binds);
-      hud.refreshBinds(binds, input.device, input.mappingStandard);
-    });
-  };
-
-  const resetBinds = () => {
-    binds = defaultBinds();
-    saveBinds(binds, localStore);
-    input.setBinds(binds);
-    hud.refreshBinds(binds, input.device, input.mappingStandard);
-  };
-
-  const closeMap = () => {
-    setMapOpen(false);
-    audio.setPaused(paused);
-  };
-
-  const setVolume = (volume: number) => {
-    opts.volume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setVolume(opts.volume);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setMusicVolume = (volume: number) => {
-    opts.musicVolume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setMusicVolume(opts.musicVolume);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setSfxVolume = (volume: number) => {
-    opts.sfxVolume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setSfxVolume(opts.sfxVolume);
-    hud.refreshMeta(meta, opts);
-  };
+  const { setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume } = createApiSetters({
+    run, hud, audio, post, localStore, input, dialogue, opts, player, GRADES, QUALITIES, applyQuality, syncBuild, saveCodex, setMapOpen,
+    getStarted: () => started, getRunOver: () => runOver,
+    getPaused: () => paused, setPausedState: (on) => { paused = on; },
+    getGrade: () => grade, setGradeState: (next) => { grade = next; },
+    getQuality: () => quality,
+    getOathId: () => oathId, setOathState: (id) => { oathId = id; },
+    getModifiers: () => modifiers, setModifiersState: (next) => { modifiers = next; },
+    getBinds: () => binds, setBindsState: (next) => { binds = next; },
+    getBuildStats: () => buildStats,
+  });
 
   const abandon = () => {
     saveOnLeave();
