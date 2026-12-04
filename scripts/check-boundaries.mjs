@@ -94,7 +94,9 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // #146: game.ts 3619 -> 3624 for the boot saveWarning chain over opts/setup/binds (savedOptsProblem,
 // savedSetupProblem, savedBindsProblem) plus the three matching import names. Composition-root glue,
 // measured post-merge size; nothing pure is left to lift for this card.
-export const LINE_CAPS = { 'game.ts': 3624, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
+// #124: game.ts 3624 -> 3616 with the room-wave rules (gale-aerie's second wave and the Swarm Pact pack)
+// moved to src/core/roomwaves.ts; game.ts only spawns what nextRoomWave() returns.
+export const LINE_CAPS = { 'game.ts': 3616, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;

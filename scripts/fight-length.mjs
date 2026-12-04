@@ -20,6 +20,15 @@ import { SET_PIECES } from '../src/content/setpieces.ts';
 
 export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
 
+// Per-room band overrides, each an owner decision. gale-aerie (card #124, Kyle 2026-12-04 11:16 ET):
+// a swooper-only second wave plateaus near 20 s, so he accepted about 20 s for this room and set
+// its band to 15-25 s instead of the 25-45 s named-elite band.
+export const AREA_BANDS = { 'gale-aerie': [15, 25] };
+
+export function bandRange(areaId, band) {
+  return AREA_BANDS[areaId] ?? BANDS[band];
+}
+
 // Card #112: the stated measurement setup, not a tuning decision. Three relics a first-chapter
 // knight can pick up (courtyard cinder_edge, cloister aegis_crest, crypt vampiric_chalice) plus
 // the first tier of the iron tree path (both root nodes, iron.vitality-1 and iron.aegis-1).
@@ -80,7 +89,7 @@ export function summarize(cells, areas) {
     const meanFight = fightTimes.length ? round1(mean(fightTimes)) : null;
     let outside = 0;
     if (band !== 'none' && meanFight !== null) {
-      const [lo, hi] = BANDS[band];
+      const [lo, hi] = bandRange(area.id, band);
       if (meanFight > hi) outside = round1(meanFight - hi);
       else if (meanFight < lo) outside = round1(meanFight - lo);
     }
@@ -113,7 +122,7 @@ export function summarizeFollowUp(cells, areas) {
     const meanFight = fightTimes.length ? round1(mean(fightTimes)) : null;
     let outside = 0;
     if (band !== 'none' && meanFight !== null) {
-      const [lo, hi] = BANDS[band];
+      const [lo, hi] = bandRange(id, band);
       if (meanFight > hi) outside = round1(meanFight - hi);
       else if (meanFight < lo) outside = round1(meanFight - lo);
     }
@@ -223,7 +232,7 @@ export function buildComparison(buildCells, noBuildCells, areas) {
       let gap = null;
       let changes = null;
       if (buildMean !== null) {
-        const [lo, hi] = BANDS[row.band];
+        const [lo, hi] = bandRange(row.area, row.band);
         if (buildMean > hi) gap = round1(buildMean - hi);
         else if (buildMean < lo) gap = round1(buildMean - lo);
         else gap = 0;
