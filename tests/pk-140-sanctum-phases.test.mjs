@@ -167,4 +167,8 @@ test('SanctumPhases::test_mean_fight_length_in_band', async () => {
     mean >= 60 && mean <= 90,
     'mean sanctum fight is 60-90 s, got ' + mean.toFixed(1) + ' s',
   );
+  // Card #140's outcome is the band on all six seeds, not only the mean (frank review on PR #100).
+  for (const row of report.rows) {
+    assert.ok(row.fightS >= 60 && row.fightS <= 90, row.seed + ' sanctum fight is 60-90 s, got ' + row.fightS + ' s');
+  }
 });
