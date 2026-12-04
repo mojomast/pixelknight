@@ -8,6 +8,7 @@
 //
 // Run: node scripts/hud-coverage-report.mjs
 //      node scripts/hud-coverage-report.mjs --json
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
   TIER_PHONE_MAX_W,
@@ -16,6 +17,114 @@ import {
   SHOP_MAX_VH_PHONE,
 } from '../src/content/hudlayout.ts';
 import { STOCK } from '../src/content/shop.ts';
+
+// Card #143 follow-up: the overlap helpers below must read the real rules out of
+// index.html instead of copying their values into constants, otherwise deleting
+// a CSS rule leaves the test green. These small parsers are dependency-free and
+// read only the stylesheet; they do not run a browser.
+const INDEX_HTML = new URL('../index.html', import.meta.url);
+const TABLET_MEDIA = /min-width:\s*600px[\s\S]*max-width:\s*1023px/;
+const PHONE_MEDIA = /max-width:\s*599px/;
+
+function blockAt(css, openIndex) {
+  let depth = 0;
+  for (let i = openIndex; i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return css.slice(openIndex + 1, i);
+    }
+  }
+  return '';
+}
+
+function mediaBlocks(css, headerPattern) {
+  const blocks = [];
+  let index = css.indexOf('@media');
+  while (index !== -1) {
+    const open = css.indexOf('{', index);
+    if (open === -1) break;
+    if (headerPattern.test(css.slice(index, open))) blocks.push(blockAt(css, open));
+    index = css.indexOf('@media', open + 1);
+  }
+  return blocks;
+}
+
+function declarations(body) {
+  const result = {};
+  for (const part of body.split(';')) {
+    const colon = part.indexOf(':');
+    if (colon === -1) continue;
+    const prop = part.slice(0, colon).trim();
+    if (!prop) continue;
+    result[prop] = part.slice(colon + 1).trim().replace(/\s+/g, ' ');
+  }
+  return result;
+}
+
+function findRule(block, selectorPattern) {
+  const match = block.match(selectorPattern);
+  return match ? declarations(match[1]) : null;
+}
+
+function px(value) {
+  if (typeof value !== 'string') return null;
+  const match = value.match(/(-?\d+(?:\.\d+)?)px/);
+  return match ? Number(match[1]) : null;
+}
+
+let cachedCssRules = null;
+
+/**
+ * Card #143: the index.html rules the overlap model depends on, parsed from the
+ * stylesheet itself. Missing values are `null`, so the test can tell when a rule
+ * was deleted rather than reading a constant that already encodes the fix.
+ */
+export function hudCssRules() {
+  if (cachedCssRules) return cachedCssRules;
+  const css = readFileSync(INDEX_HTML, 'utf8');
+  const tabletBlock = mediaBlocks(css, TABLET_MEDIA)[0] ?? '';
+  const tabletCoach = findRule(tabletBlock, /body\.show-touch\s+#coach\s*\{([^}]*)\}/);
+  const tabletBaseCoach = findRule(tabletBlock, /body\s+#coach\s*\{([^}]*)\}/);
+
+  let phoneShopItemMinHeight = null;
+  let phoneCoachTop = null;
+  for (const block of mediaBlocks(css, PHONE_MEDIA)) {
+    const shopRule = findRule(block, /body\s+\.shopui-item\s*\{([^}]*)\}/);
+    if (shopRule && 'min-height' in shopRule) phoneShopItemMinHeight = px(shopRule['min-height']);
+    const coachRule = findRule(block, /body\s+#coach\s*\{([^}]*)\}/);
+    if (coachRule && 'top' in coachRule) phoneCoachTop = px(coachRule.top);
+  }
+
+  // The first `body.show-touch #coach` in the file is the base 230px dock.
+  const showTouchCoach = findRule(css, /body\.show-touch\s+#coach\s*\{([^}]*)\}/);
+
+  const tabletCoachAnchorsTopOnly = Boolean(
+    tabletCoach &&
+    tabletCoach.bottom === 'auto' &&
+    tabletCoach.height === 'auto' &&
+    tabletCoach.width === 'fit-content' &&
+    px(tabletCoach.top) !== null,
+  );
+
+  cachedCssRules = {
+    tabletCoach: tabletCoach
+      ? {
+        top: px(tabletCoach.top),
+        bottom: tabletCoach.bottom ?? null,
+        height: tabletCoach.height ?? null,
+        width: tabletCoach.width ?? null,
+        maxWidth: tabletCoach['max-width'] ?? null,
+      }
+      : null,
+    tabletCoachAnchorsTopOnly,
+    tabletBaseCoachTop: tabletBaseCoach ? px(tabletBaseCoach.top) : null,
+    phoneShopItemMinHeight,
+    phoneCoachTop,
+    showTouchCoachBottom: showTouchCoach ? px(showTouchCoach.bottom) : null,
+  };
+  return cachedCssRules;
+}
 
 export const SIZES = [
   { id: '360x640', w: 360, h: 640 },
@@ -664,20 +773,25 @@ function coachRect(size) {
   const tablet = tier === 'tablet';
   const w = phone ? size.w - 16 : Math.min(560, 0.7 * size.w);
   const h = phone ? 50.4 : 57.2;
-  if (tablet) {
-    // Slice B: the 600-1023 rule docks the coach at top:210px with
-    // bottom:auto and height:auto, so it shrinks to its content instead of
-    // stretching to the 230px show-touch bottom.
+  const rules = hudCssRules();
+
+  // Slice B: only when the 600-1023 `body.show-touch #coach` rule anchors the
+  // hint by top only (bottom:auto, height:auto, width:fit-content) does the
+  // coach shrink to its content. Otherwise it falls back to the stretched,
+  // bottom-docked slice-A box, so deleting the rule turns the overlaps back on.
+  if (tablet && rules.tabletCoachAnchorsTopOnly) {
     return {
       id: 'coach',
       label: 'Coach hint',
       x: size.w / 2 - w / 2,
-      y: 210,
+      y: rules.tabletCoach.top,
       w,
       h,
     };
   }
-  const bottom = phone ? COACH_DOCK_BOTTOM_TOUCH : COACH_DOCK_BOTTOM_DESKTOP;
+  const bottom = phone || tablet
+    ? (rules.showTouchCoachBottom ?? COACH_DOCK_BOTTOM_TOUCH)
+    : COACH_DOCK_BOTTOM_DESKTOP;
   return {
     id: 'coach',
     label: 'Coach hint',
@@ -688,6 +802,13 @@ function coachRect(size) {
   };
 }
 
+/** Card #143: the coach box for a viewport id, so tests can check the source feeds it. */
+export function coachBoxFor(sizeId) {
+  const size = SIZES.find((entry) => entry.id === sizeId);
+  if (!size) throw new Error(`unknown viewport ${sizeId}`);
+  return coachRect(size);
+}
+
 /**
  * Card #143: the empty part of the coach panel. On the phone the 599 rule sets
  * a top edge (200px) while body.show-touch leaves a 230px bottom, so the
@@ -696,14 +817,21 @@ function coachRect(size) {
  * height:auto), so the panel is exactly its content. Desktop keeps its pill.
  */
 export function coachFillRatios() {
+  const rules = hudCssRules();
   return SIZES.map((size) => {
     const tier = tierOf(size.w);
     const coach = coachRect(size);
-    if (tier === 'desktop' || tier === 'tablet') {
+    if (tier === 'desktop') {
       return { viewport: size.id, contentHeight: coach.h, panelHeight: coach.h, fillPercent: 100 };
     }
-    const top = 200;
-    const stretched = Math.max(0, size.h - top - COACH_DOCK_BOTTOM_TOUCH);
+    if (tier === 'tablet' && rules.tabletCoachAnchorsTopOnly) {
+      return { viewport: size.id, contentHeight: coach.h, panelHeight: coach.h, fillPercent: 100 };
+    }
+    const top = tier === 'tablet'
+      ? (rules.tabletBaseCoachTop ?? 210)
+      : (rules.phoneCoachTop ?? 200);
+    const bottom = rules.showTouchCoachBottom ?? COACH_DOCK_BOTTOM_TOUCH;
+    const stretched = Math.max(0, size.h - top - bottom);
     const panelHeight = Math.min(stretched, (TEXT_PANEL_MAX_VH / 100) * size.h);
     return {
       viewport: size.id,
@@ -716,12 +844,12 @@ export function coachFillRatios() {
 
 // src/shopui.ts STYLE_TEXT: .shopui-stock is 3 columns, 2 under 760px and 1
 // under 540px; gap 10px. .shopui-item has border 2px, padding 12px and
-// min-height 156px; a 540px rule used to drop the min-height to 0, which let
-// the six single-column rows shrink and the description overflow into the next
-// row's title. Slice B keeps a 156px min-height on the phone tier instead, so
-// the stock scrolls rather than squeezing the cards; index.html carries that
-// override. Item top is a 34px icon plus a 9px gap; name is 15px/1.25,
-// description 13px/1.4.
+// min-height 156px; a 540px rule drops the min-height to 0, which lets the six
+// single-column rows shrink and the description overflow into the next row's
+// title. Slice B adds a `body .shopui-item { min-height: 156px; }` rule inside
+// the 599px index.html media block; that rule is parsed below instead of being
+// copied into a constant. Item top is a 34px icon plus a 9px gap; name is
+// 15px/1.25, description 13px/1.4.
 //
 // #135 fixes the report at six stock cards. Glyph advance has no CSS number,
 // so the 0.55em average glyph width (and therefore the wrapped line count) is
@@ -730,6 +858,26 @@ const SHOP_CARD_COUNT = 6;
 const SHOP_CARD_DESC_FONT = 13;
 const SHOP_CARD_DESC_LINE = 1.4;
 const SHOP_CARD_AVG_CHAR = SHOP_CARD_DESC_FONT * 0.55;
+
+/** The card content height the overlap model needs the min-height to cover. */
+export const SHOP_CARD_CONTENT_HEIGHT = 12 + 34 + 8 + SHOP_CARD_DESC_FONT * SHOP_CARD_DESC_LINE + 8 + 18;
+
+function shopCardRowHeight(size) {
+  const phone = size.w <= TIER_PHONE_MAX_W;
+  const rules = hudCssRules();
+  // At the phone tier the 540px shopui rule sets min-height:0, so the index.html
+  // override is what holds the rows open. If that rule is missing, model the
+  // pre-fix layout instead of silently using 156.
+  const minHeight = phone ? (rules.phoneShopItemMinHeight ?? 0) : 156;
+  return Math.max(minHeight, SHOP_CARD_CONTENT_HEIGHT);
+}
+
+/** Card #143: the shop card row height for a viewport id. */
+export function shopCardRowHeightFor(sizeId) {
+  const size = SIZES.find((entry) => entry.id === sizeId);
+  if (!size) throw new Error(`unknown viewport ${sizeId}`);
+  return shopCardRowHeight(size);
+}
 
 function shopColumnCount(width) {
   if (width <= 540) return 1;
@@ -761,8 +909,7 @@ export function shopCardElements(size) {
   const stockPadX = phone ? 12 : 20;
   const stockPadTop = phone ? 10 : 14;
   const cardW = (dialog.w - 4 - stockPadX * 2 - gap * (cols - 1)) / cols;
-  const contentH = 12 + 34 + 8 + SHOP_CARD_DESC_FONT * SHOP_CARD_DESC_LINE + 8 + 18;
-  const rowH = Math.max(156, contentH);
+  const rowH = shopCardRowHeight(size);
 
   const stockTop = dialog.y + 2 + headH + summaryH + stockPadTop;
   const elements = [];

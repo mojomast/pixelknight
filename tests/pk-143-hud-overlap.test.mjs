@@ -103,6 +103,38 @@ test('HudOverlap::test_360_shop_description_into_next_title', () => {
   }
 });
 
+test('HudOverlap::test_source_css_drives_geometry', () => {
+  // The overlap numbers must come from index.html, not from constants that
+  // already encode Slice B. Removing either Slice B block makes this fail: the
+  // tablet coach rule is gone, or the phone shop min-height is missing.
+  const rules = Hud.hudCssRules();
+  assert.ok(rules.tabletCoach, 'the 600-1023 media query keeps a body.show-touch #coach rule');
+  assert.equal(
+    rules.tabletCoachAnchorsTopOnly,
+    true,
+    'the tablet coach anchors by top only (bottom:auto, height:auto, width:fit-content)',
+  );
+  assert.equal(rules.tabletCoach.bottom, 'auto', 'the tablet coach clears the show-touch bottom');
+  assert.equal(rules.tabletCoach.height, 'auto', 'the tablet coach shrinks to its content');
+  assert.equal(rules.tabletCoach.width, 'fit-content', 'the tablet coach is only as wide as its content');
+  assert.ok(rules.tabletCoach.top > 0, 'the tablet coach has a top anchor');
+  assert.match(rules.tabletCoach.maxWidth ?? '', /min\(560px, 70vw\)/, 'the tablet coach keeps its width cap');
+
+  assert.ok(rules.phoneShopItemMinHeight > 0, 'the <=599px media query keeps a shop item min-height');
+  assert.ok(
+    rules.phoneShopItemMinHeight >= Hud.SHOP_CARD_CONTENT_HEIGHT,
+    `the phone shop min-height (${rules.phoneShopItemMinHeight}px) must cover the card content (${Hud.SHOP_CARD_CONTENT_HEIGHT}px)`,
+  );
+
+  // Feed proof: the boxes the overlap check measures use the parsed values.
+  assert.equal(Hud.coachBoxFor('768x1024').y, rules.tabletCoach.top, 'the tablet coach y is the parsed top');
+  assert.equal(
+    Hud.shopCardRowHeightFor('360x640'),
+    rules.phoneShopItemMinHeight,
+    'the 360 shop row height is the parsed min-height',
+  );
+});
+
 test('HudOverlap::test_report_matches_doc', () => {
   const cells = Hud.buildOverlapReport();
   assert.equal(cells.length, 16, '4 sizes x 4 states');

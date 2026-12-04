@@ -180,6 +180,12 @@ cards, so the table below is the current model.
 | 1280x800 | shop | shop × minimap | 3487 | 0.34% |
 <!-- hud-overlap:table:end -->
 
+This is not "no overlaps left": at 360x640 the shop still has
+`shop-card-1-desc × minimap` (5096 px²) and `shop-card-1-title × minimap`
+(2632 px²). The minimap is appended to `document.body`, so
+`body:has(.shopui-overlay) #hud { visibility: hidden }` does not hide it while
+the shop is open; keeping that is the owners' minimap call, not fixed here.
+
 On the phone the coach panel is stretched by the 200 px top rule against the
 230 px `body.show-touch` bottom, then capped by `TEXT_PANEL_MAX_VH`. Slice B
 removes that stretch on the tablet tier with `top: 210px; bottom: auto;
