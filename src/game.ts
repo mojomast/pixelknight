@@ -2564,17 +2564,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       critRoll ? 0xffe066 : optsHit.source === 'javelin' ? 0x6be5ff : 0xff9e44,
       critRoll ? 5.6 : 4.0,
     );
-    if (warded) {
-      showWard(enemy);
-    } else {
-      floatAt(
-        enemy.x,
-        1.5,
-        enemy.z,
-        optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`,
-        optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg',
-      );
-    }
+    if (warded) showWard(enemy);
+    else floatAt(enemy.x, 1.5, enemy.z, optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`, optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg');
     if (optsHit.launch) enemy.airT = Math.max(enemy.airT, 0.75);
 
     if (enemy.cue === 'break') {
