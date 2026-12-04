@@ -850,7 +850,7 @@ export function updateEnemy(
     if (e.broken) e.view.flash.value = Math.max(e.view.flash.value, 0.5);
     if (e.stateT >= e.recoverDur) {
       e.broken = false;
-      e.state = e.kind === 'boss' ? 'idle' : 'patrol';
+      e.state = e.kind === 'boss' || (e.kind === 'seneschal' && !livePhase(e)) ? 'idle' : 'patrol'; // #126: phase-1 seneschal loops in idle
       e.stateT = 0;
     }
   } else if (e.state === 'hurt') {
@@ -873,7 +873,7 @@ export function updateEnemy(
     e.vx *= Math.exp(-8 * dt);
     e.vz *= Math.exp(-8 * dt);
     if (e.stateT >= 0.22) {
-      e.state = e.kind === 'boss' ? 'idle' : 'patrol';
+      e.state = e.kind === 'boss' || (e.kind === 'seneschal' && !livePhase(e)) ? 'idle' : 'patrol'; // #126: same as recover exit
       e.stateT = 0;
     }
   }

@@ -349,7 +349,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `raycaster` | createGame | 555 | 1 | 1 | - | - |
 | `ndc` | createGame | 556 | 1 | 1 | - | - |
 | `projVec` | createGame | 557 | 1 | 1 | - | - |
-| `post` | createGame | 559 | 1 | 4 | frame | pk-mod-types.test.mjs, pk-p51-budget-doc.test.mjs, pk-p51-dof-kernel.test.mjs, pk-p51-perf-stats.test.mjs |
+| `post` | createGame | 559 | 1 | 4 | frame | pk-mod-types.test.mjs, pk-p51-budget-doc.test.mjs, pk-p51-dof-kernel.test.mjs, pk-p51-perf-stats.test.mjs, pk-p56-remeasure.test.mjs |
 | `grade` | createGame | 560 | 1 | 4 | - | pk-w78-render-matrix.test.mjs |
 | `quality` | createGame | 561 | 1 | 5 | - | pk-hook4.test.mjs, pk-p51-dof-kernel.test.mjs, pk-scatter.test.mjs, pk-w68-browser-matrix.test.mjs |
 | `damageNumbers` | createGame | 564 | 1 | 3 | - | pk-hook4.test.mjs, pk-settings.test.mjs |
@@ -531,7 +531,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `openSettingsMenu` | createGame | 2890-2900 | 11 | 0 | - | - |
 | `openMapFromPause` | createGame | 2901-2910 | 10 | 0 | - | - |
 | `lastMs` | createGame | 2912 | 1 | 2 | - | - |
-| `frame` | createGame | 2913-3207 | 295 | 2 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-129-readback.test.mjs, pk-140-sanctum-phases.test.mjs, pk-145-harness-clock.test.mjs, pk-148-mechanics.test.mjs, pk-148-room-mechanics.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
+| `frame` | createGame | 2913-3207 | 295 | 2 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-129-readback.test.mjs, pk-140-sanctum-phases.test.mjs, pk-145-harness-clock.test.mjs, pk-148-mechanics.test.mjs, pk-148-room-mechanics.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-seneschal-patrol.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
 | `{castGrapple, castRiposte}` | createGame | 3209-3225 | 17 | 1 | room, modal | pk-148-room-mechanics.test.mjs |
 | `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}` | createGame | 3227-3237 | 11 | 13 | save, frame | pk-r3-build.test.mjs, pk-r3-wiring.test.mjs, pk-settings.test.mjs, pk-wire.test.mjs |
 | `{openSanctuaryModal, openShrineModal, openWellModal, pickModal}` | createGame | 3239-3253 | 15 | 3 | room, modal, frame | pk-play-b-session.test.mjs, pk-r3-shrine.test.mjs, pk-r4-route.test.mjs |
