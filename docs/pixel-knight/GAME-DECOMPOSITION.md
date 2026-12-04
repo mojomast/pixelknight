@@ -66,7 +66,7 @@ Revised order:
 1. **blocks-collision** (done, `src/systems/blocks.ts`, 11 deps): `activeSolids`, `blockBoxes`, `plateDown`, `slideBlocks`, `tryPush`, `resolveBlocks`.
 2. **dialogue-fns** (5 foreign declarations): `pumpDialogue`, `queueDialogue`, `queueScript`, `waitForDialogue`.
 3. **arena** (20, allowed because the region is self-contained and the deps are mostly reads): `removeArenaTelegraph`, `resetArena`, `currentSetPiece`, `queueArenaWave`, `handleArenaEvents`, `updateArena`.
-4. Next card, after a shared `RunState` object holds `save`, `extra`, `ownedRelics`, `gearMarkers`, `relicMarkers`, `sideHudDirty`, `meta` and `verbs`: `gear-rewards`, `lore-npc`, `verbs-cast`, `shop-fns`, `modals`, `api-setters`, `map-travel`, `quest-story`.
+4. After a shared `RunState` object holds `save`, `extra`, `ownedRelics`, `gearMarkers`, `relicMarkers`, `sideHudDirty`, `meta` and `verbs`, eight modules follow. Five of the eight have landed (card #110): `gear-rewards`, `lore-npc`, `verbs-cast`, `api-setters`, `shop-fns`. Remaining: `modals`, `map-travel`, `quest-story`.
 5. After that: `run-lifecycle`, `combat`, `enter-area`, `sim`, `sync-render`, `frame-loop`, `ending`, `hud-helpers`.
 
 Each module lands as one commit that moves code without editing it, and the card's test rule applies to every commit: `npm test`, `typecheck`, `build` and `check:boundaries` pass at that commit.

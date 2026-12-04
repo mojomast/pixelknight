@@ -150,8 +150,9 @@ import {
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
-import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
+import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
+import { createShopFns } from './systems/shop-fns';
 import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
@@ -163,7 +164,7 @@ import {
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
 import { RUN_KEY, clearRunSave, parseRun, savedRunProblem, writeRunSave, type RunSave } from './runsave.ts';
-import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
+import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
   TEXT_SCALE,
@@ -1493,97 +1494,29 @@ export async function createGame(hud: Hud): Promise<Game> {
     syncBuild, floatAt, pushTags, gainShards, saveCodex, saveExtra,
   });
 
-  const applyShopEffect = (plan: EffectPlan): void => {
-    if (plan.maxHp !== undefined) player.maxHp += plan.maxHp;
-    if (plan.heal !== undefined) {
-      player.hp = Math.min(player.maxHp, player.hp + plan.heal);
-      spawn(heals, player.x, 0.1, player.z, 0.36);
-      floatAt(player.x, 1.8, player.z, `+${plan.heal} HP`, 'heal');
-    }
-    if (plan.shield !== undefined) {
-      shopShieldBonus += plan.shield;
-      syncBuild();
-      player.maxShield = buildStats.roomShields;
-      player.shield = Math.min(player.maxShield, player.shield + plan.shield);
-      floatAt(player.x, 1.8, player.z, `+${plan.shield} AEGIS`, 'heal');
-    }
-    if (plan.crit !== undefined) {
-      shopCritBonus += plan.crit;
-      syncBuild();
-    }
-    if (plan.dmg !== undefined) shopDamageMult += plan.dmg;
-    if (plan.riposte !== undefined) riposteGauge = Math.min(FOCUS_MAX, riposteGauge + plan.riposte);
-    if (plan.speed !== undefined) {
-      shopSpeedMult += plan.speed;
-      syncBuild();
-    }
-    if (plan.revealMap) {
-      paintChart();
-      shopGreeting = 'Chart of Halls: every room is now marked on your map.';
-      hud.flashRoomBanner('CHART OF HALLS', 'Every room is now marked on your map.');
-    }
-    if (plan.loreCompass) {
-      shopGreeting = 'Lore Compass: unfound pages in the current area glow brighter.';
-      hud.flashRoomBanner('LORE COMPASS', 'Unfound pages in the current area now glow brighter.');
-    }
-  };
-
-  const shopData = () => {
-    const m = merchantHere() ?? MERCHANT;
-    return {
-      wallet: extra.wallet,
-      cycle: save.cycle,
-      merchantName: m.name,
-      greeting: shopGreeting,
-      stock: shopStock(m.area),
-    };
-  };
-  const openShop = (): void => {
-    const m = merchantHere();
-    if (!m) return;
-    if (!started || runOver || modalMode !== 'none' || shop.isOpen()) return;
-    shopGreeting = m.greet[Math.floor(runElapsed / 7) % m.greet.length] ?? m.name;
-    audio.key();
-    audio.setPaused(true);
-    shop.open(shopData());
-  };
-  const buyFromMerchant = (id: string): void => {
-    const m = merchantHere();
-    if (!m || !shop.isOpen()) return;
-    if (lastShopBuyId === id && elapsed - lastShopBuyAt < 0.25) return;
-    lastShopBuyId = id;
-    lastShopBuyAt = elapsed;
-    const item = shopStock(m.area).find((entry) => entry.id === id);
-    const def = item?.kind === 'relic'
-      ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
-      : undefined;
-    if (def && ownedRelics.includes(def.id)) {
-      merchantBark(['You already carry that relic.']);
-      return;
-    }
-    const result = buy(extra.wallet, id, save.cycle, shopStock(m.area));
-    if (!result.ok) {
-      if (result.reason === 'funds') merchantBark(m.broke);
-      else merchantBark(['That shelf space is already empty.']);
-      return;
-    }
-    if (!item) return;
-    extra.wallet = result.state;
-    runShards = extra.wallet.shards;
-    if (item.kind === 'relic') {
-      if (def) grantPlacedRelic(def.id, player.x, player.z);
-    } else {
-      if (item.kind === 'trinket' && !extra.items.includes(item.id)) {
-        extra = { ...extra, items: [...extra.items, item.id] };
-      }
-      applyShopEffect(effectPlan(item.effect));
-    }
-    saveExtra();
-    autoSave.mark('shop');
-    shop.update(shopData());
-    audio.key();
-    merchantBark(m.thanks);
-  };
+  const { openShop, buyFromMerchant } = createShopFns({
+    run, hud, audio, shop, autoSave, player, heals, FOCUS_MAX, spawn, floatAt, syncBuild, paintChart,
+    merchantHere, merchantBark, grantPlacedRelic, saveExtra, buy, effectPlan,
+    getBuildStats: () => buildStats,
+    getRiposteGauge: () => riposteGauge,
+    setRiposteGauge: (next) => { riposteGauge = next; },
+    getShopGreeting: () => shopGreeting,
+    setShopGreeting: (next) => { shopGreeting = next; },
+    getStarted: () => started,
+    getRunOver: () => runOver,
+    getModalMode: () => modalMode,
+    getRunElapsed: () => runElapsed,
+    getElapsed: () => elapsed,
+    getLastShopBuy: () => ({ id: lastShopBuyId, at: lastShopBuyAt }),
+    markShopBuy: (id, at) => { lastShopBuyId = id; lastShopBuyAt = at; },
+    setRunShards: (next) => { runShards = next; },
+    addShopBonus: (p) => {
+      shopDamageMult += p.dmg ?? 0;
+      shopCritBonus += p.crit ?? 0;
+      shopSpeedMult += p.speed ?? 0;
+      shopShieldBonus += p.shield ?? 0;
+    },
+  });
 
   const { placeLorePages, collectLore } = createLoreNpc({
     run, audio, loreGeometry, loreMaterial, showPickup, advanceSide, saveCodex, checkAchievements,
