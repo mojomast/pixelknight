@@ -324,6 +324,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
 | `src/content/encounters.ts` | content | Encounter plans per area (`ENCOUNTER_PLANS`) that the harness in `tests/harness/encounter.mjs` checks against the live rooms; see [ENCOUNTERS.md](./ENCOUNTERS.md) | `ENCOUNTER_PLANS`, `planFor`, `EncounterPlan`, `WakeGroup` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
+| `src/content/hudlayout.ts` | content | HUD responsive-tier and text-panel caps from card #135 (data only) | `TIER_PHONE_MAX_W`, `TIER_TABLET_MAX_W`, `TEXT_PANEL_MAX_VH`, `SHOP_MAX_VH_PHONE`, `MIN_TOUCH_PX` |
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
 | `src/content/relics.ts` | content | Relic cards (`RELICS`) | `RELICS`, `RelicDef`, `RelicId`, `RelicTag` |
