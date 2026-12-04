@@ -39,9 +39,11 @@ test('Shop::shopui_owned_row_not_buyable (source wiring, like pk-shop)', () => {
   assert.match(t, /ownedStock/);
   assert.match(t, /this\.ownedIds\.has\(item\.id\)\) return true/, 'isSoldOut covers owned ids');
   assert.match(t, /alreadyOwned \? 'OWNED'/, 'row renders OWNED instead of a price');
-  const g = src('src/game.ts');
-  assert.match(g, /ownedStock: ownedRelicStock\(m\.area, ownedRelics\)/);
-  assert.match(g, /shopStock\(m\.area, ownedRelics\)\)/, 'buy path uses the filtered stock');
+  // Card #110 ARCH-2 moved this wiring out of game.ts into its own module; same assertion,
+  // same semantics, read from the file that now holds it (ownedRelics is read off RunState).
+  const shop = src('src/systems/shop-fns.ts');
+  assert.match(shop, /ownedStock: ownedRelicStock\(m\.area, run\.ownedRelics\)/);
+  assert.match(shop, /shopStock\(m\.area, run\.ownedRelics\)\)/, 'buy path uses the filtered stock');
 });
 
 test('Arena::reward_once (real path: cleared arena stays disarmed on re-entry, relic granted once)', async () => {
