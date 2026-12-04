@@ -1,16 +1,20 @@
-// Exit visibility measurement (card #133 CAM-EXIT, measurement slice only).
+// Exit visibility measurement (card #133 CAM-EXIT).
 //
 // For each area, supported viewport and entry direction, place the camera the way the
 // game does on entry, project every door approach tile to screen space with a real
-// three.js PerspectiveCamera, and report whether that exit is inside the viewport.
+// three.js PerspectiveCamera, and report whether that exit is inside the viewport and,
+// when it is not, whether the edge-indicator module gives it an in-viewport marker.
 //
 // Run: node --experimental-strip-types scripts/exit-visibility-report.mjs
-// This script measures only. It does not change game behaviour and chooses no fix.
+// The measured camera, room and door behaviour stay unchanged; only the indicator is checked.
 import { pathToFileURL } from 'node:url';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { AREAS } from '../src/content/areas.ts';
 import { TUNE } from '../src/content/tune.ts';
 import { roomExtent } from '../src/roomsize.ts';
+import { projectExitMarkers } from '../src/systems/exitindicator.ts';
+
+export const EDGE_MARGIN = 24;
 
 // No supported-viewport list is documented in docs/pixel-knight/, so these are the two
 // viewports the card names. See docs/pixel-knight/CAM-EXIT.md.
@@ -40,13 +44,22 @@ export function measureExitVisibility() {
             : enteredFrom === 'e' ? { x: bounds.maxX - 2.2, z: 0 }
               : { x: bounds.minX + 2.2, z: 0 };
         const camera = entryCamera(viewport, spawn);
-        for (const link of area.links) {
-          // Door approach tile mirrors rooms.ts:486-487 (addPortal) at floor height.
-          const door = {
+        // Door approach tile mirrors rooms.ts:486-487 (addPortal) at floor height.
+        const doors = area.links.map((link) => ({
+          link,
+          point: {
+            id: `${link.dir}:${link.to}`,
             x: link.dir === 'e' ? halfW - 1.55 : link.dir === 'w' ? -halfW + 1.55 : 0,
+            y: 0,
             z: link.dir === 'n' ? -halfD + 1.55 : link.dir === 's' ? halfD - 1.55 : 0,
-          };
-          const hit = projectPoint(camera, door.x, 0, door.z);
+          },
+        }));
+        const markers = projectExitMarkers(camera, { w: viewport.width, h: viewport.height }, doors.map((door) => door.point), EDGE_MARGIN);
+        const markerById = new Map(markers.map((marker) => [marker.exitId, marker]));
+        for (const { link, point } of doors) {
+          const hit = projectPoint(camera, point.x, point.y, point.z);
+          const marker = markerById.get(point.id) ?? null;
+          const indicated = !hit.onScreen && marker !== null;
           rows.push({
             areaId: area.id,
             viewport: viewport.id,
@@ -56,6 +69,12 @@ export function measureExitVisibility() {
             onScreen: hit.onScreen,
             offset: hit.offset,
             behind: hit.behind,
+            indicated,
+            markerX: marker?.x ?? null,
+            markerY: marker?.y ?? null,
+            markerInside: marker !== null
+              && marker.x >= EDGE_MARGIN && marker.x <= viewport.width - EDGE_MARGIN
+              && marker.y >= EDGE_MARGIN && marker.y <= viewport.height - EDGE_MARGIN,
           });
         }
       }
@@ -103,10 +122,10 @@ function fmtOffset(row) {
 /** Render the committed markdown block (table plus summary) from measured rows. */
 export function renderReport(rows = measureExitVisibility()) {
   const lines = [];
-  lines.push('| area id | viewport | entered from | exit | on screen? | offset |');
-  lines.push('|---|---|---|---|---|---|');
+  lines.push('| area id | viewport | entered from | exit | on screen? | indicated? | offset |');
+  lines.push('|---|---|---|---|---|---|---|');
   for (const row of rows) {
-    lines.push(`| ${row.areaId} | ${row.viewport} | ${row.enteredFrom} | ${row.exitDir}→${row.exitTo} | ${row.onScreen ? 'yes' : 'no'} | ${fmtOffset(row)} |`);
+    lines.push(`| ${row.areaId} | ${row.viewport} | ${row.enteredFrom} | ${row.exitDir}→${row.exitTo} | ${row.onScreen ? 'yes' : 'no'} | ${row.indicated ? 'yes' : 'no'} | ${fmtOffset(row)} |`);
   }
 
   const hiddenByViewport = new Map(VIEWPORTS.map((vp) => [vp.id, 0]));

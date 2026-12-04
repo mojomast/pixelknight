@@ -136,6 +136,7 @@ export type Hud = {
   playing: (on: boolean) => void;
   spawnFloatText: (screenX: number, screenY: number, text: string, cls?: string) => void;
   setDoorLabels: (labels: { x: number; y: number; title: string; reward: string }[]) => void;
+  setExitMarkers: (markers: { exitId: string; x: number; y: number; angle: number }[]) => void;
   flashRoomBanner: (title: string, sub: string) => void;
   quest: (view: QuestView | null) => void;
   sideQuests: (lines: readonly string[]) => void;
@@ -226,6 +227,10 @@ export function bindHud(cb: HudCallbacks): Hud {
   const pauseWrap = document.getElementById('pause-modal')!;
   const floatLayer = document.getElementById('float-layer')!;
   const doorLayer = document.getElementById('door-layer')!;
+  const exitLayer = document.createElement('div');
+  exitLayer.id = 'exit-marker-layer';
+  exitLayer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
+  document.getElementById('hud')!.append(exitLayer);
   const roomToast = document.getElementById('room-toast')!;
   const roomToastTitle = document.getElementById('room-toast-title')!;
   const roomToastSub = document.getElementById('room-toast-sub')!;
@@ -1065,6 +1070,23 @@ export function bindHud(cb: HudCallbacks): Hud {
         const span = document.createElement('span');
         span.textContent = label.reward;
         el.append(strong, span);
+      });
+    },
+
+    setExitMarkers: (markers) => {
+      while (exitLayer.childElementCount > markers.length) exitLayer.lastElementChild!.remove();
+      while (exitLayer.childElementCount < markers.length) {
+        const el = document.createElement('div');
+        el.className = 'exit-marker';
+        el.textContent = '▼';
+        el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = 'position:absolute;left:0;top:0;color:#ffe29a;font-size:18px;line-height:1;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;';
+        exitLayer.append(el);
+      }
+      markers.forEach((mark, idx) => {
+        const el = exitLayer.children[idx] as HTMLElement;
+        el.dataset.exitId = mark.exitId;
+        el.style.transform = `translate(${Math.round(mark.x)}px, ${Math.round(mark.y)}px) translate(-50%, -50%) rotate(${(mark.angle - Math.PI / 2).toFixed(2)}rad)`;
       });
     },
 
