@@ -20,14 +20,14 @@ npm run measure:fights
 | crypt | crypt | standard | 5 | 3 | 8.4 | 0.4 | 7.9-8.67 | 2.3 | 0 | -3.6 |
 | rookery | elite | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | belfry | elite | arena | 1 | 3 | 12.8 | 2.1 | 10.62-14.88 | 2.3 | 0 | -47.2 |
-| sanctum | boss | boss | 1 | 3 | 6.4 | 0 | 6.4-6.48 | 1.3 | 0 | -53.6 |
+| sanctum | boss | boss | 1 | 3 | 8.5 | 0 | 8.45-8.45 | 2 | 1 | -51.5 |
 | sanctuary | sanctuary | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | vault | puzzle | puzzle | 3 | 3 | - | - | - | 2.3 | 1 | - |
 | gauntlet | elite | arena | 6 | 3 | - | - | - | 2.3 | 3 | - |
-| cinder-foundry | forge | standard | 13 | 3 | 14.1 | 1.8 | 11.87-16.32 | 3 | 0 | 0 |
+| cinder-foundry | forge | standard | 13 | 3 | 12.7 | 0 | 12.68-12.68 | 4.3 | 1 | 0 |
 | cinder-cooling | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | cinder-cache | forge | standard | 9 | 3 | 7.9 | 0.6 | 7.15-8.5 | 1.7 | 0 | -4.1 |
-| sunken-undercroft | crypt | standard | 5 | 3 | 10.1 | 1.1 | 8.92-11.58 | 1.7 | 0 | -1.9 |
+| sunken-undercroft | crypt | standard | 5 | 3 | 8.2 | 0.4 | 7.57-8.62 | 1.3 | 0 | -3.8 |
 | sunken-mosaic | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | sunken-cache | crypt | standard | 5 | 3 | 7.2 | 1.2 | 5.58-8.45 | 0.3 | 0 | -4.8 |
 | bell-spire | elite | arena | 1 | 3 | 15.5 | 2.2 | 13.3-17.77 | 4.7 | 1 | -44.5 |
@@ -36,7 +36,7 @@ npm run measure:fights
 | ossuary-garden | courtyard | standard | 13 | 3 | 11.1 | 0.2 | 10.9-11.28 | 0.7 | 0 | -0.9 |
 | ossuary-memorial | courtyard | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
-| gale-aerie | elite | elite | 4 | 3 | 11.3 | 0.9 | 10.38-12.23 | 0.3 | 0 | -13.7 |
+| gale-aerie | elite | elite | 4 | 3 | 8.7 | 0.6 | 8.07-9.4 | 1 | 0 | -16.3 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | saltglass-cache | crypt | standard | 3 | 3 | 11.1 | 2.6 | 8.3-14.62 | 1.3 | 0 | -0.9 |
 
@@ -46,15 +46,15 @@ Outside the band:
 - forge: -0.6 s
 - crypt: -3.6 s
 - belfry: -47.2 s
-- sanctum: -53.6 s
+- sanctum: -51.5 s
 - cinder-cache: -4.1 s
-- sunken-undercroft: -1.9 s
+- sunken-undercroft: -3.8 s
 - sunken-cache: -4.8 s
 - bell-spire: -44.5 s
 - bell-cache: -7.6 s
 - ossuary-garden: -0.9 s
 - ossuary-cache: -4.8 s
-- gale-aerie: -13.7 s
+- gale-aerie: -16.3 s
 - saltglass-cache: -0.9 s
 <!-- table:end -->
 
@@ -137,11 +137,11 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 | rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
-| gale-aerie | elite | elite | 4 | 6 | 2 | 11.3 | 0.9 | 10.38-12.23 | 8.7 | 0 | 4 | -13.7 |
+| gale-aerie | elite | elite | 4 | 6 | 6 | 8.5 | 0.4 | 8.07-9.4 | 1.2 | 0 | 0 | -16.5 |
 | sanctum | boss | boss | 3 | 6 | 3 | 9.2 | 1.1 | 8.37-10.78 | 2.3 | 0.3 | 2 | -50.8 |
 
 Outside the band:
-- gale-aerie: -13.7 s
+- gale-aerie: -16.5 s
 - sanctum: -50.8 s
 
 Not measured:
@@ -192,10 +192,6 @@ Not measured:
 - bell-spire FL-21: capped at 150 s (left: shade:patrol:5/5@13.1,-10.8, shade:patrol:5/5@-9.8,-7.6)
 - bell-spire FL-22: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-24: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
-- gale-aerie FL-1: capped at 150 s (left: caster:tele:5/5@5.5,-4.7, swooper:patrol:5/5@0.3,-8.7)
-- gale-aerie FL-4: capped at 150 s (left: caster:patrol:5/5@5.5,-4.6, swooper:patrol:5/5@0.3,-8.7)
-- gale-aerie FL-5: capped at 150 s (left: caster:tele:5/5@5.5,-4.6, swooper:patrol:5/5@0.3,-8.7)
-- gale-aerie FL-6: capped at 150 s (left: caster:patrol:5/5@5.5,-9.2, swooper:patrol:5/5@0.3,-8.7)
 - sanctum FL-2: capped at 240 s (left: boss:idle:21/21@-0.3,-4.5)
 - sanctum FL-4: capped at 240 s (left: boss:idle:21/21@-0.3,-3.9)
 - sanctum FL-5: fell at 8.65 s (left: shade:patrol:4/5@1.7,-4.4, shade:recover:2/5@-1.7,-5.8)
