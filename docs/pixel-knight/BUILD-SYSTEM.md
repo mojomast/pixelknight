@@ -89,3 +89,19 @@ Not done, and why:
 ## 9. Owned relics in the profile (card #83)
 
 The meta profile (`pixel_knight_neon_meta_v1`) carries `ownedRelics`, the relic ids the player owns, found once and kept across adventures. `META_VERSION` is 2; a profile with no `v` is version 1, so it loads with no owned relics and everything else kept. Unknown ids are dropped on read, duplicates collapse, and a newer-version profile falls back to defaults (a stash like the run save's on card #72 is a follow-up). Loadout UI and find-once placement are later cards. Before the first v2 save over an older or unreadable profile, the old document is kept once, verbatim, under `pixel_knight_neon_meta_v1_backup` (never overwritten).
+
+## 10. Persistent gear (G2) and the farming target
+
+**G2, persistent gear, is decided.** Relics persist on the profile. **Decided 2026-12-02 18:42 ET (Kyle):** G2, persistent gear; relics carry over in the profile. This **supersedes** the 2026-12-02 06:44 ET answer that relics last one adventure. The profile is the meta document section 9 describes: the field `ownedRelics` holds the relic ids the player owns, and the field `meta.shards` holds the banked skill points.
+
+**What carries over between adventures:**
+
+- Skill points and the skills bought with them are banked on the profile, so both carry over (section 3).
+- Leftover shards at the end of an adventure bank into skill points (1 : 1), so they carry over as skill points (section 1).
+- Owned relics now carry over on the profile: a relic found in a hall, bought in a shop or paid by an arena is kept (section 9 and `ownedRelics` in `src/meta.ts`).
+
+**What resets:** the adventure itself. Room progress and the current adventure's shard wallet do not carry forward as such; at the end of the adventure the leftover shards are banked as skill points (section 1). The archetype is chosen between adventures (section 2).
+
+**The farming target.** **TARGET, decided 2026-12-02 18:50 ET (Kyle):** a meaningful upgrade about every 10 minutes. This is a target only: nothing is measured against it yet, and shards earned per foe or per route lap are unmeasured. No farming rate is claimed here.
+
+**The relic split and shop prices.** There are 13 relics, from the placement data in `src/content/relicplacements.ts` and the arena rewards in `src/content/setpieces.ts`: 7 hall pickups, 2 shop stock, and 4 arena rewards. The shop prices are 90 shards for `greed_crown` and 130 shards for `thermal_shock`.
