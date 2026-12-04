@@ -592,7 +592,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `openSettingsMenu` | createGame | 3608-3618 | 11 | 0 | - | - |
 | `openMapFromPause` | createGame | 3619-3628 | 10 | 0 | - | - |
 | `lastMs` | createGame | 3630 | 1 | 2 | - | - |
-| `frame` | createGame | 3631-3938 | 308 | 1 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
+| `frame` | createGame | 3631-3938 | 308 | 1 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-145-harness-clock.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
 | `castGrapple` | createGame | 3940-3991 | 52 | 1 | room, modal | - |
 | `castRiposte` | createGame | 3993-4029 | 37 | 1 | room, frame | - |
 | `setPaused` | createGame | 4031-4036 | 6 | 12 | - | pk-wire.test.mjs |
