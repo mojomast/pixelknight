@@ -114,6 +114,8 @@ export type Hud = {
   quality: (text: string, id?: QualityTier) => void;
   backend: (text: string) => void;
   refreshMeta: (meta: MetaState, opts: AccessibilityOpts) => void;
+  /** Card #132: "Recover previous profile". `offer` reports the backup slot; `onRecover` adopts it (player-confirmed). */
+  bindRecover: (offer: () => { status: string; when: string }, onRecover: () => void) => void;
   bindAudioSettings: (onSetMusicVolume: (volume: number) => void, onSetSfxVolume: (volume: number) => void) => void;
   bindStorySettings: (
     onDifficulty: (id: DifficultyId) => void,
@@ -217,6 +219,34 @@ export function bindHud(cb: HudCallbacks): Hud {
   const beginConfirm = document.getElementById('begin-confirm')!;
   const beginConfirmYes = document.getElementById('begin-confirm-yes')!;
   const beginConfirmNo = document.getElementById('begin-confirm-no')!;
+  const recoverRow = document.getElementById('recover-row')!;
+  const recoverBtn = document.getElementById('recover-btn') as HTMLButtonElement;
+  const recoverNote = document.getElementById('recover-note')!;
+  const recoverConfirm = document.getElementById('recover-confirm')!;
+  const recoverConfirmText = document.getElementById('recover-confirm-text')!;
+  let recoverOffer: (() => { status: string; when: string }) | null = null;
+  let recoverNow: (() => void) | null = null;
+  const renderRecover = (): void => {
+    const offer = recoverOffer?.() ?? { status: 'none', when: '' };
+    recoverConfirm.hidden = true;
+    recoverRow.hidden = offer.status !== 'ok' && offer.status !== 'future';
+    recoverBtn.disabled = offer.status !== 'ok';
+    recoverNote.hidden = offer.status !== 'future';
+    recoverConfirmText.textContent = `Replace your current profile with the backup saved on ${offer.when}? Your current profile is kept as the backup, so you can switch back.`;
+  };
+  recoverBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    recoverConfirm.hidden = false;
+  });
+  document.getElementById('recover-confirm-no')!.addEventListener('click', (e) => {
+    e.stopPropagation();
+    recoverConfirm.hidden = true;
+  });
+  document.getElementById('recover-confirm-yes')!.addEventListener('click', (e) => {
+    e.stopPropagation();
+    recoverNow?.();
+    renderRecover();
+  });
   const metaShards = document.getElementById('meta-shards')!;
   const metaStats = document.getElementById('meta-stats')!;
   const modalWrap = document.getElementById('choice-modal')!;
@@ -917,6 +947,12 @@ export function bindHud(cb: HudCallbacks): Hud {
     },
 
     refreshMeta: renderMeta,
+
+    bindRecover: (offer, onRecover) => {
+      recoverOffer = offer;
+      recoverNow = onRecover;
+      renderRecover();
+    },
 
     bindAudioSettings: (onSetMusicVolume, onSetSfxVolume) => {
       handleMusicVolume = onSetMusicVolume;
