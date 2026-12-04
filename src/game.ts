@@ -43,6 +43,7 @@ import {
   saveMeta,
   saveOpts,
   savedMetaProblem,
+  savedOptsProblem,
   setLoadout,
   type AccessibilityOpts,
   type MetaState,
@@ -70,6 +71,7 @@ import {
   oathById,
   rollPact,
   saveSetup,
+  savedSetupProblem,
   stackMult,
   type BoonId,
   type CurseId,
@@ -128,7 +130,7 @@ import {
   type Link,
   type Verb,
 } from './region';
-import { loadBinds, type Action, type Binds } from './pad';
+import { loadBinds, savedBindsProblem, type Action, type Binds } from './pad';
 import { QUESTS, nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
@@ -281,7 +283,10 @@ export async function createGame(hud: Hud): Promise<Game> {
     : savedRunProblem(localStore)
       ?? savedExtraProblem(localStore)
       ?? savedCodexProblem(localStore)
-      ?? savedMetaProblem(localStore));
+      ?? savedMetaProblem(localStore)
+      ?? savedOptsProblem(localStore)
+      ?? savedSetupProblem(localStore)
+      ?? savedBindsProblem(localStore));
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
