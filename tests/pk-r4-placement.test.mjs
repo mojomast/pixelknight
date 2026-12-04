@@ -133,7 +133,12 @@ test('Docs::the placement table and shops are documented where a designer will l
   assert.match(roguelite, /relicplacements/);
   const g = text('docs/pixel-knight/GLOSSARY.md');
   assert.match(g, /Silent Clapper Chapel|bell-chapel/);
-  assert.match(g, /one adventure|per adventure|do not carry over|no carry-over/i);
+  // #141: pin the current G2 rule (BUILD-SYSTEM.md section 10), not the superseded one-adventure wording.
+  const relicEntry = (g.match(/^\*\*Relic\.\*\*.*$/m) || [''])[0];
+  assert.ok(relicEntry, 'GLOSSARY has a Relic entry');
+  assert.match(relicEntry, /Relics persist on the profile/i, 'the Relic entry states the G2 rule');
+  assert.match(relicEntry, /BUILD-SYSTEM\.md/, 'the Relic entry cites BUILD-SYSTEM.md for G2');
+  assert.ok(!/one adventure|do not carry over|no carry-over/i.test(relicEntry), 'the Relic entry no longer carries the superseded one-adventure rule');
   assert.match(g, /heal or shards/i);
   const howto = text('docs/pixel-knight/HOWTO.md');
   assert.match(howto, /bell-chapel|Chapel Shelf|second (shelf|shop|stall)/i);
