@@ -2,6 +2,29 @@
 
 Card #95 (feeds #70), branch `claude/95-sub1-game-inventory`. Regenerate: `node scripts/pk-inventory-game.mjs`. Generated file - edit the script, not this doc. Machine-readable copy: [game-inventory.json](game-inventory.json). Region-level companion: [GAME-DECOMPOSITION.md](GAME-DECOMPOSITION.md).
 
+## Scope
+
+This inventory scans `src/game.ts` only; the 16 modules moved out of it into `src/systems/` are intentionally not inventoried, and are listed here so the map does not shrink silently.
+
+| Not scanned | Lines | Top-level declarations |
+|---|---|---|
+| `src/systems/api-setters.ts` | 201 | 2 |
+| `src/systems/arena.ts` | 185 | 3 |
+| `src/systems/blocks.ts` | 138 | 2 |
+| `src/systems/bosswave.ts` | 67 | 2 |
+| `src/systems/codex.ts` | 36 | 2 |
+| `src/systems/dialogue.ts` | 57 | 2 |
+| `src/systems/exitindicator.ts` | 86 | 7 |
+| `src/systems/gear-rewards.ts` | 159 | 2 |
+| `src/systems/lore-npc.ts` | 63 | 3 |
+| `src/systems/map-travel.ts` | 395 | 3 |
+| `src/systems/modals.ts` | 245 | 3 |
+| `src/systems/quest-story.ts` | 293 | 5 |
+| `src/systems/runstate.ts` | 29 | 3 |
+| `src/systems/shop-fns.ts` | 146 | 2 |
+| `src/systems/travelfade.ts` | 27 | 6 |
+| `src/systems/verbs-cast.ts` | 161 | 2 |
+
 ## Reconciliation
 
 Counting rule: one row per column-0 `const`/`type`/`interface`/`class`/`function` in `src/game.ts`, plus one row per declaration at exactly two-space indent inside `createGame` (`const`, `let`, `function`, `class`; a destructuring pattern is one row). Declarations at four or more spaces are nested block locals and are not rows. The `createGame` function itself is a module row (its references are measured from its signature only).
