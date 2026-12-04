@@ -14563,6 +14563,7 @@
         "weightVariant"
       ],
       "tests": [
+        "pk-124-gale-aerie-reach.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -15817,6 +15818,7 @@
         "playerRig"
       ],
       "tests": [
+        "pk-124-gale-aerie-reach.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -17341,6 +17343,7 @@
         "BuiltRoom"
       ],
       "tests": [
+        "pk-124-gale-aerie-reach.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
