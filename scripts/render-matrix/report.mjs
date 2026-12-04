@@ -18,7 +18,10 @@ export function machineClass(measuredOn) {
   if (measuredOn === null || measuredOn === undefined) return 'unknown';
   const text = String(measuredOn).trim();
   if (text === '') return 'unknown';
-  return SOFTWARE_RENDERER.test(text) ? 'software' : 'hardware';
+  if (SOFTWARE_RENDERER.test(text)) return 'software';
+  // run.mjs writes 'unknown renderer' when the renderer read fails: that run cannot claim hardware.
+  if (/unknown renderer/i.test(text)) return 'unknown';
+  return 'hardware';
 }
 
 const EXPECTED_BACKEND = {

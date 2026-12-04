@@ -36,6 +36,9 @@ test('#120 machineClass classifies renderer strings', () => {
   assert.equal(machineClass(null), 'unknown');
   assert.equal(machineClass(undefined), 'unknown');
   assert.equal(machineClass(''), 'unknown');
+  // run.mjs emits 'unknown renderer' when the renderer read fails; that is not hardware.
+  assert.equal(machineClass('Chrome/158.0.8127.107 · unknown renderer'), 'unknown');
+  assert.equal(machineClass('unknown Chrome · unknown renderer'), 'unknown');
   assert.equal(machineClass('   '), 'unknown');
 });
 
