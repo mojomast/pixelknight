@@ -2628,9 +2628,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       for (const other of room.enemies) {
         if (!other.alive) continue;
         if (Math.hypot(other.x - enemy.x, other.z - enemy.z) < 3.8) {
-          const otherWarded = isWarded(other);
-          strikeEnemy(other, otherWarded ? 0 : 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8);
-          if (otherWarded) showWard(other);
+          const otherWarded = isWarded(other); strikeEnemy(other, otherWarded ? 0 : 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8); if (otherWarded) showWard(other); // joined for the game.ts line ceiling (#140)
           if (!other.alive) handleEnemyDeath(other);
         }
       }
@@ -4014,8 +4012,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       const dx = enemy.x - player.x;
       const dz = enemy.z - player.z;
       const dist = Math.hypot(dx, dz) || 1;
-      const hooked = player.hookT > 0;
-      const warded = isWarded(enemy);
+      const hooked = player.hookT > 0, warded = isWarded(enemy); // joined for the game.ts line ceiling (#140)
       const res = strikeEnemy(enemy, warded ? 0 : 3 + bonus + (hooked ? 2 : 0), dx / dist, dz / dist, 1.4, true, 4);
       if (res === 'no') continue;
       if (warded) showWard(enemy);

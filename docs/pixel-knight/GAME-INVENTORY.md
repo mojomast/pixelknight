@@ -8,8 +8,8 @@ Counting rule: one row per column-0 `const`/`type`/`interface`/`class`/`function
 
 | Measure | Value |
 |---|---|
-| `src/game.ts` lines | 4546 |
-| `createGame` span | 274-4546 |
+| `src/game.ts` lines | 4543 |
+| `createGame` span | 274-4543 |
 | **Total rows** | **351** |
 | Card's figure | 238 |
 | Difference from card | +113 |
@@ -21,7 +21,7 @@ Counting rule: one row per column-0 `const`/`type`/`interface`/`class`/`function
 | Kind `type` | 4 |
 | Mutable `let` | 113 |
 | `const` function expressions (approximate regex) | 113 |
-| Nested (4+ space) `const`/`let` lines, excluded | 369 |
+| Nested (4+ space) `const`/`let` lines, excluded | 368 |
 | Non-blank `createGame` lines outside any row (statements, listeners) | 410 |
 
 The total is **351, not 238**. The card's figure does not match this rule; the rule was not bent to hit it. [GAME-DECOMPOSITION.md](GAME-DECOMPOSITION.md) counts at region level with its own rule (it reports 336 declarations and 109 `let`); this inventory's `let` count is 113. Differences come from the counting rule (two-space only here), not from changed source.
@@ -87,23 +87,23 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `hasSavedRun` | createGame | 2451 | 1 |
 | `continueRun` | createGame | 2453-2462 | 10 |
 | `saveOnLeave` | createGame | 2466-2468 | 3 |
-| `handleEnemyDeath` | createGame | 2644-2700 | 57 |
-| `sim` | createGame | 2758-3348 | 591 |
-| `sync` | createGame | 3395-3599 | 205 |
-| `openAchievements` | createGame | 3607-3610 | 4 |
-| `setOath` | createGame | 4066-4070 | 5 |
-| `toggleModifier` | createGame | 4072-4076 | 5 |
-| `toggleOption` | createGame | 4109-4114 | 6 |
-| `setDifficulty` | createGame | 4116-4120 | 5 |
-| `setTextSpeed` | createGame | 4121-4126 | 6 |
-| `setDeadzone` | createGame | 4128-4133 | 6 |
-| `armRebind` | createGame | 4135-4143 | 9 |
-| `resetBinds` | createGame | 4145-4150 | 6 |
-| `setVolume` | createGame | 4157-4162 | 6 |
-| `setMusicVolume` | createGame | 4164-4169 | 6 |
-| `setSfxVolume` | createGame | 4171-4176 | 6 |
-| `abandon` | createGame | 4178-4197 | 20 |
-| `presentEnding` | createGame | 4199-4239 | 41 |
+| `handleEnemyDeath` | createGame | 2642-2698 | 57 |
+| `sim` | createGame | 2756-3346 | 591 |
+| `sync` | createGame | 3393-3597 | 205 |
+| `openAchievements` | createGame | 3605-3608 | 4 |
+| `setOath` | createGame | 4063-4067 | 5 |
+| `toggleModifier` | createGame | 4069-4073 | 5 |
+| `toggleOption` | createGame | 4106-4111 | 6 |
+| `setDifficulty` | createGame | 4113-4117 | 5 |
+| `setTextSpeed` | createGame | 4118-4123 | 6 |
+| `setDeadzone` | createGame | 4125-4130 | 6 |
+| `armRebind` | createGame | 4132-4140 | 9 |
+| `resetBinds` | createGame | 4142-4147 | 6 |
+| `setVolume` | createGame | 4154-4159 | 6 |
+| `setMusicVolume` | createGame | 4161-4166 | 6 |
+| `setSfxVolume` | createGame | 4168-4173 | 6 |
+| `abandon` | createGame | 4175-4194 | 20 |
+| `presentEnding` | createGame | 4196-4236 | 41 |
 
 ### room (51 rows)
 
@@ -150,16 +150,16 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `snapshotRun` | createGame | 2386-2427 | 42 |
 | `{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}` | createGame | 2475-2487 | 13 |
 | `{onAddWave, isWarded, showWard}` | createGame | 2489-2491 | 3 |
-| `damageEnemy` | createGame | 2492-2642 | 151 |
-| `handleEnemyDeath` | createGame | 2644-2700 | 57 |
-| `applyPlayerHurt` | createGame | 2702-2756 | 55 |
-| `sim` | createGame | 2758-3348 | 591 |
-| `aimPoint` | createGame | 3350-3380 | 31 |
-| `sync` | createGame | 3395-3599 | 205 |
-| `frame` | createGame | 3634-3941 | 308 |
-| `castGrapple` | createGame | 3943-3994 | 52 |
-| `castRiposte` | createGame | 3996-4034 | 39 |
-| `abandon` | createGame | 4178-4197 | 20 |
+| `damageEnemy` | createGame | 2492-2640 | 149 |
+| `handleEnemyDeath` | createGame | 2642-2698 | 57 |
+| `applyPlayerHurt` | createGame | 2700-2754 | 55 |
+| `sim` | createGame | 2756-3346 | 591 |
+| `aimPoint` | createGame | 3348-3378 | 31 |
+| `sync` | createGame | 3393-3597 | 205 |
+| `frame` | createGame | 3632-3939 | 308 |
+| `castGrapple` | createGame | 3941-3992 | 52 |
+| `castRiposte` | createGame | 3994-4031 | 38 |
+| `abandon` | createGame | 4175-4194 | 20 |
 
 ### modal (25 rows)
 
@@ -185,18 +185,18 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `openWellModal` | createGame | 1996-2019 | 24 |
 | `pickModal` | createGame | 2021-2108 | 88 |
 | `beginRun` | createGame | 2181-2361 | 181 |
-| `sim` | createGame | 2758-3348 | 591 |
-| `sync` | createGame | 3395-3599 | 205 |
-| `frame` | createGame | 3634-3941 | 308 |
-| `castGrapple` | createGame | 3943-3994 | 52 |
-| `abandon` | createGame | 4178-4197 | 20 |
+| `sim` | createGame | 2756-3346 | 591 |
+| `sync` | createGame | 3393-3597 | 205 |
+| `frame` | createGame | 3632-3939 | 308 |
+| `castGrapple` | createGame | 3941-3992 | 52 |
+| `abandon` | createGame | 4175-4194 | 20 |
 
 ### frame (36 rows)
 
 | Name | Scope | Lines | LOC |
 |---|---|---|---|
 | `Game` | module | 240-272 | 33 |
-| `createGame` | module | 274-4546 | 4273 |
+| `createGame` | module | 274-4543 | 4270 |
 | `renderer` | createGame | 287 | 1 |
 | `isWebGPU` | createGame | 297 | 1 |
 | `particles` | createGame | 410 | 1 |
@@ -222,15 +222,15 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `finishRun` | createGame | 2110-2167 | 58 |
 | `coachGlyphs` | createGame | 2169-2179 | 11 |
 | `beginRun` | createGame | 2181-2361 | 181 |
-| `applyPlayerHurt` | createGame | 2702-2756 | 55 |
-| `sim` | createGame | 2758-3348 | 591 |
-| `aimPoint` | createGame | 3350-3380 | 31 |
-| `sync` | createGame | 3395-3599 | 205 |
-| `frame` | createGame | 3634-3941 | 308 |
-| `castRiposte` | createGame | 3996-4034 | 39 |
-| `buySkill` | createGame | 4078-4093 | 16 |
-| `respecSkills` | createGame | 4095-4107 | 13 |
-| `presentEnding` | createGame | 4199-4239 | 41 |
+| `applyPlayerHurt` | createGame | 2700-2754 | 55 |
+| `sim` | createGame | 2756-3346 | 591 |
+| `aimPoint` | createGame | 3348-3378 | 31 |
+| `sync` | createGame | 3393-3597 | 205 |
+| `frame` | createGame | 3632-3939 | 308 |
+| `castRiposte` | createGame | 3994-4031 | 38 |
+| `buySkill` | createGame | 4075-4090 | 16 |
+| `respecSkills` | createGame | 4092-4104 | 13 |
+| `presentEnding` | createGame | 4196-4236 | 41 |
 
 ## Clusters
 
@@ -238,16 +238,16 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 
 | Cluster | Members | Lines | Member names | Foreign rows referenced |
 |---|---|---|---|---|
-| cluster-01 (open-*) | 13 | 190-4126 | `FAILED_TEXT`, `save`, `saveCodex`, `dialogue`, `activeScreen`, `trackScreen`, `codexView`, `questGlyphs`, `grantSideReward`, `openJournal`, `openAchievements`, `setDifficulty`, `setTextSpeed` | `audio`, `journal`, `shop`, `meta`, `journalData`, `promptGlyph`, `gainShards`, `grantRewardItem`, `setPaused` |
-| cluster-02 (settings-*) | 8 | 196-4150 | `SETTINGS_KEY`, `settings`, `saveSettings`, `binds`, `applySettingsLive`, `promptGlyph`, `armRebind`, `resetBinds` | `input`, `opts`, `player`, `audio`, `damageNumbers`, `damagePalette`, `setVolume`, `setMusicVolume`, `setSfxVolume` |
+| cluster-01 (open-*) | 13 | 190-4123 | `FAILED_TEXT`, `save`, `saveCodex`, `dialogue`, `activeScreen`, `trackScreen`, `codexView`, `questGlyphs`, `grantSideReward`, `openJournal`, `openAchievements`, `setDifficulty`, `setTextSpeed` | `audio`, `journal`, `shop`, `meta`, `journalData`, `promptGlyph`, `gainShards`, `grantRewardItem`, `setPaused` |
+| cluster-02 (settings-*) | 8 | 196-4147 | `SETTINGS_KEY`, `settings`, `saveSettings`, `binds`, `applySettingsLive`, `promptGlyph`, `armRebind`, `resetBinds` | `input`, `opts`, `player`, `audio`, `damageNumbers`, `damagePalette`, `setVolume`, `setMusicVolume`, `setSfxVolume` |
 | cluster-03 (fog-*) | 6 | 197-1113 | `FOG_KEY`, `fog`, `mapCellViews`, `minimapState`, `saveFog`, `refreshMinimapCells` | `MAP_MIN_X`, `MAP_MAX_X`, `MAP_MIN_Z`, `MAP_MAX_Z`, `player`, `visited`, `questTarget` |
 | cluster-04 (save-*) | 15 | 198-1591 | `MARKER_KEY`, `extra`, `saveExtra`, `markers`, `saveMarkers`, `runShards`, `areaId`, `sideHudDirty`, `gainShards`, `sideQuestAtMarker`, `refreshMinimapMarkers`, `currentTravelNode`, `toggleCustomMarker`, `merchantHere`, `advanceSide` | `audio`, `ALL_AREA_IDS`, `input`, `minimap`, `showMapStatus` |
 | cluster-05 (checkpoint-*) | 4 | 199-1942 | `SHRINE_REVIVES`, `checkpoint`, `revives`, `tryRevive` | `player`, `audio`, `floatAt`, `pushTags`, `enterArea`, `finishRun` |
-| cluster-06 (room-*) | 24 | 211-4076 | `E2EState`, `oathId`, `modifiers`, `npcMarkers`, `room`, `roomCleared`, `roomRewardClaimed`, `entryDir`, `elapsed`, `runStats`, `arena`, `journalData`, `rulesFor`, `foeScale`, `healAmount`, `merchantBark`, `lastRunSave`, `saveFailureShown`, `writeRun`, `{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}` +4 more | `runMods`, `setup`, `player`, `input`, `audio`, `verbs`, `FAILED_TEXT`, `FOE_NAMES`, `meta`, `saveCodex`, `saveExtra`, `scene` +14 more |
-| cluster-07 (set-*) | 23 | 286-4155 | `viewport`, `camera`, `ownedRelics`, `buildStats`, `player`, `gearMarkers`, `minimap`, `started`, `runOver`, `riposteGauge`, `paused`, `mapOpen`, `silenceT`, `projectToScreen`, `gainFocus`, `setMapOpen`, `grantWorldGear`, `continueRun`, `saveOnLeave`, `openMapFromPause` +3 more | `audio`, `meta`, `syncBuild`, `opts`, `particles`, `playerRig`, `projVec`, `FOCUS_MAX`, `floatAt`, `pushTags`, `mapTravelEl`, `rebuildMarkers` +6 more |
+| cluster-06 (room-*) | 24 | 211-4073 | `E2EState`, `oathId`, `modifiers`, `npcMarkers`, `room`, `roomCleared`, `roomRewardClaimed`, `entryDir`, `elapsed`, `runStats`, `arena`, `journalData`, `rulesFor`, `foeScale`, `healAmount`, `merchantBark`, `lastRunSave`, `saveFailureShown`, `writeRun`, `{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}` +4 more | `runMods`, `setup`, `player`, `input`, `audio`, `verbs`, `FAILED_TEXT`, `FOE_NAMES`, `meta`, `saveCodex`, `saveExtra`, `scene` +14 more |
+| cluster-07 (set-*) | 23 | 286-4152 | `viewport`, `camera`, `ownedRelics`, `buildStats`, `player`, `gearMarkers`, `minimap`, `started`, `runOver`, `riposteGauge`, `paused`, `mapOpen`, `silenceT`, `projectToScreen`, `gainFocus`, `setMapOpen`, `grantWorldGear`, `continueRun`, `saveOnLeave`, `openMapFromPause` +3 more | `audio`, `meta`, `syncBuild`, `opts`, `particles`, `playerRig`, `projVec`, `FOCUS_MAX`, `floatAt`, `pushTags`, `mapTravelEl`, `rebuildMarkers` +6 more |
 | cluster-08 (backend-*) | 2 | 297-298 | `isWebGPU`, `backend` | `renderer` |
 | cluster-09 (dialogue-*) | 4 | 543-768 | `dialoguePlaying`, `dialogueDrain`, `e2eSkipDialogue`, `{queueDialogue, queueScript, waitForDialogue}` | `dialogue`, `dialogueJobs` |
-| cluster-10 (cycle-*) | 7 | 553-4064 | `grade`, `quality`, `applyQuality`, `cycleGrade`, `cycleQuality`, `setQuality`, `setGrade` | `post`, `GRADES`, `QUALITIES`, `opts`, `renderer`, `sun`, `particles` |
+| cluster-10 (cycle-*) | 7 | 553-4061 | `grade`, `quality`, `applyQuality`, `cycleGrade`, `cycleQuality`, `setQuality`, `setGrade` | `post`, `GRADES`, `QUALITIES`, `opts`, `renderer`, `sun`, `particles` |
 | cluster-11 (paint-*) | 2 | 602-1138 | `travelSelected`, `paintTravelSelection` | `mapTravelList` |
 | cluster-12 (current-*) | 2 | 665-666 | `currentSeed`, `rng` | - |
 | cluster-13 (quest-*) | 2 | 670-1020 | `won`, `questTarget` | `visited`, `cleared`, `verbs` |
@@ -255,11 +255,11 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | cluster-15 (curse-*) | 9 | 688-2019 | `curse`, `boonName`, `curseName`, `wellPact`, `modalMode`, `sanctuaryOptions`, `modalSelected`, `openShrineModal`, `openWellModal` | `meta` |
 | cluster-16 (coach-*) | 2 | 696-942 | `coachStep`, `noteCoach` | - |
 | cluster-17 (add-*) | 2 | 726-946 | `trauma`, `addShake` | - |
-| cluster-18 (loose (save)) | 34 | 240-4239 | `Game`, `autoSave`, `saveIndicator`, `lastFogSave`, `settingsMenu`, `runMods`, `syncRunStats`, `checkAchievements`, `rebuildMarkers`, `tickQuest`, `addStoryToRoom`, `grantRewardItem`, `shopData`, `buyFromMerchant`, `collectLore`, `talkToNpc`, `{resetArena, currentSetPiece, updateArena}`, `enterArea`, `finishRun`, `beginRun` +14 more | `audio`, `meta`, `save`, `player`, `extra`, `opts`, `room`, `runOver`, `saveCodex`, `runStats`, `saveExtra`, `started` +228 more |
-| cluster-19 (loose (room)) | 20 | 673-4034 | `roomTookDamage`, `roomsClearedCount`, `noHitRooms`, `tickAudio`, `syncBuild`, `buildTitleRoom`, `paintChart`, `renderTravelPanel`, `travelTo`, `revealFog`, `drawMinimap`, `placeRelicPickup`, `grantPlacedRelic`, `applyShopEffect`, `pickModal`, `damageEnemy`, `applyPlayerHurt`, `frame`, `castGrapple`, `castRiposte` | `player`, `room`, `audio`, `floatAt`, `particles`, `buildStats`, `areaId`, `opts`, `extra`, `input`, `hitstop`, `meta` +134 more |
+| cluster-18 (loose (save)) | 34 | 240-4236 | `Game`, `autoSave`, `saveIndicator`, `lastFogSave`, `settingsMenu`, `runMods`, `syncRunStats`, `checkAchievements`, `rebuildMarkers`, `tickQuest`, `addStoryToRoom`, `grantRewardItem`, `shopData`, `buyFromMerchant`, `collectLore`, `talkToNpc`, `{resetArena, currentSetPiece, updateArena}`, `enterArea`, `finishRun`, `beginRun` +14 more | `audio`, `meta`, `save`, `player`, `extra`, `opts`, `room`, `runOver`, `saveCodex`, `runStats`, `saveExtra`, `started` +228 more |
+| cluster-19 (loose (room)) | 20 | 673-4031 | `roomTookDamage`, `roomsClearedCount`, `noHitRooms`, `tickAudio`, `syncBuild`, `buildTitleRoom`, `paintChart`, `renderTravelPanel`, `travelTo`, `revealFog`, `drawMinimap`, `placeRelicPickup`, `grantPlacedRelic`, `applyShopEffect`, `pickModal`, `damageEnemy`, `applyPlayerHurt`, `frame`, `castGrapple`, `castRiposte` | `player`, `room`, `audio`, `floatAt`, `particles`, `buildStats`, `areaId`, `opts`, `extra`, `input`, `hitstop`, `meta` +134 more |
 | cluster-20 (loose (modal)) | 3 | 715-1966 | `shrineCd`, `openShop`, `openSanctuaryModal` | `modalMode`, `extra`, `oathId`, `audio`, `shop`, `shopGreeting`, `started`, `runOver`, `runElapsed`, `sanctuaryOptions`, `modalSelected`, `runShardMult` +4 more |
-| cluster-21 (loose (frame)) | 6 | 274-4546 | `createGame`, `renderer`, `particles`, `post`, `coachGlyphs`, `buySkill` | `scene`, `Game`, `forceGl`, `isWebGPU`, `meta`, `opts`, `oathId`, `camera`, `buildStats`, `player`, `input`, `audio` +3 more |
-| cluster-22 (loose (none)) | 156 | 187-3633 | `GRADES`, `QUALITIES`, `BLOCKED_TEXT`, `QUEST_IDS`, `FOE_NAMES`, `ALL_AREA_IDS`, `MAP_MIN_X`, `MAP_MAX_X`, `MAP_MIN_Z`, `MAP_MAX_Z`, `NO_DAMAGE`, `GameOpts`, `E2EHook`, `params`, `storageAtBoot`, `weight`, `forceGl`, `meta`, `storedOpts`, `opts` +136 more | `started`, `oathId`, `modifiers`, `player`, `paused`, `mapOpen`, `setPaused`, `particles`, `buildStats`, `dialogue`, `E2EState`, `settings` +11 more |
+| cluster-21 (loose (frame)) | 6 | 274-4543 | `createGame`, `renderer`, `particles`, `post`, `coachGlyphs`, `buySkill` | `scene`, `Game`, `forceGl`, `isWebGPU`, `meta`, `opts`, `oathId`, `camera`, `buildStats`, `player`, `input`, `audio` +3 more |
+| cluster-22 (loose (none)) | 156 | 187-3631 | `GRADES`, `QUALITIES`, `BLOCKED_TEXT`, `QUEST_IDS`, `FOE_NAMES`, `ALL_AREA_IDS`, `MAP_MIN_X`, `MAP_MAX_X`, `MAP_MIN_Z`, `MAP_MAX_Z`, `NO_DAMAGE`, `GameOpts`, `E2EHook`, `params`, `storageAtBoot`, `weight`, `forceGl`, `meta`, `storedOpts`, `opts` +136 more | `started`, `oathId`, `modifiers`, `player`, `paused`, `mapOpen`, `setPaused`, `particles`, `buildStats`, `dialogue`, `E2EState`, `settings` +11 more |
 
 ## Rows
 
@@ -287,7 +287,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `E2EState` | module | 211-228 | 18 | 1 | room | - |
 | `E2EHook` | module | 230-238 | 9 | 0 | - | - |
 | `Game` | module | 240-272 | 33 | 1 | save, modal, frame | - |
-| `createGame` | module | 274-4546 | 4273 | 0 | frame | pk-g84-runstart.test.mjs, pk-game-inventory.test.mjs, pk-play-b-session.test.mjs |
+| `createGame` | module | 274-4543 | 4270 | 0 | frame | pk-g84-runstart.test.mjs, pk-game-inventory.test.mjs, pk-play-b-session.test.mjs |
 | `params` | createGame | 275 | 1 | 2 | - | pk-w68-browser-matrix.test.mjs |
 | `storageAtBoot` | createGame | 276 | 1 | 0 | - | - |
 | `weight` | createGame | 284 | 1 | 1 | - | pk-127-sanctum-adds.test.mjs, pk-131-sanctum-len.test.mjs, pk-140-pilot-sidestep.test.mjs, pk-combat-weight.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-m112-build.test.mjs, pk-m4-mix.test.mjs, pk-m5-design.test.mjs, pk-m5-encounter.test.mjs, pk-m5-report.test.mjs, pk-m5-runner.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-t66-playtest.test.mjs |
@@ -582,39 +582,39 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `saveOnLeave` | createGame | 2466-2468 | 3 | 1 | save | - |
 | `{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}` | createGame | 2475-2487 | 13 | 2 | room | pk-t111-systems.test.mjs |
 | `{onAddWave, isWarded, showWard}` | createGame | 2489-2491 | 3 | 3 | room | - |
-| `damageEnemy` | createGame | 2492-2642 | 151 | 2 | room | - |
-| `handleEnemyDeath` | createGame | 2644-2700 | 57 | 3 | save, room | - |
-| `applyPlayerHurt` | createGame | 2702-2756 | 55 | 1 | room, frame | - |
-| `sim` | createGame | 2758-3348 | 591 | 1 | save, room, modal, frame | pk-mod-projsim.test.mjs |
-| `aimPoint` | createGame | 3350-3380 | 31 | 1 | room, frame | - |
-| `placeRig` | createGame | 3382-3393 | 12 | 1 | - | - |
-| `sync` | createGame | 3395-3599 | 205 | 1 | save, room, modal, frame | pk-mod-docs.test.mjs |
-| `openJournal` | createGame | 3601-3606 | 6 | 1 | - | - |
-| `openAchievements` | createGame | 3607-3610 | 4 | 0 | save | - |
-| `openSettingsMenu` | createGame | 3611-3621 | 11 | 0 | - | - |
-| `openMapFromPause` | createGame | 3622-3631 | 10 | 0 | - | - |
-| `lastMs` | createGame | 3633 | 1 | 2 | - | - |
-| `frame` | createGame | 3634-3941 | 308 | 1 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-129-readback.test.mjs, pk-140-sanctum-phases.test.mjs, pk-145-harness-clock.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
-| `castGrapple` | createGame | 3943-3994 | 52 | 1 | room, modal | - |
-| `castRiposte` | createGame | 3996-4034 | 39 | 1 | room, frame | - |
-| `setPaused` | createGame | 4036-4041 | 6 | 12 | - | pk-wire.test.mjs |
-| `cycleGrade` | createGame | 4043-4047 | 5 | 2 | - | - |
-| `cycleQuality` | createGame | 4049-4052 | 4 | 2 | - | - |
-| `setQuality` | createGame | 4054-4057 | 4 | 2 | - | - |
-| `setGrade` | createGame | 4059-4064 | 6 | 1 | - | - |
-| `setOath` | createGame | 4066-4070 | 5 | 2 | save | - |
-| `toggleModifier` | createGame | 4072-4076 | 5 | 1 | save | - |
-| `buySkill` | createGame | 4078-4093 | 16 | 1 | frame | pk-r3-build.test.mjs, pk-r3-wiring.test.mjs |
-| `respecSkills` | createGame | 4095-4107 | 13 | 2 | frame | pk-r3-wiring.test.mjs |
-| `toggleOption` | createGame | 4109-4114 | 6 | 2 | save | - |
-| `setDifficulty` | createGame | 4116-4120 | 5 | 0 | save | - |
-| `setTextSpeed` | createGame | 4121-4126 | 6 | 0 | save | - |
-| `setDeadzone` | createGame | 4128-4133 | 6 | 1 | save | - |
-| `armRebind` | createGame | 4135-4143 | 9 | 1 | save | - |
-| `resetBinds` | createGame | 4145-4150 | 6 | 1 | save | pk-settings.test.mjs |
-| `closeMap` | createGame | 4152-4155 | 4 | 1 | - | - |
-| `setVolume` | createGame | 4157-4162 | 6 | 2 | save | - |
-| `setMusicVolume` | createGame | 4164-4169 | 6 | 2 | save | pk-wire.test.mjs |
-| `setSfxVolume` | createGame | 4171-4176 | 6 | 2 | save | pk-wire.test.mjs |
-| `abandon` | createGame | 4178-4197 | 20 | 2 | save, room, modal | pk-b61-sanctum-gate.test.mjs, pk-play-b-session.test.mjs, pk-r3-wiring.test.mjs, pk-r4-route.test.mjs, pk-s36-confirm.test.mjs, pk-s36-save.test.mjs, pk-s38-nodouble.test.mjs, pk-s72-save-format.test.mjs, pk-s94-room-rng.test.mjs, pk-w77-storage-warning.test.mjs |
-| `presentEnding` | createGame | 4199-4239 | 41 | 1 | save, frame | - |
+| `damageEnemy` | createGame | 2492-2640 | 149 | 2 | room | - |
+| `handleEnemyDeath` | createGame | 2642-2698 | 57 | 3 | save, room | - |
+| `applyPlayerHurt` | createGame | 2700-2754 | 55 | 1 | room, frame | - |
+| `sim` | createGame | 2756-3346 | 591 | 1 | save, room, modal, frame | pk-mod-projsim.test.mjs |
+| `aimPoint` | createGame | 3348-3378 | 31 | 1 | room, frame | - |
+| `placeRig` | createGame | 3380-3391 | 12 | 1 | - | - |
+| `sync` | createGame | 3393-3597 | 205 | 1 | save, room, modal, frame | pk-mod-docs.test.mjs |
+| `openJournal` | createGame | 3599-3604 | 6 | 1 | - | - |
+| `openAchievements` | createGame | 3605-3608 | 4 | 0 | save | - |
+| `openSettingsMenu` | createGame | 3609-3619 | 11 | 0 | - | - |
+| `openMapFromPause` | createGame | 3620-3629 | 10 | 0 | - | - |
+| `lastMs` | createGame | 3631 | 1 | 2 | - | - |
+| `frame` | createGame | 3632-3939 | 308 | 1 | room, modal, frame | pk-115-clock.test.mjs, pk-120-machine-class.test.mjs, pk-127-sanctum-adds.test.mjs, pk-129-readback.test.mjs, pk-140-sanctum-phases.test.mjs, pk-145-harness-clock.test.mjs, pk-boss-phases.test.mjs, pk-combatmath.test.mjs, pk-e79-encounters.test.mjs, pk-elite-phases.test.mjs, pk-enemies-hook.test.mjs, pk-flinch-cd.test.mjs, pk-game-inventory.test.mjs, pk-hook3.test.mjs, pk-hook4.test.mjs, pk-p51-perf-stats.test.mjs, pk-w78-render-matrix.test.mjs, pk-wire.test.mjs |
+| `castGrapple` | createGame | 3941-3992 | 52 | 1 | room, modal | - |
+| `castRiposte` | createGame | 3994-4031 | 38 | 1 | room, frame | - |
+| `setPaused` | createGame | 4033-4038 | 6 | 12 | - | pk-wire.test.mjs |
+| `cycleGrade` | createGame | 4040-4044 | 5 | 2 | - | - |
+| `cycleQuality` | createGame | 4046-4049 | 4 | 2 | - | - |
+| `setQuality` | createGame | 4051-4054 | 4 | 2 | - | - |
+| `setGrade` | createGame | 4056-4061 | 6 | 1 | - | - |
+| `setOath` | createGame | 4063-4067 | 5 | 2 | save | - |
+| `toggleModifier` | createGame | 4069-4073 | 5 | 1 | save | - |
+| `buySkill` | createGame | 4075-4090 | 16 | 1 | frame | pk-r3-build.test.mjs, pk-r3-wiring.test.mjs |
+| `respecSkills` | createGame | 4092-4104 | 13 | 2 | frame | pk-r3-wiring.test.mjs |
+| `toggleOption` | createGame | 4106-4111 | 6 | 2 | save | - |
+| `setDifficulty` | createGame | 4113-4117 | 5 | 0 | save | - |
+| `setTextSpeed` | createGame | 4118-4123 | 6 | 0 | save | - |
+| `setDeadzone` | createGame | 4125-4130 | 6 | 1 | save | - |
+| `armRebind` | createGame | 4132-4140 | 9 | 1 | save | - |
+| `resetBinds` | createGame | 4142-4147 | 6 | 1 | save | pk-settings.test.mjs |
+| `closeMap` | createGame | 4149-4152 | 4 | 1 | - | - |
+| `setVolume` | createGame | 4154-4159 | 6 | 2 | save | - |
+| `setMusicVolume` | createGame | 4161-4166 | 6 | 2 | save | pk-wire.test.mjs |
+| `setSfxVolume` | createGame | 4168-4173 | 6 | 2 | save | pk-wire.test.mjs |
+| `abandon` | createGame | 4175-4194 | 20 | 2 | save, room, modal | pk-b61-sanctum-gate.test.mjs, pk-play-b-session.test.mjs, pk-r3-wiring.test.mjs, pk-r4-route.test.mjs, pk-s36-confirm.test.mjs, pk-s36-save.test.mjs, pk-s38-nodouble.test.mjs, pk-s72-save-format.test.mjs, pk-s94-room-rng.test.mjs, pk-w77-storage-warning.test.mjs |
+| `presentEnding` | createGame | 4196-4236 | 41 | 1 | save, frame | - |

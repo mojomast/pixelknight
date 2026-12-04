@@ -53,13 +53,13 @@ test('SanctumAdds::test_report_and_doc', async () => {
   assert.deepEqual(committed.left, ['shade:patrol:4/5@1.7,-4.4', 'shade:recover:2/5@-1.7,-5.8']);
 
   // Live FL-5 on this build (#140 eight-wave phases): the committed cell above predates #140 and
-  // stays pinned as the #127 answer. Live, the wave still fires (40 shades), every shade dies, the
+  // stays pinned as the #127 answer. Live, the wave still fires (48 shades), every shade dies, the
   // knight survives, the fight sits in the 60-90 s band, and the same seed repeats exactly.
   const live = await runCell({ encounter: R.ENCOUNTER, seed: 'FL-5', weight: DEFAULT_WEIGHT, pilot: R.PILOT });
   assert.deepEqual(live.left, [], 'no foe survives the live FL-5 fight');
   assert.equal(live.survived, true);
   assert.equal(live.timeToDie, null);
-  assert.equal(live.foes.filter((kind) => kind === 'shade').length, 40, 'the phase waves spawn 40 shades');
+  assert.equal(live.foes.filter((kind) => kind === 'shade').length, 48, 'the phase waves spawn 48 shades');
   assert.ok(live.foes.includes('boss'));
   assert.ok(live.duration >= 60 && live.duration <= 90, 'live FL-5 fight is in the 60-90 s band: ' + live.duration);
   const again = await runCell({ encounter: R.ENCOUNTER, seed: 'FL-5', weight: DEFAULT_WEIGHT, pilot: R.PILOT });

@@ -28,7 +28,7 @@ test('SanctumPhases::test_boss_has_three_phases_and_growing_add_waves', () => {
   assert.equal(rows.length, 3, 'phase 1, 2 and 3');
   assert.deepEqual(rows.map((row) => row.atHp), [1, 0.66, 0.33], 'three thresholds');
   assert.equal(rows[0].adds, undefined, 'the whole-health row has no add wave');
-  assert.equal(rows[1].adds, 2, 'phase 2 calls two shades');
+  assert.equal(rows[1].adds, 3, 'phase 2 calls three shades (#140 retune)');
   assert.equal(rows[2].adds, 3, 'phase 3 calls three shades');
 });
 
