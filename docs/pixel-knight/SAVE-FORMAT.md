@@ -4,14 +4,14 @@ Status: **proposal.** The code for the run save is in `src/runsave.ts`. The comp
 
 ## 1. What is stored today
 
-Twelve browser `localStorage` keys, plus the one stash slot (`pixel-knight-neon-run-unreadable`) described in the run row. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
+Twelve browser `localStorage` keys, plus four stash slots, each described in its store's row: `pixel-knight-neon-run-unreadable`, `pixel-knight-neon-extra-v1-unreadable`, `pixel-knight-neon-codex-v1-unreadable` and `pixel_knight_neon_meta_v1_backup`. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
 
 | Key | Written by | Version handling | A newer or broken document is |
 |---|---|---|---|
 | `pixel-knight-neon-run-v1` | `src/runsave.ts` | `v` field, currently 1, migration chain | **kept**: copied to `pixel-knight-neon-run-unreadable` before it is replaced, and the player is told (this card) |
-| `pixel-knight-neon-extra-v1` | `src/extrasave.ts` | `v` field, `v !== 1` falls back to empty | replaced by an empty store at the next save (**not yet protected**) |
-| `pixel-knight-neon-codex-v1` | `src/storyflow.ts` | `v` field, `v !== 1` falls back to empty | replaced at the next save (**not yet protected**) |
-| `pixel_knight_neon_meta_v1` | `src/meta.ts` | none | replaced by defaults on a parse error |
+| `pixel-knight-neon-extra-v1` | `src/extrasave.ts` | `v` field, `v !== 1` falls back to empty | **kept**: copied to `pixel-knight-neon-extra-v1-unreadable` before the next save replaces it, and the player is told (section 6) |
+| `pixel-knight-neon-codex-v1` | `src/storyflow.ts` | `v` field, `v !== 1` falls back to empty | **kept**: copied to `pixel-knight-neon-codex-v1-unreadable` before the next save replaces it, and the player is told (section 6) |
+| `pixel_knight_neon_meta_v1` | `src/meta.ts` | `v` field, currently 2 (a missing `v` reads as 1), migration 1→2 | **kept**: a document that is not the current version is copied to `pixel_knight_neon_meta_v1_backup` before `saveMeta` replaces it, and the player is told (section 6) |
 | `pixel_knight_neon_opts_v1` | `src/meta.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_setup_v1` | `src/runmods.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_binds_v2` | `src/pad.ts` | version in the key name | replaced by defaults on a parse error |
@@ -19,13 +19,13 @@ Twelve browser `localStorage` keys, plus the one stash slot (`pixel-knight-neon-
 | `pixel_knight_neon_meta_v1_backup` | `src/meta.ts` (`META_BACKUP_KEY`) | not versioned: it is the kept copy of a meta document that is not the current version | kept as-is; the old meta is left in place if this slot cannot be written, and at most one backup exists |
 | `pixel-knight-neon-settings-v1`, `-map-fog-v1`, `-map-markers-v1` | `src/game.ts` | not audited in this pass | not audited |
 
-Only the run save is covered by this card's code. The others are listed so the gap is visible: **`extra` and `codex` are the two that hold long-lived progress (arenas cleared, lore found, achievements) and today treat a newer version as empty and overwrite it.** That is the next thing to fix, in the same way as the run save.
+This card's code covers the run save. Card #128 extends the same keep-and-tell rule to `extra`, `codex` and `meta` (section 6). `opts`, `setup` and `binds` are still unprotected.
 
 ## 2. What changed in the run save
 
 - `inspectRun(raw)` reports one of `none`, `ok` (with `migratedFrom`), `future` (a version newer than this build knows) or `corrupt`. `parseRun` is a thin wrapper that returns the run or `null`, so existing callers and tests behave the same.
 - `RUN_MIGRATIONS[n]` turns a version-n document into version n+1; `migrateRunDocument` walks the chain. The table is empty because version 1 is the only shape that has shipped.
-- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs inside `src/runsave.ts`, called from `writeRunSave` (before an autosave replaces the key) and from `clearRunSave` (which deletes the key when a new adventure starts); `game.ts` only calls those two wrappers (`clearRunSave` at game.ts:2370, `writeRunSave` at game.ts:2426). The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRunSave` call site is pinned by a test: removing it turns two tests red, while removing the `writeRunSave` site leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
+- `stashUnreadableRun(store)` copies an unreadable save to `pixel-knight-neon-run-unreadable` (one slot) and leaves a readable or missing save alone. It runs inside `src/runsave.ts`, called from `writeRunSave` (before an autosave replaces the key) and from `clearRunSave` (which deletes the key when a new adventure starts); `game.ts` only calls those two wrappers (`clearRunSave` at game.ts:2381, `writeRunSave` at game.ts:2437). The second place mattered: starting a new adventure was deleting a corrupt save before any autosave ran. Only the `clearRunSave` call site is pinned by a test: removing it turns two tests red, while removing the `writeRunSave` site leaves every test green, so that one is belt-and-braces on the reasoning above and not proven by anything. A test that stomps the save key mid-run and checks the backup would close that.
 - At boot, a `future` or `corrupt` save shows a short notice instead of silently hiding Continue.
 
 ## 3. The compatibility rule (proposal)
@@ -47,6 +47,18 @@ Only the run save is covered by this card's code. The others are listed so the g
 ## 5. What is not done
 
 - No export or import path (the card says "if cheap"; it is not).
-- `extra`, `codex`, `meta`, `opts`, `setup` and `binds` have no migration chain and no stash. Section 1 shows which can lose data.
+- `extra`, `codex` and `meta` have no migration chain but keep a one-slot stash (section 6). `opts`, `setup` and `binds` have neither. Section 1 shows which can lose data.
 - The player-facing notice text is a placeholder, and I have not checked where it appears on the title screen in a real browser.
 - There is no version bump in this pass: version 1 is the only shipped shape. Card #94 added an optional `rng` field inside version 1 on purpose (rule 1). It is in version 1 on `main` since `d7b12b5` (PR #46). No bump was needed. A save written before the field loads with the hall it was saved in re-rolled from the start of the run's seed sequence.
+
+## 6. Other stores (#128)
+
+`src/savestore.ts` applies the same keep-and-tell rule to the long-lived stores. Before a write, it inspects the stored document and, only when it is from a newer version or cannot be read, copies the exact text to a one-slot backup.
+
+| Store | Live key | Backup slot |
+|---|---|---|
+| Arena and shop progress (`extra`) | `pixel-knight-neon-extra-v1` | `pixel-knight-neon-extra-v1-unreadable` |
+| Codex, lore and achievements (`codex`) | `pixel-knight-neon-codex-v1` | `pixel-knight-neon-codex-v1-unreadable` |
+| Upgrades and relics (`meta`) | `pixel_knight_neon_meta_v1` | `pixel_knight_neon_meta_v1_backup` |
+
+A readable or missing document is left alone and nothing is copied. At boot the title notice shows the first problem found among the run save, the extra store, the codex and the meta store (or the blocked-storage notice).
