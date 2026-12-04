@@ -3,8 +3,12 @@ import type { Wallet } from './shop.ts';
 import { emptySide, parseSide, SIDE_QUESTS } from './sidequests.ts';
 import type { SideState } from './sidequests.ts';
 import { SET_PIECES } from './setpieces.ts';
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey } from './savestore.ts';
+import type { KeyValueStore } from './ports/storage.ts';
 
 export const EXTRA_KEY = 'pixel-knight-neon-extra-v1';
+export const EXTRA_VERSION = 1;
+export const EXTRA_BACKUP_KEY = unreadableKey(EXTRA_KEY);
 
 export type ExtraSave = {
   v: 1;
@@ -78,6 +82,16 @@ export function parseExtra(raw: string | null): ExtraSave {
 
 export function serializeExtra(save: ExtraSave): string {
   return JSON.stringify(save);
+}
+
+/** Write serialized extra progress (from `serializeExtra`); a newer or unreadable stored doc is copied aside first. */
+export function writeExtraSave(store: KeyValueStore, serialized: string): void {
+  stashIfUnreadable(store, EXTRA_KEY, EXTRA_BACKUP_KEY, EXTRA_VERSION);
+  store.setItem(EXTRA_KEY, serialized);
+}
+
+export function savedExtraProblem(store: KeyValueStore): string | null {
+  return storeProblemText('arena and shop progress', inspectVersioned(store.getItem(EXTRA_KEY), EXTRA_VERSION));
 }
 
 export type EffectPlan = {
