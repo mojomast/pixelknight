@@ -28,9 +28,13 @@ test('GaleAerieWave::test_second_wave_is_swoopers', () => {
 test('GaleAerieWave::test_every_seed_in_named_elite_band', async () => {
   const wave = AREA_SECOND_WAVE['gale-aerie'] ?? [];
   const roster = (AREA_SQUADS['gale-aerie'] ?? []).length + wave.length;
+  const cells = [];
   for (const seed of SEEDS) {
     const c = await runCell({ encounter: 'area:gale-aerie', seed, weight: DEFAULT_WEIGHT, pilot: 'survivor' });
     console.log(`GALE seed=${seed} fightS=${c.fightS} ttk=${c.ttk} foesSeen=${c.foesSeen} hpLeft=${c.hpLeft} left=${JSON.stringify(c.left)}`);
+    cells.push([seed, c]);
+  }
+  for (const [seed, c] of cells) {
     assert.equal(c.survived, true, `${seed}: the survivor pilot does not fall`);
     assert.ok(c.ttk !== null, `${seed}: gale-aerie clears; left ${JSON.stringify(c.left)}`);
     assert.deepEqual(c.left, [], `${seed}: every foe is down`);
