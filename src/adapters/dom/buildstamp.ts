@@ -16,12 +16,17 @@ export function readBuildInfo(raw: unknown): BuildInfo | null {
   return { sha: sha.trim(), built: built.trim() };
 }
 
+/**
+ * Two lines, because the corner is one line tall on a 1280x720 screen: the stamp has to clear
+ * both the control legend along the bottom edge and the title/pause card's right border.
+ * The element uses `white-space: pre-line`, so the newline is the layout.
+ */
 export function formatBuildLabel(info: BuildInfo | null): string {
   if (!info) return 'BUILD unknown';
   const t = new Date(info.built);
   const stamp = Number.isNaN(t.getTime()) ? null : t.toISOString().slice(0, 16).replace('T', ' ');
-  const when = stamp ? ` · ${stamp} UTC` : '';
-  return info.sha === 'dev' ? `DEV BUILD${when}` : `BUILD ${info.sha}${when}`;
+  const head = info.sha === 'dev' ? 'DEV BUILD' : `BUILD ${info.sha}`;
+  return stamp ? `${head}\n${stamp} UTC` : head;
 }
 
 /** Write the label once, at boot. No-op when the page has no #build-stamp element. */

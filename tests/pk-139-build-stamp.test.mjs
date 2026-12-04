@@ -8,12 +8,12 @@ const BUILT = '2026-12-04T03:41:00.000Z';
 
 test('formatBuildLabel shows sha and UTC date for a build', async () => {
   const { formatBuildLabel } = await harnessImport('../../src/adapters/dom/buildstamp.ts');
-  assert.equal(formatBuildLabel({ sha: 'abc1234', built: BUILT }), 'BUILD abc1234 · 2026-12-04 03:41 UTC');
+  assert.equal(formatBuildLabel({ sha: 'abc1234', built: BUILT }), 'BUILD abc1234\n2026-12-04 03:41 UTC');
 });
 
 test('formatBuildLabel says DEV BUILD for the dev sha', async () => {
   const { formatBuildLabel } = await harnessImport('../../src/adapters/dom/buildstamp.ts');
-  assert.equal(formatBuildLabel({ sha: 'dev', built: BUILT }), 'DEV BUILD · 2026-12-04 03:41 UTC');
+  assert.equal(formatBuildLabel({ sha: 'dev', built: BUILT }), 'DEV BUILD\n2026-12-04 03:41 UTC');
   assert.equal(formatBuildLabel(null), 'BUILD unknown');
 });
 
@@ -34,7 +34,7 @@ test('main.ts writes the injected build into #build-stamp', async () => {
     const h = await bootApp();
     assert.equal(
       h.env.document.getElementById('build-stamp').textContent,
-      'BUILD abc1234 · 2026-12-04 03:41 UTC',
+      'BUILD abc1234\n2026-12-04 03:41 UTC',
     );
   } finally {
     delete globalThis.__PK_BUILD__;
