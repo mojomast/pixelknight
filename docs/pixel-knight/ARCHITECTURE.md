@@ -345,6 +345,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/adapters/dom/viewport.ts` | ui | Reads `window.innerWidth`/`innerHeight`, owns the resize listener and the HUD rect layout | `readViewport`, `watchViewport`, `collectHudRects` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
+| `src/adapters/dom/buildstamp.ts` | ui | Build-time short SHA and date from `vite define`, written once into `#build-stamp` so a screenshot proves its build (card #139) | `BuildInfo`, `readBuildInfo`, `formatBuildLabel`, `mountBuildStamp` |
+| `src/globals.d.ts` | app | Ambient `__PK_BUILD__` (a JSON string injected by `vite define`) and the `node:child_process` shim the config uses | `__PK_BUILD__` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
@@ -360,6 +362,15 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/systems/exitindicator.ts` | systems | Off-screen exit edge markers for the current room: projects exits and clamps hidden ones inside the viewport (card #133 CAM-EXIT) | `projectExitMarkers`, `exitMarkersForRoom` |
+| `src/systems/gear-rewards.ts` | systems | Verb, world-gear, relic and side-quest reward grants, and side-quest event advance (card #110, first module over `RunState`) | `createGearRewards`, `GearRewardsDeps` |
+| `src/systems/verbs-cast.ts` | systems | Hook (`castGrapple`) and Riposte (`castRiposte`) casts (card #110, over `RunState`) | `createVerbsCast`, `VerbsCastDeps` |
+| `src/systems/lore-npc.ts` | systems | Lore-page pickup placement and collection; NPC markers and barks stay in `game.ts` (card #110, over `RunState`) | `createLoreNpc`, `LoreNpcDeps`, `LoreMarker` |
+| `src/systems/api-setters.ts` | systems | Pause, grade/quality, oath/modifier, meta-skill, option, difficulty, text-speed, deadzone, rebind, map-close and volume setters (card #110, over `RunState`) | `createApiSetters`, `ApiSettersDeps` |
+| `src/systems/modals.ts` | systems | Sanctuary, shrine and Moonwell modals: open and pick (card #110); the three modal-state `let`s and the reward flags stay in `game.ts`, reached through accessors | `createModals`, `ModalsDeps` |
+| `src/systems/map-travel.ts` | systems | Minimap, fog, map pins and the shrine-travel panel (card #110); `mapOpen`, `travelFade` and the chart `let`s stay in `game.ts`, reached through accessors | `createMapTravel`, `MapTravelDeps` |
+| `src/systems/quest-story.ts` | systems | Quest tracker, marker and toasts (`tickQuest`), and NPC and merchant-stall placement (`addStoryToRoom`) (card #110); `questShown`, the NPC/lore marker arrays and the ending flags stay in `game.ts`, reached through accessors | `createQuestStory`, `QuestStoryDeps` |
+| `src/systems/shop-fns.ts` | systems | Merchant shop: effect application, panel data, open and buy (card #110, over `RunState`); the four shop bonus numbers stay in `game.ts`, reached through `addShopBonus` | `createShopFns`, `ShopFnsDeps` |
+| `src/systems/runstate.ts` | systems | `RunState`: the shared-state view (save, extra, relics, markers, meta, verbs) modules receive as one `run` dep; see GAME-DECOMPOSITION.md section 5 | `RunState`, `GearMarker`, `RelicMarker` |
 | `src/systems/travelfade.ts` | systems | Travel fade timer stepped by the frame loop, replacing the `setTimeout` that changed game state | `startTravelFade`, `stepTravelFade`, `TRAVEL_ENTER_MS`, `TRAVEL_HIDE_MS` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
 | `src/foemodels.ts` | render | Extra meshes on new foes | `attachFoeModel` |
