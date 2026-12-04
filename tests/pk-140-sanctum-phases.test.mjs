@@ -62,6 +62,39 @@ test('SanctumPhases::test_each_crossing_cues_addwave_once', () => {
   assert.notEqual(foe.cue, 'addwave', 'the wave fires once per phase entry');
 });
 
+test('SanctumPhases::test_wave_obligation_survives_the_transient_cue', () => {
+  const foe = spawnBoss();
+  const max = foe.maxHp;
+
+  // Cross 0.66: strikeEnemy announces the wave only through the cue it sets that frame.
+  foe.hp = Math.ceil(max * 0.67);
+  foe.cue = null;
+  foe.invuln = 0;
+  enemyModule.strikeEnemy(foe, foe.hp - Math.floor(max * 0.65), 1, 0, 1, false, 0);
+  assert.equal(phases.bossWaveDue(foe), true, 'crossing 0.66 owes the two-shade wave');
+
+  // updateEnemy clears cue at the top of every frame, so the cue alone cannot be the only record.
+  foe.invuln = 0;
+  enemyModule.updateEnemy(foe, 1 / 60, 3, 0, [], true, false, 0, 1);
+  assert.notEqual(foe.cue, 'addwave', 'the crossing cue does not survive the next frame');
+  assert.equal(phases.bossWaveDue(foe), true, 'the wave is still owed after the cue is wiped');
+
+  // Marking the wave spawned clears the obligation, so it cannot fire twice.
+  foe.wavePhase = foe.didPhase;
+  assert.equal(phases.bossWaveDue(foe), false, 'a spawned wave is not owed twice');
+
+  // The 0.33 crossing owes the three-shade wave the same way.
+  foe.hp = Math.ceil(max * 0.34);
+  foe.cue = null;
+  foe.invuln = 0;
+  enemyModule.strikeEnemy(foe, foe.hp - Math.floor(max * 0.32), 1, 0, 1, false, 0);
+  assert.equal(foe.didPhase, 2);
+  assert.equal(phases.bossWaveDue(foe), true, 'crossing 0.33 owes the three-shade wave');
+  foe.invuln = 0;
+  enemyModule.updateEnemy(foe, 1 / 60, 3, 0, [], true, false, 0, 1);
+  assert.equal(phases.bossWaveDue(foe), true, 'the second wave is still owed after the cue is wiped');
+});
+
 test('SanctumPhases::test_boss_ward_tracks_only_its_live_wave_shades', () => {
   const boss = { id: 7, waveId: 101 };
   const wave = { alive: true, kind: 'shade', summonedBy: 7, waveId: 101 };

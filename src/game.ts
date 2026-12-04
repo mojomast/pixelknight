@@ -28,7 +28,6 @@ import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from
 import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
 import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
-import { bossWarded, phaseOf } from './core/foephases.ts';
 import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
 import type { Hud, SanctuaryOption, WellCard } from './hud';
@@ -91,6 +90,7 @@ import {
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
+import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
@@ -702,8 +702,6 @@ export async function createGame(hud: Hud): Promise<Game> {
   let mapOpen = false;
   let silenceT = 0;
   let shrineCd = 0;
-  /** Last time the boss ward floated its WARDED note, so hits do not spam it (#140). */
-  let wardTextAt = -1;
   const phaseHits = new Set<number>();
   const seenFoes = new Set<string>();
   const pendingTips: string[] = [];
@@ -2477,16 +2475,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     onPushDust: (x, z) => spawn(dusts, x, 0.04, z, 0.28),
   });
 
-  /** True while the Sovereign Beetle is warded by its live add-wave shades (#140). */
-  const isWarded = (enemy: Enemy): boolean => {
-    if (enemy.kind !== 'boss' || !room) return false;
-    return bossWarded(enemy, room.enemies);
-  };
-  const showWard = (enemy: Enemy): void => {
-    if (elapsed - wardTextAt < 1) return;
-    wardTextAt = elapsed;
-    floatAt(enemy.x, 1.5, enemy.z, 'WARDED', 'hurt');
-  };
+  const { onAddWave, isWarded, showWard } = createBossWave({ scene, bank, audio, getRoom: () => room, foeScale, getElapsed: () => elapsed, showText: floatAt });
 
   /** Apply damage + elemental relic procs + Thermal Shock synergy + scoring to an enemy. */
   const damageEnemy = (
@@ -2919,6 +2908,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         buildStats.wallSlamBonus,
         (modifiers.includes('keenHunt') ? 0.82 : 1) * runMods.teleScale,
       );
+      if (enemy.kind === 'boss') onAddWave(enemy);
 
       if (enemy.alive && enemy.awake && Math.hypot(player.x - enemy.x, player.z - enemy.z) <= 14) {
         const tip = counterTip(seenFoes, enemy.kind, BESTIARY);
@@ -3145,22 +3135,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       } else if (enemy.cue === 'summon') {
         audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
-      } else if (enemy.cue === 'addwave') {
-        // Boss phase add wave (#89/#140): size comes from the phase row, and every shade is tagged
-        // with this boss and wave so the ward only counts that wave.
-        audio.roar();
-        floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt');
-        const adds = phaseOf(enemy)?.adds ?? 0;
-        const waveId = enemy.id * 100 + enemy.didPhase;
-        enemy.waveId = waveId;
-        const spots = [{ x: 2.4, z: 1.2 }, { x: -2.4, z: -1.2 }, { x: 0, z: 2.4 }];
-        for (let i = 0; i < adds; i++) {
-          const spot = spots[i] ?? spots[spots.length - 1]!;
-          const shade = spawnFoe(scene, bank, room, 'shade', enemy.x + spot.x, enemy.z + spot.z, { hpScale: foeScale() });
-          shade.summonedBy = enemy.id;
-          shade.waveId = waveId;
-        }
-      } else if (enemy.cue === 'die') {
+      } else if (enemy.cue === 'addwave') onAddWave(enemy);
+      else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
         audio.roar();

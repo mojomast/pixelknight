@@ -59,11 +59,10 @@ export type Enemy = {
   mineX: number;
   mineZ: number;
   didSummon: boolean;
-  /** Highest phase index already announced (#89). -1 = none. Separate from didSummon, which is the Ash Warden's. */
+  /** Highest phase index already announced (#89). -1 = none. */
   didPhase: number;
-  /** For an add-wave shade: the boss id that summoned it and the wave it belongs to (#140). */
-  summonedBy?: number;
-  waveId?: number;
+  /** Add-wave owner/wave on a shade; the phase whose wave a boss has called (#140). */
+  summonedBy?: number; waveId?: number; wavePhase?: number;
   teleDur: number;
   recoverDur: number;
   chargeDur: number;
@@ -1003,15 +1002,11 @@ export function strikeEnemy(
     e.cue = 'interrupt';
   }
   const nextPhase = phasedKind(e) ? phaseIndexAt(e.kind, e.hp - damage, e.maxHp) : -1;
-  // The boss also announces a phase it is already in but has not announced yet (a resumed or
-  // debug-set fight can sit below a threshold without having crossed it). nextPhase 0 is its
-  // whole-health row, which has no add wave, so it never announces there.
-  const enteredPhase2 = phasedKind(e) && nextPhase > e.didPhase
-    && (e.kind === 'boss' ? nextPhase >= 1 : crossesPhase(e, damage));
+  // Announce a phase the foe is already in but has not announced yet; phase 0 has no add wave.
+  const enteredPhase2 = phasedKind(e) && nextPhase > e.didPhase && (e.kind === 'boss' ? nextPhase >= 1 : crossesPhase(e, damage));
   if (enteredPhase2) {
     e.didPhase = nextPhase;
-    // The boss keeps didSummon for the Ash Warden's enrage summon (#89); other phased foes set both (#88).
-    if (e.kind !== 'boss') e.didSummon = true;
+    if (e.kind !== 'boss') e.didSummon = true; // the boss keeps didSummon for the Ash Warden (#89)
   }
   const groundedRecover = e.kind === 'gargoyle' && e.state === 'recover';
   e.hp -= damage;
@@ -1046,9 +1041,7 @@ export function strikeEnemy(
     return 'kill';
   }
   if ((e.broken || groundedRecover) && e.state === 'recover') {
-    // The punish window stays open. Knockback still applies.
   } else if (!armored && e.cue !== 'interrupt') {
-    // A light hit only re-enters hurt after the flinch cooldown; damage and knockback already landed.
     if (applyLightHit(e.feel)) {
       e.state = 'hurt';
       e.stateT = 0;

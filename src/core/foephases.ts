@@ -89,6 +89,16 @@ export function crossesPhase(foe: PhasedFoe, damage: number): boolean {
 
 /** The parts of a boss and its summons that the add-wave ward needs (#140). */
 export type WardBoss = { id: number; waveId?: number };
+export type WaveSubject = { kind: string; didPhase: number; wavePhase?: number };
+
+/**
+ * True while a boss owes an add wave for a phase it has entered. The cue that announces the
+ * crossing is transient (updateEnemy clears it), so the obligation lives on `didPhase` until the
+ * game marks the wave spawned with `wavePhase`.
+ */
+export function bossWaveDue(foe: WaveSubject): boolean {
+  return foe.kind === 'boss' && foe.didPhase >= 1 && foe.wavePhase !== foe.didPhase;
+}
 export type WardFoe = {
   alive: boolean;
   kind: string;
