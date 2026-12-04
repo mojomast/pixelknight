@@ -1,0 +1,250 @@
+# Room mechanics menu (card #148, phase A)
+
+Status: **research and proofs of concept for Kyle to pick from.** Nothing here is in a real room, no band target changed, and `AREAS` is untouched. The elements live in a standalone gallery (`mechanics.html`) and in pure cores under `src/core/mechanics/`. Phase A is this document, the gallery skeleton and the first three elements working end to end. Phase B and later runs add the other eleven on the same branch (`claude/148-room-mechanics`).
+
+Kyle's ask (Dec 4 2026, 12:55 PM ET): find more gameplay elements for rooms, "different stuff in different rooms the player has to engage with that makes advantage of the abilities unlocked for progression", researched widely, at least 12 examples, a proof of concept each so he can pick.
+
+## Summary
+
+PoC status: **built** means a pure core, a gallery view, an autopilot and a test exist. **planned** means documented here, not built yet.
+
+| id | Name | Ability | Adds | Combat-compatible | PoC |
+|---|---|---|---|---|---|
+| `spike-gate-dash-window` | Spike Gate Dash Window | dash | ~5 s | yes | built |
+| `saw-corridor-climb` | Saw Corridor Climb | climb | ~12 s | no | planned |
+| `grapple-ring-chain` | Grapple Ring Chain | grapple | ~6 s | yes | planned |
+| `bash-launch-off-projectile` | Launch Off Incoming Projectile | dodge-parry | ~4 s | yes | planned |
+| `parry-volley-riposte` | Parry Volley into Riposte | dodge-parry | ~6 s | yes | planned |
+| `riposte-deathblow-duel` | Riposte Window Duel | dodge-parry | ~8 s | yes | planned |
+| `grapple-pull-block-bridge` | Grapple-Pull Block Bridge | grapple | ~7 s | yes | planned |
+| `spike-pit-lure` | Spike Pit Lure | none (combat) | ~5 s | yes | built |
+| `primed-egg-blast` | Primed Explosive Egg | projectile | ~5 s | yes | built |
+| `rubble-pillar-drop` | Rubble Pillar Drop | projectile | ~4 s | yes | planned |
+| `crossbow-sentry-line` | Crossbow Sentry Line | none (combat) | ~5 s | yes | planned |
+| `barrel-on-plate` | Barrel on Pressure Plate | none | ~8 s | yes | planned |
+| `twin-lever-lift` | Twin Lever Lift | none | ~12 s | yes | planned |
+| `cursed-chest-bargain` | Cursed Chest Bargain | none | ~5 s | yes | planned |
+
+Ability labels are the card's. In this game they read as: `dash` is the dodge and Gale Dash, `climb` is Rook Climb, `grapple` is the Hook, `dodge-parry` is the dodge plus the Riposte meter (Q), `projectile` is the Runic Javelin, and `none` means the element works without any unlocked ability.
+
+## Why this instead of more enemies
+
+Card #93 (BAND-RETUNE) measured the short standard rooms against the 12-25 s band: courtyard about 5.6 s, bell-cache 7.9 s, crypt 8.4 s, cloister 8.5 s, and four more (sunken-undercroft, sunken-cache, ossuary-cache, cinder-cache) at about 9-11.6 s even with +9 fodder. Adding three tougher enemies reached about 10-13 s but inconsistently. Both levers fall short of 12-25 s because the room is small and the pilot kills what is in it quickly, so more bodies mean a little more of the same fight. An element changes what the player has to do, not how many foes they do it to, and each one below adds a fixed 4-12 s of reading and timing that does not shrink as the knight gets stronger. They also make the unlocked abilities (dash, climb, hook, riposte, javelin) matter inside rooms, not only at doors, which is what [TRAVERSAL-PROGRESSION.md](./TRAVERSAL-PROGRESSION.md) found missing.
+
+**Open question for the owners (measurement).** `scripts/fight-length.mjs` states that fight time runs "from the first exchange of damage to the last foe down". Elements that spend their seconds before any damage or away from foes (`saw-corridor-climb`, `twin-lever-lift`, most of `barrel-on-plate`) would not lift that number unless the clock also covers them. Elements where foes are the mechanism (`spike-pit-lure`, `primed-egg-blast`, `parry-volley-riposte`, `riposte-deathblow-duel`, `crossbow-sentry-line`) land inside the fight window. I read this from the script header only and did not change it. Kyle picks which clock he wants before choosing between the two groups.
+
+## How the scripted pilot clears each one
+
+`fight-length.mjs --pilot press|survivor` drives rooms with a scripted pilot. Every element gives that pilot a deterministic path: a function of element state only (frame counter, plate or gate flags, foe positions), with no randomness and no aiming that depends on screen position. The built elements ship that path as `core.autopilot` in the pure core. The gallery runs it with `?auto=1` and `tests/pk-148-mechanics.test.mjs` drives the same function, so there is one implementation. Each element also states the shortest wrong action that must fail, and the test asserts that it does.
+
+## The gallery and the element contract
+
+- Open `mechanics.html?el=<id>` (add `&auto=1` for the autopilot). `npm run dev` serves it at `/mechanics.html`; `npm run build` emits `dist/mechanics.html` next to `index.html`. The default element is the first in the registry.
+- Keys: WASD or arrows move, Space dash, J sword, K throw along facing, R reset, 1-3 switch element. The text panel uses the game's dark palette (`#121722`, `#f4e6c8`, accent `#7ce8ff`).
+- `src/rooms/mechanics/types.ts` is the contract: a `MechDescriptor` (id, name, ability, secondsAdded, `build(ctx)`) whose `build` receives a `MechCtx` (a three.js group, `solids`, `hazards`) and returns a `MechInstance` with a per-frame `update(dt, actor)` hook. `src/rooms/mechanics/index.ts` is the registry.
+- Each element is a view module `src/rooms/mechanics/<id>.ts` plus a **pure core** `src/core/mechanics/<id>.ts`: a state machine and geometry on a fixed 1/60 s frame, with no three.js, DOM, clock or `Math.random`. `src/core/mechanics/common.ts` holds the shared actor (walk, dash, attack), the run helper and the transcript checksum. The gallery is the renderer; the core is the rule.
+- `src/rooms/` is classified `render` in `scripts/check-boundaries.mjs`. `src/game.ts` is not touched and imports nothing from the gallery.
+- Gate for the whole set: `node --experimental-strip-types --no-warnings scripts/rooms-gallery-check.mjs` (autopilots clear and replay identically, this document lists all 14 ids and marks the built ones, the build wiring exists). Add `--shots <dir>` after `npm run build` to retake the screenshots.
+
+### Built so far
+
+| Element | Open it | Autopilot clears in |
+|---|---|---|
+| `spike-gate-dash-window` | `mechanics.html?el=spike-gate-dash-window` | 169 frames (2.8 s) |
+| `spike-pit-lure` | `mechanics.html?el=spike-pit-lure` | 99 frames (1.6 s) |
+| `primed-egg-blast` | `mechanics.html?el=primed-egg-blast` | 173 frames (2.9 s) |
+
+Screenshots (headless Chrome, software GL, autopilot) are in [room-mechanics/](./room-mechanics/): `spike-gate-dash-window.png` (just after the dash), `spike-pit-lure.png`, `primed-egg-blast.png` (fuse nearly out, foes inside the ring). They are taken with `&ff=<seconds>`, which pre-plays that much autopilot at the fixed timestep before the first render; the scene is the real core state at that frame, not a mock-up. The autopilot is a bot that does it perfectly, so the times above are the floor. A human adds reading and positioning time; the "Adds" column is the estimate for a person.
+
+## Elements
+
+Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is a proposal; `AREAS` is unchanged. Sources are the ones the card named. This run did not re-fetch them, so treat the reference descriptions as the card's, not independently re-verified.
+
+### spike-gate-dash-window — Spike Gate Dash Window
+
+**Built.** `?el=spike-gate-dash-window`, core `src/core/mechanics/spike-gate-dash-window.ts`.
+
+- **What the player does.** Two spiked shutters snap open and shut. The player stands at the marked edge, reads the rhythm and dashes through on the open frame. Walking is too slow and gets crushed back to the start; dashing early hits a solid shutter.
+- **Ability.** dash.
+- **Fits.** Corridors and thresholds in `crypt`-kind rooms (`crypt`, `sunken-undercroft`, `ossuary-cache`) and `forge`-kind rooms (`cinder-foundry`, `cinder-cache`); also guarding a cache entrance in `saltglass-cache`.
+- **Adds.** About 5 s (up to one 3 s cycle of waiting plus the dash).
+- **Pilot.** Walk to the edge, poll `gateOpen(frame)`, dash on the first open frame. No aiming. Clears in 169 frames.
+- **In the PoC.** 3.0 s cycle, 0.4 s open (the card's generous window). The dash passes the spike damage but not the collider: a shut gate blocks it. A dash that starts inside the open window finishes safely even if the gate shuts mid-dash. The PoC has no foes; the combat claim (foes cannot enter the shutter tiles) is untested here.
+- **Cost.** Low: one animated collider and a dash that ignores the damage layer.
+- **Reference.** Celeste (2018), dash timing. Source: https://celeste.ink/wiki/Tech
+
+### saw-corridor-climb — Saw Corridor Climb
+
+**Planned.**
+
+- **What the player does.** A shaft of ledges is swept by two buzz-saws on offset cycles, with thorn strips on the walls. Climb a ledge, wait for the near saw to retreat, climb again, hop the thorn gap when the second saw clears. No combat, only sequencing.
+- **Ability.** climb (Rook Climb).
+- **Fits.** Tall rooms behind climb gates: `rookery` (elite, via `forge`), `cinder-foundry` and the approach to `rookery`; a `bell-spire` side shaft.
+- **Adds.** About 12 s.
+- **Pilot.** Climb ledge 1, wait for the saw-A retreat flag, climb ledge 2, wait for saw-B, climb to the exit in the authored order.
+- **Combat.** No: melee foes on narrow ledges shove the player into the saws. Ranged harassment from a balcony is the only safe addition.
+- **Cost.** Medium: ledge-grab climbing and synchronised moving hazard volumes.
+- **Reference.** Hollow Knight (2017), White Palace. Source: https://hollowknight.wiki/w/White_Palace
+
+### grapple-ring-chain — Grapple Ring Chain
+
+**Planned.**
+
+- **What the player does.** A pit or fire channel splits the room with three or four glowing anchor rings above it. Aim until a ring highlights green, grapple to it, re-aim at the next ring before the last de-activates. A wrong or late aim drops the player into the hazard.
+- **Ability.** grapple (Hook).
+- **Fits.** Rooms behind grapple gates: `sanctum` approach, `belfry`, `bell-spire`, `ossuary-garden`; lava in `forge` and `cinder-foundry`.
+- **Adds.** About 6 s.
+- **Pilot.** Aim at ring A (a fixed world coordinate), fire, wait for the arrival flag, aim at ring B, repeat in the authored A-B-C order.
+- **Combat.** Yes: ranged foes can still shoot mid-zip, but the zip grants brief i-frames and the ring route stays outside melee reach.
+- **Cost.** Low: one aim-assist raycast, a tagged anchor list and a timed lerp with i-frames.
+- **Reference.** Sekiro: Shadows Die Twice (2019); Metroid Dread (2021). Sources: https://sekiroshadowsdietwice.wiki.fextralife.com/Grappling_Hook, https://metroid.fandom.com/wiki/Grapple_Beam
+
+### bash-launch-off-projectile — Launch Off Incoming Projectile
+
+**Planned.**
+
+- **What the player does.** A turret or foe fires a slow orb across a gap. The player lets it come close, parries it, time hiccups, the orb is redirected and the player is launched onto a ledge they could not reach.
+- **Ability.** dodge-parry.
+- **Fits.** Gaps in `elite` rooms with ranged foes: `gauntlet` (chanter squad), `bell-spire`; the ledge in `gale-aerie`.
+- **Adds.** About 4 s.
+- **Pilot.** Stand at the marked tile, wait until the projectile is inside the parry radius, parry, hold the launch direction, land on the ledge flag.
+- **Combat.** Yes: foes are the fuel for a combat verb that doubles as traversal.
+- **Cost.** Medium: parry must detect projectiles and convert the reflect into a directional impulse.
+- **Reference.** Ori and the Blind Forest (2015), Bash. Source: https://oriandtheblindforest.fandom.com/wiki/Bash
+
+### parry-volley-riposte — Parry Volley into Riposte
+
+**Planned.**
+
+- **What the player does.** An archer or turret fires a readable volley. The player parries on the incoming frame, which negates damage and staggers the shooter, then closes and lands a riposte inside the counter window before the next volley.
+- **Ability.** dodge-parry.
+- **Fits.** Any standard room with a ranged squad: `bell-cache` (chanter), `ossuary-cache` (chanter), `courtyard`.
+- **Adds.** About 6 s, inside the fight window.
+- **Pilot.** Face the shooter, press parry on the projectile-spawn frame counter, walk forward, attack inside the stagger window.
+- **Combat.** Yes: it is the combat loop itself and the 12-frame deflect window is the fairness contract.
+- **Cost.** Low: reuse the existing parry, add a stagger state and a riposte window on the shooter.
+- **Reference.** Sekiro (2019), Deflection. Source: https://sekiroshadowsdietwice.wiki.fextralife.com/Deflection
+
+### riposte-deathblow-duel — Riposte Window Duel
+
+**Planned.**
+
+- **What the player does.** A shielded elite refuses damage until its guard breaks. Bait a heavy swing, parry it on the incoming frame to stagger it, land a riposte in the opening; two or three clean cycles end the duel.
+- **Ability.** dodge-parry.
+- **Fits.** Single-elite rooms: `rookery`, `belfry`, `gale-aerie`, `bell-spire`.
+- **Adds.** About 8 s, inside the fight window.
+- **Pilot.** Wait for the heavy-swing telegraph, parry at the authored frame, attack inside the riposte window, repeat three times.
+- **Combat.** Yes: one elite, a fixed 12-frame parry window and a visible stagger, so it cannot gang up on the player.
+- **Cost.** Low: one enemy state machine with a parry-gated vulnerability.
+- **Reference.** Sekiro (2019), Deflection. Source: https://sekiroshadowsdietwice.wiki.fextralife.com/Deflection
+
+### grapple-pull-block-bridge — Grapple-Pull Block Bridge
+
+**Planned.**
+
+- **What the player does.** A metal block is wedged across a gap or a socket. Aim the grapple at it, pull it free and drag it into a slot to make a bridge or step, then cross. Pulling the wrong way drops it into the pit and forces a room reset.
+- **Ability.** grapple.
+- **Fits.** `puzzle`-kind rooms: `vault`, `cinder-cooling`, `sunken-mosaic`, `gale-loft`.
+- **Adds.** About 7 s.
+- **Pilot.** Aim the block, grapple-pull to the socket coordinate, release on snap, walk across.
+- **Combat.** Yes: the pull is instant and the block is heavy, so it can also be dragged into a foe for a stagger.
+- **Cost.** Medium: a constrained physics body plus socket snapping.
+- **Reference.** The Legend of Zelda: Breath of the Wild (2017), Oman Au Shrine (Magnesis). Source: https://www.zeldadungeon.net/wiki/Oman_Au_Shrine
+
+### spike-pit-lure — Spike Pit Lure
+
+**Built.** `?el=spike-pit-lure`, core `src/core/mechanics/spike-pit-lure.ts`.
+
+- **What the player does.** A floor plate arms when anything stands on it and fires after a fuse. The player stands on it so the pursuing foe walks onto it, then dashes clear just before it fires, leaving the foe impaled.
+- **Ability.** None needed (dash makes the escape easy, not required in principle).
+- **Fits.** Any combat room with open floor: `courtyard`, `cloister`, `crypt`, `cinder-cache`, `sunken-cache`.
+- **Adds.** About 5 s, inside the fight window.
+- **Pilot.** Walk to the plate centre, wait while it arms and the foe closes, dash off with 0.3 s of fuse left. Clears in 99 frames.
+- **In the PoC.** Plate radius 1.2, fuse 1.2 s, spikes do 3 damage to a 3 HP foe and one hit to the player. Completion needs the foe killed by the spikes with the player unhurt; a sword kill, standing still, or dashing too late (3 frames of fuse) does not complete it. One foe, one plate; real rooms with packs, several plates and re-arming are not modelled. The foe is a plain chaser, not a real enemy.
+- **Cost.** Low: proximity trigger, delay timer, damage volume.
+- **Reference.** Hades (2020), Tartarus spike pits. Source: https://hades.fandom.com/wiki/Tartarus
+
+### primed-egg-blast — Primed Explosive Egg
+
+**Built.** `?el=primed-egg-blast`, core `src/core/mechanics/primed-egg-blast.ts`.
+
+- **What the player does.** A glowing egg sits in the arena. A javelin hit primes it; after a short fuse it bursts for heavy damage in a radius and regrows later in the same place. The player throws so the burst catches a cluster of foes, from outside the ring.
+- **Ability.** projectile (Runic Javelin).
+- **Fits.** Rooms with packs: `ossuary-garden` (grand), `sunken-undercroft` (grand), `forge`, `cinder-foundry`; the second wave of `gale-aerie`.
+- **Adds.** About 5 s, inside the fight window.
+- **Pilot.** From the start tile, throw when every living foe will be inside the radius at the end of the fuse (the patrol is a pure function of the frame, so this is a prediction, not a guess). Clears in 173 frames.
+- **In the PoC.** Fuse 1.5 s, radius 3, 6 damage to 4 HP foes, regrow 6 s, javelin 18 u/s. Three foes patrol a lane past the egg on a fixed ping-pong; they do not chase or attack, which is a stand-in for a real pack. The run is done at 2 or more blast kills with the player outside the radius; throwing at frame 0 catches too few, and priming it from inside the radius fails the run. The regrow timer is tested, but re-priming a second wave is not exercised by the autopilot.
+- **Cost.** Low: a damageable prop with a fuse timer and respawn.
+- **Reference.** Hades (2020), Elysium phoenix eggs. Source: https://hades.fandom.com/wiki/Elysium
+
+### rubble-pillar-drop — Rubble Pillar Drop
+
+**Planned.**
+
+- **What the player does.** Four cracked pillars ring the arena. A javelin or heavy hit at a pillar's base shears it off and the falling rubble damages what is beneath. The player herds foes under one, then breaks it from a safe angle.
+- **Ability.** projectile.
+- **Fits.** `crypt`-kind and `elite` rooms with a large floor: `cloister`, `gauntlet`, `ossuary-garden`.
+- **Adds.** About 4 s.
+- **Pilot.** Position the foe under pillar 2, aim at its base, throw, step out of the shadow.
+- **Combat.** Yes: rubble has a visible shadow tell and only harms what is under it.
+- **Cost.** Low: a breakable prop plus telegraphed area damage.
+- **Reference.** Hades (2020), Tartarus destructible pillar room. Source: https://hades.fandom.com/wiki/Tartarus
+
+### crossbow-sentry-line — Crossbow Sentry Line
+
+**Planned.**
+
+- **What the player does.** Wall-mounted crossbows fire along fixed lanes on a metronome. The player reads the lanes, steps into one so the bolt passes through a foe behind them, then crosses on the reload beat.
+- **Ability.** None needed.
+- **Fits.** Long thin rooms: `courtyard`, `bell-cache`, `crypt`, `sunken-cache`.
+- **Adds.** About 5 s, inside the fight window.
+- **Pilot.** Stand on the marked lane tile with a foe aligned, wait for the fire tick, step out, cross on the reload tick.
+- **Combat.** Yes: lanes are fixed and telegraphed, a positioning puzzle with enemies in it.
+- **Cost.** Low: timed hitscan volumes with a visible laser tell.
+- **Reference.** Hades (2020), Elysium automatic crossbow traps. Source: https://hades.fandom.com/wiki/Elysium
+
+### barrel-on-plate — Barrel on Pressure Plate
+
+**Planned.**
+
+- **What the player does.** A door is open only while a plate is weighted. The player picks up a barrel, carries it across low grates and moving platforms, drops it on the plate and walks through.
+- **Ability.** None needed.
+- **Fits.** `puzzle` rooms: `vault` (already has a plate), `cinder-cooling`, `sunken-mosaic`.
+- **Adds.** About 8 s.
+- **Pilot.** Interact to pick up, walk the authored path around grate volumes, stand on the plate, drop, walk through the door.
+- **Combat.** Yes: the plate can be weighted before foes spawn, and carrying costs a hand, a fair trade-off.
+- **Cost.** Low: carry state and a plate that counts weight.
+- **Reference.** The Legend of Zelda: Breath of the Wild (2017), Kah Yah Shrine. Source: https://zeldacentral.com/games/breath-of-the-wild/shrines/kah-yah-shrine/
+
+### twin-lever-lift — Twin Lever Lift
+
+**Planned.**
+
+- **What the player does.** Two levers sit at the ends of two corridors off a central atrium; the lift only moves once both are thrown. The player commits to one corridor, fights or platforms through it, throws the lever, crosses the atrium and does the second.
+- **Ability.** None needed.
+- **Fits.** Large rooms: `ossuary-garden`, `cinder-foundry`, `sunken-undercroft` (all grand), `forge`.
+- **Adds.** About 12 s.
+- **Pilot.** Walk corridor A, press lever A, walk back through the atrium, walk corridor B, press lever B, ride the lift.
+- **Combat.** Yes: each corridor is a separate arena, so foes can guard the levers without making the atrium unreadable.
+- **Cost.** Low: two switches gating one lift.
+- **Reference.** Hollow Knight (2017), White Palace atrium. Source: https://hollowknight.wiki/w/White_Palace
+
+### cursed-chest-bargain — Cursed Chest Bargain
+
+**Planned.**
+
+- **What the player does.** A visibly cursed chest grants a scroll or gear when opened, but any damage kills the player until a fixed quota of enemies is dead. The player chooses whether to open it before the wave, then plays the rest of the room cleanly.
+- **Ability.** None needed.
+- **Fits.** Any standard combat room; naturally pairs with `sanctuary`-adjacent rooms such as `courtyard` and `cloister`.
+- **Adds.** About 5 s. A small HUD counter, dark palette.
+- **Pilot.** Walk to the chest, interact, kill the authored quota of foes without taking a hit.
+- **Combat.** Yes: a self-imposed modifier on the existing fight, so tension without new geometry.
+- **Cost.** Low: a chest flag, a one-hit-down state and a kill counter.
+- **Reference.** Dead Cells (2018), curse. Source: https://deadcells.wiki.gg/wiki/Curse
+
+## Not decided here
+
+- Which elements ship and in which rooms. Kyle picks. Nothing in this branch is wired to a real room.
+- Whether the fight-length clock should count time outside the damage window (see the open question above).
+- Reward and failure rules for the real game (what a crush, a spike hit or a failed climb costs a run). The PoCs treat a hit as a count, with a reset or a failed state, and every number is a placeholder.
+- No band target, `AREAS` entry or `SPEC.md` line was changed.

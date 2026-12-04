@@ -320,6 +320,17 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/core/foephases.ts` | core | Foe phase template (card #88): `FOE_PHASES` rows say trigger hp, tell moves, speed, spacing, idle and tint; enemy.ts reads the live row | `phaseOf`, `phaseIndex`, `phaseIndexAt`, `crossesPhase` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
+| `src/core/mechanics/common.ts` | core | Shared constants and the one fixed timestep for the room-mechanic cores (card #148): walk/dash/attack numbers, the actor state machine and the arena box | `DT`, `WALK_SPEED`, `DASH_FRAMES`, `Actor`, `stepActor` |
+| `src/core/mechanics/spike-gate-dash-window.ts` | core | Pure core of the shutter-timing PoC: a spike gate that opens for 0.4 s every 3 s, and the crossing rule | `ID`, `CYCLE_FRAMES`, `OPEN_FRAMES`, `gateOpen`, `create`, `step`, `autopilot` |
+| `src/core/mechanics/spike-pit-lure.ts` | core | Pure core of the lure-the-foe-onto-the-spikes PoC: plate fuse, spike burst, foe chase and the kill rule | `ID`, `PLATE`, `FUSE_FRAMES`, `create`, `step`, `autopilot` |
+| `src/core/mechanics/primed-egg-blast.ts` | core | Pure core of the javelin-the-egg PoC: fuse, blast radius, foe cluster lane and regrow timer | `ID`, `BLAST_RADIUS`, `FUSE_FRAMES`, `foeX`, `create`, `step`, `autopilot` |
+| `src/rooms/mechanics/types.ts` | render | Element contract for the #148 gallery: solver boxes, hazard volumes, the actor proxy and `MechDescriptor` | `SolidBox`, `HazardVolume`, `MechCtx`, `MechDescriptor` |
+| `src/rooms/mechanics/kit.ts` | render | Sample three.js helpers the gallery elements draw with (materials, boxes, discs, rings, spikes, easing) | `makeInstance`, `mat`, `box`, `disc`, `ring`, `spikes` |
+| `src/rooms/mechanics/index.ts` | render | Registry of implemented room-mechanic PoCs plus the planned ids the doc lists | `MECHANICS`, `PLANNED`, `findMechanic` |
+| `src/rooms/mechanics/gallery.ts` | render | The gallery entry the `mechanics.html` page loads: scene, camera, the walk/dash/attack proxy, the element list panel and the `?el=<id>&auto=1` autopilot loop | (entry script) |
+| `src/rooms/mechanics/spike-gate-dash-window.ts` | render | View half of the shutter PoC: gate pillars, spike bed and the open/closed anim | `descriptor` |
+| `src/rooms/mechanics/spike-pit-lure.ts` | render | View half of the spike-pit PoC: plate, spike bed, chasing foe | `descriptor` |
+| `src/rooms/mechanics/primed-egg-blast.ts` | render | View half of the primed-egg PoC: egg, pulse, blast ring, patrol lane | `descriptor` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |

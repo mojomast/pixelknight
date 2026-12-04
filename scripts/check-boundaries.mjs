@@ -61,7 +61,9 @@ export const LEGACY_LAYER = {
 export const DEBT = [
 ];
 
-const FOLDER_LAYER = [['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
+// rooms/ (card #148) holds the room-mechanic gallery: three.js views plus a DOM entry. It is a render-side
+// layer, so it may import core but nothing in core or content may import it.
+const FOLDER_LAYER = [['rooms/', 'render'], ['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
 const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'HTMLElement', 'AudioContext', 'fetch', 'location'];
 
 // Line ceilings, a ratchet: lower a number when code leaves the file, never raise it.
