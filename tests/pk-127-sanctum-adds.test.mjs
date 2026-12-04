@@ -67,13 +67,6 @@ test('SanctumAdds::test_report_and_doc', async () => {
   assert.equal(again.timeToDie, live.timeToDie, 'the same seed ends at the same frame');
   assert.equal(again.duration, live.duration, 'the same seed lasts the same time');
 });
-  assert.deepEqual(live.left, committed.left, 'FL-5 leaves the same two damaged shades');
-  assert.equal(live.survived, false);
-  assert.ok(live.timeToDie !== null);
-  const again = await runCell({ encounter: R.ENCOUNTER, seed: 'FL-5', weight: DEFAULT_WEIGHT, pilot: R.PILOT });
-  assert.deepEqual(again.left, live.left, 'the same seed leaves the same shades');
-  assert.equal(again.timeToDie, live.timeToDie, 'the same seed dies at the same frame');
-});
 
 test('SanctumAdds::analyze_cell_parses_shade_end_state', () => {
   const cell = {
