@@ -14745,6 +14745,7 @@
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs",
+        "pk-139-build-stamp.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",

@@ -186,7 +186,10 @@
         position: absolute;
         bottom: max(10px, env(safe-area-inset-bottom));
         left: max(16px, env(safe-area-inset-left));
-        right: max(16px, env(safe-area-inset-right));
+        /* 176 px = build stamp width (146 px) + its 10 px right margin + 20 px gutter.
+           Keeps the centred legend out of the stamp's lane. Without this, viewports
+           of 861-1128 px wide let the legend run under the stamp. */
+        right: max(176px, calc(16px + env(safe-area-inset-right)));
         margin: 0; font-size: 12px; color: #d5deea; text-align: center;
       }
 
