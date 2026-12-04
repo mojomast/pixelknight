@@ -76,6 +76,9 @@ four pillar solids. The traced pass is what reports their closest approach; the 
 
 ## Answer
 
+> **2026-12-04, predates #140:** the tables and answer here are the committed pre-#140 cells. On the #140 build (eight-wave phases), live FL-5 under the survivor pilot clears in 78.43 s: the waves spawn 40 shades and all of them die (measured by frank-bot at 82f26fa; `tests/pk-127-sanctum-adds.test.mjs` checks the live run).
+
+
 **reachable - FL-5 death is difficulty (numbers).** The shades are not stuck behind geometry: the
 pilot reached and damaged both of them before it died, and on three of the four seeds that spawn the
 wave it killed both. `FL-5` is a numbers outcome (boss plus two flanking shades out-damage a knight
