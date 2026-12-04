@@ -30,10 +30,10 @@ import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
 import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
-import type { Hud, SanctuaryOption, WellCard } from './hud';
+import type { Hud, SanctuaryOption } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
-import { ensureSkills, respecFee, spentPoints } from './build.ts';
+import { ensureSkills } from './build.ts';
 import {
   loadMeta,
   loadoutIds,
@@ -59,7 +59,7 @@ import {
 import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
-import { SANCTUARY_SHARDS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -95,6 +95,7 @@ import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
 import { createApiSetters } from './systems/api-setters';
+import { createModals } from './systems/modals';
 import { createVerbsCast } from './systems/verbs-cast';
 import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
 import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
@@ -1768,172 +1769,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       return;
     }
     finishRun(false);
-  };
-
-  const openSanctuaryModal = () => {
-    sanctuaryOptions = [
-      {
-        id: 'heal',
-        title: 'Ember Hearth',
-        badge: 'REST · VITALITY',
-        icon: 'icons/chalice.png',
-        desc: oathId === 'greed'
-          ? `Greed Pact: restore only +${healAmount(1)} HP and refill Aegis. No extra Max HP.`
-          : `Restore +${healAmount(3)} HP, gain +1 Max HP for this adventure, and refill Aegis.`,
-      },
-      {
-        id: 'shards',
-        title: 'Shard Purse',
-        badge: 'REST · SHARDS',
-        icon: 'icons/crown.png',
-        desc: `Take +${Math.round(SANCTUARY_SHARDS * runShardMult())} shards and refill Aegis. No extra Max HP.`,
-      },
-    ];
-    modalMode = 'sanctuary';
-    modalSelected = 0;
-    hud.showSanctuaryOffer(sanctuaryOptions, 0);
-  };
-
-  const openShrineModal = () => {
-    const spent = spentPoints({ skills: meta.skills ?? [] });
-    const fee = respecFee(spent);
-    const refund = spent - fee;
-    const desc = spent === 0
-      ? 'Nothing to respec: you have no skills.'
-      : `Refund every skill: +${refund} skill points come back (fee ${fee}). You will be weaker until you spend them again on the title's Sanctuary tab; Quit to title saves this adventure.`;
-    sanctuaryOptions = [
-      {
-        id: 'respec',
-        title: 'Respec',
-        badge: 'SHRINE · SKILLS',
-        icon: 'icons/chalice.png',
-        desc,
-      },
-      {
-        id: 'leave',
-        title: 'Leave',
-        badge: 'SHRINE',
-        icon: 'icons/chalice.png',
-        desc: 'Keep your skills as they are.',
-      },
-    ];
-    modalMode = 'shrine';
-    modalSelected = 0;
-    hud.showShrineOffer(sanctuaryOptions, 0);
-  };
-
-  const openWellModal = () => {
-    if (!wellPact || modalMode !== 'none') return;
-    const cards: WellCard[] = [
-      {
-        id: 'drink',
-        title: `${wellPact.boonName} / ${wellPact.curseName}`,
-        badge: 'DRINK · BOON AND CURSE',
-        icon: wellPact.icon,
-        desc: `${wellPact.boonDesc} Curse: ${wellPact.curseDesc}`,
-      },
-      {
-        id: 'ambush',
-        title: 'Break the Seal',
-        badge: REST_AREAS.includes('well') ? 'CLEAN SEAL · SAFE' : 'FIGHT · CLEAN SEAL',
-        icon: 'icons/fang.png',
-        desc: REST_AREAS.includes('well')
-          ? 'Refuse the pact. The keeper stills the shades; the seal pays shards with no curse.'
-          : 'Refuse the pact. Three shades rise. Win, and the seal pays shards with no curse.',
-      },
-    ];
-    modalMode = 'well';
-    modalSelected = 0;
-    hud.showWellOffer(cards, 0);
-  };
-
-  const pickModal = (idx: number) => {
-    if (modalMode === 'sanctuary') {
-      const opt = sanctuaryOptions[idx];
-      if (!opt) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (opt.id === 'heal') {
-        roomRewardClaimed = true;
-        if (oathId === 'greed') {
-          player.hp = Math.min(player.maxHp, player.hp + healAmount(1));
-        } else {
-          player.maxHp += 1;
-          player.hp = Math.min(player.maxHp, player.hp + healAmount(3));
-        }
-        player.shield = player.maxShield;
-        if (areaId) checkpoint = areaId;
-        audio.heal();
-        spawn(heals, player.x, 0.1, player.z, 0.45);
-        particles.emitBurst(player.x, 0.8, player.z, 22, 'heal', 0x55ffaa, 3.6);
-        floatAt(player.x, 1.8, player.z, oathId === 'greed' ? `+${healAmount(1)} HP` : `+${healAmount(3)} HP · +1 MAX HP`, 'heal');
-      } else if (opt.id === 'shards') {
-        roomRewardClaimed = true;
-        const pay = Math.round(SANCTUARY_SHARDS * runShardMult());
-        gainShards(pay);
-        player.shield = player.maxShield;
-        if (areaId) checkpoint = areaId;
-        audio.key();
-        particles.emitBurst(player.x, 0.8, player.z, 22, 'loot', 0xffd255, 3.6);
-        floatAt(player.x, 1.8, player.z, `+${pay} SHARDS`, 'relic');
-      }
-    } else if (modalMode === 'shrine') {
-      const opt = sanctuaryOptions[idx];
-      if (!opt) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (opt.id === 'respec' && (meta.skills?.length ?? 0) > 0) {
-        const { refund } = respecSkills();
-        floatAt(player.x, 1.8, player.z, `+${refund} SKILL POINTS`, 'relic');
-      }
-    } else if (modalMode === 'well') {
-      const choice = idx === 0 ? 'drink' : 'ambush';
-      if (!room || !wellPact) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (choice === 'drink') {
-        boon = wellPact.boon;
-        curse = wellPact.curse;
-        boonName = wellPact.boonName;
-        curseName = wellPact.curseName;
-        if (boon === 'iron_lung') {
-          player.maxHp += 2;
-          player.hp += 2;
-        }
-        if (curse === 'brittle') {
-          player.maxHp = Math.max(1, player.maxHp - 1);
-          player.hp = Math.min(player.hp, player.maxHp);
-        }
-        syncBuild();
-        roomCleared = true;
-        roomRewardClaimed = true;
-        if (areaId) {
-          cleared.add(areaId);
-          roomsClearedCount = cleared.size;
-        } else {
-          roomsClearedCount += 1;
-        }
-        const shardGain = Math.round(14 * runShardMult());
-        gainShards(shardGain);
-        score += Math.round(180 * runScoreMult());
-        audio.relic();
-        particles.emitBurst(player.x, 1.1, player.z, 24, 'loot', 0x9ec4ff, 4.4);
-        floatAt(player.x, 1.9, player.z, `${boonName} / ${curseName}`, 'relic');
-        pushTags();
-      } else {
-        room.ambush = true;
-        if (areaId && REST_AREAS.includes(areaId)) {
-          audio.stinger('grant');
-          hud.flashRoomBanner('SEAL CALMED', 'The keeper stills the shades. The seal pays out clean.');
-        } else {
-          spawnFoe(scene, bank, room, 'shade', -2.2, -2.2, { hpScale: foeScale() });
-          spawnFoe(scene, bank, room, 'shade', 2.3, -3.1, { hpScale: foeScale() });
-          spawnFoe(scene, bank, room, 'moth', 0.2, -5.2, { hpScale: foeScale() });
-          audio.roar();
-          hud.flashRoomBanner('SEAL BROKEN', 'Shades answer. A clean payout waits if you win.');
-        }
-      }
-    }
   };
 
   const finishRun = (didWin: boolean) => {
@@ -3795,6 +3630,22 @@ export async function createGame(hud: Hud): Promise<Game> {
     getModifiers: () => modifiers, setModifiersState: (next) => { modifiers = next; },
     getBinds: () => binds, setBindsState: (next) => { binds = next; },
     getBuildStats: () => buildStats,
+  });
+
+  const { openSanctuaryModal, openShrineModal, openWellModal, pickModal } = createModals({
+    hud, audio, scene, bank, particles, heals, player, meta, cleared,
+    floatAt, runScoreMult, runShardMult, gainShards, syncBuild, foeScale, healAmount, pushTags, respecSkills,
+    getModalMode: () => modalMode, setModalMode: (next) => { modalMode = next; },
+    getSanctuaryOptions: () => sanctuaryOptions, setSanctuaryOptions: (next) => { sanctuaryOptions = next; },
+    getModalSelected: () => modalSelected, setModalSelected: (next) => { modalSelected = next; },
+    getRoom: () => room, getWellPact: () => wellPact, getAreaId: () => areaId, getOathId: () => oathId,
+    getScore: () => score, setScore: (next) => { score = next; },
+    setRoomRewardClaimed: (next) => { roomRewardClaimed = next; },
+    setRoomCleared: (next) => { roomCleared = next; },
+    getRoomsClearedCount: () => roomsClearedCount, setRoomsClearedCount: (next) => { roomsClearedCount = next; },
+    setCheckpoint: (next) => { checkpoint = next; },
+    setBoon: (next) => { boon = next; }, setCurse: (next) => { curse = next; },
+    setBoonName: (next) => { boonName = next; }, setCurseName: (next) => { curseName = next; },
   });
 
   const abandon = () => {
