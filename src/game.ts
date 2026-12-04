@@ -159,7 +159,7 @@ import {
   type SideQuest,
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
-import { RUN_KEY, parseRun, serializeRun, type RunSave } from './runsave.ts';
+import { RUN_KEY, clearRunSave, parseRun, savedRunProblem, writeRunSave, type RunSave } from './runsave.ts';
 import { effectPlan, EXTRA_KEY, parseExtra, serializeExtra, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
@@ -267,7 +267,7 @@ export type Game = {
 export async function createGame(hud: Hud): Promise<Game> {
   const params = new URLSearchParams(location.search);
   const storageAtBoot = probeStorage();
-  if (storageAtBoot === 'blocked') hud.saveWarning(BLOCKED_TEXT);
+  hud.saveWarning(storageAtBoot === 'blocked' ? BLOCKED_TEXT : savedRunProblem(localStore));
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
@@ -2367,7 +2367,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
   // ---- Save and continue (card #36) -------------------------------------------------------
   const clearRun = (): void => {
-    localStore.removeItem(RUN_KEY);
+    clearRunSave(localStore);
     hud.continueAvailable(false);
   };
 
@@ -2423,7 +2423,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       saveMeta(meta, localStore);
       saveCodex();
       saveExtra();
-      localStore.setItem(RUN_KEY, serializeRun(run));
+      writeRunSave(localStore, run);
     } catch {
     }
     const health = storageHealth();
