@@ -71,19 +71,42 @@ Revised order:
 
 Each module lands as one commit that moves code without editing it, and the card's test rule applies to every commit: `npm test`, `typecheck`, `build` and `check:boundaries` pass at that commit.
 
-## 5. Boundary rules (as code in `scripts/check-boundaries.mjs`)
+## 5. The shared RunState
+
+Card #110. The state §4 step 4 names is eight declarations in the `createGame` closure; five of them are reassigned `let`s, which is why a module cannot simply receive them.
+
+| Field | Closure declaration | Kind |
+|---|---|---|
+| `save` | `let save: CodexSave` | reassigned |
+| `extra` | `let extra: ExtraSave` | reassigned |
+| `ownedRelics` | `let ownedRelics: RelicId[]` | reassigned |
+| `gearMarkers` | `let gearMarkers: GearMarker[]` | reassigned |
+| `relicMarkers` | `let relicMarkers: {…}[]` | reassigned |
+| `sideHudDirty` | `let sideHudDirty: boolean` | reassigned |
+| `meta` | `const meta: MetaState` | mutated in place (`meta.gear = …`) |
+| `verbs` | `const verbs: Set<Verb>` | mutated in place |
+
+**Shape.** `RunState` (in `src/systems/runstate.ts`) is an interface with exactly those eight properties, nothing else. It is a view over the closure, not a second copy: `createGame` builds one `run` object whose `save`, `extra`, `ownedRelics`, `gearMarkers`, `relicMarkers` and `sideHudDirty` are accessor properties (`get`/`set`) that read and write the existing `let`s, and whose `meta` and `verbs` are the existing objects.
+
+**What stays in the closure.** The `let`s themselves, and every other declaration (`player`, `room`, `areaId`, `arena`, `modalMode`, `buildStats`, the three.js objects, `audio`, `hud`, `particles`). The 210 existing `game.ts` references to these eight names are not rewritten, so game.ts code that has not moved is untouched and each move stays line-for-line except for the named `run.` prefix inside the moved code.
+
+**How modules reach it.** Each `XDeps` takes one `run: RunState` entry, not eight getter/setter pairs: the pairs are what made gear-rewards cost about 28 entries, and one object makes the cost one entry however many fields a module uses. Effects and the non-RunState state a module needs (`player`, `room`, `syncBuild`, `hud`) stay as individual deps, the `ArenaDeps` way. Because the fields are accessors, a module must read `run.extra` at the point of use and never cache it in a local across a call that can reassign it.
+
+**Open for the owners.** Turning the accessors into plain fields (and deleting the `let`s) is the real RunState and a 210-line rewrite; it is deliberately not part of this card.
+
+## 6. Boundary rules (as code in `scripts/check-boundaries.mjs`)
 
 - New folder src/systems (proposed, not created yet), new layer **`systems`**: may import `systems`, `mixed`, `render`, `platform`, `ui`, `ports`, `core`, `content`. **It may not import `app`**, so no system can import `game.ts`. `app` may import `systems`.
 - A per-file ceiling table, the same ratchet idea as `DEBT`: `game.ts` has a maximum line count that only ever goes down, and each system file has its own cap, so none can quietly regrow.
 - No `import type` from `game.ts` either. Shared types a system needs go in a types file inside that folder.
 
-## 6. Line target (proposed, for the owners to confirm)
+## 7. Line target (proposed, for the owners to confirm)
 
 Honest numbers: blocks-collision took `game.ts` from 4,750 to 4,662 lines. Dialogue (36 lines) and arena (about 120) will take roughly another 100 to 130 out, so **this card ends near 4,500 lines with three modules**, not 3,700. I wrongly estimated 3,700 earlier by adding up regions that turned out to be too coupled to move yet.
 
 **End target: at most 2,000 lines**, with the loop, `sim`, `sync` and `run-lifecycle` inside. Reaching it needs the shared `RunState` (step 4) and the later cards (step 5). The ceiling in `scripts/check-boundaries.mjs` only moves down, after each landed module.
 
-## 7. What I have not decided
+## 8. What I have not decided
 
 - Whether the layer is called `systems` (my pick) or `game`. Only the owners should rename it.
 - Subagents: the owner approved them for the module moves in the dev channel. Each one gets exactly one module, may not commit or push, and I re-run all gates myself before committing.
