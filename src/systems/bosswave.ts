@@ -1,5 +1,5 @@
 import type { Bank } from '../assets';
-import { bossWarded, bossWaveDue, phaseOf } from '../core/foephases.ts';
+import { bossWarded, phaseOf } from '../core/foephases.ts';
 import type { Enemy } from '../enemy';
 import type { AudioCues } from '../ports/audio';
 import { spawnFoe, type BuiltRoom } from '../rooms';
@@ -18,14 +18,31 @@ export interface BossWaveDeps {
 
 export function createBossWave(deps: BossWaveDeps) {
   let wardTextAt = -1;
+  const isWarded = (enemy: Enemy): boolean => {
+    const room = deps.getRoom();
+    return enemy.kind === 'boss' && room !== null && bossWarded(enemy, room.enemies);
+  };
+
+  // Waves are sequential within a phase: the next one is called only once the previous shades die.
+  const waveSteps = new Map<number, { didPhase: number; step: number }>();
 
   const onAddWave = (enemy: Enemy): void => {
-    if (!enemy.alive || !bossWaveDue(enemy)) return;
+    if (!enemy.alive || enemy.didPhase < 1) return;
     const room = deps.getRoom();
     if (!room) return;
-    const adds = phaseOf(enemy)?.adds ?? 0;
+    if (isWarded(enemy)) return;
+    const phase = phaseOf(enemy);
+    const waves = Math.max(1, phase?.waves ?? 1);
+    let record = waveSteps.get(enemy.id);
+    if (!record || record.didPhase !== enemy.didPhase) {
+      record = { didPhase: enemy.didPhase, step: 0 };
+      waveSteps.set(enemy.id, record);
+    }
+    if (record.step >= waves) return;
+    record.step += 1;
+    const adds = phase?.adds ?? 0;
+    const waveId = enemy.id * 1000 + record.step;
     enemy.wavePhase = enemy.didPhase;
-    const waveId = enemy.id * 100 + enemy.didPhase;
     enemy.waveId = waveId;
     if (adds <= 0) return;
     deps.audio.roar();
@@ -37,11 +54,6 @@ export function createBossWave(deps: BossWaveDeps) {
       shade.summonedBy = enemy.id;
       shade.waveId = waveId;
     }
-  };
-
-  const isWarded = (enemy: Enemy): boolean => {
-    const room = deps.getRoom();
-    return enemy.kind === 'boss' && room !== null && bossWarded(enemy, room.enemies);
   };
 
   const showWard = (enemy: Enemy): void => {

@@ -14,18 +14,13 @@ const ENCOUNTER = 'area:sanctum';
 const PILOT = 'survivor';
 const CAP_SECONDS = 240;
 
-// Committed SANCTUM-LEN.md row for FL-1, the unblocked control seed, plus its fightS from
-// docs/pixel-knight/fight-length/results.jsonl. These are the old numbers, not new ones: an
-// unblocked run must stay bit-identical after the sidestep is added.
-const FL1 = { duration: 9.7, fightS: 8.45, firstHit: 1.25, hitsTaken: 3, damageFrames: 18 };
-
-function runSanctum(seed) {
+function runSanctum(seed, sidestep) {
   return runCell({
     encounter: ENCOUNTER,
     seed,
     weight: DEFAULT_WEIGHT,
     pilot: PILOT,
-    sidestep: true,
+    sidestep,
   });
 }
 
@@ -34,7 +29,7 @@ test('PilotSidestep::blocked seeds engage the boss before the cap', async () => 
   // straight-line approach the knight wedges on its near face and never reaches the 1.75 m attack
   // range; the sidestep rounds the prop and the boss takes damage.
   for (const seed of ['FL-2', 'FL-4']) {
-    const cell = await runSanctum(seed);
+    const cell = await runSanctum(seed, true);
     const [row] = buildRows([cell]);
 
     assert.ok(cell.presses > 0, seed + ' presses at the boss');
@@ -54,13 +49,12 @@ test('PilotSidestep::blocked seeds engage the boss before the cap', async () => 
 
 test('PilotSidestep::the unblocked control seed is unchanged', async () => {
   // FL-1 has no solid on the spawn-to-boss lane, so the movement tracker never stays stuck and the
-  // axes are exactly the straight steering they were before the sidestep existed.
-  const cell = await runSanctum('FL-1');
+  // axes are exactly the straight steering they were before the sidestep existed. Compare both
+  // modes on this build rather than pinning a tuning constant, so retunes do not break the intent.
+  const straight = await runSanctum('FL-1', false);
+  const sidestepped = await runSanctum('FL-1', true);
 
-  assert.equal(cell.ttk, FL1.duration, 'FL-1 still clears in the committed duration');
-  assert.equal(cell.duration, FL1.duration, 'FL-1 still clears in the committed duration');
-  assert.equal(cell.fightS, FL1.fightS, 'FL-1 still has the committed fight length');
-  assert.equal(cell.engageS, FL1.firstHit, 'FL-1 still lands the first boss hit at the committed time');
-  assert.equal(cell.hitsTaken, FL1.hitsTaken, 'FL-1 still takes the committed number of hits');
-  assert.equal(cell.damageFrames, FL1.damageFrames, 'FL-1 still deals the committed damage frames');
+  for (const field of ['ttk', 'duration', 'fightS', 'engageS', 'hitsTaken', 'damageFrames']) {
+    assert.equal(sidestepped[field], straight[field], 'FL-1 ' + field + ' is unchanged by the sidestep');
+  }
 });

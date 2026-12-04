@@ -35,6 +35,8 @@ export type FoePhase = {
   tint?: PhaseTint;
   /** Number of add-wave shades the boss calls when it enters this phase (#140). */
   adds?: number;
+  /** Consecutive add waves this phase owes, each of `adds` shades (#140 slice C). */
+  waves?: number;
 };
 
 export type PhasedFoe = { kind: string; hp: number; maxHp: number };

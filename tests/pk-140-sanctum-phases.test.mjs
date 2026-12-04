@@ -1,10 +1,12 @@
-// Sovereign Beetle length, slice B (card #140). Pure module tests, no game boot:
+// Sovereign Beetle length, slice C (card #140):
 //   node --experimental-strip-types --test tests/pk-140-sanctum-phases.test.mjs
 // The boss gets a third phase at one third health, its add waves grow from the phase data, and the
-// boss is warded while a shade from its current wave is alive.
+// boss is warded while a shade from its current wave is alive. The last test is the card's
+// red/green: the six sanctum seeds engage and their mean fight length lands in the 60-90 s band.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { harnessImport } from './harness/game.mjs';
+import { collectReport } from '../scripts/sanctum-length-report.mjs';
 
 const enemyModule = await harnessImport('../../src/enemy.ts');
 const phases = await harnessImport('../../src/core/foephases.ts');
@@ -109,5 +111,21 @@ test('SanctumPhases::test_boss_ward_tracks_only_its_live_wave_shades', () => {
     phases.bossWarded(boss, [{ alive: true, kind: 'moth', summonedBy: 7, waveId: 101 }]),
     false,
     'only wave shades count',
+  );
+});
+
+test('SanctumPhases::test_mean_fight_length_in_band', async () => {
+  const report = await collectReport();
+  assert.equal(report.rows.length, 6, 'all six survivor seeds are measured');
+  assert.equal(report.summary.engaged, 6, 'all six seeds engage the boss');
+  assert.equal(report.summary.notEngaged, 0, 'no seed stalls outside the fight');
+  assert.equal(report.summary.cleared, 6, 'all six seeds finish the fight');
+
+  const fights = report.rows.map((row) => row.fightS);
+  assert.ok(fights.every((value) => typeof value === 'number'), 'every seed has a fight time');
+  const mean = fights.reduce((sum, value) => sum + value, 0) / fights.length;
+  assert.ok(
+    mean >= 60 && mean <= 90,
+    'mean sanctum fight is 60-90 s, got ' + mean.toFixed(1) + ' s',
   );
 });
