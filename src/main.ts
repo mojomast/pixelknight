@@ -1,5 +1,8 @@
+/// <reference path="./globals.d.ts" />
+// (the reference keeps programs rooted at main.ts, like tests/harness/typeprobe.mjs, aware of __PK_BUILD__)
 import { createGame, type Game } from './game';
 import { bindHud } from './hud';
+import { mountBuildStamp } from './adapters/dom/buildstamp.ts';
 
 async function main(): Promise<void> {
   let game: Game | null = null;
@@ -27,6 +30,8 @@ async function main(): Promise<void> {
     onStick: (x, z) => game?.setStick(x, z),
     onTouchAction: (action) => game?.touchAction(action),
   });
+
+  mountBuildStamp(document, typeof __PK_BUILD__ === 'undefined' ? undefined : __PK_BUILD__);
 
   try {
     game = await createGame(hud);

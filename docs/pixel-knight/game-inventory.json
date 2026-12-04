@@ -15885,6 +15885,7 @@
         "Input"
       ],
       "tests": [
+        "pk-139-build-stamp.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-hook.test.mjs",

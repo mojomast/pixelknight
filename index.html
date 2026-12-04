@@ -133,6 +133,12 @@
       #pause-btn { display: none; }
       body.playing #pause-btn { display: inline-block; }
       #backend { font-size: 12px; letter-spacing: 0.06em; color: #b7d4f2; }
+      #build-stamp {
+        position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+        font-size: 11px; letter-spacing: 0.06em; color: #b7d4f2cc; background: #0d1220b3;
+        border: 1px solid #3c4d6b; padding: 2px 6px; font-variant-numeric: tabular-nums; pointer-events: none;
+      }
+      @media (max-width: 720px) { #build-stamp { bottom: max(30px, calc(env(safe-area-inset-bottom) + 22px)); } }
 
       #opts-popover {
         pointer-events: auto; width: min(280px, 80vw);
@@ -630,6 +636,7 @@
       <div id="coach" hidden><span id="coach-text"></span></div>
       <div id="objective">Preparing the dungeon…</div>
       <p id="help">WASD move · Mouse aim · Click / J light · Right click / K heavy · Space dodge · Q riposte · C spin · E javelin · B journal · Esc pause</p>
+      <div id="build-stamp" aria-hidden="true"></div>
 
       <div id="room-toast" hidden>
         <div id="room-toast-title"></div>

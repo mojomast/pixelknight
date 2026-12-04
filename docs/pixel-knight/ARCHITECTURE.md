@@ -344,6 +344,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/adapters/dom/viewport.ts` | ui | Reads `window.innerWidth`/`innerHeight`, owns the resize listener and the HUD rect layout | `readViewport`, `watchViewport`, `collectHudRects` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
+| `src/adapters/dom/buildstamp.ts` | ui | Build-time short SHA and date from `vite define`, written once into `#build-stamp` so a screenshot proves its build (card #139) | `BuildInfo`, `readBuildInfo`, `formatBuildLabel`, `mountBuildStamp` |
+| `src/globals.d.ts` | app | Ambient `__PK_BUILD__` (a JSON string injected by `vite define`) and the `node:child_process` shim the config uses | `__PK_BUILD__` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
