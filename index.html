@@ -134,7 +134,7 @@
       body.playing #pause-btn { display: inline-block; }
       #backend { font-size: 12px; letter-spacing: 0.06em; color: #b7d4f2; }
       #build-stamp {
-        position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(26px, calc(8px + env(safe-area-inset-bottom)));
+        position: fixed; z-index: 50; right: max(10px, env(safe-area-inset-right)); bottom: max(26px, calc(8px + env(safe-area-inset-bottom)));
         font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: #eaf3fc; background: #0d1220e6;
         border: 1px solid #55708f; padding: 2px 7px; font-variant-numeric: tabular-nums; pointer-events: none;
       }
@@ -636,7 +636,6 @@
       <div id="coach" hidden><span id="coach-text"></span></div>
       <div id="objective">Preparing the dungeon…</div>
       <p id="help">WASD move · Mouse aim · Click / J light · Right click / K heavy · Space dodge · Q riposte · C spin · E javelin · B journal · Esc pause</p>
-      <div id="build-stamp" aria-hidden="true"></div>
 
       <div id="room-toast" hidden>
         <div id="room-toast-title"></div>
@@ -854,6 +853,8 @@
         </div>
       </div>
     </div>
+    <!-- Provenance, not HUD: a body-level stamp so it is never covered by a full-screen overlay (title, pause, map). -->
+    <div id="build-stamp" aria-hidden="true"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
