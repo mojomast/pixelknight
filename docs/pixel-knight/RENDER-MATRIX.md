@@ -16,6 +16,7 @@ Options:
 - `--frames <n>` is how many requestAnimationFrame deltas are collected per cell. Default 120.
 - `--port <n>` is the Vite dev server port. Default 5174.
 - `--cdp-port <n>` is the base Chrome DevTools port; cell *i* uses base + *i*. Default 9300.
+- `--readback` also measures the grade difference from an offscreen render-target readback (see below) and adds a `readback diff` column.
 - `--write-doc` rewrites the table between the markers below.
 
 Each cell gets a new Chrome on a fresh temporary profile. Before the page loads, the driver writes the quality tier and the `hd2d` grade into the stored options key, navigates to the game with `?e2e=1` (plus `&gl=1` for WebGL2), starts an adventure, skips the introduction, teleports to the fixed `forge` encounter, waits 30 frames, then samples `--frames` frame deltas. It screenshots the HD-2D frame, cycles the game's own grade key to `clean`, screenshots again, and saves `matrix.json` with the judged cells and the machine name.
@@ -62,6 +63,30 @@ Machine class: software (SwiftShader) - first-frame limit applies to hardware on
 - Measured: every number in the table above, on the machine named on the first line.
 - Not measured (predictions only): performance on real GPUs. Software-rasteriser frame times are ratios between cells, not hardware predictions.
 <!-- render-matrix:end -->
+
+## Readback (#129)
+
+On WebGPU the presented canvas cannot be read back under headless Chrome + SwiftShader: CDP screenshots barely change between grades, `toDataURL` is black after present, and `drawImage(canvas)` is black. With `--readback`, each cell calls `window.__pkE2E.readback()`, which renders one frame through the same `RenderPipeline` used to present, but into an offscreen `RenderTarget`, and reads it back with `renderer.readRenderTargetPixelsAsync`. The driver does this once for the `hd2d` grade and once for `clean`, then reports the same pixel rule as the screenshot column: the share of pixels whose RGB differs by more than 8 in any channel. This gives a grade measurement that works the same way on WebGPU and on the WebGL2 control.
+
+Two numbers per cell, and they measure different things:
+
+- **screenshot grade diff** (the `HD-2D applied` column in the main table): `hd2d` vs `clean` CDP screenshots of the *presented* canvas. On WebGPU under SwiftShader the presented frame is stale, so this reads ~0-2 %; it is the number #119 flagged, not evidence that the grade is missing.
+- **readback grade diff** (`readback diff`): the same pixel rule (RGB differs by more than 8 in any channel), applied to the `hd2d` vs `clean` frames rendered into the offscreen `RenderTarget` and read back. This is the grade measurement for #129. It is not a lit-pixel share and not frame-to-frame.
+
+Measured with `node scripts/render-matrix/run.mjs --frames 10 --readback` on head 1bc5d10 (bee check run G129b), Chrome 158 over SwiftShader (no GPU):
+
+| backend | tier | screenshot grade diff | readback grade diff |
+|---|---|---:|---:|
+| webgpu | low | 2.1% | 90.0% |
+| webgpu | medium | 1.9% | 91.0% |
+| webgpu | high | 2.0% | 91.9% |
+| webgpu | ultra | 0.1% | 87.4% |
+| webgl2 | low | 57.8% | 85.8% |
+| webgl2 | medium | 2.8% | 84.3% |
+| webgl2 | high | 62.2% | 89.3% |
+| webgl2 | ultra | 62.9% | 91.6% |
+
+The readback grade diff is 84-92 % on all 8 cells, WebGPU and the WebGL2 control alike, so in the offscreen render the HD-2D pipeline changes the WebGPU frame about as much as the WebGL2 one; the low WebGPU screenshot numbers point at the capture path, not the grade. An earlier run at 6f55dc1 (G129a) gave the same picture (readback 86.4-92.9 %, screenshot WebGPU 1.6-2.4 %).
 
 ## Failures and cards
 
