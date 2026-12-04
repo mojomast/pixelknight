@@ -334,10 +334,18 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/mechanics/showcase-data.ts` | core | Plain data for the #148 showcase: caption text and reference games per element, dressed-room footprints, and the combined demo level's room order | `CAPTIONS`, `ROOM_BOX`, `DEMO_LEVEL`, `DEMO_ORDER` |
 | `src/rooms/mechanics/verbs.ts` | render | Derives one `VerbFrame` per game tick (dash, swing, throw, riposte/parry, hook, interact, climb) from `Player` plus the `{ projectiles, input, verbs }` bag `game.ts` passes through `updateRoomProps`; latches the press edges | `sampleVerbs`, `frameFor`, `PlayerView`, `LiveSources`, `VerbFrame` |
 | `src/rooms/mechanics/showcase.ts` | render | The entry `showcase.html` loads: one element in a dressed room with a looping autopilot, or three adjacent rooms of five elements (`?level=demo`); reuses the registry and the pure cores | none (entry script) |
+| `src/core/mechanics/bash-launch-off-projectile.ts` | core | Pure core of the bash-launch PoC: an orb crosses the gap, a parry inside the window redirects it and launches the actor onto the far ledge | `ID`, `START`, `TURRET`, `core` |
+| `src/core/mechanics/riposte-deathblow-duel.ts` | core | Pure core of the riposte-duel PoC: shielded elite, parry window, stagger and the riposte inside it | `ID`, `ELITE`, `START`, `core` |
+| `src/core/mechanics/grapple-pull-block-bridge.ts` | core | Pure core of the pull-block PoC: the hook drags a block over a pit, a snap within tolerance makes the bridge | `ID`, `START`, `BLOCK_START`, `core` |
+| `src/core/mechanics/rubble-pillar-drop.ts` | core | Pure core of the pillar-drop PoC: telegraphed rubble, two foes on a fixed ping-pong, crush kills | `ID`, `START`, `PILLARS`, `core` |
 | `src/rooms/mechanics/types.ts` | render | Element contract for the #148 gallery: solver boxes, hazard volumes, the actor proxy and `MechDescriptor` | `SolidBox`, `HazardVolume`, `MechCtx`, `MechDescriptor` |
 | `src/rooms/mechanics/kit.ts` | render | Sample three.js helpers the gallery elements draw with (materials, boxes, discs, rings, spikes, easing) | `makeInstance`, `mat`, `box`, `disc`, `ring`, `spikes` |
 | `src/rooms/mechanics/index.ts` | render | Registry of implemented room-mechanic PoCs plus the planned ids the doc lists | `MECHANICS`, `PLANNED`, `findMechanic` |
 | `src/rooms/mechanics/gallery.ts` | render | The gallery entry the `mechanics.html` page loads: scene, camera, the walk/dash/attack proxy, the element list panel and the `?el=<id>&auto=1` autopilot loop | (entry script) |
+| `src/rooms/mechanics/bash-launch-off-projectile.ts` | render | View half of the bash-launch PoC: turret, orb, far ledge and launch arc | `descriptor` |
+| `src/rooms/mechanics/riposte-deathblow-duel.ts` | render | View half of the riposte-duel PoC: elite, shield flash, stagger and parry ring | `descriptor` |
+| `src/rooms/mechanics/grapple-pull-block-bridge.ts` | render | View half of the pull-block PoC: block, pit, snap socket and bridge | `descriptor` |
+| `src/rooms/mechanics/rubble-pillar-drop.ts` | render | View half of the pillar-drop PoC: cracked pillars, shadow tell, falling rubble | `descriptor` |
 | `src/rooms/mechanics/saw-corridor-climb.ts` | render | View half of the saw-shaft PoC: shaft walls, ledges, two spinning saws | `descriptor` |
 | `src/rooms/mechanics/grapple-ring-chain.ts` | render | View half of the anchor-chain PoC: rings over the hazard, rope, expiry fade | `descriptor` |
 | `src/rooms/mechanics/parry-volley-riposte.ts` | render | View half of the parry PoC: turret, bolt lines, stagger flash | `descriptor` |
@@ -346,6 +354,14 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/rooms/mechanics/spike-gate-dash-window.ts` | render | View half of the shutter PoC: gate pillars, spike bed and the open/closed anim | `descriptor` |
 | `src/rooms/mechanics/spike-pit-lure.ts` | render | View half of the spike-pit PoC: plate, spike bed, chasing foe | `descriptor` |
 | `src/rooms/mechanics/primed-egg-blast.ts` | render | View half of the primed-egg PoC: egg, pulse, blast ring, patrol lane | `descriptor` |
+| `src/core/mechanics/bash-launch-off-projectile.ts` | core | Pure core of the parry-the-orb PoC (card #148): orb schedule, parry window, launch arc over a pit band onto a ledge | `ID`, `TURRET`, `PARRY_FRAMES`, `PIT`, `LEDGE`, `core` |
+| `src/core/mechanics/riposte-deathblow-duel.ts` | core | Pure core of the parry-then-riposte duel PoC: elite swing beat with a tell, parry window, stagger and three ripostes | `ID`, `SWING_PERIOD`, `TELL_FRAMES`, `STAGGER_FRAMES`, `core` |
+| `src/core/mechanics/grapple-pull-block-bridge.ts` | core | Pure core of the hook-the-block PoC: aim gate, pull travel, socket snap and the bridged/lost outcomes | `ID`, `SLOT`, `SNAP_R`, `AIM_COS`, `core` |
+| `src/core/mechanics/rubble-pillar-drop.ts` | core | Pure core of the break-the-pillar PoC: javelin at a base, telegraphed fall, crush radius and the two-kill rule | `ID`, `PILLARS`, `RUBBLE_R`, `FALL_FRAMES`, `core` |
+| `src/rooms/mechanics/bash-launch-off-projectile.ts` | render | View half of the bash-launch PoC: turret, orb, pit band, ledge and the launch flash | `descriptor` |
+| `src/rooms/mechanics/riposte-deathblow-duel.ts` | render | View half of the riposte-duel PoC: shielded elite, swing tell, stagger flash, riposte count | `descriptor` |
+| `src/rooms/mechanics/grapple-pull-block-bridge.ts` | render | View half of the hook-block PoC: wedged block, hook line, socket and the bridge slab | `descriptor` |
+| `src/rooms/mechanics/rubble-pillar-drop.ts` | render | View half of the pillar-drop PoC: four cracked pillars, javelin, shadow tell and falling rubble | `descriptor` |
 | `src/core/combatweight.ts` | core | M4 combat weight switch: no `?weight` is the default mix (card #39); `?weight=a`, `?weight=b` and `?weight=today` pick a comparison tuning row | `weightVariant`, `weightFor`, `WeightVariant` |
 | `src/content/areas.ts` | content | Area graph rows (`AREAS`) and their types | `AREAS`, `AreaDef`, `AreaId`, `Gate`, `Verb` |
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |

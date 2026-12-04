@@ -19,6 +19,10 @@ export const CAPTIONS: Readonly<Record<string, Caption>> = {
   'primed-egg-blast': { does: 'Throw the egg into the pack and keep clear of the blast ring.', reference: 'Hades (2020), Elysium phoenix eggs' },
   'crossbow-sentry-line': { does: 'Let the sentry shoot its own line of foes, then cross.', reference: 'Hades (2020), Elysium crossbow traps' },
   'barrel-on-plate': { does: 'Carry the barrel onto the pressure plate to open the way.', reference: 'The Legend of Zelda: Breath of the Wild (2017), Kah Yah Shrine' },
+  'bash-launch-off-projectile': { does: 'Parry the slow orb while aiming at the ledge to be launched across the pit.', reference: 'Ori and the Blind Forest (2015), Bash' },
+  'riposte-deathblow-duel': { does: 'Parry the elite\'s heavy swing, then riposte inside the opening, three times.', reference: 'Sekiro (2019), Deflection' },
+  'grapple-pull-block-bridge': { does: 'Hook the wedged block and pull it into the slot to bridge the pit.', reference: 'The Legend of Zelda: Breath of the Wild (2017), Oman Au Shrine' },
+  'rubble-pillar-drop': { does: 'Bring a pillar down on the patrolling foes from outside its shadow.', reference: 'Hades (2020), Tartarus destructible pillars' },
 };
 
 /** One room of the combined level. A room with two elements is a longer hall with one cell per element. */
@@ -49,4 +53,8 @@ export const ROOM_BOX: Readonly<Record<string, RoomBox>> = {
   'primed-egg-blast': { cz: 0, w: 22, d: 18 },
   'crossbow-sentry-line': { cz: -1, w: 22, d: 15 },
   'barrel-on-plate': { cz: 0.5, w: 24, d: 10 },
+  'bash-launch-off-projectile': { cz: 0, w: 22, d: 10 },
+  'riposte-deathblow-duel': { cz: 0, w: 22, d: 10 },
+  'grapple-pull-block-bridge': { cz: 0, w: 22, d: 10 },
+  'rubble-pillar-drop': { cz: -1, w: 22, d: 12 },
 };

@@ -8,17 +8,17 @@ import { descriptor as grappleRings } from './grapple-ring-chain.ts';
 import { descriptor as parryVolley } from './parry-volley-riposte.ts';
 import { descriptor as barrelPlate } from './barrel-on-plate.ts';
 import { descriptor as crossbowLine } from './crossbow-sentry-line.ts';
+import { descriptor as bashLaunch } from './bash-launch-off-projectile.ts';
+import { descriptor as riposteDuel } from './riposte-deathblow-duel.ts';
+import { descriptor as grappleBridge } from './grapple-pull-block-bridge.ts';
+import { descriptor as rubbleDrop } from './rubble-pillar-drop.ts';
 import type { MechDescriptor } from './types.ts';
 
 /** Implemented end to end: a view here plus a pure core in src/core/mechanics/. */
-export const MECHANICS: readonly MechDescriptor[] = [spikeGate, spikePit, primedEgg, sawClimb, grappleRings, parryVolley, barrelPlate, crossbowLine];
+export const MECHANICS: readonly MechDescriptor[] = [spikeGate, spikePit, primedEgg, sawClimb, grappleRings, parryVolley, barrelPlate, crossbowLine, bashLaunch, riposteDuel, grappleBridge, rubbleDrop];
 
 /** Documented in ROOM-MECHANICS.md, proof of concept not built yet (later runs on card #148). */
 export const PLANNED: readonly string[] = [
-  'bash-launch-off-projectile',
-  'riposte-deathblow-duel',
-  'grapple-pull-block-bridge',
-  'rubble-pillar-drop',
   'twin-lever-lift',
   'cursed-chest-bargain',
 ];

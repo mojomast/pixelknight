@@ -44,7 +44,13 @@ const vitals = (h) => { const s = h.pk.snap().player; return s.hp + (s.shield ??
 const NEW_FIVE = ['primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate'];
 
 test('every built element has a live adapter, and at least three of the five verb elements are placed', () => {
-  assert.deepEqual([...LIVE_ELEMENTS].sort(), MECHANICS.map((m) => m.id).sort(), 'live adapters = built elements');
+  // Four built elements are gallery-only on purpose (card #148 round 2): a core, a view and tests, no install.ts adapter.
+  const galleryOnly = ['bash-launch-off-projectile', 'riposte-deathblow-duel', 'grapple-pull-block-bridge', 'rubble-pillar-drop'];
+  for (const id of galleryOnly) {
+    assert.ok(MECHANICS.some((m) => m.id === id), `${id} is built`);
+    assert.ok(![...LIVE_ELEMENTS].includes(id), `${id} is gallery-only, not live`);
+  }
+  assert.deepEqual([...LIVE_ELEMENTS].sort(), MECHANICS.map((m) => m.id).filter((id) => !galleryOnly.includes(id)).sort(), 'live adapters = built elements minus the gallery-only four');
   const placed = new Set(ROOM_MECHANICS.flatMap((p) => p.placements.map((e) => e.element)));
   assert.ok(NEW_FIVE.filter((id) => placed.has(id)).length >= 3, 'three or more of the five are in a room');
 });

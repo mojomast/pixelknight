@@ -21,6 +21,10 @@ const grapple = await import('../src/core/mechanics/grapple-ring-chain.ts');
 const parry = await import('../src/core/mechanics/parry-volley-riposte.ts');
 const barrel = await import('../src/core/mechanics/barrel-on-plate.ts');
 const sentry = await import('../src/core/mechanics/crossbow-sentry-line.ts');
+const bash = await import('../src/core/mechanics/bash-launch-off-projectile.ts');
+const duel = await import('../src/core/mechanics/riposte-deathblow-duel.ts');
+const bridge = await import('../src/core/mechanics/grapple-pull-block-bridge.ts');
+const rubble = await import('../src/core/mechanics/rubble-pillar-drop.ts');
 const { run, runAutopilot, input, frames } = common;
 
 for (const mod of [gate, pit, egg]) {
@@ -49,7 +53,7 @@ for (const mod of [gate, pit, egg]) {
 }
 
 // Phase B: the same three generic checks for the next five elements.
-for (const mod of [saw, grapple, parry, barrel, sentry]) {
+for (const mod of [saw, grapple, parry, barrel, sentry, bash, duel, bridge, rubble]) {
   const core = mod.core;
 
   test(`${core.id}: the autopilot clears it inside its budget with no hit`, () => {
@@ -341,6 +345,168 @@ test('sentry: a foe east of the actor in a lane does not shield it', () => {
   assert.equal(s.foe.dead, false);
 });
 
+// --- bash-launch-off-projectile --------------------------------------------------------------
+
+test('bash: the autopilot parries the orb toward the ledge and lands on it', () => {
+  const { state, result } = runAutopilot(bash.core);
+  assert.equal(state.redirected, 1);
+  assert.ok(state.actor.x >= bash.LEDGE.minX);
+  for (const what of ['orb-redirected', 'launch', 'landed-on-ledge', 'cleared']) assert.ok(result.events.some((e) => e.includes(what)), what);
+});
+
+test('bash: parrying with the aim held away from the ledge falls short and fails', () => {
+  const wrong = (s) => (bash.framesToImpact(s) <= bash.PARRY_LEAD ? input({ parry: true, ax: 0, az: -1 }) : input({}));
+  const { state, result } = run(bash.core, wrong);
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('fell-short-of-ledge')));
+});
+
+test('bash: never parrying gets the actor hit by the orb', () => {
+  const { result } = run(bash.core, () => input({}));
+  assert.equal(result.status, 'failed');
+  assert.ok(result.events.some((e) => e.includes('player-hit-by-orb')));
+});
+
+test('bash: parrying 20 frames early (the window is spent before the orb lands) fails', () => {
+  const early = (s) => (bash.framesToImpact(s) <= bash.PARRY_LEAD + 20 ? input({ parry: true, ax: 1 }) : input({}));
+  const { result } = run(bash.core, early);
+  assert.equal(result.status, 'failed');
+});
+
+test('bash: walking into the pit instead of launching fails', () => {
+  const { result } = run(bash.core, () => input({ mx: 1 }));
+  assert.equal(result.status, 'failed');
+  assert.ok(result.events.some((e) => e.includes('fell-into-pit')));
+});
+
+// --- riposte-deathblow-duel ------------------------------------------------------------------
+
+test('duel: the autopilot parries three swings and lands a riposte inside each stagger', () => {
+  const { state, result } = runAutopilot(duel.core);
+  assert.equal(state.ripostes, duel.RIPOSTES_NEEDED);
+  assert.equal(state.deflected, duel.RIPOSTES_NEEDED);
+  assert.equal(result.events.filter((e) => e.includes('swing-deflected')).length, 3);
+});
+
+test('duel: never parrying is hit by the first swing', () => {
+  const close = (s) => (Math.hypot(duel.ELITE.x - s.actor.x, duel.ELITE.z - s.actor.z) > duel.RIPOSTE_REACH - 0.1 ? input({ mx: 1 }) : input({}));
+  const { state, result } = run(duel.core, close);
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+});
+
+test('duel: parrying 20 frames early (the window is spent before the swing) fails', () => {
+  const reach = (s) => Math.hypot(duel.ELITE.x - s.actor.x, duel.ELITE.z - s.actor.z) <= duel.RIPOSTE_REACH - 0.1;
+  const early = (s) => {
+    if (!reach(s)) return input({ mx: 1 });
+    return duel.framesToSwing(s.frame) === duel.PARRY_LEAD + 20 ? input({ parry: true }) : input({});
+  };
+  const { result } = run(duel.core, early);
+  assert.equal(result.status, 'failed');
+  assert.ok(result.events.some((e) => e.includes('player-hit-by-swing')));
+});
+
+test('duel: striking an unstaggered elite only clangs, and parry without a riposte never clears', () => {
+  const s = duel.create();
+  s.actor.x = duel.ELITE.x - 1;
+  duel.step(s, input({ attack: true }));
+  assert.equal(s.ripostes, 0);
+  assert.ok(s.events.some((e) => e.includes('clang')));
+  const parryOnly = (st) => (st.stagger > 0 ? input({}) : duel.autopilot(st));
+  const { state, result } = run(duel.core, parryOnly);
+  assert.notEqual(result.status, 'done');
+  assert.equal(state.ripostes, 0);
+});
+
+test('duel: striking after the stagger has ended does not count', () => {
+  const late = (st) => (st.stagger > 0 ? input({}) : st.deflected > 0 ? input({ attack: true }) : duel.autopilot(st));
+  const { state } = run(duel.core, late, frames(5));
+  assert.equal(state.ripostes, 0);
+});
+
+// --- grapple-pull-block-bridge ---------------------------------------------------------------
+
+test('bridge: the autopilot hooks the block into the slot and walks across', () => {
+  const { state, result } = runAutopilot(bridge.core);
+  assert.equal(state.block.mode, 'bridged');
+  assert.ok(state.actor.x >= bridge.EXIT_X);
+  for (const what of ['grapple-fired block', 'block-snapped', 'cleared']) assert.ok(result.events.some((e) => e.includes(what)), what);
+});
+
+test('bridge: hooking from off the pit line drags the block into the pit and fails', () => {
+  const s = bridge.create();
+  s.actor.z = -3;
+  bridge.step(s, input({ grapple: true, ax: s.block.x - s.actor.x, az: s.block.z - s.actor.z }));
+  for (let n = 0; n < 30 && !s.failed; n++) bridge.step(s, input({}));
+  assert.equal(s.failed, true);
+  assert.ok(s.events.some((e) => e.includes('block-fell-into-pit')));
+});
+
+test('bridge: aiming 90 degrees off locks onto nothing, and walking the pit without a bridge falls', () => {
+  assert.equal(bridge.aimsAtBlock(bridge.START.x, bridge.START.z, 0, 1, bridge.BLOCK_START.x, bridge.BLOCK_START.z), false);
+  assert.equal(bridge.aimsAtBlock(bridge.START.x, bridge.START.z, 1, 0, bridge.BLOCK_START.x, bridge.BLOCK_START.z), true);
+  const { state, result } = run(bridge.core, () => input({ mx: 1 }));
+  assert.equal(result.status, 'failed');
+  assert.equal(state.block.mode, 'wedged');
+  assert.ok(result.events.some((e) => e.includes('fell-into-pit')));
+});
+
+test('bridge: crossing the bridge off its width falls', () => {
+  const wide = (s) => (s.block.mode === 'bridged' ? input({ mx: 1, mz: 1.2 - s.actor.z }) : bridge.autopilot(s));
+  const { result } = run(bridge.core, wide);
+  assert.equal(result.status, 'failed');
+});
+
+// --- rubble-pillar-drop ----------------------------------------------------------------------
+
+test('rubble: the patrol is a pure function of the frame', () => {
+  assert.equal(rubble.foeX(0, 0), -rubble.PATROL_HALF);
+  assert.equal(rubble.foeX(1, 300), rubble.foeX(1, 300));
+});
+
+test('rubble: the autopilot crushes both foes with one pillar from outside the rubble radius', () => {
+  const { state, result } = runAutopilot(rubble.core);
+  assert.ok(state.crushed >= rubble.KILLS_NEEDED);
+  assert.ok(result.events.some((e) => e.includes('pillar') && e.includes('cracked')));
+  assert.ok(PILLAR_DIST(state) >= rubble.RUBBLE_R);
+});
+function PILLAR_DIST(state) {
+  return Math.min(...rubble.PILLARS.map((p) => Math.hypot(state.actor.x - p.x, state.actor.z - p.z)));
+}
+
+test('rubble: dropping a pillar where the foes are not catches none, so it does not clear', () => {
+  let thrown = false;
+  const wrong = (s) => {
+    if (thrown) return input({});
+    thrown = true;
+    return input({ throwing: true, ax: rubble.PILLARS[3].x - s.actor.x, az: rubble.PILLARS[3].z - s.actor.z });
+  };
+  const { state, result } = run(rubble.core, wrong, frames(6));
+  assert.equal(state.crushed, 0);
+  assert.notEqual(result.status, 'done');
+  assert.ok(result.events.some((e) => e.includes('pillar3-rubble')));
+});
+
+test('rubble: breaking a pillar from under its shadow crushes the actor', () => {
+  const close = (s) => (s.actor.z < -1 ? input({ mz: 1 }) : input({ throwing: true, ax: rubble.PILLARS[1].x - s.actor.x, az: rubble.PILLARS[1].z - s.actor.z }));
+  const { state, result } = run(rubble.core, close, frames(8));
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('player-under-rubble')));
+});
+
+test('rubble: a pillar only falls once', () => {
+  const s = rubble.create();
+  s.pillars[0] = { mode: 'fallen', timer: 0 };
+  s.actor.x = -5;
+  s.actor.z = -2;
+  rubble.step(s, input({ throwing: true, ax: 0, az: 1 }));
+  for (let n = 0; n < 20; n++) rubble.step(s, input({}));
+  assert.equal(s.pillars[0].mode, 'fallen');
+  assert.ok(!s.events.some((e) => e.includes('pillar0-cracked')));
+});
+
 // --- spike-gate-dash-window ------------------------------------------------------------------
 
 test('gate: the shutter is open for 0.4 s of every 3 s cycle and the clock is a pure function of the frame', () => {
@@ -489,7 +655,7 @@ test('egg: it regrows after the burst, so the next wave can prime it again', () 
 // --- the split -------------------------------------------------------------------------------
 
 test('the pure cores contain no three.js, DOM, clock or Math.random', () => {
-  for (const file of ['common', 'spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line']) {
+  for (const file of ['common', 'spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line', 'bash-launch-off-projectile', 'riposte-deathblow-duel', 'grapple-pull-block-bridge', 'rubble-pillar-drop']) {
     const src = fs.readFileSync(new URL(`../src/core/mechanics/${file}.ts`, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(src, /from 'three|Math\.random|document\.|window\.|performance\.now|Date\.now/, file);
   }
@@ -499,7 +665,7 @@ test('the gallery autopilot is core.autopilot, not a second implementation', () 
   const read = (p) => fs.readFileSync(new URL(`../src/rooms/mechanics/${p}`, import.meta.url), 'utf8');
   assert.match(read('gallery.ts'), /instance\.autopilot\(\)/, 'the gallery asks the instance for its autopilot');
   assert.match(read('kit.ts'), /autopilot: \(\) => spec\.core\.autopilot\(s\)/, 'the instance forwards to core.autopilot');
-  for (const id of ['spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line']) {
+  for (const id of ['spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line', 'bash-launch-off-projectile', 'riposte-deathblow-duel', 'grapple-pull-block-bridge', 'rubble-pillar-drop']) {
     const view = read(`${id}.ts`);
     assert.match(view, new RegExp(`core/mechanics/${id}`), `${id} view imports its pure core`);
     assert.match(view, /makeInstance<\w+>\(\{\s*core,/, `${id} view hands the pure core to makeInstance`);

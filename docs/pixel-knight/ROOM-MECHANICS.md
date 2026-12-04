@@ -1,6 +1,6 @@
 # Room mechanics menu (card #148, phase A)
 
-Status: **research and proofs of concept for Kyle to pick from.** Three of the built elements are placed in four real rooms (see [In the game](#in-the-game)); no band target changed and `AREAS` is untouched. The elements live in a standalone gallery (`mechanics.html`) and in pure cores under `src/core/mechanics/`. Phase A is this document, the gallery skeleton and the first three elements working end to end. Phase B and later runs add the other eleven on the same branch (`claude/148-room-mechanics`).
+Status: **research and proofs of concept for Kyle to pick from.** 12 of the 14 elements are built, each with a runnable proof of concept (a pure core under `src/core/mechanics/`, a gallery entry in `mechanics.html`, an autopilot and tests); 2 are still planned (`twin-lever-lift`, `cursed-chest-bargain`). 8 of the built elements are live in 5 real rooms (courtyard, cloister, crypt, bell-cache, ossuary-memorial; see [In the game](#in-the-game)); the other 4 (`bash-launch-off-projectile`, `riposte-deathblow-duel`, `grapple-pull-block-bridge`, `rubble-pillar-drop`) are gallery-only for now. No band target changed and `AREAS` is untouched. All work is on `claude/148-room-mechanics`.
 
 Kyle's ask (Dec 4 2026, 12:55 PM ET): find more gameplay elements for rooms, "different stuff in different rooms the player has to engage with that makes advantage of the abilities unlocked for progression", researched widely, at least 12 examples, a proof of concept each so he can pick.
 
@@ -13,13 +13,13 @@ PoC status: **built** means a pure core, a gallery view, an autopilot and a test
 | `spike-gate-dash-window` | Spike Gate Dash Window | dash | ~5 s | yes | built |
 | `saw-corridor-climb` | Saw Corridor Climb | climb | ~12 s | no | built |
 | `grapple-ring-chain` | Grapple Ring Chain | grapple | ~6 s | yes | built |
-| `bash-launch-off-projectile` | Launch Off Incoming Projectile | dodge-parry | ~4 s | yes | planned |
+| `bash-launch-off-projectile` | Launch Off Incoming Projectile | dodge-parry | ~4 s | yes | built |
 | `parry-volley-riposte` | Parry Volley into Riposte | dodge-parry | ~6 s | yes | built |
-| `riposte-deathblow-duel` | Riposte Window Duel | dodge-parry | ~8 s | yes | planned |
-| `grapple-pull-block-bridge` | Grapple-Pull Block Bridge | grapple | ~7 s | yes | planned |
+| `riposte-deathblow-duel` | Riposte Window Duel | dodge-parry | ~8 s | yes | built |
+| `grapple-pull-block-bridge` | Grapple-Pull Block Bridge | grapple | ~7 s | yes | built |
 | `spike-pit-lure` | Spike Pit Lure | none (combat) | ~5 s | yes | built |
 | `primed-egg-blast` | Primed Explosive Egg | projectile | ~5 s | yes | built |
-| `rubble-pillar-drop` | Rubble Pillar Drop | projectile | ~4 s | yes | planned |
+| `rubble-pillar-drop` | Rubble Pillar Drop | projectile | ~4 s | yes | built |
 | `crossbow-sentry-line` | Crossbow Sentry Line | none (combat) | ~5 s | yes | built |
 | `barrel-on-plate` | Barrel on Pressure Plate | none | ~8 s | yes | built |
 | `twin-lever-lift` | Twin Lever Lift | none | ~12 s | yes | planned |
@@ -58,6 +58,12 @@ Card #93 (BAND-RETUNE) measured the short standard rooms against the 12-25 s ban
 | `parry-volley-riposte` | `mechanics.html?el=parry-volley-riposte` | 201 frames (3.4 s) |
 | `barrel-on-plate` | `mechanics.html?el=barrel-on-plate` | 527 frames (8.8 s) |
 | `crossbow-sentry-line` | `mechanics.html?el=crossbow-sentry-line` | 314 frames (5.2 s) |
+| `bash-launch-off-projectile` | `mechanics.html?el=bash-launch-off-projectile&auto=1` | 82 frames (1.4 s) |
+| `riposte-deathblow-duel` | `mechanics.html?el=riposte-deathblow-duel&auto=1` | 451 frames (7.5 s) |
+| `grapple-pull-block-bridge` | `mechanics.html?el=grapple-pull-block-bridge&auto=1` | 237 frames (4.0 s) |
+| `rubble-pillar-drop` | `mechanics.html?el=rubble-pillar-drop&auto=1` | 71 frames (1.2 s) |
+
+The first eight rows are also reachable as `?el=<id>&auto=1`; all twelve are in the gallery list (keys 1-9 switch the first nine).
 
 **Showcase.** `showcase.html?el=<id>` plays one element in a dressed room (walls, torches, caption card) and loops its autopilot; `showcase.html?level=demo` joins five elements into three adjacent rooms (gate; pit + egg; sentry + parry) in one scene, with `&auto=1` to run it unattended. Caption text and the level's room order are plain data in `src/core/mechanics/showcase-data.ts`; the view is `src/rooms/mechanics/showcase.ts`. Between elements the actor is carried to the next start point by a scripted walk, because each core owns its own actor and floor; a real level would need one shared actor and floor, which this does not claim.
 
@@ -110,7 +116,7 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### bash-launch-off-projectile — Launch Off Incoming Projectile
 
-**Planned.**
+**Built (gallery only).** `?el=bash-launch-off-projectile`, core `src/core/mechanics/bash-launch-off-projectile.ts`. In the PoC a slow orb (6 u/s) comes down a fixed line at an actor standing before a pit; a parry inside the 12-frame window launches the actor 14 m along the aim held when parry was pressed. Landing on the far ledge clears it; aiming elsewhere (falls short), parrying 20 frames early, never parrying and walking into the pit all fail. Geometry only; launch distance and orb speed are placeholders.
 
 - **What the player does.** A turret or foe fires a slow orb across a gap. The player lets it come close, parries it, time hiccups, the orb is redirected and the player is launched onto a ledge they could not reach.
 - **Ability.** dodge-parry.
@@ -137,7 +143,7 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### riposte-deathblow-duel — Riposte Window Duel
 
-**Planned.**
+**Built (gallery only).** `?el=riposte-deathblow-duel`, core `src/core/mechanics/riposte-deathblow-duel.ts`. In the PoC one elite swings every 3 s after a 0.5 s tell; a parry open on the swing frame staggers it for 1.2 s and a strike inside that is a riposte; three ripostes clear it. Never parrying, parrying 20 frames early, parrying without striking, striking after the stagger and striking an unstaggered elite (clang) do not clear it. Geometry only; timings are placeholders.
 
 - **What the player does.** A shielded elite refuses damage until its guard breaks. Bait a heavy swing, parry it on the incoming frame to stagger it, land a riposte in the opening; two or three clean cycles end the duel.
 - **Ability.** dodge-parry.
@@ -150,7 +156,7 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### grapple-pull-block-bridge — Grapple-Pull Block Bridge
 
-**Planned.**
+**Built (gallery only).** `?el=grapple-pull-block-bridge`, core `src/core/mechanics/grapple-pull-block-bridge.ts`. In the PoC the hook (aim cone about 23 degrees, range 16) drags the block 5.5 m toward the actor over 20 frames; ending within 0.6 of the slot snaps it in as a 2 m wide bridge. Hooking from off the pit line drops the block in the pit and fails, aiming away does nothing, and walking the pit without a bridge or off its width falls. The block is not a collider and its physics is a straight slide; geometry only.
 
 - **What the player does.** A metal block is wedged across a gap or a socket. Aim the grapple at it, pull it free and drag it into a slot to make a bridge or step, then cross. Pulling the wrong way drops it into the pit and forces a room reset.
 - **Ability.** grapple.
@@ -189,7 +195,7 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### rubble-pillar-drop — Rubble Pillar Drop
 
-**Planned.**
+**Built (gallery only).** `?el=rubble-pillar-drop`, core `src/core/mechanics/rubble-pillar-drop.ts`. In the PoC a javelin cracks a pillar, 0.75 s later rubble (radius 2.2) crushes foes and the actor under it; two foes patrol the lane on a pure ping-pong and both must be crushed with the actor clear. Dropping a pillar where the foes are not, or from under it, does not clear; a pillar falls once. Foes are a stand-in patrol, not real enemies; the javelin passes through them. Geometry only.
 
 - **What the player does.** Four cracked pillars ring the arena. A javelin or heavy hit at a pillar's base shears it off and the falling rubble damages what is beneath. The player herds foes under one, then breaks it from a safe angle.
 - **Ability.** projectile.
@@ -256,7 +262,7 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ## In the game
 
-The elements are now in four real rooms, reachable by playing the run (no gallery needed). Status: **placeholders for Kyle to move or drop**, no band target or `AREAS` entry changed.
+Eight elements are now in five real rooms, reachable by playing the run (no gallery needed). Status: **placeholders for Kyle to move or drop**, no band target or `AREAS` entry changed.
 
 **Where they are.** One data file, [`src/content/roommechanics.ts`](../../src/content/roommechanics.ts), lists a `RoomPlan` per room: `{ area, placements: [{ element, x, z, rot? }] }`. Adding, moving or removing an element is a one-line data edit. `x`/`z` are room-local metres, `rot` is snapped to quarter turns.
 
@@ -276,14 +282,14 @@ The elements are now in four real rooms, reachable by playing the run (no galler
 
 **How it runs.** `buildRoom` calls `installRoomMechanics` ([`src/rooms/mechanics/install.ts`](../../src/rooms/mechanics/install.ts)); the existing `updateRoomProps(room, elapsed, player)` calls `updateRoomMechanics`, so the game loop gained nothing. Each element steps its pure core rule on the fixed 1/60 s frame. There is no second damage system: a dangerous element pushes its live hazard box into `room.lavaZones` for the frames it is dangerous, and `game.ts` already burns the knight and foes standing in those (the knight is spared while dodging, which is the gate's dash window). Boxes are taken out again at the start of the next tick.
 
-- **Live now:** `spike-pit-lure` (the plate arms under the knight or any foe, fires after 1.2 s, spikes stay up 0.25 s, re-arms after 3 s), `spike-gate-dash-window` (spike bed live while shut, 2.6 s of every 3 s), `crossbow-sentry-line` (three lanes on the core's metronome; a bolt stops at the body nearest the wall).
-- **Gallery only:** `primed-egg-blast`, `saw-corridor-climb`, `grapple-ring-chain`, `parry-volley-riposte`, `barrel-on-plate`. They read verbs the room cannot see (throw, climb, hook, parry, carry), so wiring them needs player-side hooks that belong in a separate card. `install.ts` throws on a plan id with no live adapter, and a test keeps the plan to live ids.
-- **Sprites (assetrizz `pixel_32`, through the room's `Bank` and `createBillboard`):** only the three sentry posts use one, the `lamppost` prop, added to `room.props` so the game's facing loop handles them. The gate lamp was meant to be the `crystal` prop but stayed geometry: a crystal billboard in the courtyard (every run boots through it) shifted the pinned belfry cell in `tests/pk-p56-remeasure.test.mjs` from 50.77 s to 54.23 s and I did not find why. The pit plate and spike bed, the shutters, the gate walls and the lane lasers stay geometry too: no shipped sprite is a floor trap, a slab or a light bar. `barrel` would only matter for `barrel-on-plate`, which is not live.
+- **Live adapters in rooms:** `spike-pit-lure` (the plate arms under the knight or any foe, fires after 1.2 s, spikes stay up 0.25 s, re-arms after 3 s), `spike-gate-dash-window` (spike bed live while shut, 2.6 s of every 3 s), `crossbow-sentry-line` (three lanes on the core's metronome; a bolt stops at the body nearest the wall). The other five live ones are listed above.
+- **Gallery only (4):** `bash-launch-off-projectile`, `riposte-deathblow-duel`, `grapple-pull-block-bridge`, `rubble-pillar-drop`. Each has a pure core, a gallery view, an autopilot and tests, but no `install.ts` live adapter and no `roommechanics.ts` placement; they use geometry only, not sprites. `install.ts` throws on a plan id with no live adapter, and a test keeps the plan to live ids.
+- **Sprites (assetrizz `pixel_32`, through the room's `Bank` and `createBillboard`):** lamppost for the sentry posts and the grapple anchors (added to `room.props` so the game's facing loop handles them), crystal for the egg, rock for the climb cliffs, barrel for the carry prop, chest (closed/open) beside the vault. The gate lamp was meant to be the `crystal` prop but stayed geometry: a crystal billboard in the courtyard (every run boots through it) shifted the pinned belfry cell in `tests/pk-p56-remeasure.test.mjs` from 50.77 s to 54.23 s and I did not find why. Floor traps, shutters, lanes and the plate stay geometry: no shipped sprite is a floor trap, a slab or a light bar.
 - **Kill switch:** add `?mech=0` to the URL. `installRoomMechanics` reads it once per room build and builds nothing, so the old rooms run for #93's measurements and the e2e harness. Default is on.
 - **Never in an arena or boss room:** `buildRoom` skips `boss` rooms and a test checks every planned area is neither a boss room nor an arena.
 - **Placeholders to flag:** positions are guesses that clear the spawn point and the exit corridors; the spawn-safe check is the test, not a human eye. The gate is a spike toll with two short wall stubs, not a corridor, so a knight can walk around it. The climb and the vault use solids, so their cliff and wall boxes also stop foes. The sentry uses the core's lane timing with a 7 m lane and a 0.4 s laser tell; foe damage is the game's own lava damage, not the core's `SPIKE_FOE_DAMAGE`.
 
-**Measured (press pilot, 3 seeds FL-1..3, DEFAULT_WEIGHT, fight seconds; the same cell runner `npm run measure:fights` uses).** Before is the committed standard table; after is the same cells with the four plans on, taken after the random-stream isolation described in the code (an earlier pass without it moved the numbers).
+**Measured (press pilot, 3 seeds FL-1..3, DEFAULT_WEIGHT, fight seconds; the same cell runner `npm run measure:fights` uses).** Before is the committed standard table; after is the same cells with the four plans on, taken after the random-stream isolation described in the code (an earlier pass without it moved the numbers). This table covers only the four rooms measured then (courtyard, cloister, crypt, bell-cache); `bell-cache` is in it, but the `ossuary-memorial` placement exists and is **not** in this table (the phase E note below mentions it), and the later placements were not re-measured here. No numbers are invented for them.
 
 | Room | Band | Before mean (range) | After seeds FL-1 / FL-2 / FL-3 | After mean |
 |---|---|---|---|---|
