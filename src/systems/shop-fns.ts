@@ -1,5 +1,5 @@
 import { RELICS, type BuildStats, type RelicId } from '../relics';
-import { MERCHANT, shopStock, type buy as Buy, type Merchant } from '../shop.ts';
+import { MERCHANT, ownedRelicStock, shopStock, type buy as Buy, type Merchant } from '../shop.ts';
 import type { effectPlan as EffectPlanFn, EffectPlan } from '../extrasave.ts';
 import type { Flipbook } from '../vfx';
 import type { ShopPanel } from '../shopui.ts';
@@ -94,7 +94,8 @@ export function createShopFns(deps: ShopFnsDeps) {
       cycle: run.save.cycle,
       merchantName: m.name,
       greeting: deps.getShopGreeting(),
-      stock: shopStock(m.area),
+      stock: shopStock(m.area, run.ownedRelics),
+      ownedStock: ownedRelicStock(m.area, run.ownedRelics),
     };
   };
   const openShop = (): void => {
@@ -111,15 +112,13 @@ export function createShopFns(deps: ShopFnsDeps) {
     if (!m || !shop.isOpen()) return;
     if (deps.getLastShopBuy().id === id && deps.getElapsed() - deps.getLastShopBuy().at < 0.25) return;
     deps.markShopBuy(id, deps.getElapsed());
-    const item = shopStock(m.area).find((entry) => entry.id === id);
-    const def = item?.kind === 'relic'
-      ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
-      : undefined;
+    const item = shopStock(m.area, run.ownedRelics).find((entry) => entry.id === id);
+    const def = item?.kind === 'relic' ? RELICS.find((relic) => `relic:${relic.id}` === item.id) : undefined;
     if (def && run.ownedRelics.includes(def.id)) {
       merchantBark(['You already carry that relic.']);
       return;
     }
-    const result = buy(run.extra.wallet, id, run.save.cycle, shopStock(m.area));
+    const result = buy(run.extra.wallet, id, run.save.cycle, shopStock(m.area, run.ownedRelics));
     if (!result.ok) {
       if (result.reason === 'funds') merchantBark(m.broke);
       else merchantBark(['That shelf space is already empty.']);

@@ -10708,6 +10708,7 @@
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-loadout.test.mjs",
         "pk-g84-runstart.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-m1-mechanics.test.mjs",
         "pk-m112-build.test.mjs",
@@ -11632,7 +11633,8 @@
       "tests": [
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-loadout.test.mjs",
-        "pk-g84-runstart.test.mjs"
+        "pk-g84-runstart.test.mjs",
+        "pk-g85-find-once.test.mjs"
       ],
       "tags": []
     },
@@ -12055,6 +12057,7 @@
         "pk-c81-first-chapter.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
         "pk-map.test.mjs",
@@ -13036,6 +13039,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-enemies-hook.test.mjs",
         "pk-f82-foe-family.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook4.test.mjs",
         "pk-m112-build.test.mjs",
@@ -13900,6 +13904,7 @@
         "pk-counter-tip.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
         "pk-p56-remeasure.test.mjs",
         "pk-play-b-session.test.mjs",
@@ -14738,6 +14743,7 @@
         "pk-ends.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-runstart.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
         "pk-hook4.test.mjs",
@@ -14800,6 +14806,7 @@
         "pk-d54-fight-length-rest.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-e79-encounters.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-hook3.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
         "pk-p56-remeasure.test.mjs",
@@ -15915,6 +15922,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
@@ -16337,6 +16345,7 @@
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}"
       ],
       "tests": [
+        "pk-g85-find-once.test.mjs",
         "pk-t111-systems.test.mjs"
       ],
       "tags": [
@@ -16728,6 +16737,7 @@
         "pk-f43-chapel-markers.test.mjs",
         "pk-flinch-cd.test.mjs",
         "pk-g84-runstart.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
         "pk-hook4.test.mjs",
