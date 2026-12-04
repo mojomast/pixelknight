@@ -9,7 +9,7 @@ import {
   type FeelState,
 } from './core/foerules.ts';
 import type { FoeView } from './ports/foeview.ts';
-import { crossesPhase, livePhase, phaseIndex, phaseIndexAt, phasedKind, type TeleKind } from './core/foephases.ts';
+import { crossesPhase, huntsKnight, livePhase, phaseIndex, phaseIndexAt, phasedKind, type TeleKind } from './core/foephases.ts';
 
 export type EnemyKind =
   | 'beetle'
@@ -59,8 +59,10 @@ export type Enemy = {
   mineX: number;
   mineZ: number;
   didSummon: boolean;
-  /** Highest phase index already announced (#89). -1 = none. Separate from didSummon, which is the Ash Warden's. */
+  /** Highest phase index already announced (#89). -1 = none. */
   didPhase: number;
+  /** Add-wave owner/wave on a shade; the phase whose wave a boss has called (#140). */
+  summonedBy?: number; waveId?: number; wavePhase?: number;
   teleDur: number;
   recoverDur: number;
   chargeDur: number;
@@ -506,7 +508,7 @@ export function updateEnemy(
         else tryMove(e, (dx / Math.hypot(dx, dz)) * speedMult * dt, (dz / Math.hypot(dx, dz)) * speedMult * dt, solids);
       }
     } else if (e.kind === 'shade') {
-      if (inRoom && seePlayer) {
+      if ((inRoom && seePlayer) || huntsKnight(e)) {
         faceTarget(e, px, pz);
         tryMove(e, e.facingX * 2.35 * speedMult * dt, e.facingZ * 2.35 * speedMult * dt, solids);
         if (dist < 4.5 && e.stateT > 0.65) beginTele(e, 'blink', px, pz, pace);
@@ -1000,11 +1002,11 @@ export function strikeEnemy(
     e.cue = 'interrupt';
   }
   const nextPhase = phasedKind(e) ? phaseIndexAt(e.kind, e.hp - damage, e.maxHp) : -1;
-  const enteredPhase2 = phasedKind(e) && crossesPhase(e, damage) && nextPhase > e.didPhase;
+  // Announce a phase the foe is already in but has not announced yet; phase 0 has no add wave.
+  const enteredPhase2 = phasedKind(e) && nextPhase > e.didPhase && (e.kind === 'boss' ? nextPhase >= 1 : crossesPhase(e, damage));
   if (enteredPhase2) {
     e.didPhase = nextPhase;
-    // The boss keeps didSummon for the Ash Warden's enrage summon (#89); other phased foes set both (#88).
-    if (e.kind !== 'boss') e.didSummon = true;
+    if (e.kind !== 'boss') e.didSummon = true; // the boss keeps didSummon for the Ash Warden (#89)
   }
   const groundedRecover = e.kind === 'gargoyle' && e.state === 'recover';
   e.hp -= damage;
@@ -1039,9 +1041,7 @@ export function strikeEnemy(
     return 'kill';
   }
   if ((e.broken || groundedRecover) && e.state === 'recover') {
-    // The punish window stays open. Knockback still applies.
   } else if (!armored && e.cue !== 'interrupt') {
-    // A light hit only re-enters hurt after the flinch cooldown; damage and knockback already landed.
     if (applyLightHit(e.feel)) {
       e.state = 'hurt';
       e.stateT = 0;

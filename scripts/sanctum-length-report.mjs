@@ -128,7 +128,9 @@ export function renderReport(rows, summary) {
 export async function collectCells() {
   const cells = [];
   for (const seed of SEEDS) {
-    cells.push(await runCell({ encounter: ENCOUNTER, seed, weight: DEFAULT_WEIGHT, pilot: PILOT }));
+    // Slice A pilot sidestep: the survivor rounds a scattered pillar instead of wedging on it, so
+    // FL-2 and FL-4 reach the boss. It never changes an unblocked seed (tests/pk-140-pilot-sidestep).
+    cells.push(await runCell({ encounter: ENCOUNTER, seed, weight: DEFAULT_WEIGHT, pilot: PILOT, sidestep: true }));
   }
   return cells;
 }

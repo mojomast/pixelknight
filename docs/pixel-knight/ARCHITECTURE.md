@@ -358,6 +358,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/bosswave.ts` | systems | Boss add-wave spawn and ward: phase wave shades, ward while a current-wave shade lives, WARDED note | `createBossWave`, `BossWaveDeps` |
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/systems/exitindicator.ts` | systems | Off-screen exit edge markers for the current room: projects exits and clamps hidden ones inside the viewport (card #133 CAM-EXIT) | `projectExitMarkers`, `exitMarkersForRoom` |

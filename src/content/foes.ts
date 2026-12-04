@@ -56,12 +56,18 @@ export const FOE_PHASES: Readonly<Record<string, readonly FoePhase[]>> = {
   // Sovereign Beetle (card #89). The Ash Warden shares the `boss` kind but never reads these rows
   // (src/enemy.ts guards on variant). All numbers are placeholders for the owners to tune.
   // Phase 1 reproduces the legacy boss rhythm (charge, charge, slam, charge at 0.68 s idle).
-  // Phase 2 (half health): new nova tell, tighter spacing, faster cadence, plus a two-shade add wave.
+  // Phase 2 (two thirds health): new nova tell, tighter spacing, faster cadence, plus a three-shade
+  // add wave (#140 retune: 2 -> 3). Phase 3 (one third health) is faster again and calls three shades. Slice E gives each
+  // phase eight sequential waves of three shades (48 total) to lengthen the fight without raising boss HP.
   boss: [
     { atHp: 1, speed: 0, spacing: 0, idle: 0.68, moves: ['charge', 'charge', 'slam', 'charge'] },
     {
-      atHp: 0.5, speed: 1.9, spacing: 3.4, idle: 0.45, moves: ['slam', 'nova', 'charge', 'charge'],
-      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] },
+      atHp: 0.66, speed: 1.9, spacing: 3.4, idle: 0.45, moves: ['slam', 'nova', 'charge', 'charge'],
+      tint: { tint: [1.3, 0.8, 0.5], emissive: [0.65, 0.16, 0.08] }, adds: 3, waves: 8,
+    },
+    {
+      atHp: 0.33, speed: 2.0, spacing: 3.0, idle: 0.4, moves: ['nova', 'slam', 'charge', 'nova', 'charge'],
+      tint: { tint: [1.45, 0.55, 0.32], emissive: [0.8, 0.12, 0.04] }, adds: 3, waves: 8,
     },
   ],
   seneschal: [
