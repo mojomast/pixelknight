@@ -383,7 +383,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/core/roomwaves.ts` | core | Extra waves once a room is otherwise clear (card #124): an area's own second wave (`AREA_SECOND_WAVE`, gale-aerie's 7 elite swoopers) once, then the Swarm Pact pack; game.ts spawns what it returns | `nextRoomWave` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
-| `src/areadress.ts` | core | Per-area palette, props, Gale squads | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS` |
+| `src/areadress.ts` | core | Per-area palette, props, Gale and cache squads, squad spot overrides, extra fodder | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS`, `AREA_SQUAD_SPOTS`, `AREA_EXTRA_FODDER` |
 | `src/propkit.ts` | render | Instanced prop meshes | `buildPropLayer` |
 | `src/scatter.ts` | core | Seeded prop placement | `scatter`, `KITS`, `kitFor` |
 | `src/roomsize.ts` | core | Half-extents from size and kind | `roomExtent` |

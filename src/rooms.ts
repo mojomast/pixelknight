@@ -14,7 +14,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three/webgpu';
-import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from './areadress';
+import { AREA_DRESS, AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_SPOTS, AREA_SQUADS } from './areadress';
 import type { Bank } from './assets';
 import { createBillboard, type SpriteRig } from './billboard';
 import type { AABB } from './collision';
@@ -896,7 +896,7 @@ export function buildRoom(
       disposeFoeView(foe.view, scene, disposeObject);
     }
   } else if (area) {
-    const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0));
+    const extraFoes = Math.max(0, Math.floor(rules.extraFoes ?? 0)) + (AREA_EXTRA_FODDER[area.id] ?? 0);
     const fodder: readonly EnemyKind[] = ['skeleton', 'mite'];
     for (let i = 0; i < extraFoes; i += 1) {
       const side = i % 2 === 0 ? -1 : 1;
@@ -911,8 +911,9 @@ export function buildRoom(
       disposeFoeView(foe.view, scene, disposeObject);
     }
     const spots: readonly (readonly [number, number])[] = [[0, -2.2], [-3.4, -5.4], [3.4, -5.2], [0.2, -6.8]];
+    const spotOverrides = area ? AREA_SQUAD_SPOTS[area.id] : undefined;
     squad.forEach((ek, index) => {
-      const spot = spots[index] ?? spots[0]!;
+      const spot = spotOverrides?.[index] ?? spots[index] ?? spots[0]!;
       spawnEnemy(ek as EnemyKind, spot[0], spot[1]);
     });
   }
