@@ -14618,7 +14618,9 @@
         "readViewport"
       ],
       "tests": [
-        "pk-115-clock.test.mjs"
+        "pk-115-clock.test.mjs",
+        "pk-135-hud-caps.test.mjs",
+        "pk-135-hud-coverage.test.mjs"
       ],
       "tags": []
     },
@@ -14732,6 +14734,8 @@
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
         "pk-131-sanctum-len.test.mjs",
+        "pk-135-hud-caps.test.mjs",
+        "pk-135-hud-coverage.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -16037,6 +16041,7 @@
         "save"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-hook.test.mjs",
         "pk-story.test.mjs",
         "pk-t111-systems.test.mjs"
@@ -16154,6 +16159,7 @@
         "started"
       ],
       "tests": [
+        "pk-135-hud-caps.test.mjs",
         "pk-c81-first-chapter.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
@@ -16895,6 +16901,7 @@
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
         "pk-131-sanctum-len.test.mjs",
+        "pk-135-hud-coverage.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-hook4.test.mjs",

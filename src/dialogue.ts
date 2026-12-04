@@ -40,9 +40,10 @@ function retainStyle(): void {
   style.textContent = `
     .dialogue-panel, .dialogue-panel * { box-sizing: border-box; }
     .dialogue-panel {
-      position: fixed; left: 50%; bottom: max(64px, calc(20px + env(safe-area-inset-bottom)));
+      position: fixed; left: 50%; bottom: max(147px, calc(107px + env(safe-area-inset-bottom)));
       transform: translateX(-50%); width: min(560px, 92vw); min-height: 242px;
-      max-height: calc(100vh - 32px); overflow-y: auto; z-index: 40;
+      /* TEXT_PANEL_MAX_VH = 35: content scrolls instead of growing. */
+      max-height: 35vh; max-height: 35dvh; overflow-y: auto; z-index: 40;
       padding: 20px 20px 14px 224px; cursor: pointer;
       color: #f4e6c8; background: #141926; border: 2px solid #e2b15a;
       box-shadow: 0 14px 40px #000000aa; font-family: system-ui, "Segoe UI", sans-serif;
@@ -128,9 +129,17 @@ function retainStyle(): void {
       10%, 75% { opacity: 1; transform: translate(-50%, -110%); }
       100% { opacity: 0; transform: translate(-50%, -140%); }
     }
-    @media (max-width: 560px) {
-      .dialogue-panel { min-height: 0; padding: 224px 16px 12px; }
-      .dialogue-text { min-height: 76px; font-size: 16px; }
+    @media (max-width: 1023px) {
+      /* Tier tablet: keep the panel above the bottom weapon/objective row. */
+      .dialogue-panel { bottom: max(268px, calc(228px + env(safe-area-inset-bottom))); }
+    }
+    @media (max-width: 599px) {
+      /* Tier phone (TIER_PHONE_MAX_W = 599): compact portrait, capped scroll panel. */
+      .dialogue-panel { min-height: 0; padding: 112px 14px 10px; }
+      .dialogue-portrait-frame { left: 12px; top: 12px; width: 88px; height: 88px; }
+      .dialogue-portrait { width: 88px; height: 88px; }
+      .dialogue-name-plate { max-width: 100px; font-size: 11px; }
+      .dialogue-text { min-height: 0; font-size: 16px; }
       .dialogue-area-title { font-size: 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
