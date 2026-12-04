@@ -9,6 +9,12 @@
 // Run: node scripts/hud-coverage-report.mjs
 //      node scripts/hud-coverage-report.mjs --json
 import { pathToFileURL } from 'node:url';
+import {
+  TIER_PHONE_MAX_W,
+  TIER_TABLET_MAX_W,
+  TEXT_PANEL_MAX_VH,
+  SHOP_MAX_VH_PHONE,
+} from '../src/content/hudlayout.ts';
 
 export const SIZES = [
   { id: '360x640', w: 360, h: 640 },
@@ -234,6 +240,233 @@ function layout(size, state) {
   return elements;
 }
 
+function tierOf(width) {
+  if (width <= TIER_PHONE_MAX_W) return 'phone';
+  if (width <= TIER_TABLET_MAX_W) return 'tablet';
+  return 'desktop';
+}
+
+/**
+ * Card #135 slice 2 layout: the chosen tiers and caps applied. Text panels are
+ * clipped to TEXT_PANEL_MAX_VH, the coach docks to the top on phone/tablet, the
+ * touch pad and coach leave while a dialogue is open, and the shop is a modal
+ * whose dialog is the only measured surface. Desktop keeps its slice-1 shapes.
+ */
+function layoutAfter(size, state) {
+  const { w: W, h: H } = size;
+  const tier = tierOf(W);
+  const phone = tier === 'phone';
+  const tablet = tier === 'tablet';
+  const touch = W < 860;
+  const dialogueOpen = state === 'dialogue';
+
+  const elements = [];
+  const add = (id, label, x, y, w, h) => {
+    elements.push({ id, label, x: round(x), y: round(y), w: round(w), h: round(h) });
+  };
+
+  // The shop scrim dims the play HUD; the dialog is the only visible HUD surface.
+  if (state === 'shop') {
+    const sw = phone ? W - 16 : Math.min(980, 0.96 * W);
+    const sh = phone ? (SHOP_MAX_VH_PHONE / 100) * H : Math.min(540.1, 0.92 * H);
+    add('shop', 'Shop dialog', W / 2 - sw / 2, H / 2 - sh / 2, sw, sh);
+    return elements;
+  }
+
+  // #top-left: health, room badge, and fight-only tags/relics. On the phone the
+  // tags move below the top-right button row so the two columns never meet.
+  const pipsW = phone ? 111 : 147;
+  const pipsH = phone ? 12 : 16;
+  add('health', 'Health pips', 16, 14, pipsW, pipsH);
+  const badgeW = phone ? 74.9 : 84.5;
+  const badgeH = phone ? 21 : 24;
+  const badgeY = 14 + pipsH + 6;
+  add('room', 'Room badge', 16, badgeY, badgeW, badgeH);
+  let leftY = phone ? 112 : badgeY + badgeH + 6;
+  if (state === 'fight') {
+    const tagW = phone ? 128 : 157;
+    const tagH = phone ? 21 : 24;
+    add('run-tag', 'Oath tag', 16, leftY, tagW, tagH);
+    leftY += tagH + 6;
+    add('relics', 'Relic tray', 16, leftY, 106, 32);
+  }
+
+  // Score bar: top-right on phone, below the button row on tablet, top-center on desktop.
+  let scoreX;
+  let scoreY;
+  let scoreW;
+  let scoreH;
+  if (phone) {
+    scoreW = 103.6;
+    scoreH = 24;
+    scoreY = 8;
+    scoreX = W - 8 - scoreW;
+  } else if (tablet) {
+    scoreW = 130.5;
+    scoreH = 28;
+    scoreY = 64;
+    scoreX = W / 2 - scoreW / 2;
+  } else {
+    scoreW = 130.5;
+    scoreH = 28;
+    scoreY = 12;
+    scoreX = W / 2 - scoreW / 2;
+  }
+  add('score', 'Score bar', scoreX, scoreY, scoreW, scoreH);
+
+  // #top-right .hud-btn row, right aligned. Phone drops Style and Quality.
+  const btnTop = phone ? 56 : 14;
+  const btnWidths = phone
+    ? [56.2, 86.2, 71.3, 68.2]
+    : tablet
+      ? [56.2, 86.2, 71.3, 101.9, 101.9, 68.2]
+      : [60.2, 90.2, 75.3, 105.9, 105.9, 72.2];
+  const btnNames = phone
+    ? ['pause', 'journal', 'settings', 'options']
+    : ['pause', 'journal', 'settings', 'style', 'quality', 'options'];
+  const btnLabels = {
+    pause: 'Pause button',
+    journal: 'Journal button',
+    settings: 'Settings button',
+    style: 'Style button',
+    quality: 'Quality button',
+    options: 'Options button',
+  };
+  const gap = 6;
+  const rowW = btnWidths.reduce((sum, w) => sum + w, 0) + gap * (btnWidths.length - 1);
+  let bx = W - 16 - rowW;
+  for (let i = 0; i < btnWidths.length; i += 1) {
+    add(`btn-${btnNames[i]}`, btnLabels[btnNames[i]], bx, btnTop, btnWidths[i], 44);
+    bx += btnWidths[i] + gap;
+  }
+
+  // Quest tracker: one collapsed title line on phone, full on tablet and desktop.
+  let questW;
+  let questH;
+  let questY;
+  let questX;
+  if (phone) {
+    questW = Math.min(240, 0.44 * W);
+    questH = 36;
+    questY = 106;
+    questX = W - 16 - questW;
+  } else if (tablet) {
+    questW = Math.min(210, 0.36 * W);
+    questH = 95.2;
+    questY = 64;
+    questX = W - 16 - questW;
+  } else {
+    questW = Math.min(300, 0.34 * W);
+    questH = 76.3;
+    questY = 70;
+    questX = W - 16 - questW;
+  }
+  add('quest', 'Quest tracker', questX, questY, questW, questH);
+
+  // Fight-only bars, kept clear of the top columns and the docked coach.
+  if (state === 'fight') {
+    const comboY = phone ? 180 : tablet ? 98 : 64;
+    const bossY = phone ? 209 : tablet ? 170 : 93;
+    const bossW = Math.min(440, 0.68 * W);
+    add('combo', 'Combo meter', W / 2 - 90, comboY, 180, 23);
+    add('boss', 'Boss bar', W / 2 - bossW / 2, bossY, bossW, 34);
+  }
+
+  // #weapon-box: above the touch pad on phone, unchanged on tablet and desktop.
+  let wx;
+  let wy;
+  let ww;
+  let wh;
+  if (touch && phone) {
+    wx = 8;
+    ww = W - 16;
+    wh = 40;
+    wy = H - 222;
+  } else if (touch) {
+    wx = 16;
+    ww = 236;
+    wh = 87;
+    wy = H - 263;
+  } else {
+    wx = 16;
+    ww = 236;
+    wh = 87;
+    wy = H - 139;
+  }
+  add('weapon', 'Weapon box', wx, wy, ww, wh);
+
+  // #objective: stacked above the touch controls on phone, centered elsewhere.
+  if (phone) {
+    add('objective', 'Objective', 8, H - 259.5, W - 16, 31.5);
+  } else if (touch) {
+    add('objective', 'Objective', W / 2 - 102.3, H - 212.9, 204.6, 36.9);
+  } else {
+    add('objective', 'Objective', W / 2 - 102.3, H - 88.9, 204.6, 36.9);
+  }
+
+  // #coach hint docks to the top on phone/tablet, else stays above the bottom row.
+  if (!dialogueOpen) {
+    let cx;
+    let cy;
+    let cw;
+    let ch;
+    if (phone) {
+      cw = W - 16;
+      ch = 50.4;
+      cx = 8;
+      cy = state === 'fight' ? 251 : 200;
+    } else if (tablet) {
+      cw = Math.min(560, 0.7 * W);
+      ch = 57.2;
+      cx = W / 2 - cw / 2;
+      cy = 210;
+    } else {
+      cw = 560;
+      ch = 57.2;
+      cx = W / 2 - cw / 2;
+      cy = H - 108 - ch;
+    }
+    add('coach', 'Coach hint', cx, cy, cw, ch);
+  }
+
+  // #help is hidden by the max-width:860 media query.
+  if (!touch) add('help', 'Control help', 16, H - 24, W - 32, 14);
+
+  // #touch: hidden while a dialogue is open, so it cannot cover the panel.
+  if (touch && !dialogueOpen) {
+    const stick = phone ? 112 : 128;
+    add('stick', 'Touch stick', 12, H - 8 - stick, stick, stick);
+    const padW = phone ? 180 : 208;
+    const padH = phone ? 166 : 172;
+    const padX = W - 12 - padW;
+    const padY = H - 8 - padH;
+    if (phone) {
+      const colW = 56;
+      const row1 = 53;
+      const row2 = 53;
+      const row3 = 48;
+      add('touch-primary', 'Touch light', padX + 2 * (colW + gap), padY, colW, row1 + gap + row2);
+      add('touch-riposte', 'Touch riposte', padX, padY, colW, row1);
+      add('touch-javelin', 'Touch javelin', padX + colW + gap, padY, colW, row1);
+      add('touch-heavy', 'Touch heavy', padX, padY + row1 + gap, colW, row2);
+      add('touch-spin', 'Touch spin', padX + colW + gap, padY + row1 + gap, colW, row2);
+      add('touch-dodge', 'Touch dodge', padX, padY + row1 + gap + row2 + gap, colW, row3);
+    } else {
+      add('touch-pad', 'Touch action pad', padX, padY, padW, padH);
+    }
+  }
+
+  // Dialogue panel: capped at TEXT_PANEL_MAX_VH and kept above the bottom row.
+  if (dialogueOpen) {
+    const dw = phone ? 0.92 * W : Math.min(560, 0.92 * W);
+    const dh = (TEXT_PANEL_MAX_VH / 100) * H;
+    const bottom = touch ? 268 : 147;
+    add('dialogue', 'Dialogue panel', W / 2 - dw / 2, H - bottom - dh, dw, dh);
+  }
+
+  return elements;
+}
+
 function buildCell(size, state) {
   const elements = layout(size, state);
   const viewportArea = size.w * size.h;
@@ -261,6 +494,35 @@ function buildCell(size, state) {
 /** The full 4 x 4 report. */
 export function buildReport() {
   return SIZES.flatMap((size) => STATES.map((state) => buildCell(size, state)));
+}
+
+function buildCellAfter(size, state) {
+  const elements = layoutAfter(size, state);
+  const viewportArea = size.w * size.h;
+  for (const el of elements) {
+    el.area = el.w * el.h;
+    el.percent = (el.area / viewportArea) * 100;
+  }
+  const coverageArea = unionArea(elements, size.w, size.h);
+  const overlaps = overlapPairs(elements).map((pair) => ({
+    ...pair,
+    percent: (pair.area / viewportArea) * 100,
+  }));
+  return {
+    viewport: size.id,
+    w: size.w,
+    h: size.h,
+    state,
+    elements,
+    coverageArea,
+    coveragePercent: (coverageArea / viewportArea) * 100,
+    overlaps,
+  };
+}
+
+/** The 4 x 4 report with card #135 tiers and caps applied. */
+export function buildReportAfter() {
+  return SIZES.flatMap((size) => STATES.map((state) => buildCellAfter(size, state)));
 }
 
 /** The 4 sizes x 4 states coverage table used in MOBILE-HUD.md. */
@@ -334,11 +596,23 @@ export function worstOffenders(cells = buildReport(), count = 5) {
 
 function main() {
   const cells = buildReport();
+  const after = buildReportAfter();
   if (process.argv.includes('--json')) {
-    console.log(JSON.stringify({ sizes: SIZES, states: STATES, cells, worst: worstOffenders(cells) }, null, 2));
+    console.log(JSON.stringify({
+      sizes: SIZES,
+      states: STATES,
+      cells,
+      worst: worstOffenders(cells),
+      after,
+      worstAfter: worstOffenders(after),
+    }, null, 2));
     return;
   }
   console.log(renderReport(cells));
+  console.log('');
+  console.log('# AFTER (card #135 tiers and caps applied)');
+  console.log('');
+  console.log(renderReport(after));
 }
 
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

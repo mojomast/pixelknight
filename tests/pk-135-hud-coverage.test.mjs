@@ -66,4 +66,12 @@ test('HudCoverage::test_report_and_doc', () => {
   assert.ok(start >= 0 && end > start, 'the doc has the coverage table markers');
   const table = doc.slice(start + '<!-- hud-coverage:table:start -->'.length, end).trim();
   assert.equal(table, Hud.coverageTable(cells), 'the doc table matches the script output');
+
+  const afterCells = Hud.buildReportAfter();
+  assert.equal(afterCells.length, 16, '4 sizes x 4 states after applying card #135');
+  const afterStart = doc.indexOf('<!-- hud-coverage:after:start -->');
+  const afterEnd = doc.indexOf('<!-- hud-coverage:after:end -->');
+  assert.ok(afterStart >= 0 && afterEnd > afterStart, 'the doc has the after coverage table markers');
+  const afterTable = doc.slice(afterStart + '<!-- hud-coverage:after:start -->'.length, afterEnd).trim();
+  assert.equal(afterTable, Hud.coverageTable(afterCells), 'the after doc table matches the script output');
 });

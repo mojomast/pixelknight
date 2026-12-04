@@ -1,9 +1,8 @@
-# Mobile HUD coverage (card #135, slice 1)
+# Mobile HUD coverage (card #135, slices 1-2)
 
-Measurements only. This pass does not choose HUD caps, quality tiers, or a mobile
-layout; those stay owner decisions. It records how much of the viewport the
-current HUD rectangles cover at four sizes in four states, and which rectangles
-overlap.
+Slice 1 measured the HUD as it stood. Slice 2 applies the owner-chosen phone,
+tablet and desktop tiers and text-panel caps; both tables are kept below. The
+before table is history, the after table is the current layout.
 
 ## Method
 
@@ -18,11 +17,12 @@ the box rules, breakpoints, paddings and widths are the ones in those files.
 Fixed content for every cell:
 
 - 6 health pips, a room badge, and a 6-button desktop HUD row (Pause, Journal,
-  Settings, Style, Quality, Options). At 560 px and below Style and Quality are
+  Settings, Style, Quality, Options). At 599 px and below Style and Quality are
   hidden, as in the media query.
 - In a fight: one oath tag, 3 relic icons, the combo meter and a boss bar.
 - A representative quest title and next-step line.
-- The dialogue panel with its 192 px portrait and one three-line line of text.
+- The dialogue panel with its 192 px portrait (88 px on the phone tier) and one
+  three-line line of text.
 - The shop dialog with six stock cards. The full-screen shop scrim is **not**
   counted as a HUD surface; it is a dimmer, so the shop row measures the dialog
   itself.
@@ -37,15 +37,15 @@ with a non-zero intersection, regardless of z-order.
 ## Rerun
 
 ```sh
-node scripts/hud-coverage-report.mjs
-node scripts/hud-coverage-report.mjs --json
+node --experimental-strip-types scripts/hud-coverage-report.mjs
+node --experimental-strip-types scripts/hud-coverage-report.mjs --json
 ```
 
-The full per-element rects and overlap pairs are printed by the script. The
-table below is the same `coverageTable()` output, checked by
+The full per-element rects and overlap pairs are printed by the script. Both
+tables are the same `coverageTable()` output, checked by
 `tests/pk-135-hud-coverage.test.mjs`.
 
-## Coverage table
+## Before coverage table (slice 1, history)
 
 <!-- hud-coverage:table:start -->
 | viewport | courtyard | fight | dialogue | shop |
@@ -55,6 +55,44 @@ table below is the same `coverageTable()` output, checked by
 | 768x1024 | 19.8% | 22.4% | 29.0% | 67.0% |
 | 1280x800 | 12.8% | 15.3% | 22.4% | 62.2% |
 <!-- hud-coverage:table:end -->
+
+## After coverage table (slice 2, current)
+
+Tiers: phone is width 599 px or less (`TIER_PHONE_MAX_W`), tablet is 600-1023 px
+(`TIER_TABLET_MAX_W`), desktop is 1024 px and up. Dialogue, the coach hint and
+the results panel are capped at 35% of viewport height (`TEXT_PANEL_MAX_VH`) and
+scroll. The phone shop dialog is capped at 80% (`SHOP_MAX_VH_PHONE`). While a
+dialogue is open the touch pad and coach are hidden; while the shop is open the
+play HUD is behind its scrim and only the dialog is measured.
+
+<!-- hud-coverage:after:start -->
+| viewport | courtyard | fight | dialogue | shop |
+|---|---:|---:|---:|---:|
+| 360x640 | 42.9% | 50.9% | 53.1% | 76.4% |
+| 390x844 | 31.3% | 37.1% | 47.6% | 76.7% |
+| 768x1024 | 20.4% | 23.7% | 35.4% | 50.6% |
+| 1280x800 | 12.8% | 15.4% | 25.0% | 51.7% |
+<!-- hud-coverage:after:end -->
+
+## Per-tier facts
+
+- **Phone (below 600 px):** shows health pips, the room badge, the weapon box,
+  the touch pad and a one-line quest title. The full control legend is hidden
+  and the quest next-step line is collapsed; tapping the title reveals it. The
+  coach hint docks at the top, below the phone HUD rows. Every touch-pad and HUD
+  button is at least 44 x 44 CSS px (`MIN_TOUCH_PX`).
+- **Tablet (600-1023 px):** keeps the quest tracker with its next-step line,
+  the score, fight bars, touch pad and coach hint. The coach docks at the top; the touch pad and coach
+  leave while a dialogue is open. Touch-pad and HUD buttons stay at least 44 px
+  tall; the pad buttons are 64 x 52 px.
+- **Desktop (1024 px and up):** the slice-1 layout is unchanged apart from the
+  capped dialogue/results panels and the combo bar sitting clear of the button
+  row. The control legend is shown.
+
+One-handed reach: the phone touch pad sits in the bottom-right corner and the
+stick in the bottom-left, both inside the bottom 180 px band; the quest title
+tap target sits in the top-right column. The after table has no overlapping HUD
+rectangles in any of the four states at the four measured sizes.
 
 ## Overlaps
 
