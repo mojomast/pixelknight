@@ -3,13 +3,19 @@ import { RELICS, type RelicId } from './content/relics.ts';
 import { normalizeLoadout } from './loadout.ts';
 import type { QualityTier } from './core/types.ts';
 import type { KeyValueStore } from './ports/storage.ts';
-import { inspectVersioned, storeProblemText } from './savestore.ts';
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey, type StoreInspect } from './savestore.ts';
 
 const META_KEY = 'pixel_knight_neon_meta_v1';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1';
+const OPTS_VERSION = 1;
+const OPTS_BACKUP_KEY = unreadableKey(OPTS_KEY);
 
-/** Verbatim copy of a pre-v2 (or unreadable) profile, written once before the first v2 save. */
-export const META_BACKUP_KEY = 'pixel_knight_neon_meta_v1_backup';
+/** Verbatim copy of an older, newer or unreadable profile, written once before it is replaced. Version-neutral (card #132). */
+export const META_BACKUP_KEY = 'pixel_knight_neon_meta_backup';
+/** Pre-#132 name of the backup slot. Still read (migration on read); never written. */
+export const LEGACY_META_BACKUP_KEY = 'pixel_knight_neon_meta_v1_backup';
+/** ISO time the backup slot was last filled. Best-effort: a failed write never blocks a save. */
+export const META_BACKUP_AT_KEY = `${META_BACKUP_KEY}_at`;
 
 /** Current meta/save document version. Card #83 bumped it to 2 for owned relics. */
 export const META_VERSION = 2;
@@ -215,16 +221,102 @@ function isCurrentVersionDocument(raw: string): boolean {
 export function saveMeta(meta: MetaState, store: KeyValueStore): void {
   try {
     const existing = store.getItem(META_KEY);
-    if (existing && !isCurrentVersionDocument(existing) && store.getItem(META_BACKUP_KEY) === null) {
+    if (existing && !isCurrentVersionDocument(existing) && readMetaBackup(store) === null) {
       try {
         store.setItem(META_BACKUP_KEY, existing);
       } catch {
         return; // Keep the old save in place when its backup cannot be written.
       }
+      stampBackup(store);
     }
     store.setItem(META_KEY, JSON.stringify(meta));
   } catch {
     // Ignore storage quota / private mode failures
+  }
+}
+
+function readMetaBackup(store: KeyValueStore): string | null {
+  return store.getItem(META_BACKUP_KEY) ?? store.getItem(LEGACY_META_BACKUP_KEY);
+}
+
+function stampBackup(store: KeyValueStore): void {
+  try {
+    store.setItem(META_BACKUP_AT_KEY, new Date().toISOString());
+  } catch {
+    // Best-effort only.
+  }
+}
+
+/** State of the backup slot (new key first, then the legacy key). `future` means saved by a newer build. */
+export function inspectMetaBackup(store: KeyValueStore): StoreInspect {
+  try {
+    return inspectVersioned(readMetaBackup(store), META_VERSION, 1);
+  } catch {
+    return { status: 'corrupt' };
+  }
+}
+
+/** What the title screen needs to offer recovery. `when` names the backup for the confirmation text. */
+export function metaBackupOffer(store: KeyValueStore): { status: StoreInspect['status']; when: string } {
+  let status = inspectMetaBackup(store).status;
+  let when = 'an earlier version';
+  try {
+    // A newer live profile is never replaced, so recovery is not offered then either.
+    if (status === 'ok' && inspectVersioned(store.getItem(META_KEY), META_VERSION, 1).status === 'future') status = 'future';
+    const at = store.getItem(META_BACKUP_AT_KEY);
+    const date = at ? new Date(at) : null;
+    if (date && !Number.isNaN(date.getTime())) when = date.toLocaleDateString();
+    else {
+      const raw = readMetaBackup(store);
+      const v = raw ? (JSON.parse(raw) as { v?: unknown }).v : undefined;
+      when = `profile version ${typeof v === 'number' ? v : 1}`;
+    }
+  } catch {
+    // keep defaults
+  }
+  return { status, when };
+}
+
+/**
+ * Player-initiated recovery. Adopts the backup only when it is readable and not newer than META_VERSION, and
+ * never replaces a newer live profile. Swaps: the replaced live document goes into the backup slot (one click
+ * undoes it). The caller re-reads with loadMeta so migrations apply. Never throws; on a storage failure nothing
+ * is changed and 'none' is returned.
+ */
+export function recoverMetaBackup(store: KeyValueStore): 'adopted' | 'none' | 'future' | 'corrupt' {
+  try {
+    const backup = readMetaBackup(store);
+    const found = inspectVersioned(backup, META_VERSION, 1);
+    if (backup === null || found.status === 'none') return 'none';
+    if (found.status !== 'ok') return found.status;
+    const live = store.getItem(META_KEY);
+    if (inspectVersioned(live, META_VERSION, 1).status === 'future') return 'future';
+    if (live) {
+      try {
+        store.setItem(META_BACKUP_KEY, live);
+      } catch {
+        return 'none';
+      }
+    }
+    try {
+      store.setItem(META_KEY, backup);
+    } catch {
+      try {
+        store.setItem(META_BACKUP_KEY, backup); // restore the slot we just changed
+      } catch {
+        // nothing more to do
+      }
+      return 'none';
+    }
+    if (live) stampBackup(store);
+    else {
+      store.removeItem(META_BACKUP_KEY);
+      store.removeItem(META_BACKUP_AT_KEY);
+    }
+    store.removeItem(LEGACY_META_BACKUP_KEY);
+    return 'adopted';
+  } catch {
+    return 'none';
   }
 }
 
@@ -269,7 +361,7 @@ export function loadOpts(store: KeyValueStore): AccessibilityOpts {
   try {
     const raw = store.getItem(OPTS_KEY);
     if (!raw) return defaultOpts();
-    const parsed = JSON.parse(raw) as Partial<AccessibilityOpts>;
+    const { v: _v, ...parsed } = JSON.parse(raw) as Partial<AccessibilityOpts> & { v?: unknown };
     return { ...defaultOpts(), ...parsed };
   } catch {
     return defaultOpts();
@@ -278,8 +370,13 @@ export function loadOpts(store: KeyValueStore): AccessibilityOpts {
 
 export function saveOpts(opts: AccessibilityOpts, store: KeyValueStore): void {
   try {
-    store.setItem(OPTS_KEY, JSON.stringify(opts));
+    stashIfUnreadable(store, OPTS_KEY, OPTS_BACKUP_KEY, OPTS_VERSION, 1);
+    store.setItem(OPTS_KEY, JSON.stringify({ ...opts, v: OPTS_VERSION }));
   } catch {
     // Ignore storage failures
   }
+}
+
+export function savedOptsProblem(store: KeyValueStore): string | null {
+  return storeProblemText('options', inspectVersioned(store.getItem(OPTS_KEY), OPTS_VERSION, 1));
 }

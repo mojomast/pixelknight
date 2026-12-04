@@ -10,11 +10,13 @@ import fs from 'node:fs';
 const M = await import('../src/meta.ts');
 const S = await import('../src/ports/storage.ts');
 const KEY = 'pixel_knight_neon_meta_v1';
-const BACKUP = 'pixel_knight_neon_meta_v1_backup';
+const BACKUP = 'pixel_knight_neon_meta_backup';
+const LEGACY_BACKUP = 'pixel_knight_neon_meta_v1_backup';
 const V1 = fs.readFileSync(new URL('./fixtures/meta-v1-pre-g83.json', import.meta.url), 'utf8');
 
 test('MetaBackup::test_backup_key_constant', () => {
   assert.equal(M.META_BACKUP_KEY, BACKUP);
+  assert.equal(M.LEGACY_META_BACKUP_KEY, LEGACY_BACKUP);
 });
 
 test('MetaBackup::test_v1_save_is_backed_up_verbatim_before_v2_write', () => {

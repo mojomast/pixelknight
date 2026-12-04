@@ -35,10 +35,16 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   assert.equal(press.length, 78);
   // Card #88: the Chain Seneschal gained a phase 2, so every room that holds one (belfry, bell-spire,
   // gauntlet, rookery) re-measured; these hashes are the regenerated results, not the #47/#54 originals.
-  assert.equal(sha(press), 'b19eb8ae4969871410adc88c043ff31ca7829eecd842d8c9a0cda180997dfa0c', 'the press rows are the card #88 re-measure, re-run for card #126');
+  // Card #124: gale-aerie shrank to normal and re-measured. A re-measure of plain main 3079459 also moves the
+  // sanctum, cinder-foundry and sunken-undercroft press rows (main's committed rows were stale), so this hash is the #124 re-measure.
+  // Card #124 (Kyle 2026-12-04): gale-aerie's 7-elite second wave re-measured its 3 press rows (8.1-9.4 s -> 17.8-19.2 s);
+  // no other press row changed.
+  // Card #93 (Kyle 2026-12-04): the forge press rows re-measured with +2 fodder and the
+  // saltglass-cache press rows with its 5-foe lineup; no other press row changed.
+  assert.equal(sha(press), '3f494635d29526fb0d8fc5dd633fbe07b3ce99c067bc8dd3968e5354091e9201', 'the press rows are the card #124 second-wave re-measure');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
   assert.equal(old.length, 18);
-  assert.equal(sha(old), '3c44277a608f090007e6709b0a721f106025870a6694b270a438f16d369481a0', 'the vault, gauntlet and rookery rows are the card #88 re-measure, re-run by card #126');
+  assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {
@@ -61,12 +67,12 @@ test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and th
 
 test('Remeasure::two pinned cells reproduce exactly, same seed same number', async () => {
   const a = await runCell({ encounter: 'area:belfry', seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(a.fightS, 51.18); // 50.77 after #88; 51.18 after card #126 gave the seneschal its phase-1 loop back
+  assert.equal(a.fightS, 50.77); // 51.07 before the seneschal's phase 2 (card #88)
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);
   const b = await runCell({ encounter: 'area:bell-spire', seed: 'FL-3', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(b.fightS, 54.13); // 58.25 after #88; 54.13 after card #126
+  assert.equal(b.fightS, 58.25); // 58.93 before the seneschal's phase 2 (card #88)
   assert.equal(b.foesSeen, 17);
   assert.equal(b.setPiece, 'bell-spire-last-watch');
   assert.equal(b.arenaCleared, true);

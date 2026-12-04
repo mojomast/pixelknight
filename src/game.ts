@@ -25,17 +25,19 @@ import { loadBank } from './assets';
 import { AudioBus } from './audio';
 import { combatLevel, type CombatInput } from './sound/cues';
 import { createBillboard, decayFlash, facingPose, lookYaw, type SpriteRig } from './billboard';
-import { GEAR_PLACEMENTS, grantGear, hasGear, type GearId } from './gear';
+import { GEAR_PLACEMENTS, hasGear } from './gear';
 import { hitsAny, lineClear } from './collision';
 import { applyHitStatus, deathPayout, hitDamage, priceIncoming, rollCrit, winPayout } from './core/combatmath';
 import { syncFoeView, disposeFoeView, disposeFoeModel } from './foeview';
 import { hasAnyStatus, separateEnemies, strikeEnemy, updateEnemy, wakeBoss, type Enemy } from './enemy';
-import type { Hud, SanctuaryOption, WellCard } from './hud';
+import type { Hud, SanctuaryOption } from './hud';
 import { Input, type TouchAction } from './input';
 import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from './coach';
-import { buyMetaSkill, ensureSkills, respecFee, respecMeta, spentPoints } from './build.ts';
+import { ensureSkills } from './build.ts';
 import {
   loadMeta,
+  metaBackupOffer,
+  recoverMetaBackup,
   loadoutIds,
   loadOpts,
   ownedRelicIds,
@@ -43,6 +45,7 @@ import {
   saveMeta,
   saveOpts,
   savedMetaProblem,
+  savedOptsProblem,
   setLoadout,
   type AccessibilityOpts,
   type MetaState,
@@ -61,7 +64,8 @@ import { createPost, GRADE_LABEL, QUALITY_LABEL, type Grade } from './post';
 import { createReadback, readbackForHook } from './e2ereadback';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
-import { RELIC_PLACEMENTS, SANCTUARY_SHARDS, WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { nextRoomWave } from './core/roomwaves';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -70,6 +74,7 @@ import {
   oathById,
   rollPact,
   saveSetup,
+  savedSetupProblem,
   stackMult,
   type BoonId,
   type CurseId,
@@ -88,18 +93,28 @@ import {
   updateRoomProps,
   type BuiltRoom,
   type RoomBlueprint,
-  type RoomKind,
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
+import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { exitMarkersForRoom } from './systems/exitindicator';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
-import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
+import { createGearRewards } from './systems/gear-rewards';
+import { createApiSetters } from './systems/api-setters';
+import { createModals } from './systems/modals';
+import { createVerbsCast } from './systems/verbs-cast';
+import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
+import { createQuestStory } from './systems/quest-story';
+import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
+import { stepTravelFade, type TravelFade } from './systems/travelfade';
+import { MAP_BOUNDS, createMapTravel } from './systems/map-travel';
+import { FogGrid, MarkerSet } from './mapfog.ts';
+import { Minimap } from './minimap.ts';
 import { performanceClock as clock } from './adapters/clock';
-import { fullViewport, type Viewport } from './ports/viewport';
-import { collectHudRects, readViewport, watchViewport } from './adapters/dom/viewport';
+import type { Viewport } from './ports/viewport';
+import { readViewport, watchViewport } from './adapters/dom/viewport';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -117,14 +132,14 @@ import {
   type Link,
   type Verb,
 } from './region';
-import { defaultBinds, loadBinds, saveBinds, type Action, type Binds } from './pad';
+import { loadBinds, savedBindsProblem, type Action, type Binds } from './pad';
 import { QUESTS, nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
 import { DialoguePanel, showAreaCard, showBark } from './dialogue';
-import { completion, LORE, type CodexState } from './codex';
+import { completion, type CodexState } from './codex';
 import { JournalPanel, showPickup } from './journal';
-import { difficulty, foeBudget, INTENSITY, ngPlus, REST_AREAS, restDuration, type DifficultyId } from './pacing';
+import { difficulty, foeBudget, INTENSITY, ngPlus, restDuration } from './pacing';
 import { ACHIEVEMENTS, emptyStats, evaluate, statsRows, type RunStats } from './achievements';
 import {
   showAchievementToast,
@@ -139,7 +154,6 @@ import {
   addAchievements,
   addArea,
   addKill,
-  addLore,
   parseSave,
   questBeats,
   SAVE_KEY,
@@ -151,21 +165,21 @@ import {
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
-import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
+import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
+import { createShopFns } from './systems/shop-fns';
 import { LoadoutPanel } from './loadoutui.ts';
 import {
   accept,
-  onEvent,
   SIDE_QUESTS,
+  onEvent,
   sideStatus,
   turnIn,
-  type SideEvent,
   type SideQuest,
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
 import { RUN_KEY, clearRunSave, parseRun, savedRunProblem, writeRunSave, type RunSave } from './runsave.ts';
-import { effectPlan, EXTRA_KEY, parseExtra, savedExtraProblem, serializeExtra, writeExtraSave, type EffectPlan, type ExtraSave } from './extrasave.ts';
+import { effectPlan, EXTRA_KEY, parseExtra, savedExtraProblem, serializeExtra, writeExtraSave, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
   TEXT_SCALE,
@@ -175,9 +189,6 @@ import {
   type Settings,
 } from './settings.ts';
 import { SettingsMenu } from './settingsui.ts';
-import { FogGrid, MARKER_ICONS, MarkerSet, layoutMap, type Rect } from './mapfog.ts';
-import { TRAVEL_NODES, canTravel, unlockedNodes, type TravelNode } from './travel.ts';
-import { Minimap, type MapCellView, type MinimapState } from './minimap.ts';
 import { AutoSave, DamageNumbers, detectScheme, glyphFor, type DamageItem } from './qol.ts';
 import { DamageLayer, SaveIndicator, type DamagePalette } from './qolui.ts';
 import { localStore, probeStorage, storageHealth } from './adapters/storage-local.ts';
@@ -196,10 +207,6 @@ const SETTINGS_KEY = 'pixel-knight-neon-settings-v1';
 const FOG_KEY = 'pixel-knight-neon-map-fog-v1';
 const MARKER_KEY = 'pixel-knight-neon-map-markers-v1';
 const SHRINE_REVIVES = 2; // revives granted at run start and refilled at every shrine checkpoint
-const MAP_MIN_X = Math.min(...AREAS.map((area) => area.col)) - 0.5;
-const MAP_MAX_X = Math.max(...AREAS.map((area) => area.col)) + 1;
-const MAP_MIN_Z = Math.min(...AREAS.map((area) => area.row)) - 0.5;
-const MAP_MAX_Z = Math.max(...AREAS.map((area) => area.row)) + 1;
 const NO_DAMAGE: readonly DamageItem[] = [];
 
 type GameOpts = AccessibilityOpts & {
@@ -278,7 +285,10 @@ export async function createGame(hud: Hud): Promise<Game> {
     : savedRunProblem(localStore)
       ?? savedExtraProblem(localStore)
       ?? savedCodexProblem(localStore)
-      ?? savedMetaProblem(localStore));
+      ?? savedMetaProblem(localStore)
+      ?? savedOptsProblem(localStore)
+      ?? savedSetupProblem(localStore)
+      ?? savedBindsProblem(localStore));
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
@@ -517,7 +527,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     roughness: 0.58,
   });
   type NpcMarker = { speaker: string; mesh: Mesh; alert: Group; merchant: boolean };
-  type LoreMarker = { page: (typeof LORE)[number]; mesh: Mesh; phase: number };
   let npcMarkers: NpcMarker[] = [];
   let loreMarkers: LoreMarker[] = [];
   const gearGeometry = new IcosahedronGeometry(0.28, 0);
@@ -535,9 +544,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     merchantStallGeometry, merchantStallMaterial, merchantLanternGeometry, merchantLanternMaterial,
     loreGeometry, loreMaterial, gearGeometry, gearMaterial,
   );
-  type GearMarker = { id: GearId; mesh: Mesh; phase: number };
   let gearMarkers: GearMarker[] = [];
-  let relicMarkers: { id: string; mesh: Mesh; phase: number }[] = [];
+  let relicMarkers: RelicMarker[] = [];
   const dialogueJobs: { lines: readonly Line[]; done?: () => void }[] = [];
   let dialoguePlaying = false;
   let dialogueDrain: (() => void) | null = null;
@@ -563,15 +571,17 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
   const autoSave = new AutoSave();
   const saveIndicator = new SaveIndicator();
+  // Built here, not in systems/map-travel.ts: the headless harness spies only the modules
+  // game.ts imports, so these constructors must stay on this side of the seam (pk-hook4, pk-f43).
   const minimap = new Minimap({ size: 160, corner: 'br', clock, viewport: () => viewport });
   let fog: FogGrid;
   try {
     const rawFog = localStore.getItem(FOG_KEY);
     fog = rawFog
-      ? FogGrid.parse(rawFog, MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1)
-      : new FogGrid(MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1);
+      ? FogGrid.parse(rawFog, MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1)
+      : new FogGrid(MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1);
   } catch {
-    fog = new FogGrid(MAP_MIN_X, MAP_MAX_X, MAP_MIN_Z, MAP_MAX_Z, 1);
+    fog = new FogGrid(MAP_BOUNDS.minX, MAP_BOUNDS.maxX, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ, 1);
   }
   let markers: MarkerSet;
   try {
@@ -579,42 +589,11 @@ export async function createGame(hud: Hud): Promise<Game> {
   } catch {
     markers = new MarkerSet();
   }
-  let mapCellViews: MapCellView[] = [];
-  const minimapState: MinimapState = {
-    cells: mapCellViews,
-    bounds: { minX: MAP_MIN_X, maxX: MAP_MAX_X, minZ: MAP_MIN_Z, maxZ: MAP_MAX_Z },
-    player: { x: 0, z: 0, heading: 0 },
-    quest: null,
-  };
-  let lastFogArea: AreaId | null = null;
-  let lastFogCX = 0;
-  let lastFogCZ = 0;
-  let lastFogSave = 0;
-  let fogDirty = false;
-  let lastMapDraw = 0;
   let chartDirty = true;
   let lastChartArea: AreaId | null = null;
   let lastChartCount = -1;
   let lastChartTarget: AreaId | null = null;
   let lastChartHop: AreaId | null = null;
-  let travelOptions: TravelNode[] = [];
-  let travelSelected = 0;
-
-  const saveFog = (): void => {
-    try {
-      localStore.setItem(FOG_KEY, fog.serialize());
-    } catch {
-      // Ignore private-mode quota failures.
-    }
-  };
-  const saveMarkers = (): void => {
-    try {
-      localStore.setItem(MARKER_KEY, markers.serialize());
-    } catch {
-      // Ignore private-mode quota failures.
-    }
-  };
-
   /** Push every live preference into audio, input, CSS and HUD toggles. */
   const applySettingsLive = (): void => {
     damageNumbers.enabled = settings.damageNumbers;
@@ -742,6 +721,23 @@ export async function createGame(hud: Hud): Promise<Game> {
   let shopSpeedMult = 1;
   let shopShieldBonus = 0;
   let sideHudDirty = true;
+  // Shared-state view for systems (GAME-DECOMPOSITION.md section 5): accessors over the lets above.
+  const run: RunState = {
+    get save() { return save; },
+    set save(value) { save = value; },
+    get extra() { return extra; },
+    set extra(value) { extra = value; },
+    get ownedRelics() { return ownedRelics; },
+    set ownedRelics(value) { ownedRelics = value; },
+    get gearMarkers() { return gearMarkers; },
+    set gearMarkers(value) { gearMarkers = value; },
+    get relicMarkers() { return relicMarkers; },
+    set relicMarkers(value) { relicMarkers = value; },
+    get sideHudDirty() { return sideHudDirty; },
+    set sideHudDirty(value) { sideHudDirty = value; },
+    meta,
+    verbs,
+  };
   let arena: { piece: SetPiece; run: ArenaRun } | null = null;
   const arenaFoes = new Set<Enemy>();
   let arenaPending: PendingArenaSpawn[] = [];
@@ -1035,434 +1031,45 @@ export async function createGame(hud: Hud): Promise<Game> {
     lastChartHop = hopId;
     const cells = mapCells(chartVisited, areaId, target, hopId);
     hud.chart(cells);
-    refreshMinimapCells(cells);
+    map.refreshCells(cells);
   };
 
-  const DIR_NAME: Record<Dir, string> = { n: 'North', e: 'East', s: 'South', w: 'West' };
 
   const mapTravelEl = document.getElementById('map-travel');
   const mapTravelList = document.getElementById('map-travel-list');
   const mapStatusEl = document.getElementById('map-status');
 
-  const refreshMinimapMarkers = (): void => {
-    const views = markers.list().map((pin) => ({
-      id: pin.id,
-      kind: pin.kind,
-      x: pin.x,
-      z: pin.z,
-      label: pin.label,
-    }));
-    minimap.setMarkers(views, MARKER_ICONS);
-  };
-
-  const rebuildMarkers = (): void => {
-    for (const pin of markers.list()) {
-      if (pin.kind !== 'custom') markers.remove(pin.id);
-    }
-    const target = questTarget();
-    if (target) {
-      const area = areaById(target);
-      markers.add('quest', area.col + 0.5, area.row + 0.5, 'Objective');
-    }
-    for (const id of visited) {
-      const area = areaById(id);
-      const isShop = Boolean(merchantAt(id));
-      const isRest = Boolean(area.shrine || REST_AREAS.includes(id));
-      // #43: a tile that is both a shop and a rest spot shows both pins side by side
-      if (isShop) markers.add('shop', area.col + (isRest ? 0.3 : 0.5), area.row + 0.5, 'Merchant');
-      if (isRest) {
-        markers.add('rest', area.col + (isShop ? 0.7 : 0.5), area.row + 0.5, area.title.slice(0, 16));
-      }
-    }
-    for (const node of unlockedNodes([...visited])) {
-      const area = areaById(node.area as AreaId);
-      markers.add('travel', area.col + 0.5, area.row + 0.5, node.name);
-    }
-    const loreAreas = new Set<string>();
-    for (const page of LORE) {
-      if (save.lore.includes(page.id)) loreAreas.add(page.area);
-    }
-    for (const id of loreAreas) {
-      if (!ALL_AREA_IDS.has(id as AreaId)) continue;
-      const area = areaById(id as AreaId);
-      markers.add('lore', area.col + 0.5, area.row + 0.5, 'Lore');
-    }
-    saveMarkers();
-    refreshMinimapMarkers();
-  };
-
-  const refreshMinimapCells = (cells: readonly { col: number; row: number; name: string; state: string; mark: string; quest?: boolean; route?: boolean }[]): void => {
-    mapCellViews = cells.map((cell) => ({
-      col: cell.col,
-      row: cell.row,
-      revealed: cell.state !== 'seen' || fog.isRevealed(cell.col + 0.5, cell.row + 0.5),
-      visited: cell.state === 'visited' || cell.state === 'here',
-      here: cell.state === 'here',
-      title: cell.name,
-      mark: cell.quest ? '◆' : cell.route ? '·' : cell.mark,
-    }));
-    minimapState.cells = mapCellViews;
-    const target = questTarget();
-    if (target) {
-      const area = areaById(target);
-      minimapState.quest = { col: area.col, row: area.row };
-    } else {
-      minimapState.quest = null;
-    }
-  };
-
-  const placeMapTravel = (rect: Rect): void => {
-    if (!mapTravelEl) return;
-    const width = Math.max(220, Math.min(300, rect.w * 0.38));
-    mapTravelEl.style.left = `${Math.round(rect.x + 14)}px`;
-    mapTravelEl.style.top = `${Math.round(rect.y + rect.h - 196)}px`;
-    mapTravelEl.style.bottom = 'auto';
-    mapTravelEl.style.width = `${Math.round(width)}px`;
-  };
-
-  const currentTravelNode = (): TravelNode | undefined => (
-    areaId ? TRAVEL_NODES.find((node) => node.area === areaId) : undefined
-  );
-
-  const showMapStatus = (text: string): void => {
-    if (mapStatusEl) mapStatusEl.textContent = text;
-  };
-
-  const paintTravelSelection = (): void => {
-    if (!mapTravelList) return;
-    const buttons = mapTravelList.querySelectorAll<HTMLButtonElement>('.map-travel-btn');
-    buttons.forEach((button, index) => {
-      button.classList.toggle('selected', index === travelSelected);
-    });
-  };
-
-  const renderTravelPanel = (): void => {
-    if (!mapTravelEl || !mapTravelList) return;
-    const node = currentTravelNode();
-    if (!mapOpen || !node) {
-      mapTravelEl.hidden = true;
-      return;
-    }
-    travelOptions = unlockedNodes([...visited]).filter((entry) => entry.id !== node.id);
-    travelSelected = Math.max(0, Math.min(travelSelected, travelOptions.length - 1));
-    mapTravelList.replaceChildren();
-    travelOptions.forEach((entry, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'map-travel-btn';
-      button.textContent = entry.name;
-      button.addEventListener('click', () => travelTo(entry));
-      if (index === travelSelected) button.classList.add('selected');
-      mapTravelList.append(button);
-    });
-    mapTravelEl.hidden = false;
-    showMapStatus(travelOptions.length > 0
-      ? 'Up / Down choose · Enter travels · E pins this room'
-      : 'Visit another shrine to unlock travel. E pins this room.');
-  };
-
-  const travelTo = (node: TravelNode): void => {
-    const from = currentTravelNode();
-    if (!from) {
-      showMapStatus('Stand at a shrine or rest area to travel.');
-      return;
-    }
-    const inCombat = Boolean(room && room.enemies.some((foe) => (
-      foe.alive && (foe.kind !== 'gargoyle' || foe.awake)
-    ))) || Boolean(arena?.run.sealed);
-    const check = canTravel(from.id, node.id, [...visited], inCombat);
-    if (!check.ok) {
-      const reason = check.reason === 'combat'
-        ? 'Foes still stir; travel is sealed in combat.'
-        : check.reason === 'locked'
-          ? 'Visit that shrine before you can return to it.'
-          : check.reason === 'same'
-            ? 'You are already here.'
-            : 'That waypoint is unknown.';
-      showMapStatus(reason);
-      audio.uiBack();
-      return;
-    }
-    audio.uiConfirm();
-    setMapOpen(false);
-    paused = true;
-    hud.paused(false);
-    audio.setPaused(true);
-    const fade = document.getElementById('travel-fade');
-    if (fade) {
-      fade.hidden = false;
-      fade.classList.add('on');
-    }
-    travelFade = { node: node.area as AreaId, timer: startTravelFade(lastMs, opts.reducedMotion ? 0 : TRAVEL_ENTER_MS) };
-  };
-
-  const toggleCustomMarker = (): void => {
-    if (!areaId) return;
-    const area = areaById(areaId);
-    const x = area.col + 0.5;
-    const z = area.row + 0.5;
-    const existing = markers.list().find((pin) => (
-      pin.kind === 'custom' && Math.abs(pin.x - x) < 0.01 && Math.abs(pin.z - z) < 0.01
-    ));
-    if (existing) {
-      markers.remove(existing.id);
-      saveMarkers();
-      refreshMinimapMarkers();
-      showMapStatus('Pin removed.');
-      audio.uiBack();
-      return;
-    }
-    if (markers.list().filter((pin) => pin.kind === 'custom').length >= 8) {
-      showMapStatus('Eight pins is the limit.');
-      audio.uiBack();
-      return;
-    }
-    markers.add('custom', x, z, 'Pin');
-    saveMarkers();
-    refreshMinimapMarkers();
-    showMapStatus('Pin dropped here.');
-    audio.uiConfirm();
-  };
-
-  const setMapOpen = (open: boolean): void => {
-    mapOpen = open;
-    hud.mapOpen(false);
-    minimap.setMode(open ? 'full' : 'mini');
-    if (open) {
-      const view = fullViewport(viewport);
-      const hudRects = collectHudRects();
-      placeMapTravel(layoutMap(view, hudRects, 0.8));
-      minimap.resize(view, hudRects);
-      rebuildMarkers();
-      renderTravelPanel();
-    } else if (mapTravelEl) {
-      mapTravelEl.hidden = true;
-      showMapStatus('');
-    }
-  };
-
-  const revealFog = (): void => {
-    if (!started || !areaId) return;
-    const area = areaById(areaId);
-    const cx = Math.floor(player.x / 4);
-    const cz = Math.floor(player.z / 4);
-    if (areaId === lastFogArea && cx === lastFogCX && cz === lastFogCZ) return;
-    lastFogArea = areaId;
-    lastFogCX = cx;
-    lastFogCZ = cz;
-    fog.reveal(area.col + 0.5, area.row + 0.5, 1.6);
-    fogDirty = true;
-    chartDirty = true;
-    paintChart();
-  };
-
-  const drawMinimap = (): void => {
-    if (elapsed - lastMapDraw < 0.1) return;
-    lastMapDraw = elapsed;
-    const mp = minimapState.player;
-    const area = areaId ? areaById(areaId) : null;
-    if (mp && area) {
-      const ext = roomExtent(area.size, area.kind);
-      const fx = Math.max(-0.42, Math.min(0.42, player.x / Math.max(1, ext.halfW * 2)));
-      const fz = Math.max(-0.42, Math.min(0.42, player.z / Math.max(1, ext.halfD * 2)));
-      mp.x = area.col + 0.5 + fx;
-      mp.z = area.row + 0.5 + fz;
-      mp.heading = Math.atan2(player.facingX, player.facingZ);
-    }
-    minimap.draw(minimapState);
-  };
-
-  const questGlyphs = () => ({
-    dodge: promptGlyph('dodge'),
-    grapple: promptGlyph('grapple'),
+  const map = createMapTravel({
+    hud,
+    audio,
+    localStore,
+    minimap,
+    fog,
+    markers,
+    keys: { fog: FOG_KEY, markers: MARKER_KEY },
+    run,
+    player,
+    visited,
+    opts,
+    els: { panel: mapTravelEl, list: mapTravelList, status: mapStatusEl },
+    questTarget,
+    allAreaIds: ALL_AREA_IDS,
+    repaintChart: () => {
+      chartDirty = true;
+      paintChart();
+    },
+    getViewport: () => viewport,
+    getAreaId: () => areaId,
+    getRoom: () => room,
+    getArena: () => arena,
+    getStarted: () => started,
+    getLastMs: () => lastMs,
+    readMapOpen: () => mapOpen,
+    writeMapOpen: (open) => { mapOpen = open; },
+    setPausedState: (next) => { paused = next; },
+    setTravelFade: (next) => { travelFade = next; },
   });
-
-  /** Announce step changes, save progress, and steer the tracker, map and marker. */
-  const tickQuest = () => {
-    if (!started) {
-      hud.quest(null);
-      hud.questMarker(null);
-      hud.sideQuests([]);
-      return;
-    }
-    if (sideHudDirty) {
-      sideHudDirty = false;
-      hud.sideQuests(SIDE_QUESTS.flatMap((quest) => {
-        const status = sideStatus(quest, extra.side);
-        if (status !== 'active' && status !== 'ready') return [];
-        const progress = extra.side.progress[quest.id] ?? 0;
-        return [`${status === 'ready' ? '✓' : '○'} ${quest.title} · ${progress}/${quest.count}${status === 'ready' ? ' · return' : ''}`];
-      }));
-    }
-    for (const npc of npcMarkers) {
-      const quest = SIDE_QUESTS.find((entry) => entry.giver === npc.speaker && entry.area === areaId);
-      const status = quest ? sideStatus(quest, extra.side) : 'done';
-      npc.alert.visible = status === 'offered' || status === 'ready';
-    }
-    const idx = questIndex({ verbs, cleared, visited, won });
-    if (idx !== questShown) {
-      const prev = questShown;
-      questShown = idx;
-      if (prev >= 0) autoSave.mark('quest');
-      for (const key of questBeats(prev, idx, QUEST_IDS)) queueScript(key);
-      if (idx > (meta.questBest ?? 0)) {
-        meta.questBest = idx;
-        saveMeta(meta, localStore);
-      }
-      if (!runOver) {
-        const step = QUESTS[idx];
-        if (step) {
-          const heard = meta.questHeard.includes(step.id);
-          const voice = `“${step.voice}” — ${step.speaker}`;
-          if (prev < 0) hud.questToast(`QUEST ${idx + 1}/${QUESTS.length}`, step.title, questHint(step, questGlyphs()), voice);
-          else hud.questToast(`QUEST COMPLETE · ${QUESTS[prev].title}`, `Next: ${step.title}`, questHint(step, questGlyphs()), voice);
-          if (!heard) {
-            meta.questHeard = [...meta.questHeard, step.id];
-            saveMeta(meta, localStore);
-          }
-        }
-      }
-    }
-    const step = QUESTS[idx];
-    const playing = !runOver && !paused && !mapOpen && modalMode === 'none' && room !== null && areaId !== null;
-    let markX: number | null = null;
-    let markZ = 0;
-    let next = '';
-    if (!step) {
-      next = 'The Sovereign is defeated.';
-    } else if (areaId === step.target) {
-      const grant = room?.extras.find((e) => e.kind === 'grant');
-      if (step.done.kind === 'verb' && grant) {
-        markX = grant.x;
-        markZ = grant.z;
-        next = `Here · touch the glowing pedestal for ${verbName(step.done.verb)}`;
-      } else if (step.done.kind === 'clear') next = 'Here · defeat the Chain Seneschal';
-      else if (step.done.kind === 'boss') next = 'Here · defeat the Sovereign';
-      else next = 'Here';
-    } else if (areaId) {
-      const hop = nextExit(areaId, step.target, verbs, shortcuts);
-      const exit = hop && room ? room.exits.find((ex) => ex.dir === hop.dir) : undefined;
-      if (hop) {
-        const left = hop.hops - 1;
-        next = `${DIR_NAME[hop.dir]} door → ${areaById(hop.to).title}${left > 0 ? ` · ${left} more` : ''}`;
-        const entrance = entryDir !== null && hop.dir === entryDir;
-        if (!roomCleared && !entrance) next += ' (clear the room first)';
-        if (exit) {
-          markX = exit.x;
-          markZ = exit.z;
-        }
-      } else {
-        next = 'Explore to find a way through.';
-      }
-    }
-    let angle: number | null = null;
-    if (playing && markX !== null) {
-      const { w, h } = viewport;
-      const at = projectToScreen(markX, 1.4, markZ);
-      const me = projectToScreen(player.x, 1.0, player.z);
-      angle = Math.atan2(at.y - me.y, at.x - me.x);
-      // Keep the marker clear of the HUD corners; the HUD also nudges it below the tracker.
-      const mx = 64;
-      const top = 120;
-      const bottom = 130;
-      const inside = at.visible && at.x >= mx && at.x <= w - mx && at.y >= top && at.y <= h - bottom;
-      if (inside) {
-        hud.questMarker({ x: at.x, y: at.y - 26, angle, edge: false });
-      } else {
-        const cx = w / 2;
-        const cy = (top + h - bottom) / 2;
-        const a = Math.atan2(at.y - cy, at.x - cx);
-        const dx = Math.cos(a);
-        const dy = Math.sin(a);
-        const t = Math.min(Math.abs((w / 2 - mx) / (dx || 1e-6)), Math.abs(((h - top - bottom) / 2) / (dy || 1e-6)));
-        hud.questMarker({ x: cx + dx * t, y: cy + dy * t, angle: a, edge: true });
-      }
-    } else {
-      hud.questMarker(null);
-    }
-    if (settings.questTracker) {
-      hud.quest({
-        step: idx + 1,
-        total: QUESTS.length,
-        best: meta.questBest ?? 0,
-        title: step ? step.title : 'The Sovereign falls',
-        hint: step ? questHint(step, questGlyphs()) : 'Every quest in the region is done.',
-        next,
-        angle,
-      });
-    } else {
-      hud.quest(null);
-    }
-    if (endingRequested && idx === QUESTS.length && !presentingEnding) {
-      endingRequested = false;
-      void presentEnding();
-    }
-  };
-
-  const addStoryToRoom = (id: AreaId): void => {
-    npcMarkers = [];
-    loreMarkers = [];
-    if (!room) return;
-    const def = areaById(id);
-    const extent = roomExtent(def.size, def.kind);
-    const spots = BARK_SPOTS.map((spot) => ({ ...spot }));
-    for (const merchant of MERCHANTS) {
-      if (!spots.some((spot) => spot.speaker === merchant.speaker && spot.area === merchant.area)) {
-        spots.push({ speaker: merchant.speaker, area: merchant.area });
-      }
-    }
-    for (const quest of SIDE_QUESTS) {
-      if (!spots.some((spot) => spot.speaker === quest.giver && spot.area === quest.area)) {
-        spots.push({ speaker: quest.giver, area: quest.area });
-      }
-    }
-    let spotIndex = 0;
-    for (const spot of spots) {
-      if (spot.area !== id) continue;
-      const side = spotIndex % 2 === 0 ? -1 : 1;
-      const candidates = [
-        { x: side * extent.halfW * 0.3, z: extent.halfD * (0.24 + spotIndex * 0.12) },
-        { x: -side * extent.halfW * 0.34, z: extent.halfD * 0.34 },
-        { x: side * extent.halfW * 0.18, z: extent.halfD * 0.52 },
-      ];
-      let chosen = candidates[0]!;
-      for (const candidate of candidates) {
-        if (!hitsAny(candidate.x, candidate.z, 0.55, room.solids)) {
-          chosen = candidate;
-          break;
-        }
-      }
-      const merchant = merchantAt(spot.area)?.speaker === spot.speaker;
-      const mesh = new Mesh(npcGeometry, merchant ? merchantMaterial : npcMaterial);
-      mesh.position.set(chosen.x, 0.63, chosen.z);
-      room.group.add(mesh);
-      const alert = new Group();
-      const stem = new Mesh(questAlertStemGeometry, questAlertMaterial);
-      stem.position.y = 0.18;
-      const dot = new Mesh(questAlertDotGeometry, questAlertMaterial);
-      dot.position.y = -0.16;
-      alert.add(stem, dot);
-      alert.position.set(chosen.x, 1.85, chosen.z);
-      alert.visible = false;
-      room.group.add(alert);
-      npcMarkers.push({ speaker: spot.speaker, mesh, alert, merchant });
-      if (merchant) {
-        const stall = new Mesh(merchantStallGeometry, merchantStallMaterial);
-        stall.position.set(chosen.x - side * 0.95, 0.31, chosen.z + 0.25);
-        const lantern = new Mesh(merchantLanternGeometry, merchantLanternMaterial);
-        lantern.position.set(chosen.x - side * 0.95, 0.9, chosen.z + 0.25);
-        room.group.add(stall, lantern);
-      }
-      spotIndex += 1;
-    }
-    for (const page of LORE) {
-      if (page.area !== id || save.lore.includes(page.id)) continue;
-      const mesh = new Mesh(loreGeometry, loreMaterial);
-      mesh.position.set(page.dx * extent.halfW, 0.72, page.dz * extent.halfD);
-      room.group.add(mesh);
-      loreMarkers.push({ page, mesh, phase: loreMarkers.length * 1.7 });
-    }
-  };
+  const setMapOpen = map.setOpen;
 
   const merchantHere = (): Merchant | undefined => (areaId ? merchantAt(areaId) : undefined);
 
@@ -1483,217 +1090,77 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
   };
 
-  const grantVerb = (verb: Verb, x: number, z: number): void => {
-    if (verbs.has(verb)) return;
-    verbs.add(verb);
-    player.phaseVerb = verbs.has('phase');
-    audio.relic();
-    audio.stinger('grant');
-    particles.emitBurst(x, 1.1, z, 24, 'loot', 0x9cefff, 4.4);
-    floatAt(x, 1.8, z, verbName(verb), 'relic');
-    pushTags();
-  };
+  const { grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide } = createGearRewards({
+    run, player, audio, hud, particles, localStore, gearGeometry, gearMaterial,
+    allAreaIds: ALL_AREA_IDS, onEvent, sideStatus, showPickup,
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getBuildStats: () => buildStats,
+    syncBuild, floatAt, pushTags, gainShards, saveCodex, saveExtra,
+  });
 
-  const grantWorldGear = (id: GearId, x: number, z: number): void => {
-    if (hasGear(meta.gear, id)) return;
-    meta.gear = grantGear(meta.gear, id);
-    saveMeta(meta, localStore);
-    syncBuild();
-    if (id === 'charm-slot') {
-      player.maxHp += 1;
-      player.hp += 1;
-      player.maxShield = buildStats.roomShields;
-      player.shield = Math.min(player.maxShield, player.shield + 1);
-    }
-    const marker = gearMarkers.find((item) => item.id === id);
-    marker?.mesh.removeFromParent();
-    gearMarkers = gearMarkers.filter((item) => item.id !== id);
-    audio.relic();
-    audio.stinger('grant');
-    particles.emitBurst(x, 1.1, z, 22, 'loot', id === 'dash-strike' ? 0x7cefff : 0xffd27a, 4.2);
-    floatAt(x, 1.8, z, id === 'dash-strike' ? 'GALE DASH' : 'HEART LOCKET', 'relic');
-    showPickup(id === 'dash-strike' ? 'Gale Dash' : 'Heart Locket');
-    pushTags();
-  };
+  const { openShop, buyFromMerchant } = createShopFns({
+    run, hud, audio, shop, autoSave, player, heals, FOCUS_MAX, spawn, floatAt, syncBuild, paintChart,
+    merchantHere, merchantBark, grantPlacedRelic, saveExtra, buy, effectPlan,
+    getBuildStats: () => buildStats,
+    getRiposteGauge: () => riposteGauge,
+    setRiposteGauge: (next) => { riposteGauge = next; },
+    getShopGreeting: () => shopGreeting,
+    setShopGreeting: (next) => { shopGreeting = next; },
+    getStarted: () => started,
+    getRunOver: () => runOver,
+    getModalMode: () => modalMode,
+    getRunElapsed: () => runElapsed,
+    getElapsed: () => elapsed,
+    getLastShopBuy: () => ({ id: lastShopBuyId, at: lastShopBuyAt }),
+    markShopBuy: (id, at) => { lastShopBuyId = id; lastShopBuyAt = at; },
+    setRunShards: (next) => { runShards = next; },
+    addShopBonus: (p) => {
+      shopDamageMult += p.dmg ?? 0;
+      shopCritBonus += p.crit ?? 0;
+      shopSpeedMult += p.speed ?? 0;
+      shopShieldBonus += p.shield ?? 0;
+    },
+  });
 
-  const placeRelicPickup = (areaIdArg: AreaId): void => {
-    const p = RELIC_PLACEMENTS.find((placement) => placement.area === areaIdArg);
-    if (!p || !room || ownedRelics.includes(p.relic)) return;
-    const id = `${areaIdArg}-relic-${p.relic}`;
-    if (room.extras.some((extra) => extra.id === id)) return;
-    room.extras.push({ x: p.x, z: p.z, kind: 'relic', relic: p.relic, id });
-    const mesh = new Mesh(gearGeometry, gearMaterial);
-    mesh.position.set(p.x, 0.85, p.z);
-    room.group.add(mesh);
-    relicMarkers.push({ id: p.relic, mesh, phase: 0.8 });
-  };
+  const { placeLorePages, collectLore } = createLoreNpc({
+    run, audio, loreGeometry, loreMaterial, showPickup, advanceSide, saveCodex, checkAchievements,
+    getRoom: () => room,
+    getLoreMarkers: () => loreMarkers,
+    getRunStats: () => runStats,
+  });
 
-  const grantPlacedRelic = (id: RelicId, x: number, z: number): void => {
-    const def = RELICS.find((relic) => relic.id === id);
-    if (!def || ownedRelics.includes(id)) return;
-    ownedRelics = [...ownedRelics, id];
-    syncBuild();
-    player.maxShield = buildStats.roomShields;
-    player.shield = Math.max(player.shield, buildStats.roomShields);
-    hud.relics(ownedRelics);
-    audio.relic();
-    particles.emitBurst(x, 1.1, z, 26, 'loot', 0xffd255, 4.5);
-    floatAt(x, 1.9, z, `+ ${def.name}`, 'relic');
-    const marker = relicMarkers.find((item) => item.id === id);
-    marker?.mesh.removeFromParent();
-    relicMarkers = relicMarkers.filter((item) => item.id !== id);
-    const extraId = areaId ? `${areaId}-relic-${id}` : null;
-    const extraIndex = room?.extras.findIndex((extra) => extra.id === extraId) ?? -1;
-    if (room && extraIndex >= 0) room.extras.splice(extraIndex, 1);
-  };
-
-  const grantRewardItem = (item: string | undefined): void => {
-    if (!item) return;
-    const def = RELICS.find((relic) => relic.id === item);
-    if (!def) return;
-    if (!extra.items.includes(item)) {
-      extra = { ...extra, items: [...extra.items, item] };
-      saveExtra();
-    }
-    if (!ownedRelics.includes(def.id)) ownedRelics = [...ownedRelics, def.id];
-    syncBuild();
-    player.maxShield = buildStats.roomShields;
-    player.shield = Math.max(player.shield, buildStats.roomShields);
-    hud.relics(ownedRelics);
-    audio.relic();
-    particles.emitBurst(player.x, 1.1, player.z, 24, 'loot', 0xffd255, 4.5);
-    floatAt(player.x, 1.9, player.z, `+ ${def.name}`, 'relic');
-  };
-
-  const grantSideReward = (reward: SideQuest['reward']): void => {
-    if (reward.shards > 0) gainShards(reward.shards);
-    if (reward.lore) {
-      save = addLore(save, reward.lore);
-      saveCodex();
-      showPickup(reward.loreTitle ?? 'Side-story fragment');
-    }
-    grantRewardItem(reward.item);
-  };
-
-  const advanceSide = (event: SideEvent): void => {
-    const previous = extra.side;
-    const next = onEvent(previous, event);
-    if (next === previous) return;
-    extra = { ...extra, side: next };
-    sideHudDirty = true;
-    saveExtra();
-    for (const quest of SIDE_QUESTS) {
-      if (sideStatus(quest, previous) !== 'ready' && sideStatus(quest, next) === 'ready') {
-        hud.questToast('SIDE QUEST READY', quest.title, `Return to ${SPEAKERS[quest.giver]?.name ?? quest.giver} in ${ALL_AREA_IDS.has(quest.area as AreaId) ? areaById(quest.area as AreaId).title : quest.area}.`, '');
-      }
-    }
-  };
-
-  const applyShopEffect = (plan: EffectPlan): void => {
-    if (plan.maxHp !== undefined) player.maxHp += plan.maxHp;
-    if (plan.heal !== undefined) {
-      player.hp = Math.min(player.maxHp, player.hp + plan.heal);
-      spawn(heals, player.x, 0.1, player.z, 0.36);
-      floatAt(player.x, 1.8, player.z, `+${plan.heal} HP`, 'heal');
-    }
-    if (plan.shield !== undefined) {
-      shopShieldBonus += plan.shield;
-      syncBuild();
-      player.maxShield = buildStats.roomShields;
-      player.shield = Math.min(player.maxShield, player.shield + plan.shield);
-      floatAt(player.x, 1.8, player.z, `+${plan.shield} AEGIS`, 'heal');
-    }
-    if (plan.crit !== undefined) {
-      shopCritBonus += plan.crit;
-      syncBuild();
-    }
-    if (plan.dmg !== undefined) shopDamageMult += plan.dmg;
-    if (plan.riposte !== undefined) riposteGauge = Math.min(FOCUS_MAX, riposteGauge + plan.riposte);
-    if (plan.speed !== undefined) {
-      shopSpeedMult += plan.speed;
-      syncBuild();
-    }
-    if (plan.revealMap) {
-      paintChart();
-      shopGreeting = 'Chart of Halls: every room is now marked on your map.';
-      hud.flashRoomBanner('CHART OF HALLS', 'Every room is now marked on your map.');
-    }
-    if (plan.loreCompass) {
-      shopGreeting = 'Lore Compass: unfound pages in the current area glow brighter.';
-      hud.flashRoomBanner('LORE COMPASS', 'Unfound pages in the current area now glow brighter.');
-    }
-  };
-
-  const shopData = () => {
-    const m = merchantHere() ?? MERCHANT;
-    return {
-      wallet: extra.wallet,
-      cycle: save.cycle,
-      merchantName: m.name,
-      greeting: shopGreeting,
-      stock: shopStock(m.area),
-    };
-  };
-  const openShop = (): void => {
-    const m = merchantHere();
-    if (!m) return;
-    if (!started || runOver || modalMode !== 'none' || shop.isOpen()) return;
-    shopGreeting = m.greet[Math.floor(runElapsed / 7) % m.greet.length] ?? m.name;
-    audio.key();
-    audio.setPaused(true);
-    shop.open(shopData());
-  };
-  const buyFromMerchant = (id: string): void => {
-    const m = merchantHere();
-    if (!m || !shop.isOpen()) return;
-    if (lastShopBuyId === id && elapsed - lastShopBuyAt < 0.25) return;
-    lastShopBuyId = id;
-    lastShopBuyAt = elapsed;
-    const item = shopStock(m.area).find((entry) => entry.id === id);
-    const def = item?.kind === 'relic'
-      ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
-      : undefined;
-    if (def && ownedRelics.includes(def.id)) {
-      merchantBark(['You already carry that relic.']);
-      return;
-    }
-    const result = buy(extra.wallet, id, save.cycle, shopStock(m.area));
-    if (!result.ok) {
-      if (result.reason === 'funds') merchantBark(m.broke);
-      else merchantBark(['That shelf space is already empty.']);
-      return;
-    }
-    if (!item) return;
-    extra.wallet = result.state;
-    runShards = extra.wallet.shards;
-    if (item.kind === 'relic') {
-      if (def) grantPlacedRelic(def.id, player.x, player.z);
-    } else {
-      if (item.kind === 'trinket' && !extra.items.includes(item.id)) {
-        extra = { ...extra, items: [...extra.items, item.id] };
-      }
-      applyShopEffect(effectPlan(item.effect));
-    }
-    saveExtra();
-    autoSave.mark('shop');
-    shop.update(shopData());
-    audio.key();
-    merchantBark(m.thanks);
-  };
-
-  const collectLore = (marker: LoreMarker): void => {
-    save = addLore(save, marker.page.id);
-    saveCodex();
-    marker.mesh.removeFromParent();
-    const index = loreMarkers.indexOf(marker);
-    if (index >= 0) loreMarkers.splice(index, 1);
-    runStats.lore = save.lore.length;
-    showPickup(marker.page.title);
-    advanceSide({ type: 'lore', id: marker.page.id });
-    audio.relic();
-    audio.stinger('secret');
-    checkAchievements();
-  };
+  const { tickQuest, addStoryToRoom, questGlyphs } = createQuestStory({
+    run, hud, autoSave, localStore, player, cleared, visited, shortcuts, placeLorePages,
+    art: {
+      npcGeometry, npcMaterial, merchantMaterial, questAlertMaterial, questAlertStemGeometry, questAlertDotGeometry,
+      merchantStallGeometry, merchantStallMaterial, merchantLanternGeometry, merchantLanternMaterial,
+    },
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getEntryDir: () => entryDir,
+    getRoomCleared: () => roomCleared,
+    getRunOver: () => runOver,
+    getPaused: () => paused,
+    getMapOpen: () => mapOpen,
+    getModalMode: () => modalMode,
+    getStarted: () => started,
+    getWon: () => won,
+    getSettings: () => settings,
+    getViewport: () => viewport,
+    getNpcMarkers: () => npcMarkers,
+    setNpcMarkers: (next) => { npcMarkers = next; },
+    setLoreMarkers: (next) => { loreMarkers = next; },
+    getQuestShown: () => questShown,
+    setQuestShown: (next) => { questShown = next; },
+    getEndingRequested: () => endingRequested,
+    setEndingRequested: (next) => { endingRequested = next; },
+    getPresentingEnding: () => presentingEnding,
+    presentEnding: () => void presentEnding(),
+    projectToScreen, promptGlyph, queueScript, saveMeta, verbName,
+    QUESTS, QUEST_IDS, questIndex, questBeats, questHint, nextExit,
+    SIDE_QUESTS, sideStatus, MERCHANTS, BARK_SPOTS, merchantAt, hitsAny, roomExtent, areaById,
+  });
 
   const talkToNpc = (): boolean => {
     if (!room || !player.alive || runOver || modalMode !== 'none') return false;
@@ -1867,10 +1334,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     visited.add(id);
     chartDirty = true;
     autoSave.mark('travel');
-    lastFogArea = null;
-    fog.reveal(def.col + 0.5, def.row + 0.5, 1.6);
-    fogDirty = true;
-    rebuildMarkers();
+    map.onAreaEntered(def);
     advanceSide({ type: 'enter', area: id });
     if (!save.areas.includes(id)) {
       save = addArea(save, id);
@@ -1938,172 +1402,6 @@ export async function createGame(hud: Hud): Promise<Game> {
       return;
     }
     finishRun(false);
-  };
-
-  const openSanctuaryModal = () => {
-    sanctuaryOptions = [
-      {
-        id: 'heal',
-        title: 'Ember Hearth',
-        badge: 'REST · VITALITY',
-        icon: 'icons/chalice.png',
-        desc: oathId === 'greed'
-          ? `Greed Pact: restore only +${healAmount(1)} HP and refill Aegis. No extra Max HP.`
-          : `Restore +${healAmount(3)} HP, gain +1 Max HP for this adventure, and refill Aegis.`,
-      },
-      {
-        id: 'shards',
-        title: 'Shard Purse',
-        badge: 'REST · SHARDS',
-        icon: 'icons/crown.png',
-        desc: `Take +${Math.round(SANCTUARY_SHARDS * runShardMult())} shards and refill Aegis. No extra Max HP.`,
-      },
-    ];
-    modalMode = 'sanctuary';
-    modalSelected = 0;
-    hud.showSanctuaryOffer(sanctuaryOptions, 0);
-  };
-
-  const openShrineModal = () => {
-    const spent = spentPoints({ skills: meta.skills ?? [] });
-    const fee = respecFee(spent);
-    const refund = spent - fee;
-    const desc = spent === 0
-      ? 'Nothing to respec: you have no skills.'
-      : `Refund every skill: +${refund} skill points come back (fee ${fee}). You will be weaker until you spend them again on the title's Sanctuary tab; Quit to title saves this adventure.`;
-    sanctuaryOptions = [
-      {
-        id: 'respec',
-        title: 'Respec',
-        badge: 'SHRINE · SKILLS',
-        icon: 'icons/chalice.png',
-        desc,
-      },
-      {
-        id: 'leave',
-        title: 'Leave',
-        badge: 'SHRINE',
-        icon: 'icons/chalice.png',
-        desc: 'Keep your skills as they are.',
-      },
-    ];
-    modalMode = 'shrine';
-    modalSelected = 0;
-    hud.showShrineOffer(sanctuaryOptions, 0);
-  };
-
-  const openWellModal = () => {
-    if (!wellPact || modalMode !== 'none') return;
-    const cards: WellCard[] = [
-      {
-        id: 'drink',
-        title: `${wellPact.boonName} / ${wellPact.curseName}`,
-        badge: 'DRINK · BOON AND CURSE',
-        icon: wellPact.icon,
-        desc: `${wellPact.boonDesc} Curse: ${wellPact.curseDesc}`,
-      },
-      {
-        id: 'ambush',
-        title: 'Break the Seal',
-        badge: REST_AREAS.includes('well') ? 'CLEAN SEAL · SAFE' : 'FIGHT · CLEAN SEAL',
-        icon: 'icons/fang.png',
-        desc: REST_AREAS.includes('well')
-          ? 'Refuse the pact. The keeper stills the shades; the seal pays shards with no curse.'
-          : 'Refuse the pact. Three shades rise. Win, and the seal pays shards with no curse.',
-      },
-    ];
-    modalMode = 'well';
-    modalSelected = 0;
-    hud.showWellOffer(cards, 0);
-  };
-
-  const pickModal = (idx: number) => {
-    if (modalMode === 'sanctuary') {
-      const opt = sanctuaryOptions[idx];
-      if (!opt) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (opt.id === 'heal') {
-        roomRewardClaimed = true;
-        if (oathId === 'greed') {
-          player.hp = Math.min(player.maxHp, player.hp + healAmount(1));
-        } else {
-          player.maxHp += 1;
-          player.hp = Math.min(player.maxHp, player.hp + healAmount(3));
-        }
-        player.shield = player.maxShield;
-        if (areaId) checkpoint = areaId;
-        audio.heal();
-        spawn(heals, player.x, 0.1, player.z, 0.45);
-        particles.emitBurst(player.x, 0.8, player.z, 22, 'heal', 0x55ffaa, 3.6);
-        floatAt(player.x, 1.8, player.z, oathId === 'greed' ? `+${healAmount(1)} HP` : `+${healAmount(3)} HP · +1 MAX HP`, 'heal');
-      } else if (opt.id === 'shards') {
-        roomRewardClaimed = true;
-        const pay = Math.round(SANCTUARY_SHARDS * runShardMult());
-        gainShards(pay);
-        player.shield = player.maxShield;
-        if (areaId) checkpoint = areaId;
-        audio.key();
-        particles.emitBurst(player.x, 0.8, player.z, 22, 'loot', 0xffd255, 3.6);
-        floatAt(player.x, 1.8, player.z, `+${pay} SHARDS`, 'relic');
-      }
-    } else if (modalMode === 'shrine') {
-      const opt = sanctuaryOptions[idx];
-      if (!opt) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (opt.id === 'respec' && (meta.skills?.length ?? 0) > 0) {
-        const { refund } = respecSkills();
-        floatAt(player.x, 1.8, player.z, `+${refund} SKILL POINTS`, 'relic');
-      }
-    } else if (modalMode === 'well') {
-      const choice = idx === 0 ? 'drink' : 'ambush';
-      if (!room || !wellPact) return;
-      modalMode = 'none';
-      hud.hideModal();
-      if (choice === 'drink') {
-        boon = wellPact.boon;
-        curse = wellPact.curse;
-        boonName = wellPact.boonName;
-        curseName = wellPact.curseName;
-        if (boon === 'iron_lung') {
-          player.maxHp += 2;
-          player.hp += 2;
-        }
-        if (curse === 'brittle') {
-          player.maxHp = Math.max(1, player.maxHp - 1);
-          player.hp = Math.min(player.hp, player.maxHp);
-        }
-        syncBuild();
-        roomCleared = true;
-        roomRewardClaimed = true;
-        if (areaId) {
-          cleared.add(areaId);
-          roomsClearedCount = cleared.size;
-        } else {
-          roomsClearedCount += 1;
-        }
-        const shardGain = Math.round(14 * runShardMult());
-        gainShards(shardGain);
-        score += Math.round(180 * runScoreMult());
-        audio.relic();
-        particles.emitBurst(player.x, 1.1, player.z, 24, 'loot', 0x9ec4ff, 4.4);
-        floatAt(player.x, 1.9, player.z, `${boonName} / ${curseName}`, 'relic');
-        pushTags();
-      } else {
-        room.ambush = true;
-        if (areaId && REST_AREAS.includes(areaId)) {
-          audio.stinger('grant');
-          hud.flashRoomBanner('SEAL CALMED', 'The keeper stills the shades. The seal pays out clean.');
-        } else {
-          spawnFoe(scene, bank, room, 'shade', -2.2, -2.2, { hpScale: foeScale() });
-          spawnFoe(scene, bank, room, 'shade', 2.3, -3.1, { hpScale: foeScale() });
-          spawnFoe(scene, bank, room, 'moth', 0.2, -5.2, { hpScale: foeScale() });
-          audio.roar();
-          hud.flashRoomBanner('SEAL BROKEN', 'Shades answer. A clean payout waits if you win.');
-        }
-      }
-    }
   };
 
   const finishRun = (didWin: boolean) => {
@@ -2296,9 +1594,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     checkpoint = 'courtyard';
     questShown = -1;
     revives = SHRINE_REVIVES;
-    mapOpen = false;
-    minimap.setMode('mini');
-    if (mapTravelEl) mapTravelEl.hidden = true;
+    map.reset();
     silenceT = 0;
     areaId = null;
     entryDir = null;
@@ -2485,6 +1781,8 @@ export async function createGame(hud: Hud): Promise<Game> {
     onPushDust: (x, z) => spawn(dusts, x, 0.04, z, 0.28),
   });
 
+  const { onAddWave, isWarded, showWard } = createBossWave({ scene, bank, audio, getRoom: () => room, foeScale, getElapsed: () => elapsed, showText: floatAt });
+
   /** Apply damage + elemental relic procs + Thermal Shock synergy + scoring to an enemy. */
   const damageEnemy = (
     enemy: Enemy,
@@ -2504,6 +1802,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     },
   ) => {
     if (!enemy.alive || !room || (enemy.kind === 'gargoyle' && !enemy.awake)) return;
+    const warded = isWarded(enemy);
 
     // Elemental status application BEFORE crit evaluation
     const wasChilled = enemy.chillT > 0;
@@ -2549,7 +1848,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     const pierce = Boolean(optsHit.pierce) || Boolean(optsHit.heavy) || Boolean(optsHit.charged)
       || optsHit.source === 'spin' || optsHit.source === 'javelin' || optsHit.source === 'deflect';
-    const res = strikeEnemy(enemy, dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
+    const res = strikeEnemy(enemy, warded ? 0 : dmg, dirX, dirZ, optsHit.knockMult ?? 1, pierce, optsHit.stagger ?? (optsHit.heavy ? 3 : 1));
     if (res === 'no') return;
 
     // Ricochet Rune: melee hits cool down Runic Javelin 45% faster!
@@ -2570,13 +1869,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       critRoll ? 0xffe066 : optsHit.source === 'javelin' ? 0x6be5ff : 0xff9e44,
       critRoll ? 5.6 : 4.0,
     );
-    floatAt(
-      enemy.x,
-      1.5,
-      enemy.z,
-      optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`,
-      optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg',
-    );
+    if (warded) showWard(enemy);
+    else floatAt(enemy.x, 1.5, enemy.z, optsHit.finisher ? `${optsHit.finisher} ${dmg}` : critRoll ? `${dmg}!` : `${dmg}`, optsHit.finisher ? 'synergy' : critRoll ? 'crit' : 'dmg');
     if (optsHit.launch) enemy.airT = Math.max(enemy.airT, 0.75);
 
     if (enemy.cue === 'break') {
@@ -2629,7 +1923,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       for (const other of room.enemies) {
         if (!other.alive) continue;
         if (Math.hypot(other.x - enemy.x, other.z - enemy.z) < 3.8) {
-          strikeEnemy(other, 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8);
+          const otherWarded = isWarded(other); strikeEnemy(other, otherWarded ? 0 : 4, (other.x - enemy.x) * 0.4, (other.z - enemy.z) * 0.4, 0.8); if (otherWarded) showWard(other); // joined for the game.ts line ceiling (#140)
           if (!other.alive) handleEnemyDeath(other);
         }
       }
@@ -2909,6 +2203,7 @@ export async function createGame(hud: Hud): Promise<Game> {
         buildStats.wallSlamBonus,
         (modifiers.includes('keenHunt') ? 0.82 : 1) * runMods.teleScale,
       );
+      if (enemy.kind === 'boss') onAddWave(enemy);
 
       if (enemy.alive && enemy.awake && Math.hypot(player.x - enemy.x, player.z - enemy.z) <= 14) {
         const tip = counterTip(seenFoes, enemy.kind, BESTIARY);
@@ -3135,8 +2430,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       } else if (enemy.cue === 'summon') {
         audio.roar(); spawnFoe(scene, bank, room, 'moth', enemy.x + 2.1, enemy.z + 0.8, { hpScale: foeScale() }); // joined to stay under the game.ts line ceiling (#89)
         floatAt(enemy.x, 2.1, enemy.z, 'MOTH CALLED', 'hurt');
-      } else if (enemy.cue === 'addwave') { audio.roar(); floatAt(enemy.x, 2.1, enemy.z, 'ADDS CALLED', 'hurt'); for (const s of [1, -1]) spawnFoe(scene, bank, room, 'shade', enemy.x + 2.4 * s, enemy.z + 1.2 * s, { hpScale: foeScale() }); // boss phase add wave (#89): two shades flank the Sovereign Beetle
-      } else if (enemy.cue === 'die') {
+      } else if (enemy.cue === 'addwave') onAddWave(enemy);
+      else if (enemy.cue === 'die') {
         handleEnemyDeath(enemy);
       } else if (enemy.cue === 'roar') {
         audio.roar();
@@ -3195,22 +2490,14 @@ export async function createGame(hud: Hud): Promise<Game> {
         player.hp = Math.min(player.maxHp, player.hp + healAmount(2));
         floatAt(7.2, 1.6, -4.4, `VAULT OPEN! +${healAmount(2)} HP`, 'heal');
       }
-      const waveKinds: RoomKind[] = ['courtyard', 'crypt', 'forge', 'elite'];
-      if (!waitingWell && allDead && puzzleSolved && room.wave === 0 && oathId === 'swarm' && waveKinds.includes(room.blueprint.kind)) {
-        room.wave = 1;
-        const kind = room.blueprint.kind;
-        const pack: [Enemy['kind'], number, number, boolean][] = kind === 'elite'
-          ? [['shade', -2.2, -3.2, true], ['moth', 2.4, -4.4, false]]
-          : kind === 'forge'
-            ? [['moth', -2.1, -4.2, false], ['wisp', 2.2, -5.1, false]]
-            : kind === 'crypt'
-              ? [['shade', 0.2, -3.4, false], ['skeleton', 3.1, -4.6, false]]
-              : [['shade', -2.2, -2.4, false], ['beetle', 2.4, -3.2, false]];
-        for (const [ek, x, z, elite] of pack) {
-          spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
-        }
+      const nextWave = !waitingWell && allDead && puzzleSolved
+        ? nextRoomWave({ areaId: room.blueprint.areaId, kind: room.blueprint.kind, wave: room.wave, swarm: oathId === 'swarm', areaCleared: !!room.blueprint.areaId && cleared.has(room.blueprint.areaId as AreaId) })
+        : null;
+      if (nextWave) {
+        room.wave = nextWave.wave;
+        for (const [ek, x, z, elite] of nextWave.foes) spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
         audio.roar();
-        hud.flashRoomBanner('ANOTHER WAVE', 'Swarm Pact — the next pack heard the first fall.');
+        hud.flashRoomBanner('ANOTHER WAVE', nextWave.banner);
       } else if (!waitingWell && allDead && puzzleSolved) {
         roomCleared = true;
         if (room.blueprint.areaId) {
@@ -3463,7 +2750,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     // Update room torches (organic flicker), props, enemies, boss ring, exit labels
     if (room) {
-      updateRoomProps(room, elapsed);
+      updateRoomProps(room, elapsed, player, { projectiles, input, verbs });
       for (const t of room.torches) {
         const amp = opts.reducedMotion ? 0.02 : 1;
         const flick = 1 + Math.sin(elapsed * 11 + t.phase) * 0.12 * amp + Math.sin(elapsed * 23 + t.phase * 2) * 0.07 * amp;
@@ -3575,13 +2862,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       projectToScreen,
       damagePalette,
     );
-    revealFog();
-    drawMinimap();
-    if (fogDirty && elapsed - lastFogSave > 6) {
-      lastFogSave = elapsed;
-      fogDirty = false;
-      saveFog();
-    }
+    map.frame(elapsed);
     if (autoSave.tick(elapsed)) {
       saveMeta(meta, localStore);
       saveCodex();
@@ -3832,23 +3113,10 @@ export async function createGame(hud: Hud): Promise<Game> {
       }
     }
     if (mapOpen) {
-      if (travelOptions.length > 0) {
-        if (edges.menuUp) {
-          travelSelected = (travelSelected - 1 + travelOptions.length) % travelOptions.length;
-          paintTravelSelection();
-          audio.uiMove();
-        }
-        if (edges.menuDown) {
-          travelSelected = (travelSelected + 1) % travelOptions.length;
-          paintTravelSelection();
-          audio.uiMove();
-        }
-        if (edges.menuConfirm) {
-          const node = travelOptions[travelSelected];
-          if (node) travelTo(node);
-        }
-      }
-      if (edges.interact) toggleCustomMarker();
+      if (edges.menuUp) map.moveSelection(-1);
+      if (edges.menuDown) map.moveSelection(1);
+      if (edges.menuConfirm) map.confirmSelection();
+      if (edges.interact) map.togglePin();
       sync(0);
       post.pipeline.render();
       input.endFrame();
@@ -3938,238 +3206,51 @@ export async function createGame(hud: Hud): Promise<Game> {
     input.endFrame();
   };
 
-  const castGrapple = () => {
-    if (!room || !player.alive || !areaId || modalMode !== 'none' || arena?.run.sealed) return;
-    if (!verbs.has('grapple')) {
-      floatAt(player.x, 1.7, player.z, 'NO HOOK', 'hurt');
-      return;
-    }
-    const gate = room.exits.find((ex) => ex.gate === 'grapple' && Math.hypot(player.x - ex.x, player.z - ex.z) < 1.8);
-    if (gate && player.stamina >= 22) {
-      const link = areaById(areaId).links.find((item) => item.dir === gate.dir);
-      if (link && link.to === 'sanctum' && !sanctumOpen()) {
-        floatAt(player.x, 1.7, player.z, 'CLEAR BOTH HALLS', 'hurt');
-        return;
-      }
-      if (link && linkOpen(link) && (roomCleared || (entryDir !== null && gate.dir === entryDir))) {
-        player.stamina -= 22;
-        input.rumble(0.35, 0.7, 90, opts.rumble && !opts.reducedMotion);
-        particles.emitBurst(player.x, 0.8, player.z, 14, 'spark', 0xffc56a, 4);
-        audio.door();
-        enterArea(link.to, opposite(link.dir));
-        return;
-      }
-    }
-    if (player.stamina < 18) return;
-    let best: Enemy | null = null;
-    let bestD = 6.5;
-    for (const enemy of room.enemies) {
-      if (!enemy.alive || (enemy.kind === 'gargoyle' && !enemy.awake)) continue;
-      const d = Math.hypot(enemy.x - player.x, enemy.z - player.z);
-      const dx = enemy.x - player.x;
-      const dz = enemy.z - player.z;
-      const facing = dx * player.facingX + dz * player.facingZ;
-      if (d < bestD && facing > 0) {
-        best = enemy;
-        bestD = d;
-      }
-    }
-    if (!best) return;
-    player.stamina -= 18;
-    const dx = player.x - best.x;
-    const dz = player.z - best.z;
-    const dist = Math.hypot(dx, dz) || 1;
-    if (best.kind !== 'sentinel') {
-      best.x += (dx / dist) * Math.min(2.2, bestD - 1.1);
-      best.z += (dz / dist) * Math.min(2.2, bestD - 1.1);
-    }
-    player.hookT = 1.25;
-    input.rumble(0.55, 0.25, 120, opts.rumble && !opts.reducedMotion);
-    damageEnemy(best, 1, dx / dist, dz / dist, { source: 'melee', pierce: true, knockMult: 0.4 });
-    particles.emitBurst(best.x, 0.9, best.z, 12, 'spark', 0xffc56a, 3.6);
-    floatAt(best.x, 1.7, best.z, 'HOOK', 'synergy');
-    gainFocus(12);
-  };
+  const { castGrapple, castRiposte } = createVerbsCast({
+    run, player, audio, hud, particles, input, opts, slashes, focusMax: FOCUS_MAX,
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getEntryDir: () => entryDir,
+    getRoomCleared: () => roomCleared,
+    getRunOver: () => runOver,
+    getModalMode: () => modalMode,
+    getArena: () => arena,
+    getBuildStats: () => buildStats,
+    getRiposteGauge: () => riposteGauge,
+    setRiposteGauge: (v) => { riposteGauge = v; },
+    bumpRiposteCasts: () => { riposteCasts += 1; },
+    getHitstop: () => hitstop,
+    setHitstop: (v) => { hitstop = v; },
+    sanctumOpen, linkOpen, strikeEnemy, damageEnemy, handleEnemyDeath, enterArea, floatAt, gainFocus, addComboHit, addShake, noteCoach,
+  });
 
-  const castRiposte = () => {
-    if (!room || !player.alive || runOver || riposteGauge < FOCUS_MAX) return;
-    if (player.state === 'attack' || player.state === 'charge' || player.state === 'spin') {
-      player.state = 'idle';
-      player.stateT = 0;
-      player.attack = null;
-      player.queued = null;
-    }
-    riposteGauge = 0;
-    riposteCasts += 1;
-    noteCoach('riposte');
-    audio.riposte();
-    player.iframes = Math.max(player.iframes, 0.26);
-    const bonus = buildStats.riposteBonus;
-    let killed = false;
-    for (const enemy of room.enemies) {
-      if (!enemy.alive) continue;
-      if (Math.hypot(enemy.x - player.x, enemy.z - player.z) > 2.85 + enemy.r) continue;
-      const dx = enemy.x - player.x;
-      const dz = enemy.z - player.z;
-      const dist = Math.hypot(dx, dz) || 1;
-      const hooked = player.hookT > 0;
-      const res = strikeEnemy(enemy, 3 + bonus + (hooked ? 2 : 0), dx / dist, dz / dist, 1.4, true, 4);
-      if (res === 'no') continue;
-      floatAt(enemy.x, 1.6, enemy.z, hooked ? 'HOOK RIPOSTE' : `${3 + bonus}`, 'synergy');
-      addComboHit(80);
-      if (res === 'kill') {
-        handleEnemyDeath(enemy);
-        killed = true;
-      }
-    }
-    if (killed && buildStats.riposteRefund) riposteGauge = Math.max(riposteGauge, 30);
-    particles.emitBurst(player.x, 0.9, player.z, 28, 'spark', 0xb388ff, 5.4);
-    spawn(slashes, player.x, 0.95, player.z, 0.3, 0, 0xd2c2ff, 1.4);
-    hitstop = Math.max(hitstop, opts.reducedMotion ? 0 : TUNE.hitstopHeavy);
-    addShake(TUNE.shakeHeavy);
-  };
+  const { setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume } = createApiSetters({
+    run, hud, audio, post, localStore, input, dialogue, opts, player, GRADES, QUALITIES, applyQuality, syncBuild, saveCodex, setMapOpen,
+    getStarted: () => started, getRunOver: () => runOver,
+    getPaused: () => paused, setPausedState: (on) => { paused = on; },
+    getGrade: () => grade, setGradeState: (next) => { grade = next; },
+    getQuality: () => quality,
+    getOathId: () => oathId, setOathState: (id) => { oathId = id; },
+    getModifiers: () => modifiers, setModifiersState: (next) => { modifiers = next; },
+    getBinds: () => binds, setBindsState: (next) => { binds = next; },
+    getBuildStats: () => buildStats,
+  });
 
-  const setPaused = (on: boolean) => {
-    if (!started || runOver) return;
-    paused = on;
-    audio.setPaused(on);
-    hud.paused(on);
-  };
-
-  const cycleGrade = () => {
-    grade = GRADES[(GRADES.indexOf(grade) + 1) % GRADES.length];
-    post.apply(grade, quality);
-    hud.grade(GRADE_LABEL[grade], grade);
-  };
-
-  const cycleQuality = () => {
-    const next = QUALITIES[(QUALITIES.indexOf(quality) + 1) % QUALITIES.length];
-    applyQuality(next);
-  };
-
-  const setQuality = (tier: QualityTier) => {
-    if (!QUALITIES.includes(tier)) return;
-    applyQuality(tier);
-  };
-
-  const setGrade = (next: Grade) => {
-    if (!GRADES.includes(next)) return;
-    grade = next;
-    post.apply(grade, quality);
-    hud.grade(GRADE_LABEL[grade], grade);
-  };
-
-  const setOath = (id: OathId) => {
-    oathId = id;
-    saveSetup({ oath: oathId, modifiers }, localStore);
-    hud.refreshSetup(oathId, modifiers);
-  };
-
-  const toggleModifier = (id: ModifierId) => {
-    modifiers = modifiers.includes(id) ? modifiers.filter((m) => m !== id) : [...modifiers, id];
-    saveSetup({ oath: oathId, modifiers }, localStore);
-    hud.refreshSetup(oathId, modifiers);
-  };
-
-  const buySkill = (id: string): boolean => {
-    const before = buildStats.maxHpBonus;
-    const result = buyMetaSkill(meta, oathId, id, localStore);
-    if (result.ok) {
-      audio.relic();
-      syncBuild();
-      if (started) {
-        const after = buildStats.maxHpBonus;
-        const delta = after - before;
-        player.maxHp = Math.max(1, player.maxHp + delta);
-        player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
-      }
-      hud.refreshMeta(meta, opts);
-    }
-    return result.ok;
-  };
-
-  const respecSkills = (): { refund: number; fee: number } => {
-    const before = buildStats.maxHpBonus;
-    const result = respecMeta(meta, localStore);
-    syncBuild();
-    if (started) {
-      const after = buildStats.maxHpBonus;
-      const delta = after - before;
-      player.maxHp = Math.max(1, player.maxHp + delta);
-      player.hp = Math.min(player.hp + Math.max(0, delta), player.maxHp);
-    }
-    hud.refreshMeta(meta, opts);
-    return result;
-  };
-
-  const toggleOption = (key: keyof Pick<AccessibilityOpts, 'softShake' | 'assistMode' | 'highContrastTelegraphs' | 'muted' | 'reducedMotion' | 'hudLarge' | 'touchAlways' | 'rumble'>) => {
-    opts[key] = !opts[key];
-    saveOpts(opts, localStore);
-    if (key === 'muted') audio.setMuted(opts.muted);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setDifficulty = (id: DifficultyId): void => {
-    save = { ...save, difficulty: id };
-    saveCodex();
-    hud.story(save.difficulty, save.textSpeed, save.cycle);
-  };
-  const setTextSpeed = (speed: CodexSave['textSpeed']): void => {
-    save = { ...save, textSpeed: speed };
-    dialogue.setSpeed(speed);
-    saveCodex();
-    hud.story(save.difficulty, save.textSpeed, save.cycle);
-  };
-
-  const setDeadzone = (deadzone: number) => {
-    opts.deadzone = Math.max(0.05, Math.min(0.45, deadzone));
-    input.setDeadzone(opts.deadzone);
-    saveOpts(opts, localStore);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const armRebind = (action: Action) => {
-    input.armCapture((event) => {
-      if (event.kind === 'key') binds = { ...binds, keys: { ...binds.keys, [action]: event.code } };
-      else binds = { ...binds, pads: { ...binds.pads, [action]: event.index } };
-      saveBinds(binds, localStore);
-      input.setBinds(binds);
-      hud.refreshBinds(binds, input.device, input.mappingStandard);
-    });
-  };
-
-  const resetBinds = () => {
-    binds = defaultBinds();
-    saveBinds(binds, localStore);
-    input.setBinds(binds);
-    hud.refreshBinds(binds, input.device, input.mappingStandard);
-  };
-
-  const closeMap = () => {
-    setMapOpen(false);
-    audio.setPaused(paused);
-  };
-
-  const setVolume = (volume: number) => {
-    opts.volume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setVolume(opts.volume);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setMusicVolume = (volume: number) => {
-    opts.musicVolume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setMusicVolume(opts.musicVolume);
-    hud.refreshMeta(meta, opts);
-  };
-
-  const setSfxVolume = (volume: number) => {
-    opts.sfxVolume = Math.max(0, Math.min(1, volume));
-    saveOpts(opts, localStore);
-    audio.setSfxVolume(opts.sfxVolume);
-    hud.refreshMeta(meta, opts);
-  };
+  const { openSanctuaryModal, openShrineModal, openWellModal, pickModal } = createModals({
+    hud, audio, scene, bank, particles, heals, player, meta, cleared,
+    floatAt, runScoreMult, runShardMult, gainShards, syncBuild, foeScale, healAmount, pushTags, respecSkills,
+    getModalMode: () => modalMode, setModalMode: (next) => { modalMode = next; },
+    getSanctuaryOptions: () => sanctuaryOptions, setSanctuaryOptions: (next) => { sanctuaryOptions = next; },
+    getModalSelected: () => modalSelected, setModalSelected: (next) => { modalSelected = next; },
+    getRoom: () => room, getWellPact: () => wellPact, getAreaId: () => areaId, getOathId: () => oathId,
+    getScore: () => score, setScore: (next) => { score = next; },
+    setRoomRewardClaimed: (next) => { roomRewardClaimed = next; },
+    setRoomCleared: (next) => { roomCleared = next; },
+    getRoomsClearedCount: () => roomsClearedCount, setRoomsClearedCount: (next) => { roomsClearedCount = next; },
+    setCheckpoint: (next) => { checkpoint = next; },
+    setBoon: (next) => { boon = next; }, setCurse: (next) => { curse = next; },
+    setBoonName: (next) => { boonName = next; }, setCurseName: (next) => { curseName = next; },
+  });
 
   const abandon = () => {
     saveOnLeave();
@@ -4361,6 +3442,9 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.refreshBinds(binds, 'key', true);
   hud.title(true, meta, opts);
   hud.bindAudioSettings(setMusicVolume, setSfxVolume);
+  hud.bindRecover(() => metaBackupOffer(localStore), () => { // card #132: swap in the backup profile
+    if (recoverMetaBackup(localStore) === 'adopted') { Object.assign(meta, loadMeta(localStore)); ensureSkills(meta); hud.title(true, meta, opts); }
+  });
   hud.bindStorySettings(setDifficulty, setTextSpeed, openJournal, openAchievements);
   hud.story(save.difficulty, save.textSpeed, save.cycle);
   applySettingsLive();
@@ -4395,12 +3479,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     camera.aspect = viewport.w / viewport.h;
     camera.updateProjectionMatrix();
     renderer.setSize(viewport.w, viewport.h);
-    if (mapOpen) {
-      const view = fullViewport(viewport);
-      const hudRects = collectHudRects();
-      placeMapTravel(layoutMap(view, hudRects, 0.8));
-      minimap.resize(view, hudRects);
-    }
+    map.relayout();
   });
   renderer.setAnimationLoop(frame);
 

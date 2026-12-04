@@ -49,11 +49,12 @@ export function priceFor(item: ShopItem, cycle: number, boughtCount: number): nu
   return Math.round(item.price * Math.pow(1.4, repeats) * Math.pow(1.25, ngCycle));
 }
 
-export function relicStock(areaId: string): ShopItem[] {
+function relicItems(areaId: string, owned: readonly string[], wantOwned: boolean): ShopItem[] {
   const shop = RELIC_SHOPS.find((entry) => entry.area === areaId);
   if (!shop) return [];
   const items: ShopItem[] = [];
   for (const entry of shop.stock) {
+    if (owned.includes(entry.relic) !== wantOwned) continue;
     const def = RELICS.find((relic) => relic.id === entry.relic);
     if (!def) continue;
     items.push({
@@ -70,8 +71,22 @@ export function relicStock(areaId: string): ShopItem[] {
   return items;
 }
 
-export function shopStock(areaId: string): readonly ShopItem[] {
-  return [...STOCK, ...relicStock(areaId)];
+/**
+ * Relics on this area's shelf that the profile does not own yet. Find-once:
+ * an owned relic is dropped from the shelf. `owned` defaults to empty, so an
+ * old save with no owned set sees every relic.
+ */
+export function relicStock(areaId: string, owned: readonly string[] = []): ShopItem[] {
+  return relicItems(areaId, owned, false);
+}
+
+/** Shelf relics the profile already owns, for a muted "OWNED" row in the UI. */
+export function ownedRelicStock(areaId: string, owned: readonly string[] = []): ShopItem[] {
+  return relicItems(areaId, owned, true);
+}
+
+export function shopStock(areaId: string, owned: readonly string[] = []): readonly ShopItem[] {
+  return [...STOCK, ...relicStock(areaId, owned)];
 }
 
 /** Attempt one purchase without changing the supplied wallet or its ledger. */

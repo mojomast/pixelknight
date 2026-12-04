@@ -46,6 +46,8 @@ export type SpriteRig = {
 };
 
 export type BillboardOptions = {
+  /** Idle-sway phase in radians; omitted, it is rolled from Math.random (card #93 passes a side roll). */
+  phase?: number;
   roughness?: number;
   metalness?: number;
   sway?: number;
@@ -80,7 +82,7 @@ export function createBillboard(
   const alert = uniform(0);
   const scaleX = uniform(1);
   const scaleY = uniform(1);
-  const phase = uniform(Math.random() * 6.28);
+  const phase = uniform(opts.phase ?? Math.random() * 6.28);
   const tint = uniform(new Vector3(1, 1, 1));
   const [er, eg, eb] = opts.emissive ?? [0, 0, 0];
   const emissiveU = uniform(new Vector3(er, eg, eb));

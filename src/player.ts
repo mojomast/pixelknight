@@ -75,6 +75,8 @@ export type Player<V extends ActorView = ActorView> = {
   maxStamina: number;
   /** Seconds after a grapple yank where a riposte hits harder. */
   hookT: number;
+  /** Seconds left in the riposte cast's guard window (set by castRiposte). Read by room mechanics; read-only elsewhere. */
+  riposteT: number;
   /** Seconds left in the dodge hop. Stretch while this is up. */
   hopT: number;
   /** Seconds left in the landing squash after a hop. */
@@ -126,6 +128,7 @@ export function createPlayer<V extends ActorView>(rig: V, stats: BuildStats): Pl
     stamina: 100,
     maxStamina: 100,
     hookT: 0,
+    riposteT: 0,
     hopT: 0,
     landT: 0,
     rig,
@@ -168,6 +171,7 @@ export function resetPlayerForRun(p: Player, stats: BuildStats, x = 0, z = 9): v
   p.maxStamina = 100;
   p.stamina = p.maxStamina;
   p.hookT = 0;
+  p.riposteT = 0;
   p.hopT = 0;
   p.landT = 0;
   p.rig.mesh.visible = true;
@@ -329,6 +333,7 @@ export function updatePlayer(
   p.dodgeCd = Math.max(0, p.dodgeCd - dt);
   p.javelinCd = Math.max(0, p.javelinCd - dt);
   p.hookT = Math.max(0, p.hookT - dt);
+  p.riposteT = Math.max(0, p.riposteT - dt);
   if (p.state === 'idle') p.stamina = Math.min(p.maxStamina, p.stamina + 22 * dt);
   p.javelinMaxCd = TUNE.javelinCd * stats.javelinCdMult;
   p.attack = null;

@@ -61,7 +61,9 @@ export const LEGACY_LAYER = {
 export const DEBT = [
 ];
 
-const FOLDER_LAYER = [['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
+// rooms/ (card #148) holds the room-mechanic gallery: three.js views plus a DOM entry. It is a render-side
+// layer, so it may import core but nothing in core or content may import it.
+const FOLDER_LAYER = [['rooms/', 'render'], ['systems/', 'systems'], ['core/', 'core'], ['content/', 'content'], ['ports/', 'ports'], ['adapters/three/', 'render'], ['adapters/dom/', 'ui'], ['adapters/', 'platform']];
 const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance', 'HTMLElement', 'AudioContext', 'fetch', 'location'];
 
 // Line ceilings, a ratchet: lower a number when code leaves the file, never raise it.
@@ -75,7 +77,30 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // wiring (requestStart, the panel's pad routing and the loadout-seeded owned relics) is
 // three hunks of composition-root glue with nothing pure left to lift into src/core/, so the
 // number is the measured post-merge size. Card #84; the next extraction lowers it again.
-export const LINE_CAPS = { 'game.ts': 4543, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185 };
+// #110: game.ts 4529 -> 4449 with gear-rewards moved out; the cap table now covers every file in
+// src/systems/ (codex, travelfade, runstate and gear-rewards added), each at its measured size.
+// #110: game.ts 4167 -> 4018 with the modals region moved to systems/modals.ts (245 lines, with its deps interface).
+// #110: game.ts 4018 -> 3760 with the map-travel region moved to systems/map-travel.ts (395 lines, with its deps
+// interface). game.ts keeps the FogGrid/MarkerSet/Minimap constructors: the harness spies only its imports.
+// #110: game.ts 3760 -> 3606 with the quest-story region moved to systems/quest-story.ts (293 lines, with its
+// deps interface). That is the eighth and last module of the card's list.
+// #110 re-merge: game.ts 3606 -> 3608 for main's two CAM-EXIT lines (#133: the exitindicator import and the
+// per-frame hud.setExitMarkers call). No #110 code added; the number is the post-merge measured size.
+// #110 re-merge: game.ts 3608 -> 3616 for main's #128 save-store wiring (the boot saveWarning chain over
+// savedRunProblem/savedExtraProblem/savedCodexProblem/savedMetaProblem, and writeCodexSave/writeExtraSave in the two
+// save closures). Composition-root glue: no pure code to lift, so this is the measured post-merge size.
+// #110 re-merge: game.ts 3616 -> 3619 for main's #97 readback hook (the e2ereadback import, the E2EHook
+// `readback` field and its one-line hook body). Composition-root glue again — the hook closes over
+// renderer/scene/camera/post/viewport — so the number is the measured post-merge size; the next card
+// to touch game.ts moves a line out rather than raising it a third time.
+// #146: game.ts 3619 -> 3624 for the boot saveWarning chain over opts/setup/binds (savedOptsProblem,
+// savedSetupProblem, savedBindsProblem) plus the three matching import names. Composition-root glue,
+// measured post-merge size; nothing pure is left to lift for this card.
+// #124: game.ts 3624 -> 3616 with the room-wave rules (gale-aerie's second wave and the Swarm Pact pack)
+// moved to src/core/roomwaves.ts; game.ts only spawns what nextRoomWave() returns.
+// #132: 3616 -> 3621 for the recover-profile wiring (two imports + a 3-line hud.bindRecover call) on top of
+// the #124 extraction; measured on the post-merge tree after merging origin/main into this branch.
+export const LINE_CAPS = { 'game.ts': 3621, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;
