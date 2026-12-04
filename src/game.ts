@@ -94,6 +94,8 @@ import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
+import { createVerbsCast } from './systems/verbs-cast';
+import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
 import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
 import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
 import { performanceClock as clock } from './adapters/clock';
@@ -138,7 +140,6 @@ import {
   addAchievements,
   addArea,
   addKill,
-  addLore,
   parseSave,
   questBeats,
   SAVE_KEY,
@@ -507,7 +508,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     roughness: 0.58,
   });
   type NpcMarker = { speaker: string; mesh: Mesh; alert: Group; merchant: boolean };
-  type LoreMarker = { page: (typeof LORE)[number]; mesh: Mesh; phase: number };
   let npcMarkers: NpcMarker[] = [];
   let loreMarkers: LoreMarker[] = [];
   const gearGeometry = new IcosahedronGeometry(0.28, 0);
@@ -1461,13 +1461,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       }
       spotIndex += 1;
     }
-    for (const page of LORE) {
-      if (page.area !== id || save.lore.includes(page.id)) continue;
-      const mesh = new Mesh(loreGeometry, loreMaterial);
-      mesh.position.set(page.dx * extent.halfW, 0.72, page.dz * extent.halfD);
-      room.group.add(mesh);
-      loreMarkers.push({ page, mesh, phase: loreMarkers.length * 1.7 });
-    }
+    placeLorePages(id, extent);
   };
 
   const merchantHere = (): Merchant | undefined => (areaId ? merchantAt(areaId) : undefined);
@@ -1590,19 +1584,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     merchantBark(m.thanks);
   };
 
-  const collectLore = (marker: LoreMarker): void => {
-    save = addLore(save, marker.page.id);
-    saveCodex();
-    marker.mesh.removeFromParent();
-    const index = loreMarkers.indexOf(marker);
-    if (index >= 0) loreMarkers.splice(index, 1);
-    runStats.lore = save.lore.length;
-    showPickup(marker.page.title);
-    advanceSide({ type: 'lore', id: marker.page.id });
-    audio.relic();
-    audio.stinger('secret');
-    checkAchievements();
-  };
+  const { placeLorePages, collectLore } = createLoreNpc({
+    run, audio, loreGeometry, loreMaterial, showPickup, advanceSide, saveCodex, checkAchievements,
+    getRoom: () => room,
+    getLoreMarkers: () => loreMarkers,
+    getRunStats: () => runStats,
+  });
 
   const talkToNpc = (): boolean => {
     if (!room || !player.alive || runOver || modalMode !== 'none') return false;
@@ -3846,96 +3833,23 @@ export async function createGame(hud: Hud): Promise<Game> {
     input.endFrame();
   };
 
-  const castGrapple = () => {
-    if (!room || !player.alive || !areaId || modalMode !== 'none' || arena?.run.sealed) return;
-    if (!verbs.has('grapple')) {
-      floatAt(player.x, 1.7, player.z, 'NO HOOK', 'hurt');
-      return;
-    }
-    const gate = room.exits.find((ex) => ex.gate === 'grapple' && Math.hypot(player.x - ex.x, player.z - ex.z) < 1.8);
-    if (gate && player.stamina >= 22) {
-      const link = areaById(areaId).links.find((item) => item.dir === gate.dir);
-      if (link && link.to === 'sanctum' && !sanctumOpen()) {
-        floatAt(player.x, 1.7, player.z, 'CLEAR BOTH HALLS', 'hurt');
-        return;
-      }
-      if (link && linkOpen(link) && (roomCleared || (entryDir !== null && gate.dir === entryDir))) {
-        player.stamina -= 22;
-        input.rumble(0.35, 0.7, 90, opts.rumble && !opts.reducedMotion);
-        particles.emitBurst(player.x, 0.8, player.z, 14, 'spark', 0xffc56a, 4);
-        audio.door();
-        enterArea(link.to, opposite(link.dir));
-        return;
-      }
-    }
-    if (player.stamina < 18) return;
-    let best: Enemy | null = null;
-    let bestD = 6.5;
-    for (const enemy of room.enemies) {
-      if (!enemy.alive || (enemy.kind === 'gargoyle' && !enemy.awake)) continue;
-      const d = Math.hypot(enemy.x - player.x, enemy.z - player.z);
-      const dx = enemy.x - player.x;
-      const dz = enemy.z - player.z;
-      const facing = dx * player.facingX + dz * player.facingZ;
-      if (d < bestD && facing > 0) {
-        best = enemy;
-        bestD = d;
-      }
-    }
-    if (!best) return;
-    player.stamina -= 18;
-    const dx = player.x - best.x;
-    const dz = player.z - best.z;
-    const dist = Math.hypot(dx, dz) || 1;
-    if (best.kind !== 'sentinel') {
-      best.x += (dx / dist) * Math.min(2.2, bestD - 1.1);
-      best.z += (dz / dist) * Math.min(2.2, bestD - 1.1);
-    }
-    player.hookT = 1.25;
-    input.rumble(0.55, 0.25, 120, opts.rumble && !opts.reducedMotion);
-    damageEnemy(best, 1, dx / dist, dz / dist, { source: 'melee', pierce: true, knockMult: 0.4 });
-    particles.emitBurst(best.x, 0.9, best.z, 12, 'spark', 0xffc56a, 3.6);
-    floatAt(best.x, 1.7, best.z, 'HOOK', 'synergy');
-    gainFocus(12);
-  };
-
-  const castRiposte = () => {
-    if (!room || !player.alive || runOver || riposteGauge < FOCUS_MAX) return;
-    if (player.state === 'attack' || player.state === 'charge' || player.state === 'spin') {
-      player.state = 'idle';
-      player.stateT = 0;
-      player.attack = null;
-      player.queued = null;
-    }
-    riposteGauge = 0;
-    riposteCasts += 1;
-    noteCoach('riposte');
-    audio.riposte();
-    player.iframes = Math.max(player.iframes, 0.26);
-    const bonus = buildStats.riposteBonus;
-    let killed = false;
-    for (const enemy of room.enemies) {
-      if (!enemy.alive) continue;
-      if (Math.hypot(enemy.x - player.x, enemy.z - player.z) > 2.85 + enemy.r) continue;
-      const dx = enemy.x - player.x;
-      const dz = enemy.z - player.z;
-      const dist = Math.hypot(dx, dz) || 1;
-      const hooked = player.hookT > 0;
-      const res = strikeEnemy(enemy, 3 + bonus + (hooked ? 2 : 0), dx / dist, dz / dist, 1.4, true, 4);
-      if (res === 'no') continue;
-      floatAt(enemy.x, 1.6, enemy.z, hooked ? 'HOOK RIPOSTE' : `${3 + bonus}`, 'synergy');
-      addComboHit(80);
-      if (res === 'kill') {
-        handleEnemyDeath(enemy);
-        killed = true;
-      }
-    }
-    if (killed && buildStats.riposteRefund) riposteGauge = Math.max(riposteGauge, 30);
-    particles.emitBurst(player.x, 0.9, player.z, 28, 'spark', 0xb388ff, 5.4);
-    spawn(slashes, player.x, 0.95, player.z, 0.3, 0, 0xd2c2ff, 1.4);
-    hitstop = Math.max(hitstop, opts.reducedMotion ? 0 : TUNE.hitstopHeavy);
-    addShake(TUNE.shakeHeavy);
-  };
+  const { castGrapple, castRiposte } = createVerbsCast({
+    run, player, audio, hud, particles, input, opts, slashes, focusMax: FOCUS_MAX,
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getEntryDir: () => entryDir,
+    getRoomCleared: () => roomCleared,
+    getRunOver: () => runOver,
+    getModalMode: () => modalMode,
+    getArena: () => arena,
+    getBuildStats: () => buildStats,
+    getRiposteGauge: () => riposteGauge,
+    setRiposteGauge: (v) => { riposteGauge = v; },
+    bumpRiposteCasts: () => { riposteCasts += 1; },
+    getHitstop: () => hitstop,
+    setHitstop: (v) => { hitstop = v; },
+    sanctumOpen, linkOpen, strikeEnemy, damageEnemy, handleEnemyDeath, enterArea, floatAt, gainFocus, addComboHit, addShake, noteCoach,
+  });
 
   const setPaused = (on: boolean) => {
     if (!started || runOver) return;
