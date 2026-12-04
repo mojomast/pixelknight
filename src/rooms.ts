@@ -279,7 +279,7 @@ export function spawnFoe(
   kind: EnemyKind,
   x: number,
   z: number,
-  opts?: { elite?: boolean; hpScale?: number; variant?: BossVariant },
+  opts?: { elite?: boolean; hpScale?: number; variant?: BossVariant; random?: () => number },
 ): Enemy {
   const variant = opts?.variant ?? 'sovereign';
   const tex =
@@ -327,6 +327,9 @@ export function spawnFoe(
   const rig = createBillboard(tex, 3, 4, w, h, {
     roughness: kind === 'gargoyle' ? 0.94 : kind === 'sentinel' ? 0.28 : kind === 'mite' ? 0.45 : kind === 'golem' || variant === 'warden' ? 0.9 : 0.65,
     metalness: kind === 'sentinel' ? 0.5 : kind === 'beetle' || kind === 'boss' ? 0.25 : 0.08,
+    // Card #93: a foe given its own roll stream takes its sway phase and wander rolls from it, so
+    // added foes leave the Math.random stream (seeded in the harness) exactly as it was.
+    phase: opts?.random ? opts.random() * 6.28 : undefined,
   });
   rig.mesh.position.set(x, 0, z);
   scene.add(rig.mesh);
@@ -334,7 +337,7 @@ export function spawnFoe(
   const eliteChance = room.eliteChance ?? 0;
   const remixed = kind !== 'boss' && eliteChance > 0
     && (room.foeRandom?.() ?? Math.random()) < eliteChance;
-  const enemy = createEnemy(kind, x, z, createFoeView(rig, kind, (opts?.elite ?? false) || remixed, variant), room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant, Math.random);
+  const enemy = createEnemy(kind, x, z, createFoeView(rig, kind, (opts?.elite ?? false) || remixed, variant), room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant, opts?.random ?? Math.random);
   enemy.view.model = attachFoeModel(kind, rig.mesh);
   scene.add(viewMesh(enemy.view.lane.mesh));
   scene.add(viewMesh(enemy.view.disc.mesh));
@@ -683,6 +686,7 @@ export function buildRoom(
       elite: isElite,
       hpScale,
       variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
+      random: random === foeRandom ? undefined : random,
     });
   };
   const spawnMitePack = (cx: number, cz: number) => {
@@ -892,7 +896,8 @@ export function buildRoom(
   }
 
   // Card #93: AREA_EXTRA_FODDER and AREA_SQUAD_ADDS roll on a side generator seeded from the room
-  // RNG's state (read, not drawn), so the shared RNG and every later room draw exactly as before.
+  // RNG's state (read, not drawn), for the elite roll, sway phase and wander rolls alike, so neither
+  // the shared room RNG nor Math.random moves and every later room plays exactly as before.
   const sideRng = new SeededRng(hashSeed(`${area?.id ?? kind}:adds:${rng.getState()}`));
   const sideRandom = (): number => sideRng.next();
 
