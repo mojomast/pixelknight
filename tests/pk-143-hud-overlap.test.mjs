@@ -1,6 +1,6 @@
 // Card #143 MOBILE-HUD-2, slice A: characterisation pins for the current
-// layout. These assert what the CSS-derived report measures today; the later
-// fix slice is expected to flip the touch-size minimap overlaps to none.
+// layout. Slice B flips the 768 coach and 360 shop-card overlaps to none while
+// leaving the minimap pins exactly where slice A put them.
 // Run: node --experimental-strip-types --test tests/pk-143-hud-overlap.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ const root = resolve(here, '..');
 const Hud = await import('../scripts/hud-coverage-report.mjs');
 
 const TOUCH_SIZES = ['360x640', '390x844', '768x1024'];
+const COACH_DOCKED_SIZES = ['360x640', '390x844'];
 
 function pairBetween(pairs, first, second) {
   return pairs.find((pair) => (
@@ -31,20 +32,42 @@ test('HudOverlap::test_touch_minimap_pins', () => {
       const pad = pairBetween(pairs, 'minimap', 'touch-pad');
       assert.ok(pad, `${size} ${state}: minimap overlaps the touch-pad container`);
       assert.ok(pad.area > 0, `${size} ${state}: minimap × touch-pad has area`);
+    }
+  }
 
-      const coach = pairBetween(pairs, 'minimap', 'coach');
+  // The measured touch-pad areas, pinned so the minimap itself cannot move.
+  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('360x640', 'courtyard'), 'minimap', 'touch-pad').area), 11200);
+  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('390x844', 'courtyard'), 'minimap', 'touch-pad').area), 11200);
+  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('768x1024', 'courtyard'), 'minimap', 'touch-pad').area), 12160);
+
+  // The phone coach still docks over the minimap; slice B only moved the
+  // tablet coach, so these pins stay exactly as slice A measured them.
+  for (const size of COACH_DOCKED_SIZES) {
+    for (const state of ['courtyard', 'fight']) {
+      const coach = pairBetween(Hud.hudOverlaps(size, state), 'minimap', 'coach');
       assert.ok(coach, `${size} ${state}: minimap overlaps the docked coach hint`);
       assert.ok(coach.area > 0, `${size} ${state}: minimap × coach has area`);
     }
   }
-
-  // The measured areas, pinned so a later layout change is visible.
-  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('360x640', 'courtyard'), 'minimap', 'touch-pad').area), 11200);
-  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('390x844', 'courtyard'), 'minimap', 'touch-pad').area), 11200);
-  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('768x1024', 'courtyard'), 'minimap', 'touch-pad').area), 12160);
   assert.equal(Math.round(pairBetween(Hud.hudOverlaps('360x640', 'courtyard'), 'minimap', 'coach').area), 5440);
   assert.equal(Math.round(pairBetween(Hud.hudOverlaps('390x844', 'courtyard'), 'minimap', 'coach').area), 5440);
-  assert.equal(Math.round(pairBetween(Hud.hudOverlaps('768x1024', 'courtyard'), 'minimap', 'coach').area), 2067);
+});
+
+test('HudOverlap::test_768_coach_clear', () => {
+  // Slice B anchors the tablet coach at top:210px with height:auto, so it
+  // shrinks to its content and clears the weapon box and the minimap. These
+  // are the slice-A pin pairs flipped to "none": on the old CSS the 768 coach
+  // × weapon pair was 4514 px² and coach × minimap was 2067 px².
+  const fill = Hud.coachFillRatios().find((row) => row.viewport === '768x1024');
+  assert.ok(fill, 'the report covers 768x1024');
+  assert.equal(fill.panelHeight, fill.contentHeight, 'the tablet coach is its content height, not a stretched panel');
+  assert.equal(fill.fillPercent, 100, 'the tablet coach is 100% content');
+
+  for (const state of ['courtyard', 'fight']) {
+    const pairs = Hud.hudOverlaps('768x1024', state);
+    assert.equal(pairBetween(pairs, 'coach', 'weapon'), undefined, `${state}: coach clears the weapon box`);
+    assert.equal(pairBetween(pairs, 'coach', 'minimap'), undefined, `${state}: coach clears the minimap`);
+  }
 });
 
 test('HudOverlap::test_desktop_minimap_clear', () => {
@@ -66,11 +89,18 @@ test('HudOverlap::test_360_shop_description_into_next_title', () => {
     const titleIndex = Number(title.match(/^shop-card-(\d+)-title$/)[1]);
     return titleIndex === descIndex + 1;
   });
-  assert.equal(bleeding.length, 5, 'each of the five following titles is hit by the description above it');
-  for (const pair of bleeding) {
-    assert.ok(pair.area > 0, `${pair.a} × ${pair.b} has area`);
+  // Slice A pinned five bleeding pairs (4483 px² for card 0). Slice B gives
+  // every single-column card a 156px minimum height, so none of them reach the
+  // next title. The descriptions are all still measured, not hidden.
+  assert.equal(bleeding.length, 0, 'no description reaches the next card title');
+  assert.equal(pairBetween(pairs, 'shop-card-0-desc', 'shop-card-1-title'), undefined);
+  const shop = Hud.buildOverlapReport().find((cell) => cell.viewport === '360x640' && cell.state === 'shop');
+  assert.ok(shop, 'the 360x640 shop cell is reported');
+  const descriptions = shop.elements.filter((el) => /^shop-card-\d+-desc$/.test(el.id));
+  assert.equal(descriptions.length, 6, 'all six shop descriptions are still measured');
+  for (const desc of descriptions) {
+    assert.ok(desc.h > 0, `${desc.id} has a positive description box`);
   }
-  assert.equal(Math.round(bleeding.find((pair) => pair.a === 'shop-card-0-desc' || pair.b === 'shop-card-0-desc').area), 4483);
 });
 
 test('HudOverlap::test_report_matches_doc', () => {

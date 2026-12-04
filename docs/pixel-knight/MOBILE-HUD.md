@@ -91,12 +91,14 @@ play HUD is behind its scrim and only the dialog is measured.
 
 One-handed reach: the phone touch pad sits in the bottom-right corner and the
 stick in the bottom-left, both inside the bottom 180 px band; the quest title
-tap target sits in the top-right column. The after table has no overlapping HUD
-rectangles in any of the four states at the four measured sizes.
+tap target sits in the top-right column. The #135 after table above has no
+overlapping HUD rectangles in any of the four states at the four measured
+sizes. The table in the next section is the slice-1 **before** layout, kept as
+history; it is not the after layout.
 
-## Overlaps
+## Overlaps (slice 1 before layout)
 
-The largest overlaps, in viewport-area terms:
+The largest overlaps in the slice-1 before layout, in viewport-area terms:
 
 | cell | overlapping pair | overlap | % of viewport |
 |---|---|---:|---:|
@@ -133,7 +135,9 @@ Card #143 adds the surfaces the #135 tables left out: the 160 px canvas minimap
 docked coach hint (`body.show-touch #coach`), the `#touch-pad` container at the
 three touch sizes, and the shop card title/description boxes from
 `src/shopui.ts`. This is still a CSS-derived estimate; text wrapping in the shop
-cards and the coach greeting is approximated. Nothing below is a proposed fix.
+cards and the coach greeting is approximated. The minimap rectangles and the
+minimap pins are unchanged; slice B fixed the tablet coach and the 360-wide shop
+cards, so the table below is the current model.
 
 <!-- hud-overlap:table:start -->
 | viewport | state | overlapping pair | overlap (px²) | % of viewport |
@@ -150,17 +154,8 @@ cards and the coach greeting is approximated. Nothing below is a proposed fix.
 | 360x640 | fight | objective × minimap | 5040 | 2.19% |
 | 360x640 | dialogue | weapon × minimap | 6400 | 2.78% |
 | 360x640 | dialogue | objective × minimap | 5040 | 2.19% |
-| 360x640 | shop | shop-card-4-desc × minimap | 5096 | 2.21% |
-| 360x640 | shop | shop-card-2-desc × minimap | 5096 | 2.21% |
-| 360x640 | shop | shop-card-3-desc × minimap | 5096 | 2.21% |
-| 360x640 | shop | shop-card-4-desc × shop-card-5-title | 4484 | 1.95% |
-| 360x640 | shop | shop-card-0-desc × shop-card-1-title | 4483 | 1.95% |
-| 360x640 | shop | shop-card-1-desc × shop-card-2-title | 4483 | 1.95% |
-| 360x640 | shop | shop-card-2-desc × shop-card-3-title | 4483 | 1.95% |
-| 360x640 | shop | shop-card-3-desc × shop-card-4-title | 4483 | 1.95% |
-| 360x640 | shop | shop-card-3-title × minimap | 2632 | 1.14% |
-| 360x640 | shop | shop-card-4-title × minimap | 2632 | 1.14% |
-| 360x640 | shop | shop-card-5-title × minimap | 2632 | 1.14% |
+| 360x640 | shop | shop-card-1-desc × minimap | 5096 | 2.21% |
+| 360x640 | shop | shop-card-1-title × minimap | 2632 | 1.14% |
 | 390x844 | courtyard | touch-pad × minimap | 11200 | 3.40% |
 | 390x844 | courtyard | objective × coach | 11033 | 3.35% |
 | 390x844 | courtyard | weapon × minimap | 6400 | 1.94% |
@@ -173,16 +168,10 @@ cards and the coach greeting is approximated. Nothing below is a proposed fix.
 | 390x844 | fight | objective × minimap | 5040 | 1.53% |
 | 390x844 | dialogue | weapon × minimap | 6400 | 1.94% |
 | 390x844 | dialogue | objective × minimap | 5040 | 1.53% |
-| 390x844 | shop | shop-card-4-desc × minimap | 5096 | 1.55% |
-| 390x844 | shop | shop-card-5-desc × minimap | 5096 | 1.55% |
-| 390x844 | shop | shop-card-4-title × minimap | 2632 | 0.80% |
-| 390x844 | shop | shop-card-5-title × minimap | 2632 | 0.80% |
+| 390x844 | shop | shop-card-2-desc × minimap | 5096 | 1.55% |
+| 390x844 | shop | shop-card-2-title × minimap | 2632 | 0.80% |
 | 768x1024 | courtyard | touch-pad × minimap | 12160 | 1.55% |
-| 768x1024 | courtyard | weapon × coach | 4514 | 0.57% |
-| 768x1024 | courtyard | coach × minimap | 2067 | 0.26% |
 | 768x1024 | fight | touch-pad × minimap | 12160 | 1.55% |
-| 768x1024 | fight | weapon × coach | 4514 | 0.57% |
-| 768x1024 | fight | coach × minimap | 2067 | 0.26% |
 | 768x1024 | dialogue | none | — | — |
 | 768x1024 | shop | shop × minimap | 3536 | 0.45% |
 | 1280x800 | courtyard | none | — | — |
@@ -191,36 +180,60 @@ cards and the coach greeting is approximated. Nothing below is a proposed fix.
 | 1280x800 | shop | shop × minimap | 3487 | 0.34% |
 <!-- hud-overlap:table:end -->
 
-The coach panel is stretched by the phone/tablet top rules against the 230 px
-`body.show-touch` bottom, then capped by `TEXT_PANEL_MAX_VH`. That leaves a
-large mostly-empty box at 390x844 and 768x1024 even though the docked hint is
-only one line:
+On the phone the coach panel is stretched by the 200 px top rule against the
+230 px `body.show-touch` bottom, then capped by `TEXT_PANEL_MAX_VH`. Slice B
+removes that stretch on the tablet tier with `top: 210px; bottom: auto;
+height: auto; width: fit-content`, so 768x1024 is now its content height:
 
 | viewport | docked hint | stretched panel | fill |
 |---|---:|---:|---:|
 | 360x640 | 50.4 px | 210.0 px | 24.0% |
 | 390x844 | 50.4 px | 295.4 px | 17.1% |
-| 768x1024 | 57.2 px | 358.4 px | 16.0% |
+| 768x1024 | 57.2 px | 57.2 px | 100.0% |
 | 1280x800 | 57.2 px | 57.2 px | 100.0% |
 
 At 360x640 the shop switches to one column (`src/shopui.ts`, max-width 540).
-The six grid rows shrink to the stock height because the card `min-height` is
-0 on that tier, so the description of card *n* reaches the title of card *n+1*:
+Slice B keeps a 156 px `min-height` on each card at that tier, so the stock
+scrolls instead of squeezing the six rows; no description reaches the next
+card's title:
 
 | element | rect (x,y w×h) |
 |---|---:|
 | Shop card 1 title | 79,244.8 245x18.8 |
 | Shop card 1 description | 36,279.2 288x36.4 |
-| Shop card 2 title | 79,297.3 245x18.8 |
-| Shop card 2 description | 36,331.7 288x36.4 |
-| Shop card 3 title | 79,349.8 245x18.8 |
-| Shop card 3 description | 36,384.2 288x36.4 |
-| Shop card 4 title | 79,402.3 245x18.8 |
-| Shop card 4 description | 36,436.7 288x36.4 |
-| Shop card 5 title | 79,454.8 245x18.8 |
-| Shop card 5 description | 36,489.2 288x36.4 |
-| Shop card 6 title | 79,507.3 245x18.8 |
-| Shop card 6 description | 36,541.7 288x36.4 |
+| Shop card 2 title | 79,410.8 245x18.8 |
+| Shop card 2 description | 36,445.2 288x36.4 |
+| Shop card 3 title | 79,576.8 245x18.8 |
+| Shop card 3 description | 36,611.2 288x36.4 |
+| Shop card 4 title | 79,742.8 245x18.8 |
+| Shop card 4 description | 36,777.2 288x36.4 |
+| Shop card 5 title | 79,908.8 245x18.8 |
+| Shop card 5 description | 36,943.2 288x36.4 |
+| Shop card 6 title | 79,1074.8 245x18.8 |
+| Shop card 6 description | 36,1109.2 288x36.4 |
+
+Cards 4-6 start below the viewport because the 156 px rows overflow the stock
+area; the stock is `overflow-y: auto`, so they are reached by scrolling, not
+hidden or shortened.
+
+## Slice B before/after (from the report output)
+
+The coach and shop-card overlap pins from slice A are now none. "Before" is the
+slice-A CSS-derived output, "after" is the current `hudOverlaps()` output; the
+minimap rows are unchanged.
+
+| surface | cell | slice A (before) | slice B (after) |
+|---|---|---:|---:|
+| coach × weapon | 768x1024 courtyard | 4514 px² | none |
+| coach × weapon | 768x1024 fight | 4514 px² | none |
+| coach × minimap | 768x1024 courtyard | 2067 px² | none |
+| coach × minimap | 768x1024 fight | 2067 px² | none |
+| coach panel fill | 768x1024 | 57.2 / 358.4 px (16.0%) | 57.2 / 57.2 px (100.0%) |
+| card 0 description × card 1 title | 360x640 shop | 4483 px² | none |
+| card 1 description × card 2 title | 360x640 shop | 4483 px² | none |
+| card 2 description × card 3 title | 360x640 shop | 4483 px² | none |
+| card 3 description × card 4 title | 360x640 shop | 4483 px² | none |
+| card 4 description × card 5 title | 360x640 shop | 4484 px² | none |
 
 ## Worst offenders
 

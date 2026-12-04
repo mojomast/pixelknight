@@ -664,7 +664,20 @@ function coachRect(size) {
   const tablet = tier === 'tablet';
   const w = phone ? size.w - 16 : Math.min(560, 0.7 * size.w);
   const h = phone ? 50.4 : 57.2;
-  const bottom = phone || tablet ? COACH_DOCK_BOTTOM_TOUCH : COACH_DOCK_BOTTOM_DESKTOP;
+  if (tablet) {
+    // Slice B: the 600-1023 rule docks the coach at top:210px with
+    // bottom:auto and height:auto, so it shrinks to its content instead of
+    // stretching to the 230px show-touch bottom.
+    return {
+      id: 'coach',
+      label: 'Coach hint',
+      x: size.w / 2 - w / 2,
+      y: 210,
+      w,
+      h,
+    };
+  }
+  const bottom = phone ? COACH_DOCK_BOTTOM_TOUCH : COACH_DOCK_BOTTOM_DESKTOP;
   return {
     id: 'coach',
     label: 'Coach hint',
@@ -676,19 +689,20 @@ function coachRect(size) {
 }
 
 /**
- * Card #143: the empty part of the coach panel. The 599/600-1023 rules set a
- * top edge (200px phone, 210px tablet) while body.show-touch leaves a 230px
- * bottom, so the absolutely positioned box fills the gap; TEXT_PANEL_MAX_VH
- * then caps it. Content is the docked pill height. Desktop keeps its pill.
+ * Card #143: the empty part of the coach panel. On the phone the 599 rule sets
+ * a top edge (200px) while body.show-touch leaves a 230px bottom, so the
+ * absolutely positioned box fills the gap; TEXT_PANEL_MAX_VH then caps it.
+ * Slice B removes that stretch on the tablet tier (top:210px, bottom:auto,
+ * height:auto), so the panel is exactly its content. Desktop keeps its pill.
  */
 export function coachFillRatios() {
   return SIZES.map((size) => {
     const tier = tierOf(size.w);
     const coach = coachRect(size);
-    if (tier === 'desktop') {
+    if (tier === 'desktop' || tier === 'tablet') {
       return { viewport: size.id, contentHeight: coach.h, panelHeight: coach.h, fillPercent: 100 };
     }
-    const top = tier === 'phone' ? 200 : 210;
+    const top = 200;
     const stretched = Math.max(0, size.h - top - COACH_DOCK_BOTTOM_TOUCH);
     const panelHeight = Math.min(stretched, (TEXT_PANEL_MAX_VH / 100) * size.h);
     return {
@@ -702,10 +716,12 @@ export function coachFillRatios() {
 
 // src/shopui.ts STYLE_TEXT: .shopui-stock is 3 columns, 2 under 760px and 1
 // under 540px; gap 10px. .shopui-item has border 2px, padding 12px and
-// min-height 156px above 540px, min-height 0 under it. Item top is a 34px icon
-// plus a 9px gap; name is 15px/1.25, description 13px/1.4. The stock is a
-// grid in a flex column, so at 360 the six auto rows shrink to the available
-// height and the description overflows into the next row's title.
+// min-height 156px; a 540px rule used to drop the min-height to 0, which let
+// the six single-column rows shrink and the description overflow into the next
+// row's title. Slice B keeps a 156px min-height on the phone tier instead, so
+// the stock scrolls rather than squeezing the cards; index.html carries that
+// override. Item top is a 34px icon plus a 9px gap; name is 15px/1.25,
+// description 13px/1.4.
 //
 // #135 fixes the report at six stock cards. Glyph advance has no CSS number,
 // so the 0.55em average glyph width (and therefore the wrapped line count) is
@@ -741,18 +757,12 @@ export function shopCardElements(size) {
   const greetingLines = phone ? 2 : 1;
   const headH = headPadY * 2 + 12 * 1.2 + 3 + titleFont * 1.2 + 7 + 14 * 1.45 * greetingLines;
   const summaryH = (phone ? 8 : 10) * 2 + 18 + 1;
-  const hintH = (phone ? 8 : 9) * 2 + 12 * 1.4 + 1;
 
   const stockPadX = phone ? 12 : 20;
   const stockPadTop = phone ? 10 : 14;
-  const stockPadBottom = phone ? 10 : 18;
-  const stockH = Math.max(0, dialog.h - 4 - headH - summaryH - hintH);
-  const stockInnerH = Math.max(0, stockH - stockPadTop - stockPadBottom);
   const cardW = (dialog.w - 4 - stockPadX * 2 - gap * (cols - 1)) / cols;
   const contentH = 12 + 34 + 8 + SHOP_CARD_DESC_FONT * SHOP_CARD_DESC_LINE + 8 + 18;
-  const rowH = cols === 1
-    ? Math.max(0, (stockInnerH - gap * (SHOP_CARD_COUNT - 1)) / SHOP_CARD_COUNT)
-    : Math.max(156, contentH);
+  const rowH = Math.max(156, contentH);
 
   const stockTop = dialog.y + 2 + headH + summaryH + stockPadTop;
   const elements = [];
