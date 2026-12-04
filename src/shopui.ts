@@ -14,6 +14,8 @@ export type ShopPanelData = {
   merchantName: string;
   greeting: string;
   stock?: readonly ShopItem[];
+  /** Relics already owned (find-once): shown as a muted "OWNED" row, not buyable. */
+  ownedStock?: readonly ShopItem[];
 };
 
 export type ShopPanelOptions = {
@@ -165,6 +167,7 @@ export class ShopPanel {
 
   private data: ShopPanelData | null = null;
   private currentStock: readonly ShopItem[] = STOCK;
+  private ownedIds: ReadonlySet<string> = new Set();
   private itemButtons: HTMLButtonElement[] = [];
   private selected = 0;
   private openFlag = false;
@@ -245,7 +248,7 @@ export class ShopPanel {
       this.previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
     this.data = data;
-    this.currentStock = data.stock ?? STOCK;
+    this.setStock(data);
     this.openFlag = true;
     this.overlay.hidden = false;
     this.overlay.setAttribute('aria-hidden', 'false');
@@ -258,8 +261,15 @@ export class ShopPanel {
   update(data: ShopPanelData): void {
     if (this.disposed) return;
     this.data = data;
-    this.currentStock = data.stock ?? STOCK;
+    this.setStock(data);
     this.render();
+  }
+
+  /** Live stock first, then known-owned entries as muted, unbuyable rows. */
+  private setStock(data: ShopPanelData): void {
+    const owned = data.ownedStock ?? [];
+    this.ownedIds = new Set(owned.map((item) => item.id));
+    this.currentStock = [...(data.stock ?? STOCK), ...owned];
   }
 
   /** Hide the shop, restore prior focus and notify the wiring layer once. */
@@ -342,6 +352,7 @@ export class ShopPanel {
   private isSoldOut(index: number): boolean {
     const item = this.currentStock[index];
     if (!item || !this.data) return true;
+    if (this.ownedIds.has(item.id)) return true;
     return (this.data.wallet.bought[item.id] ?? 0) >= item.max;
   }
 
@@ -406,7 +417,8 @@ export class ShopPanel {
     const buttons: HTMLButtonElement[] = [];
     for (let index = 0; index < this.currentStock.length; index += 1) {
       const item = this.currentStock[index]!;
-      const owned = data.wallet.bought[item.id] ?? 0;
+      const alreadyOwned = this.ownedIds.has(item.id);
+      const owned = alreadyOwned ? item.max : (data.wallet.bought[item.id] ?? 0);
       const price = priceFor(item, data.cycle, owned);
       const soldOut = owned >= item.max;
       const affordable = data.wallet.shards >= price;
@@ -431,7 +443,7 @@ export class ShopPanel {
       const bottom = element('div', 'shopui-item-bottom');
       const priceClass = affordable || soldOut ? 'shopui-price' : 'shopui-price shopui-unaffordable';
       bottom.append(
-        element('span', priceClass, soldOut ? 'Sold out' : `${price} ◆`),
+        element('span', priceClass, alreadyOwned ? 'OWNED' : soldOut ? 'Sold out' : `${price} ◆`),
         element('span', 'shopui-owned', `Owned ${owned} / ${item.max}`),
       );
       if (!affordable && !soldOut) {
