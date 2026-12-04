@@ -131,7 +131,7 @@ export function createVerbsCast(deps: VerbsCastDeps) {
     deps.bumpRiposteCasts();
     deps.noteCoach('riposte');
     audio.riposte();
-    player.iframes = Math.max(player.iframes, 0.26);
+    player.iframes = Math.max(player.iframes, 0.26); player.riposteT = 0.26;
     const bonus = deps.getBuildStats().riposteBonus;
     let killed = false;
     for (const enemy of room.enemies) {

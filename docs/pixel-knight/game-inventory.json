@@ -567,6 +567,7 @@
         "runShards",
         "runElapsed",
         "cleared",
+        "verbs",
         "map",
         "oathId",
         "modifiers",
@@ -575,7 +576,6 @@
         "paused",
         "entryDir",
         "visited",
-        "verbs",
         "elapsed",
         "gainShards",
         "settings",
@@ -632,6 +632,7 @@
         "viewport",
         "sun",
         "heroFill",
+        "projectiles",
         "smokes",
         "dialogue",
         "barks",
@@ -693,7 +694,6 @@
         "moon",
         "mistMat",
         "mist",
-        "projectiles",
         "slashes",
         "dusts",
         "impacts",
@@ -2532,6 +2532,11 @@
     {
       "a": "projectiles",
       "b": "sim",
+      "weight": 1
+    },
+    {
+      "a": "projectiles",
+      "b": "sync",
       "weight": 1
     },
     {
@@ -5492,6 +5497,11 @@
     {
       "a": "verbs",
       "b": "sim",
+      "weight": 1
+    },
+    {
+      "a": "verbs",
+      "b": "sync",
       "weight": 1
     },
     {
@@ -10743,6 +10753,7 @@
         "pk-127-sanctum-adds.test.mjs",
         "pk-131-sanctum-len.test.mjs",
         "pk-140-pilot-sidestep.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -11278,6 +11289,7 @@
       ],
       "tests": [
         "pk-146-save-opts.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-mod-storage.test.mjs"
       ],
       "tags": []
@@ -11579,6 +11591,7 @@
         "loadBank"
       ],
       "tests": [
+        "pk-148-room-mechanics.test.mjs",
         "pk-d86-persistent-gear.test.mjs",
         "pk-t111-systems.test.mjs"
       ],
@@ -11629,9 +11642,10 @@
       "loc": 1,
       "inbound": [
         "resetBursts",
-        "sim"
+        "sim",
+        "sync"
       ],
-      "inboundCount": 2,
+      "inboundCount": 3,
       "outbound": [
         "ProjectileManager",
         "scene"
@@ -11760,6 +11774,7 @@
       ],
       "tests": [
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-projectile-multiremove.test.mjs"
       ],
       "tags": []
@@ -12049,6 +12064,7 @@
         "pk-124-roomwaves.test.mjs",
         "pk-139-build-stamp.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-hook.test.mjs",
@@ -13350,6 +13366,7 @@
       "inboundCount": 17,
       "outbound": [],
       "tests": [
+        "pk-148-room-mechanics.test.mjs",
         "pk-e79-encounters.test.mjs",
         "pk-s36-confirm.test.mjs",
         "pk-s36-save.test.mjs"
@@ -14195,13 +14212,15 @@
         "run",
         "sim",
         "snapshotRun",
+        "sync",
         "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}"
       ],
-      "inboundCount": 11,
+      "inboundCount": 12,
       "outbound": [
         "Verb"
       ],
       "tests": [
+        "pk-148-room-mechanics.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-f82-foe-family.test.mjs",
         "pk-play-b-session.test.mjs",
@@ -17793,6 +17812,7 @@
         "player",
         "post",
         "projectToScreen",
+        "projectiles",
         "promptGlyph",
         "relicMarkers",
         "ridge",
@@ -17816,6 +17836,7 @@
         "trauma",
         "updateFlipbooks",
         "updateRoomProps",
+        "verbs",
         "viewport",
         "won",
         "writeRun",
@@ -18076,7 +18097,9 @@
         "slashes",
         "strikeEnemy"
       ],
-      "tests": [],
+      "tests": [
+        "pk-148-room-mechanics.test.mjs"
+      ],
       "tags": [
         "room",
         "modal"

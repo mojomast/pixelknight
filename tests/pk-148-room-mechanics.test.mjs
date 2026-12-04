@@ -1,13 +1,15 @@
 // Room mechanics in the real game (card #148). Run:
 //   node --experimental-strip-types --test tests/pk-148-room-mechanics.test.mjs
 //
-// The data plan (src/content/roommechanics.ts) puts built elements into four short standard rooms;
+// The data plan (src/content/roommechanics.ts) puts all eight built elements into five standard rooms;
 // src/rooms/mechanics/install.ts builds them in buildRoom and ticks them from updateRoomProps, reusing
 // room.lavaZones for damage. These tests boot the real game headless (bootGame).
+// The five verb-driven elements (egg, saw climb, grapple rings, parry volley, barrel) read the knight through
+// src/rooms/mechanics/verbs.ts; each has a "fires with the verb, does nothing without it" test below.
 //
 // Mutations that turn this red: name a planned id in ROOM_MECHANICS (dangling), push a hazard box
-// while the plate is only armed (the "no damage outside hazard frames" test), or stop removing last
-// frame's boxes from lavaZones (the zone-count test).
+// while the plate is only armed (the "no damage outside hazard frames" test), stop removing last
+// frame's boxes from lavaZones (the zone-count test), or make an element ignore its verb (the five element tests).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootGame, harnessImport } from './harness/game.mjs';
@@ -39,8 +41,34 @@ async function enter(area, { query = '' } = {}) {
 const worldOf = (p) => ({ x: p.x, z: p.z });
 const vitals = (h) => { const s = h.pk.snap().player; return s.hp + (s.shield ?? 0); };
 
+const NEW_FIVE = ['primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate'];
+
+test('every built element has a live adapter, and at least three of the five verb elements are placed', () => {
+  assert.deepEqual([...LIVE_ELEMENTS].sort(), MECHANICS.map((m) => m.id).sort(), 'live adapters = built elements');
+  const placed = new Set(ROOM_MECHANICS.flatMap((p) => p.placements.map((e) => e.element)));
+  assert.ok(NEW_FIVE.filter((id) => placed.has(id)).length >= 3, 'three or more of the five are in a room');
+});
+
+test('install throws only on a genuinely unknown element id', async () => {
+  const { installRoomMechanics, emptyMechanics } = await harnessImport('../../src/rooms/mechanics/install.ts');
+  const { Group } = await import('three/webgpu');
+  await bootGame(); // installs the DOM (location) the ?mech switch reads
+  const fake = () => ({ group: new Group(), solids: [], lavaZones: [], enemies: [], props: [], mechanics: emptyMechanics() });
+  ROOM_MECHANICS.push({ area: 'zz-unknown', placements: [{ element: 'no-such-element', x: 0, z: 0 }] });
+  ROOM_MECHANICS.push({ area: 'zz-known', placements: NEW_FIVE.map((element, k) => ({ element, x: k * 3, z: 0 })) });
+  try {
+    assert.throws(() => installRoomMechanics(null, fake(), 'zz-unknown'), /no-such-element .* no live adapter/);
+    const room = fake();
+    installRoomMechanics(null, room, 'zz-known');
+    assert.deepEqual(room.mechanics.list.map((m) => m.id), NEW_FIVE, 'all five build without a bank');
+  } finally {
+    ROOM_MECHANICS.splice(ROOM_MECHANICS.findIndex((p) => p.area === 'zz-unknown'), 1);
+    ROOM_MECHANICS.splice(ROOM_MECHANICS.findIndex((p) => p.area === 'zz-known'), 1);
+  }
+});
+
 test('every id in ROOM_MECHANICS is a built, live element in a standard room', () => {
-  assert.equal(ROOM_MECHANICS.length, 4);
+  assert.equal(ROOM_MECHANICS.length, 5);
   const arenaAreas = new Set(SET_PIECES.map((p) => p.area));
   for (const plan of ROOM_MECHANICS) {
     const area = AREAS.find((a) => a.id === plan.area);
@@ -135,4 +163,254 @@ test('hazard boxes come out of lavaZones again: the list does not grow', async (
   const base = room().lavaZones.length - room().mechanics.list.reduce((n, m) => n + m.pushed.length, 0);
   assert.ok(Math.max(...sizes) <= base + 4, `lavaZones stayed bounded (max ${Math.max(...sizes)}, base ${base})`);
   assert.ok(Math.max(...sizes) > base, 'and at least one box appeared (the sentry fires on its metronome)');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// The five verb-driven elements. Helpers: stand the knight, press a pad button the way a player would, read the
+// element through its `live.debug()` and through what the GAME did (hp, room.lavaZones, room.solids).
+// All five placements are quarter-turn 0, so a local offset is a plain world offset.
+
+const { sampleVerbs, newLatch } = await harnessImport('../../src/rooms/mechanics/verbs.ts');
+const Egg = await import('../src/core/mechanics/primed-egg-blast.ts');
+const Saw = await import('../src/core/mechanics/saw-corridor-climb.ts');
+const Volley = await import('../src/core/mechanics/parry-volley-riposte.ts');
+
+const inst = (room, id) => room().mechanics.list.find((m) => m.id === id);
+const dbg = (m) => m.live.debug();
+const at = (m, lx, lz) => ({ x: m.x + lx, z: m.z + lz });
+const padWith = (...buttons) => { const pad = { buttons: Array(17).fill(false), axes: [0, 0, 0, 0] }; for (const b of buttons) pad.buttons[b] = true; return pad; };
+const PAD = { confirm: 0, grapple: 2, javelin: 3, attack: 7 };
+
+/** A room with no foes, optionally with verbs the run has unlocked. */
+async function ready(area, verbs = []) {
+  const e = await enter(area);
+  e.h.e2e.defeatAll();
+  for (const v of verbs) assert.ok(e.h.e2e.grant(v), `${v} granted`);
+  e.h.step(2);
+  return e;
+}
+const stand = (player, p, face) => { player.x = p.x; player.z = p.z; if (face) { player.facingX = face[0]; player.facingZ = face[1]; } };
+
+test('verbs.ts derives each verb from the Player field it names', () => {
+  const live = (held, verbs = []) => ({ input: { actionDown: (a) => held.has(a) }, verbs: { has: (v) => verbs.includes(v) } });
+  const base = { x: 0, z: 0, facingX: 1, facingZ: 0, state: 'idle', cue: null, javelinCd: 0, javelinMaxCd: 1.85, hookT: 0, riposteT: 0 };
+  const sample = (p, l, latch = newLatch()) => sampleVerbs(latch, { ...base, ...p }, l);
+  assert.equal(sample({ state: 'dodge' }).dashing, true);
+  assert.equal(sample({}).dashing, false);
+  const swing = sample({ state: 'attack' });
+  assert.deepEqual([swing.attacking, swing.parrying, swing.riposting], [true, true, false]);
+  const rip = sample({ riposteT: 0.2 });
+  assert.deepEqual([rip.attacking, rip.parrying, rip.riposting], [false, true, true]);
+  assert.equal(sample({ hookT: 0.5 }).hooking, true);
+  assert.equal(sample({ cue: 'javelin' }).throwing, true);
+  assert.equal(sample({ cue: 'swing' }).throwing, false);
+  const latch = newLatch();
+  assert.equal(sampleVerbs(latch, base, undefined).throwing, false);
+  assert.equal(sampleVerbs(latch, { ...base, javelinCd: 1.85 }, undefined).throwing, true, 'a fresh javelin cooldown is a throw');
+  assert.equal(sampleVerbs(latch, { ...base, javelinCd: 1.7 }, undefined).throwing, false, 'a cooling cooldown is not');
+  // Edge verbs fire once per press, and the unlock gates them.
+  const l2 = newLatch();
+  const held = new Set(['confirm', 'grapple']);
+  const first = sampleVerbs(l2, base, live(held, ['climb', 'grapple']));
+  const second = sampleVerbs(l2, base, live(held, ['climb', 'grapple']));
+  assert.deepEqual([first.interact, first.climbing, first.hookCast], [true, true, true]);
+  assert.deepEqual([second.interact, second.climbing, second.hookCast], [false, false, false], 'held is not a new press');
+  const none = sampleVerbs(newLatch(), base, live(held, []));
+  assert.deepEqual([none.interact, none.climbing, none.hookCast], [true, false, false], 'no climb/grapple verb, no climb/hook');
+  const aimed = sample({ facingX: 0.6, facingZ: -0.8 });
+  assert.deepEqual([aimed.ax, aimed.az], [0.6, -0.8], 'aim is the facing');
+});
+
+test('primed-egg-blast: a real javelin primes it, no javelin does not, the blast burns a foe on it', async () => {
+  // No throw: the egg stays idle with the knight standing right there.
+  const quiet = await ready('crypt');
+  const qm = inst(quiet.room, 'primed-egg-blast');
+  for (let i = 0; i < 100; i++) { stand(quiet.player, at(qm, 2, 0), [-1, 0]); quiet.h.step(1); }
+  assert.equal(dbg(qm).mode, 'idle', 'no javelin, no prime');
+  assert.equal(qm.pushed.length, 0);
+
+  // Javelin: prime, fuse, blast, regrow. Foes are parked far away until the fuse is running.
+  const { h, room, player } = await enter('crypt');
+  const m = inst(room, 'primed-egg-blast');
+  const foes = room().enemies.filter((e) => e.alive && e.kind !== 'wisp' && e.kind !== 'gargoyle').slice(0, 2);
+  assert.equal(foes.length, 2, 'two ordinary foes');
+  const [onEgg, far] = foes;
+  const hp0 = { on: onEgg.hp, far: far.hp };
+  const park = () => { for (const f of room().enemies) if (f.alive) { f.x = 9; f.z = 8; f.invuln = 0; } };
+  const knight = { x: m.x - 5, z: m.z };
+  for (let i = 0; i < 4; i++) { park(); stand(player, knight, [1, 0]); h.step(1); }
+  h.press(PAD.javelin, 2);
+  let primed = false;
+  for (let i = 0; i < 40 && !primed; i++) { park(); stand(player, knight, [1, 0]); h.step(1); primed = dbg(m).mode === 'primed'; }
+  assert.ok(primed, 'the javelin reached the egg and primed it');
+  let burst = false;
+  let hurtKnight = false;
+  const v0 = vitals(h);
+  for (let i = 0; i < Egg.FUSE_FRAMES + 30; i++) {
+    park();
+    if (dbg(m).mode === 'primed' || m.pushed.length > 0) { onEgg.x = m.x; onEgg.z = m.z; }
+    stand(player, knight, [1, 0]);
+    h.step(1);
+    if (m.pushed.length > 0) burst = true;
+    if (vitals(h) < v0) hurtKnight = true;
+  }
+  assert.ok(burst, 'the blast was a box in lavaZones');
+  assert.ok(onEgg.hp < hp0.on || !onEgg.alive, `the foe on the egg was burned (${hp0.on} -> ${onEgg.hp})`);
+  assert.equal(far.hp, hp0.far, 'a foe far away is untouched');
+  assert.equal(hurtKnight, false, 'the knight five metres off is outside the blast');
+  assert.equal(dbg(m).mode, 'regrowing');
+  for (let i = 0; i < Egg.REGROW_FRAMES + 10; i++) { park(); stand(player, knight, [1, 0]); h.step(1); }
+  assert.equal(dbg(m).mode, 'idle', 'it regrows and can be used again');
+});
+
+test('saw-corridor-climb: Rook Climb + interact hops a cliff; no verb or no press does not; a hop in a saw phase burns', async () => {
+  const hop = async ({ verbs, press, frame }) => {
+    const { h, room, player } = await ready('ossuary-memorial', verbs);
+    const m = inst(room, 'saw-corridor-climb');
+    const from = at(m, 0, 3.6);
+    m.frame = frame;
+    stand(player, from, [0, -1]);
+    h.step(2);
+    const v0 = vitals(h);
+    if (press) h.pk.injectPad(padWith(PAD.confirm));
+    for (let i = 0; i < Saw.CLIMB_FRAMES + 12; i++) {
+      if (i === 3) h.pk.injectPad(padWith());
+      // Until the hop has started (and when nothing should move him) the knight holds his spot.
+      if (!press && i > 0) stand(player, from, [0, -1]);
+      h.step(1);
+    }
+    h.pk.injectPad(padWith());
+    return { player, from, lost: v0 - vitals(h) };
+  };
+  const frames = [...Array(Saw.SAW_CYCLE).keys()];
+  const quiet = frames.find((f) => Saw.climbIsSafe(0, f));
+  const danger = frames.find((f) => [...Array(Saw.CLIMB_FRAMES + 8).keys()].every((j) => Saw.sawDanger(0, f + j)));
+  assert.ok(quiet !== undefined && danger !== undefined, 'the core has both a quiet and a dangerous window');
+  const ok = await hop({ verbs: ['climb'], press: true, frame: quiet });
+  assert.ok(ok.player.z < ok.from.z - 3, `hopped across the cliff (z ${ok.from.z} -> ${ok.player.z.toFixed(2)})`);
+  assert.equal(ok.lost, 0, 'a hop inside the quiet window costs nothing');
+  const hurt = await hop({ verbs: ['climb'], press: true, frame: danger });
+  assert.ok(hurt.player.z < hurt.from.z - 3, 'the hop still completes');
+  assert.ok(hurt.lost >= 1, 'a hop inside the saw phase burns through the lava rule');
+  const noVerb = await hop({ verbs: [], press: true, frame: quiet });
+  assert.ok(Math.abs(noVerb.player.z - noVerb.from.z) < 0.5, 'without the climb verb the cliff holds');
+  const noPress = await hop({ verbs: ['climb'], press: false, frame: quiet });
+  assert.ok(Math.abs(noPress.player.z - noPress.from.z) < 0.5, 'with the verb but no press, no hop');
+});
+
+test('grapple-ring-chain: the Hook zips the knight to a live ring, the band is safe while he hangs, and burns when the ring expires', async () => {
+  const run = async ({ verbs, press }) => {
+    const { h, room, player } = await ready('cloister', verbs);
+    const m = inst(room, 'grapple-ring-chain');
+    const start = at(m, -4.7, 0);
+    m.frame = 10; // ring 0 live (frames 0-149), ring 1 not yet (from 90)
+    stand(player, start, [1, 0]);
+    h.step(2);
+    if (press) h.pk.injectPad(padWith(PAD.grapple));
+    h.step(2);
+    h.pk.injectPad(padWith());
+    const trail = { mode: [], hp: [] };
+    const v0 = vitals(h);
+    for (let i = 0; i < 200; i++) {
+      // Without a zip the knight just stays on his bank.
+      if (!press || dbg(m).mode === 'ground' && i < 5) stand(player, start, [1, 0]);
+      h.step(1);
+      trail.mode.push(dbg(m).mode);
+      trail.hp.push(v0 - vitals(h));
+    }
+    return { m, player, trail };
+  };
+  const hooked = await run({ verbs: ['grapple'], press: true });
+  const ring0 = at(hooked.m, -1.2, 0.6);
+  assert.ok(hooked.trail.mode.includes('hanging'), `zipped and hung (${[...new Set(hooked.trail.mode)]})`);
+  const hangIdx = hooked.trail.mode.indexOf('hanging');
+  assert.equal(hooked.trail.hp[hangIdx + 20], 0, 'no burn while hanging over the band');
+  assert.ok(hooked.trail.mode.indexOf('ground', hangIdx) > hangIdx, 'the ring expired under him');
+  assert.ok(hooked.trail.hp.at(-1) >= 1, 'then the band burned him through the lava rule');
+  assert.ok(Math.hypot(hooked.player.x - ring0.x, hooked.player.z - ring0.z) < 4, 'he ended near the ring, not on the start bank');
+  const noVerb = await run({ verbs: [], press: true });
+  assert.ok(noVerb.trail.mode.every((s) => s === 'ground'), 'no grapple verb, no zip');
+  const noPress = await run({ verbs: ['grapple'], press: false });
+  assert.ok(noPress.trail.mode.every((s) => s === 'ground'), 'no press, no zip');
+});
+
+test('parry-volley-riposte: unguarded bolts burn, a riposte window or a swing deflects them, the last deflect staggers, a strike disarms', async () => {
+  const setup = async () => {
+    const e = await ready('bell-cache');
+    const m = inst(e.room, 'parry-volley-riposte');
+    const spot = at(m, -1, 0);
+    m.frame = 55; // the first bolt leaves on frame 60
+    return { ...e, m, spot };
+  };
+  // Unguarded.
+  const a = await setup();
+  const v0 = vitals(a.h);
+  for (let i = 0; i < 60; i++) { stand(a.player, a.spot, [1, 0]); a.h.step(1); }
+  assert.ok(dbg(a.m).hits >= 1, 'a bolt reached the knight');
+  assert.ok(vitals(a.h) < v0, 'and burned him through lavaZones');
+  assert.equal(dbg(a.m).deflected, 0);
+  // Guarded by the riposte window (Player.riposteT, which castRiposte sets): three deflects, stagger, then the riposte.
+  const b = await setup();
+  const v1 = vitals(b.h);
+  let staggered = false;
+  for (let i = 0; i < 200 && !staggered; i++) { stand(b.player, b.spot, [1, 0]); b.player.riposteT = 0.5; b.h.step(1); staggered = dbg(b.m).stagger > 0; }
+  assert.equal(dbg(b.m).hits, 0, 'nothing got through');
+  assert.equal(dbg(b.m).deflected, Volley.VOLLEY_BOLTS);
+  assert.ok(staggered, 'deflecting the last bolt staggered the turret');
+  assert.equal(vitals(b.h), v1, 'and the knight took nothing');
+  stand(b.player, at(b.m, 2.7, 0), [1, 0]);
+  b.h.step(1);
+  b.h.press(PAD.attack, 2);
+  assert.ok(dbg(b.m).disarm > 0 && dbg(b.m).stagger === 0, 'a swing in reach of the staggered turret is the riposte: it goes quiet');
+  // Guarded by a plain swing while facing the turret (the game's own deflect rule).
+  const swingRun = async (face) => {
+    const s = await setup();
+    for (let i = 0; i < 70; i++) { stand(s.player, s.spot, face); s.h.pk.injectPad(padWith(...(i % 14 < 3 ? [PAD.attack] : []))); s.h.step(1); }
+    s.h.pk.injectPad(padWith());
+    return dbg(s.m);
+  };
+  assert.ok((await swingRun([1, 0])).deflected >= 1, 'a swing facing the turret deflected a bolt');
+  assert.equal((await swingRun([-1, 0])).deflected, 0, 'a swing facing away from the turret deflects nothing');
+});
+
+test('barrel-on-plate: interact lifts and sets down, the plate opens the door, a hazard tile loses it', async () => {
+  const { h, room, player } = await ready('courtyard');
+  const m = inst(room, 'barrel-on-plate');
+  const solids0 = room().solids.length;
+  const barrelAt = at(m, -3.2, 0.5);
+  // Far away: a press lifts nothing.
+  stand(player, at(m, -3.2, 4), [1, 0]);
+  h.step(2);
+  h.press(PAD.confirm, 2);
+  assert.equal(dbg(m).carrying, false, 'out of reach, nothing lifted');
+  // In reach, no press: nothing. With the press: lifted and it follows the knight.
+  stand(player, { x: barrelAt.x + 0.4, z: barrelAt.z }, [1, 0]);
+  h.step(3);
+  assert.equal(dbg(m).carrying, false, 'no press, no lift');
+  h.press(PAD.confirm, 2);
+  assert.equal(dbg(m).carrying, true, 'lifted');
+  stand(player, at(m, 0.5, -0.5), [1, 0]);
+  h.step(3);
+  assert.ok(Math.hypot(dbg(m).bx - 0.5, dbg(m).bz + 0.5) < 0.3, 'the barrel travels with the knight');
+  // Set down on the plate (0.9 m ahead of x 2.4 is the plate centre): the door leaves room.solids.
+  assert.equal(dbg(m).open, false);
+  stand(player, at(m, 2.4, 0.5), [1, 0]);
+  h.step(3);
+  h.press(PAD.confirm, 2);
+  assert.equal(dbg(m).carrying, false, 'set down');
+  assert.equal(dbg(m).open, true, 'the plate is weighted: door open');
+  assert.equal(room().solids.length, solids0 - 1, 'the door solid is out of room.solids');
+  // Lift it off again: the door shuts.
+  stand(player, at(m, 2.6, 0.5), [1, 0]);
+  h.step(3);
+  h.press(PAD.confirm, 2);
+  assert.equal(dbg(m).open, false);
+  assert.equal(room().solids.length, solids0, 'and the door solid is back');
+  // Set down on a hazard tile (tile x -1..0, z 1..2 burns): lost, no weight.
+  stand(player, at(m, -0.5, 0.5), [0, 1]);
+  h.step(3);
+  h.press(PAD.confirm, 2);
+  assert.equal(dbg(m).carrying, false);
+  assert.equal(dbg(m).lost, true, 'dropped on a hazard tile: lost');
+  assert.equal(dbg(m).open, false);
 });

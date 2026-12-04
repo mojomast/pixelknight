@@ -30,6 +30,7 @@ import { hashSeed, type SeededRng } from './rng';
 import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
 import { emptyMechanics, installRoomMechanics, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
+import type { LiveSources, PlayerView } from './rooms/mechanics/verbs.ts';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
 
@@ -260,12 +261,12 @@ export function disposeRoom(scene: Scene, room: BuiltRoom | null): void {
   }
 }
 
-export function updateRoomProps(room: BuiltRoom | null, t: number, player?: { x: number; z: number }): void {
+export function updateRoomProps(room: BuiltRoom | null, t: number, player?: PlayerView, live?: LiveSources): void {
   room?.propLayer?.update(t);
   if (room && player && room.mechanics.list.length > 0) {
     const dt = t - room.mechanics.lastT;
     room.mechanics.lastT = t;
-    updateRoomMechanics(room, dt, player);
+    updateRoomMechanics(room, dt, player, live);
   }
 }
 

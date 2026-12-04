@@ -27,10 +27,11 @@ export type Placement = { element: ElementId; x: number; z: number; rot?: number
 export type RoomPlan = { area: AreaId; placements: readonly Placement[] };
 
 export const ROOM_MECHANICS: readonly RoomPlan[] = [
-  { area: 'courtyard', placements: [{ element: 'spike-pit-lure', x: -8, z: 5.5 }, { element: 'spike-gate-dash-window', x: 8, z: -6 }] },
-  { area: 'cloister', placements: [{ element: 'spike-pit-lure', x: 8, z: -6 }, { element: 'crossbow-sentry-line', x: -13.5, z: -5 }] },
-  { area: 'crypt', placements: [{ element: 'crossbow-sentry-line', x: -10, z: -5.5 }, { element: 'spike-pit-lure', x: 6, z: -5.5 }] },
-  { area: 'bell-cache', placements: [{ element: 'spike-gate-dash-window', x: 6.5, z: -5.5 }, { element: 'spike-pit-lure', x: -6.5, z: -5 }] },
+  { area: 'courtyard', placements: [{ element: 'spike-pit-lure', x: -8, z: 5.5 }, { element: 'spike-gate-dash-window', x: 8, z: -6 }, { element: 'barrel-on-plate', x: -9, z: -6 }] },
+  { area: 'cloister', placements: [{ element: 'spike-pit-lure', x: 8, z: -6 }, { element: 'crossbow-sentry-line', x: -13.5, z: -5 }, { element: 'grapple-ring-chain', x: 8, z: 8.5 }] },
+  { area: 'crypt', placements: [{ element: 'crossbow-sentry-line', x: -10, z: -5.5 }, { element: 'spike-pit-lure', x: 6, z: -5.5 }, { element: 'primed-egg-blast', x: -4, z: 5 }] },
+  { area: 'bell-cache', placements: [{ element: 'spike-gate-dash-window', x: 6.5, z: -5.5 }, { element: 'spike-pit-lure', x: -6.5, z: -5 }, { element: 'parry-volley-riposte', x: 0, z: 6 }] },
+  { area: 'ossuary-memorial', placements: [{ element: 'saw-corridor-climb', x: 7, z: 6.5 }] },
 ];
 
 export const planFor = (area: string): RoomPlan | undefined => ROOM_MECHANICS.find((p) => p.area === area);
