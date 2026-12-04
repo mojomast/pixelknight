@@ -126,6 +126,102 @@ overlaps the weapon box by a few pixels, and the dialogue/shop panels sit over
 the coach, objective and weapon surfaces rather than replacing them. At
 1280x800 the courtyard has no overlapping HUD rectangles.
 
+## Overlap check (#143)
+
+Card #143 adds the surfaces the #135 tables left out: the 160 px canvas minimap
+(`src/minimap.ts`, created at `size: 160, corner: 'br'` in `src/game.ts`), the
+docked coach hint (`body.show-touch #coach`), the `#touch-pad` container at the
+three touch sizes, and the shop card title/description boxes from
+`src/shopui.ts`. This is still a CSS-derived estimate; text wrapping in the shop
+cards and the coach greeting is approximated. Nothing below is a proposed fix.
+
+<!-- hud-overlap:table:start -->
+| viewport | state | overlapping pair | overlap (px²) | % of viewport |
+|---|---|---|---:|---:|
+| 360x640 | courtyard | touch-pad × minimap | 11200 | 4.86% |
+| 360x640 | courtyard | objective × coach | 10148 | 4.40% |
+| 360x640 | courtyard | weapon × minimap | 6400 | 2.78% |
+| 360x640 | courtyard | coach × minimap | 5440 | 2.36% |
+| 360x640 | courtyard | objective × minimap | 5040 | 2.19% |
+| 360x640 | fight | touch-pad × minimap | 11200 | 4.86% |
+| 360x640 | fight | objective × coach | 10148 | 4.40% |
+| 360x640 | fight | weapon × minimap | 6400 | 2.78% |
+| 360x640 | fight | coach × minimap | 5440 | 2.36% |
+| 360x640 | fight | objective × minimap | 5040 | 2.19% |
+| 360x640 | dialogue | weapon × minimap | 6400 | 2.78% |
+| 360x640 | dialogue | objective × minimap | 5040 | 2.19% |
+| 360x640 | shop | shop-card-4-desc × minimap | 5096 | 2.21% |
+| 360x640 | shop | shop-card-2-desc × minimap | 5096 | 2.21% |
+| 360x640 | shop | shop-card-3-desc × minimap | 5096 | 2.21% |
+| 360x640 | shop | shop-card-4-desc × shop-card-5-title | 4484 | 1.95% |
+| 360x640 | shop | shop-card-0-desc × shop-card-1-title | 4483 | 1.95% |
+| 360x640 | shop | shop-card-1-desc × shop-card-2-title | 4483 | 1.95% |
+| 360x640 | shop | shop-card-2-desc × shop-card-3-title | 4483 | 1.95% |
+| 360x640 | shop | shop-card-3-desc × shop-card-4-title | 4483 | 1.95% |
+| 360x640 | shop | shop-card-3-title × minimap | 2632 | 1.14% |
+| 360x640 | shop | shop-card-4-title × minimap | 2632 | 1.14% |
+| 360x640 | shop | shop-card-5-title × minimap | 2632 | 1.14% |
+| 390x844 | courtyard | touch-pad × minimap | 11200 | 3.40% |
+| 390x844 | courtyard | objective × coach | 11033 | 3.35% |
+| 390x844 | courtyard | weapon × minimap | 6400 | 1.94% |
+| 390x844 | courtyard | coach × minimap | 5440 | 1.65% |
+| 390x844 | courtyard | objective × minimap | 5040 | 1.53% |
+| 390x844 | fight | touch-pad × minimap | 11200 | 3.40% |
+| 390x844 | fight | objective × coach | 11033 | 3.35% |
+| 390x844 | fight | weapon × minimap | 6400 | 1.94% |
+| 390x844 | fight | coach × minimap | 5440 | 1.65% |
+| 390x844 | fight | objective × minimap | 5040 | 1.53% |
+| 390x844 | dialogue | weapon × minimap | 6400 | 1.94% |
+| 390x844 | dialogue | objective × minimap | 5040 | 1.53% |
+| 390x844 | shop | shop-card-4-desc × minimap | 5096 | 1.55% |
+| 390x844 | shop | shop-card-5-desc × minimap | 5096 | 1.55% |
+| 390x844 | shop | shop-card-4-title × minimap | 2632 | 0.80% |
+| 390x844 | shop | shop-card-5-title × minimap | 2632 | 0.80% |
+| 768x1024 | courtyard | touch-pad × minimap | 12160 | 1.55% |
+| 768x1024 | courtyard | weapon × coach | 4514 | 0.57% |
+| 768x1024 | courtyard | coach × minimap | 2067 | 0.26% |
+| 768x1024 | fight | touch-pad × minimap | 12160 | 1.55% |
+| 768x1024 | fight | weapon × coach | 4514 | 0.57% |
+| 768x1024 | fight | coach × minimap | 2067 | 0.26% |
+| 768x1024 | dialogue | none | — | — |
+| 768x1024 | shop | shop × minimap | 3536 | 0.45% |
+| 1280x800 | courtyard | none | — | — |
+| 1280x800 | fight | none | — | — |
+| 1280x800 | dialogue | none | — | — |
+| 1280x800 | shop | shop × minimap | 3487 | 0.34% |
+<!-- hud-overlap:table:end -->
+
+The coach panel is stretched by the phone/tablet top rules against the 230 px
+`body.show-touch` bottom, then capped by `TEXT_PANEL_MAX_VH`. That leaves a
+large mostly-empty box at 390x844 and 768x1024 even though the docked hint is
+only one line:
+
+| viewport | docked hint | stretched panel | fill |
+|---|---:|---:|---:|
+| 360x640 | 50.4 px | 210.0 px | 24.0% |
+| 390x844 | 50.4 px | 295.4 px | 17.1% |
+| 768x1024 | 57.2 px | 358.4 px | 16.0% |
+| 1280x800 | 57.2 px | 57.2 px | 100.0% |
+
+At 360x640 the shop switches to one column (`src/shopui.ts`, max-width 540).
+The six grid rows shrink to the stock height because the card `min-height` is
+0 on that tier, so the description of card *n* reaches the title of card *n+1*:
+
+| element | rect (x,y w×h) |
+|---|---:|
+| Shop card 1 title | 79,244.8 245x18.8 |
+| Shop card 1 description | 36,279.2 288x36.4 |
+| Shop card 2 title | 79,297.3 245x18.8 |
+| Shop card 2 description | 36,331.7 288x36.4 |
+| Shop card 3 title | 79,349.8 245x18.8 |
+| Shop card 3 description | 36,384.2 288x36.4 |
+| Shop card 4 title | 79,402.3 245x18.8 |
+| Shop card 4 description | 36,436.7 288x36.4 |
+| Shop card 5 title | 79,454.8 245x18.8 |
+| Shop card 5 description | 36,489.2 288x36.4 |
+| Shop card 6 title | 79,507.3 245x18.8 |
+| Shop card 6 description | 36,541.7 288x36.4 |
+
 ## Worst offenders
 
 Ranked by total coverage, the worst cells are:
