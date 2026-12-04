@@ -4,14 +4,14 @@ Status: **proposal.** The code for the run save is in `src/runsave.ts`. The comp
 
 ## 1. What is stored today
 
-Twelve browser `localStorage` keys, plus the one stash slot (`pixel-knight-neon-run-unreadable`) described in the run row. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
+Twelve browser `localStorage` keys, plus four stash slots, each described in its store's row: `pixel-knight-neon-run-unreadable`, `pixel-knight-neon-extra-v1-unreadable`, `pixel-knight-neon-codex-v1-unreadable` and `pixel_knight_neon_meta_v1_backup`. "Version handling" is what the loader does with a document it does not understand, read from the code on `main` at the time of writing.
 
 | Key | Written by | Version handling | A newer or broken document is |
 |---|---|---|---|
 | `pixel-knight-neon-run-v1` | `src/runsave.ts` | `v` field, currently 1, migration chain | **kept**: copied to `pixel-knight-neon-run-unreadable` before it is replaced, and the player is told (this card) |
 | `pixel-knight-neon-extra-v1` | `src/extrasave.ts` | `v` field, `v !== 1` falls back to empty | **kept**: copied to `pixel-knight-neon-extra-v1-unreadable` before the next save replaces it, and the player is told (section 6) |
 | `pixel-knight-neon-codex-v1` | `src/storyflow.ts` | `v` field, `v !== 1` falls back to empty | **kept**: copied to `pixel-knight-neon-codex-v1-unreadable` before the next save replaces it, and the player is told (section 6) |
-| `pixel_knight_neon_meta_v1` | `src/meta.ts` | none | replaced by defaults on a parse error |
+| `pixel_knight_neon_meta_v1` | `src/meta.ts` | `v` field, currently 2 (a missing `v` reads as 1), migration 1→2 | **kept**: a document that is not the current version is copied to `pixel_knight_neon_meta_v1_backup` before `saveMeta` replaces it, and the player is told (section 6) |
 | `pixel_knight_neon_opts_v1` | `src/meta.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_setup_v1` | `src/runmods.ts` | none | replaced by defaults on a parse error |
 | `pixel_knight_neon_binds_v2` | `src/pad.ts` | version in the key name | replaced by defaults on a parse error |
