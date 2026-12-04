@@ -14569,6 +14569,7 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
         "pk-combat-weight.test.mjs",
         "pk-d47-fight-length.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -14737,6 +14738,7 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
         "pk-133-exit-visibility.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
@@ -15830,6 +15832,7 @@
         "playerRig"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -16900,6 +16903,7 @@
       ],
       "tests": [
         "pk-127-sanctum-adds.test.mjs",
+        "pk-131-sanctum-len.test.mjs",
         "pk-133-exit-indicator.test.mjs",
         "pk-133-exit-visibility.test.mjs",
         "pk-d54-fight-length-rest.test.mjs",
@@ -17358,6 +17362,7 @@
         "BuiltRoom"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -18245,6 +18250,7 @@
         "AreaId"
       ],
       "tests": [
+        "pk-131-sanctum-len.test.mjs",
         "pk-b40-stays-empty.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-counter-tip.test.mjs",
