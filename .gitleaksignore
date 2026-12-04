@@ -1,0 +1,14 @@
+# gitleaks ignore list.
+#
+# card #146 (SAVE-OPTS): every hit below is a localStorage key name in a test
+# file, not a credential. The test asserts which keys the options/binds loader
+# reads, so the literal key strings have to be there. The HEAD version of the
+# file carries inline `// gitleaks:allow` comments; these fingerprints cover the
+# two earlier commits on this branch, where the lines predate those comments.
+#
+# Format: <commit>:<file>:<rule>:<line>
+53728c3149406f13969ff7b6a34e8484bca7c1b2:tests/pk-146-save-opts.test.mjs:generic-api-key:19
+53728c3149406f13969ff7b6a34e8484bca7c1b2:tests/pk-146-save-opts.test.mjs:generic-api-key:39
+85083c951c6bdc4803072cdec4379bfdcbee9f6e:tests/pk-146-save-opts.test.mjs:generic-api-key:19
+85083c951c6bdc4803072cdec4379bfdcbee9f6e:tests/pk-146-save-opts.test.mjs:generic-api-key:39
+
