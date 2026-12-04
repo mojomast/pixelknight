@@ -142,6 +142,7 @@ import {
   questBeats,
   SAVE_KEY,
   savedCodexProblem,
+  serialize,
   writeCodexSave,
   type CodexSave,
 } from './storyflow';
@@ -162,7 +163,7 @@ import {
 } from './sidequests.ts';
 import { ArenaRun, type SetPiece } from './setpieces.ts';
 import { RUN_KEY, clearRunSave, parseRun, savedRunProblem, writeRunSave, type RunSave } from './runsave.ts';
-import { effectPlan, EXTRA_KEY, parseExtra, savedExtraProblem, writeExtraSave, type EffectPlan, type ExtraSave } from './extrasave.ts';
+import { effectPlan, EXTRA_KEY, parseExtra, savedExtraProblem, serializeExtra, writeExtraSave, type EffectPlan, type ExtraSave } from './extrasave.ts';
 import {
   PALETTES,
   TEXT_SCALE,
@@ -303,7 +304,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   }
   const saveCodex = (): void => {
     try {
-      writeCodexSave(localStore, save);
+      writeCodexSave(localStore, serialize(save));
     } catch {
     }
   };
@@ -315,7 +316,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   }
   const saveExtra = (): void => {
     try {
-      writeExtraSave(localStore, extra);
+      writeExtraSave(localStore, serializeExtra(extra));
     } catch {
     }
   };

@@ -84,9 +84,10 @@ export function serializeExtra(save: ExtraSave): string {
   return JSON.stringify(save);
 }
 
-export function writeExtraSave(store: KeyValueStore, save: ExtraSave): void {
+/** Write serialized extra progress (from `serializeExtra`); a newer or unreadable stored doc is copied aside first. */
+export function writeExtraSave(store: KeyValueStore, serialized: string): void {
   stashIfUnreadable(store, EXTRA_KEY, EXTRA_BACKUP_KEY, EXTRA_VERSION);
-  store.setItem(EXTRA_KEY, serializeExtra(save));
+  store.setItem(EXTRA_KEY, serialized);
 }
 
 export function savedExtraProblem(store: KeyValueStore): string | null {

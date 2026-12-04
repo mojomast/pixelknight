@@ -61,7 +61,7 @@ test('StoreVersions::a newer extra survives the next write in its unreadable slo
   const future = JSON.stringify({ v: E.EXTRA_VERSION + 1, wallet: { shards: 9, bought: {} }, side: {}, arenas: [], items: [] });
   const store = memory({ [E.EXTRA_KEY]: future });
   assert.match(E.savedExtraProblem(store), /newer/);
-  E.writeExtraSave(store, E.emptyExtra());
+  E.writeExtraSave(store, E.serializeExtra(E.emptyExtra()));
   assert.equal(store.getItem(E.EXTRA_BACKUP_KEY), future);
   assert.deepEqual(E.parseExtra(store.getItem(E.EXTRA_KEY)), E.emptyExtra());
 });
@@ -70,7 +70,7 @@ test('StoreVersions::a newer codex survives the next write in its unreadable slo
   const future = JSON.stringify({ v: C.CODEX_VERSION + 1, lore: ['future-page'] });
   const store = memory({ [C.SAVE_KEY]: future });
   assert.match(C.savedCodexProblem(store), /newer/);
-  C.writeCodexSave(store, C.emptySave());
+  C.writeCodexSave(store, C.serialize(C.emptySave()));
   assert.equal(store.getItem(C.CODEX_BACKUP_KEY), future);
   assert.deepEqual(C.parseSave(store.getItem(C.SAVE_KEY)), C.emptySave());
 });
@@ -78,24 +78,24 @@ test('StoreVersions::a newer codex survives the next write in its unreadable slo
 test('StoreVersions::garbage text is stashed verbatim before the write', () => {
   const extraGarbage = '{"v":1,"wallet":';
   const extraStore = memory({ [E.EXTRA_KEY]: extraGarbage });
-  E.writeExtraSave(extraStore, E.emptyExtra());
+  E.writeExtraSave(extraStore, E.serializeExtra(E.emptyExtra()));
   assert.equal(extraStore.getItem(E.EXTRA_BACKUP_KEY), extraGarbage);
   assert.deepEqual(E.parseExtra(extraStore.getItem(E.EXTRA_KEY)), E.emptyExtra());
 
   const codexGarbage = '{"v":1,"lore":';
   const codexStore = memory({ [C.SAVE_KEY]: codexGarbage });
-  C.writeCodexSave(codexStore, C.emptySave());
+  C.writeCodexSave(codexStore, C.serialize(C.emptySave()));
   assert.equal(codexStore.getItem(C.CODEX_BACKUP_KEY), codexGarbage);
   assert.deepEqual(C.parseSave(codexStore.getItem(C.SAVE_KEY)), C.emptySave());
 });
 
 test('StoreVersions::a readable v1 doc is not copied on write', () => {
   const extraStore = memory({ [E.EXTRA_KEY]: JSON.stringify(extraFixture) });
-  E.writeExtraSave(extraStore, E.emptyExtra());
+  E.writeExtraSave(extraStore, E.serializeExtra(E.emptyExtra()));
   assert.equal(extraStore.getItem(E.EXTRA_BACKUP_KEY), null);
 
   const codexStore = memory({ [C.SAVE_KEY]: JSON.stringify(codexFixture) });
-  C.writeCodexSave(codexStore, C.emptySave());
+  C.writeCodexSave(codexStore, C.serialize(C.emptySave()));
   assert.equal(codexStore.getItem(C.CODEX_BACKUP_KEY), null);
 });
 

@@ -98,9 +98,10 @@ export function serialize(save: CodexSave): string {
   return JSON.stringify(save);
 }
 
-export function writeCodexSave(store: KeyValueStore, save: CodexSave): void {
+/** Write a serialized codex (from `serialize`); a newer or unreadable stored doc is copied aside first. */
+export function writeCodexSave(store: KeyValueStore, serialized: string): void {
   stashIfUnreadable(store, SAVE_KEY, CODEX_BACKUP_KEY, CODEX_VERSION);
-  store.setItem(SAVE_KEY, serialize(save));
+  store.setItem(SAVE_KEY, serialized);
 }
 
 export function savedCodexProblem(store: KeyValueStore): string | null {
