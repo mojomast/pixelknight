@@ -286,6 +286,23 @@ export function bindHud(cb: HudCallbacks): Hud {
 
   const stop = (e: Event) => e.stopPropagation();
 
+  // Card #135: on the phone tier the next-step line is collapsed; tapping the
+  // quest title reveals it without removing the tracker.
+  questTitle.setAttribute('role', 'button');
+  questTitle.tabIndex = 0;
+  const toggleQuest = (e: Event) => {
+    stop(e);
+    const expanded = questEl.classList.toggle('expanded');
+    questTitle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  };
+  questTitle.addEventListener('click', toggleQuest);
+  questTitle.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleQuest(e);
+    }
+  });
+
   const paintCoach = () => {
     const text = tipText ?? coachValue;
     coachEl.hidden = text.length === 0;
@@ -1071,6 +1088,8 @@ export function bindHud(cb: HudCallbacks): Hud {
     quest: (view) => {
       if (!view) {
         if (!questEl.hidden) questEl.hidden = true;
+        questEl.classList.remove('expanded');
+        questTitle.setAttribute('aria-expanded', 'false');
         mapQuest.textContent = '';
         lastQuestKey = '';
         return;
