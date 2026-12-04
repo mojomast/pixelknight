@@ -35,10 +35,10 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   assert.equal(press.length, 78);
   // Card #88: the Chain Seneschal gained a phase 2, so every room that holds one (belfry, bell-spire,
   // gauntlet, rookery) re-measured; these hashes are the regenerated results, not the #47/#54 originals.
-  assert.equal(sha(press), '7c44c6021a56260483ff2ef6a7af221ca4e6e120a94e810fa1f9a9af82d92268', 'the press rows are the card #88 re-measure');
+  assert.equal(sha(press), 'b19eb8ae4969871410adc88c043ff31ca7829eecd842d8c9a0cda180997dfa0c', 'the press rows are the card #88 re-measure, re-run for card #126');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
   assert.equal(old.length, 18);
-  assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');
+  assert.equal(sha(old), '3c44277a608f090007e6709b0a721f106025870a6694b270a438f16d369481a0', 'the vault, gauntlet and rookery rows are the card #88 re-measure, re-run by card #126');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {
@@ -61,12 +61,12 @@ test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and th
 
 test('Remeasure::two pinned cells reproduce exactly, same seed same number', async () => {
   const a = await runCell({ encounter: 'area:belfry', seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(a.fightS, 50.77); // 51.07 before the seneschal's phase 2 (card #88)
+  assert.equal(a.fightS, 51.18); // 50.77 after #88; 51.18 after card #126 gave the seneschal its phase-1 loop back
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);
   const b = await runCell({ encounter: 'area:bell-spire', seed: 'FL-3', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(b.fightS, 58.25); // 58.93 before the seneschal's phase 2 (card #88)
+  assert.equal(b.fightS, 54.13); // 58.25 after #88; 54.13 after card #126
   assert.equal(b.foesSeen, 17);
   assert.equal(b.setPiece, 'bell-spire-last-watch');
   assert.equal(b.arenaCleared, true);
