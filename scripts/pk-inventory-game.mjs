@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Card #95 - mechanical inventory of src/game.ts.
+// Scope (card #142): src/game.ts ONLY. Modules moved out of game.ts into src/systems/ are intentionally not inventoried;
+// the doc's Scope section lists each of them with its line and top-level declaration counts, so --check drifts when one changes.
 // Usage: node scripts/pk-inventory-game.mjs [--check]  (--check writes nothing; exits 1 if the committed files drifted)
 // Writes docs/pixel-knight/game-inventory.json and docs/pixel-knight/GAME-INVENTORY.md.
 // Deterministic: no timestamps, no absolute paths, no randomness. No dependencies.
@@ -354,8 +356,16 @@ const splitText = splitLog.length
   ? `${splitLog.length} of ${allComps.length} strong components exceeded ${CLUSTER_MAX} rows and were split: ${splitLog.map((l) => `one of ${l.size} rows (lowest line ${l.first}) split ${l.removals} times`).join('; ')}.`
   : `None of the ${allComps.length} strong components exceeded ${CLUSTER_MAX} rows, so none were split.`;
 const capText = `Result: ${nonLoose.length} non-loose clusters, largest ${largestNonLoose} rows (cap ${CLUSTER_MAX}${largestNonLoose <= CLUSTER_MAX ? ', met' : ', NOT met'}), and ${looseRows.size} rows in loose clusters.`;
+// ---- scope (#142): src/systems/*.ts are outside the scan; list them so the doc never silently shrinks ----
+const SYSTEMS_DIR = join(ROOT, 'src', 'systems');
+const notScanned = (existsSync(SYSTEMS_DIR) ? readdirSync(SYSTEMS_DIR).filter((f) => f.endsWith('.ts')).sort() : []).map((f) => {
+  const sl = readFileSync(join(SYSTEMS_DIR, f), 'utf8').split('\n');
+  if (sl[sl.length - 1] === '') sl.pop();
+  return { file: `src/systems/${f}`, lines: sl.length, declarations: sl.filter((l) => MODULE_DECL.test(l)).length };
+});
 const meta = {
   source: 'src/game.ts',
+  notScanned,
   sourceLines: lines.length,
   importedIdentifiers: imported.size,
   cardClaim: CARD_CLAIM,
@@ -390,6 +400,14 @@ const md = [];
 md.push('# game.ts inventory');
 md.push('');
 md.push('Card #95 (feeds #70), branch `claude/95-sub1-game-inventory`. Regenerate: `node scripts/pk-inventory-game.mjs`. Generated file - edit the script, not this doc. Machine-readable copy: [game-inventory.json](game-inventory.json). Region-level companion: [GAME-DECOMPOSITION.md](GAME-DECOMPOSITION.md).');
+md.push('');
+md.push('## Scope');
+md.push('');
+md.push(`This inventory scans \`src/game.ts\` only; the ${notScanned.length} modules moved out of it into \`src/systems/\` are intentionally not inventoried, and are listed here so the map does not shrink silently.`);
+md.push('');
+md.push('| Not scanned | Lines | Top-level declarations |');
+md.push('|---|---|---|');
+for (const m of notScanned) md.push(`| \`${m.file}\` | ${m.lines} | ${m.declarations} |`);
 md.push('');
 md.push('## Reconciliation');
 md.push('');

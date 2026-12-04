@@ -154,7 +154,7 @@ export const GEAR_PLACEMENTS = {
 
 **Sanctuary rank (paid with meta shards).** Add a `MetaUpgradeKey` and a row in `META_UPGRADES` (`src/meta.ts`). `buyUpgrade` and `upgradeCost` already handle any row. Fold the rank into `computeBuildStats`. The title screen lists `META_UPGRADES` from `bindHud`.
 
-**Run relic.** Add a `RelicId` and a `RELICS` row (`tag`, `name`, `blurb`) in `src/content/relics.ts`. Place it in `RELIC_PLACEMENTS` or a shop in `src/content/relicplacements.ts` (or as an existing arena reward); the validator rejects a relic placed nowhere. Relics last one adventure and do not carry over. Teach `computeBuildStats` in `src/relics.ts` what the id does, or it is a blank card.
+**Run relic.** Add a `RelicId` and a `RELICS` row (`tag`, `name`, `blurb`) in `src/content/relics.ts`. Place it in `RELIC_PLACEMENTS` or a shop in `src/content/relicplacements.ts` (or as an existing arena reward); the validator rejects a relic placed nowhere. Relics persist on the profile (G2, [BUILD-SYSTEM.md](BUILD-SYSTEM.md) section 10). Teach `computeBuildStats` in `src/relics.ts` what the id does, or it is a blank card.
 
 Test: for a gate, assert `reachable` with and without the verb (`tests/pk-content.test.mjs` does this for `saltglass-cache`). For gear, assert `grantGear` is idempotent and that `computeBuildStats` changes the field you hooked up. Import `src/gear.ts` and `src/relics.ts`. Do not import `src/game.ts`. Run `validateContent` and `npm run check:boundaries` after content edits.
 

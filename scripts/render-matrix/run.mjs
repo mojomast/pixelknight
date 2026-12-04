@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from '../cdp.mjs';
 import { decodePng } from '../packet/png.mjs';
-import { cells, judgeCell, renderMatrix } from './report.mjs';
+import { cells, judgeCell, machineClass, renderMatrix } from './report.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -23,6 +23,7 @@ const frameCount = Math.max(1, Number(opt('frames', 120)) || 120);
 const vitePort = Number(opt('port', 5174));
 const cdpBase = Number(opt('cdp-port', 9300));
 const writeDoc = args.includes('--write-doc');
+const readback = args.includes('--readback');
 const chromePath = process.env.PK_CHROME || 'google-chrome';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1'; // gitleaks:allow (a localStorage key name, same as src/meta.ts)
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -133,6 +134,51 @@ function diffShare(a, b) {
   return changed / total;
 }
 
+function readbackDiff(a, b, threshold = 8) {
+  if (!a || !b) return null;
+  if (a.w !== b.w || a.h !== b.h) throw new Error('readback size mismatch');
+  const total = a.w * a.h;
+  if (total === 0) return null;
+  let changed = 0;
+  for (let i = 0; i < total; i++) {
+    const o = i * 4;
+    if (
+      Math.abs(a.data[o] - b.data[o]) > threshold ||
+      Math.abs(a.data[o + 1] - b.data[o + 1]) > threshold ||
+      Math.abs(a.data[o + 2] - b.data[o + 2]) > threshold
+    ) {
+      changed += 1;
+    }
+  }
+  return changed / total;
+}
+
+function insertReadbackColumn(table, judged) {
+  let row = 0;
+  return table
+    .split('\n')
+    .map((line) => {
+      if (!line.startsWith('|')) return line;
+      const parts = line.split('|');
+      if (parts.length < 4) return line;
+      if (line.startsWith('| backend ')) {
+        parts.splice(parts.length - 2, 0, ' readback diff ');
+        return parts.join('|');
+      }
+      if (/^\|\s*---/.test(line)) {
+        parts.splice(parts.length - 2, 0, '---');
+        return parts.join('|');
+      }
+      const cell = judged[row++];
+      const value = cell && typeof cell.readbackDiff === 'number'
+        ? `${(cell.readbackDiff * 100).toFixed(1)}%`
+        : 'n/a';
+      parts.splice(parts.length - 2, 0, ' ' + value + ' ');
+      return parts.join('|');
+    })
+    .join('\n');
+}
+
 async function dismissIntro(page) {
   for (let i = 0; i < 10; i++) {
     const present = await page.eval(
@@ -239,10 +285,19 @@ async function measureCell(spec, index) {
         writeFileSync(join(outDir, shotName), hd2d);
         cell.screenshot = shotName;
 
+        const hd2dReadback = readback
+          ? await page.eval('window.__pkE2E.readback()').catch(() => null)
+          : null;
+
         if (!(await cycleGradeTo(page, 'clean'))) throw new Error('could not switch grade to clean');
         await frameWait(page, 2);
         const clean = await page.screenshot();
         cell.gradeDiff = diffShare(hd2d, clean);
+
+        if (readback) {
+          const cleanReadback = await page.eval('window.__pkE2E.readback()').catch(() => null);
+          cell.readbackDiff = readbackDiff(hd2dReadback, cleanReadback);
+        }
       } catch (error) {
         notes.push('driver: ' + (error instanceof Error ? error.message : String(error)));
       }
@@ -263,7 +318,7 @@ async function measureCell(spec, index) {
 }
 
 const list = cells();
-const judged = [];
+const outcomes = [];
 let measuredChrome = null;
 let measuredRenderer = null;
 let vite = null;
@@ -273,13 +328,9 @@ try {
   for (let index = 0; index < list.length; index++) {
     const spec = list[index];
     const outcome = await measureCell(spec, index);
-    const judgedCell = judgeCell(outcome.cell);
-    for (const note of outcome.notes) judgedCell.reasons.push(note);
-    if (outcome.notes.length > 0) judgedCell.pass = false;
-    judged.push(judgedCell);
+    outcomes.push({ spec, outcome });
     if (!measuredChrome && outcome.chromeVersion) measuredChrome = outcome.chromeVersion;
     if (!measuredRenderer && outcome.renderer) measuredRenderer = outcome.renderer;
-    console.error(`${spec.backend}/${spec.tier}: ${judgedCell.pass ? 'PASS' : 'FAIL'}`);
   }
 } finally {
   if (vite) {
@@ -290,12 +341,22 @@ try {
 }
 
 const measuredOn = `${measuredChrome ?? 'unknown Chrome'} · ${measuredRenderer ?? 'unknown renderer'}`;
+const measuredMachineClass = machineClass(measuredOn);
+const judged = outcomes.map(({ spec, outcome }) => {
+  const judgedCell = judgeCell(outcome.cell, { machineClass: measuredMachineClass });
+  for (const note of outcome.notes) judgedCell.reasons.push(note);
+  if (outcome.notes.length > 0) judgedCell.pass = false;
+  console.error(`${spec.backend}/${spec.tier}: ${judgedCell.pass ? 'PASS' : 'FAIL'}`);
+  return judgedCell;
+});
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
   join(outDir, 'matrix.json'),
   JSON.stringify({ measuredOn, cells: judged }, null, 2) + '\n',
 );
-const table = renderMatrix(judged, { measuredOn });
+const table = readback
+  ? insertReadbackColumn(renderMatrix(judged, { measuredOn }), judged)
+  : renderMatrix(judged, { measuredOn });
 
 if (writeDoc) {
   const docPath = join(root, 'docs/pixel-knight/RENDER-MATRIX.md');

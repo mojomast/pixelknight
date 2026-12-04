@@ -324,6 +324,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/content/difficulties.ts` | content | Story / Normal / Hard multipliers | `DIFFICULTIES`, `Difficulty`, `DifficultyId` |
 | `src/content/encounters.ts` | content | Encounter plans per area (`ENCOUNTER_PLANS`) that the harness in `tests/harness/encounter.mjs` checks against the live rooms; see [ENCOUNTERS.md](./ENCOUNTERS.md) | `ENCOUNTER_PLANS`, `planFor`, `EncounterPlan`, `WakeGroup` |
 | `src/content/foes.ts` | content | Foe stat and counter table (`BESTIARY`) | `BESTIARY`, `FoeSpec`, `FoeRole` |
+| `src/content/hudlayout.ts` | content | HUD responsive-tier and text-panel caps from card #135 (data only) | `TIER_PHONE_MAX_W`, `TIER_TABLET_MAX_W`, `TEXT_PANEL_MAX_VH`, `SHOP_MAX_VH_PHONE`, `MIN_TOUCH_PX` |
 | `src/content/lore.ts` | content | World lore pages (`LORE`) | `LORE`, `LorePage` |
 | `src/content/quests.ts` | content | Main quest steps (`QUESTS`) | `QUESTS`, `QuestStep`, `QuestDone` |
 | `src/content/relics.ts` | content | Relic cards (`RELICS`) | `RELICS`, `RelicDef`, `RelicId`, `RelicTag` |
@@ -344,6 +345,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/adapters/dom/viewport.ts` | ui | Reads `window.innerWidth`/`innerHeight`, owns the resize listener and the HUD rect layout | `readViewport`, `watchViewport`, `collectHudRects` |
 | `src/adapters/storage-local.ts` | platform | Browser `localStorage` store | `localStore` |
 | `src/adapters/dom/pxurl.ts` | ui | `pxUrl` for DOM `<img>` paths | `pxUrl` |
+| `src/adapters/dom/buildstamp.ts` | ui | Build-time short SHA and date from `vite define`, written once into `#build-stamp` so a screenshot proves its build (card #139) | `BuildInfo`, `readBuildInfo`, `formatBuildLabel`, `mountBuildStamp` |
+| `src/globals.d.ts` | app | Ambient `__PK_BUILD__` (a JSON string injected by `vite define`) and the `node:child_process` shim the config uses | `__PK_BUILD__` |
 | `src/hud.ts` | ui | DOM HUD | `bindHud`, `Hud`, `QuestView` |
 | `src/input.ts` | platform | Keyboard, mouse, pad and touch adapter | `Input`, `Buttons`, `TouchAction` |
 | `src/pad.ts` | platform | Gamepad bind store and glyphs | `loadBinds`, `saveBinds`, `defaultBinds`, `actionGlyph`, `pulseRumble` |
@@ -355,8 +358,19 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/bosswave.ts` | systems | Boss add-wave spawn and ward: phase wave shades, ward while a current-wave shade lives, WARDED note | `createBossWave`, `BossWaveDeps` |
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
+| `src/systems/exitindicator.ts` | systems | Off-screen exit edge markers for the current room: projects exits and clamps hidden ones inside the viewport (card #133 CAM-EXIT) | `projectExitMarkers`, `exitMarkersForRoom` |
+| `src/systems/gear-rewards.ts` | systems | Verb, world-gear, relic and side-quest reward grants, and side-quest event advance (card #110, first module over `RunState`) | `createGearRewards`, `GearRewardsDeps` |
+| `src/systems/verbs-cast.ts` | systems | Hook (`castGrapple`) and Riposte (`castRiposte`) casts (card #110, over `RunState`) | `createVerbsCast`, `VerbsCastDeps` |
+| `src/systems/lore-npc.ts` | systems | Lore-page pickup placement and collection; NPC markers and barks stay in `game.ts` (card #110, over `RunState`) | `createLoreNpc`, `LoreNpcDeps`, `LoreMarker` |
+| `src/systems/api-setters.ts` | systems | Pause, grade/quality, oath/modifier, meta-skill, option, difficulty, text-speed, deadzone, rebind, map-close and volume setters (card #110, over `RunState`) | `createApiSetters`, `ApiSettersDeps` |
+| `src/systems/modals.ts` | systems | Sanctuary, shrine and Moonwell modals: open and pick (card #110); the three modal-state `let`s and the reward flags stay in `game.ts`, reached through accessors | `createModals`, `ModalsDeps` |
+| `src/systems/map-travel.ts` | systems | Minimap, fog, map pins and the shrine-travel panel (card #110); `mapOpen`, `travelFade` and the chart `let`s stay in `game.ts`, reached through accessors | `createMapTravel`, `MapTravelDeps` |
+| `src/systems/quest-story.ts` | systems | Quest tracker, marker and toasts (`tickQuest`), and NPC and merchant-stall placement (`addStoryToRoom`) (card #110); `questShown`, the NPC/lore marker arrays and the ending flags stay in `game.ts`, reached through accessors | `createQuestStory`, `QuestStoryDeps` |
+| `src/systems/shop-fns.ts` | systems | Merchant shop: effect application, panel data, open and buy (card #110, over `RunState`); the four shop bonus numbers stay in `game.ts`, reached through `addShopBonus` | `createShopFns`, `ShopFnsDeps` |
+| `src/systems/runstate.ts` | systems | `RunState`: the shared-state view (save, extra, relics, markers, meta, verbs) modules receive as one `run` dep; see GAME-DECOMPOSITION.md section 5 | `RunState`, `GearMarker`, `RelicMarker` |
 | `src/systems/travelfade.ts` | systems | Travel fade timer stepped by the frame loop, replacing the `setTimeout` that changed game state | `startTravelFade`, `stepTravelFade`, `TRAVEL_ENTER_MS`, `TRAVEL_HIDE_MS` |
 | `src/bestiary.ts` | core | Foe stats and counter text (re-exports) | `BESTIARY`, `foeSpec` |
 | `src/foemodels.ts` | render | Extra meshes on new foes | `attachFoeModel` |
@@ -388,12 +402,14 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/setpieces.ts` | core | Arena waves (re-exports) | `SET_PIECES`, `ArenaRun` |
 | `src/extrasave.ts` | core | Shop / quest / arena save | `EXTRA_KEY`, `parseExtra`, `serializeExtra`, `effectPlan` |
 | `src/runsave.ts` | core | Adventure-in-progress save (save and continue) | `RUN_KEY`, `RunSave`, `parseRun`, `serializeRun` |
+| `src/savestore.ts` | core | Shared store version inspection and unreadable-copy stash for extra, codex and meta | `inspectVersioned`, `stashIfUnreadable`, `storeProblemText`, `unreadableKey` |
 | `src/storyflow.ts` | core | Codex save | `SAVE_KEY`, `parseSave`, `serialize`, `addLore`, `questBeats` |
 | `src/achievements.ts` | core | Run achievements and rank | `ACHIEVEMENTS`, `evaluate`, `rank`, `emptyStats` |
 | `src/codex.ts` | core | Lore pages and bestiary notes (re-exports `LORE`) | `LORE`, `JOURNAL`, `journalTier`, `completion` |
 | `src/story.ts` | core | Lines, area cards, barks (re-exports) | `SPEAKERS`, `SCRIPTS`, `AREA_CARDS`, `BarkScheduler` |
 | `src/coach.ts` | core | One-line hints | `loadCoach`, `advanceCoach`, `coachText` |
 | `src/post.ts` | render | Post pipeline | `createPost`, `Grade` |
+| `src/e2ereadback.ts` | render | e2e-only offscreen RenderTarget readback for the render matrix (#129) | `createReadback`, `gradeDiff` |
 | `src/particles.ts` | render | Compute or instanced particles | `ParticleSystem`, `QualityTier` |
 | `src/assets.ts` | render | Texture bank and renderer-side `pxUrl` | `pxUrl`, `loadBank` |
 | `src/audio.ts` | platform | Web Audio music and cues | `AudioBus` |
