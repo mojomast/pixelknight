@@ -28,6 +28,14 @@ Estimate: at the slice D per-shade cost, 40 shades is 40/32 = 1.25 times the 32-
 puts the mean near 70 s, comfortably inside 60-90 s and still far under the 240 s cap. This is an
 estimate only; the table below is regenerated from a real run and is never edited by hand.
 
+## Retune after #145: three shades per phase-2 wave
+
+Once #145 made the harness deterministic, the 8-of-2 / 8-of-3 table measured FL-4 at 57.97 s (under
+60) and FL-5 at 92.78 s (over 90), so only four of six seeds were in the band. A no-commit sweep (check
+run W140) varied `waves`, `adds` and the phase `atHp` thresholds one at a time. Phase 2 calling 3 shades
+per wave (8 waves of 3 in both phases, 48 shades, boss HP unchanged) was the only variant with all six
+seeds well inside 60-90 s, so it is the shipped tune. The table below is the real run of that build.
+
 ## Slice E: the sidestep control seeds
 
 `huntsKnight` in [`src/core/foephases.ts`](../../src/core/foephases.ts) is restricted to wave-spawned
@@ -75,14 +83,14 @@ The block below is the last committed run. Slice C changed the phase waves, so r
 <!-- sanctum-len:start -->
 | seed | outcome | duration s | first boss hit s | hits taken | damage frames | boss HP at end | foes seen | classification |
 |---|---|---|---|---|---|---|---|---|
-| FL-1 | cleared | 88.08 | 1.25 | 34 | 150 | 0/- | 41 | engaged |
-| FL-2 | cleared | 77.52 | 2.18 | 21 | 125 | 0/- | 41 | engaged |
-| FL-3 | cleared | 77.22 | 1.25 | 23 | 134 | 0/- | 41 | engaged |
-| FL-4 | cleared | 57.97 | 2.07 | 6 | 125 | 0/- | 41 | engaged |
-| FL-5 | cleared | 92.78 | 1.25 | 36 | 139 | 0/- | 41 | engaged |
-| FL-6 | cleared | 71.05 | 1.25 | 27 | 130 | 0/- | 41 | engaged |
+| FL-1 | cleared | 82.58 | 1.25 | 24 | 160 | 0/- | 49 | engaged |
+| FL-2 | cleared | 71.58 | 2.18 | 22 | 149 | 0/- | 49 | engaged |
+| FL-3 | cleared | 75.32 | 1.25 | 15 | 138 | 0/- | 49 | engaged |
+| FL-4 | cleared | 69.67 | 2.07 | 11 | 137 | 0/- | 49 | engaged |
+| FL-5 | cleared | 80.82 | 1.25 | 23 | 147 | 0/- | 49 | engaged |
+| FL-6 | cleared | 76.65 | 1.25 | 26 | 150 | 0/- | 49 | engaged |
 
-Cleared: 6/6. Mean fight time (first boss hit to clear): 75.9 s, spread 11.6 s. Engaged: 6/6; not engaged: 0/6.
+Cleared: 6/6. Mean fight time (first boss hit to clear): 74.6 s, spread 4.9 s. Engaged: 6/6; not engaged: 0/6.
 <!-- sanctum-len:end -->
 
 ## Which side the gap was on (pre-slice-C)

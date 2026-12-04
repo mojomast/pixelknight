@@ -76,7 +76,7 @@ four pillar solids. The traced pass is what reports their closest approach; the 
 
 ## Answer
 
-> **2026-12-04, predates #140:** the tables and answer here are the committed pre-#140 cells. On the #140 build (eight-wave phases), live FL-5 under the survivor pilot clears in 78.43 s: the waves spawn 40 shades and all of them die (measured by frank-bot at 82f26fa; `tests/pk-127-sanctum-adds.test.mjs` checks the live run).
+> **2026-12-04, predates #140:** the tables and answer here are the committed pre-#140 cells. On the #140 build (eight-wave phases), live FL-5 under the survivor pilot clears in 78.43 s: the waves spawn 40 shades and all of them die (measured by frank-bot at 82f26fa). After the #145 harness clock fix and the three-shade phase-2 retune, live FL-5 clears in 80.82 s with 48 shades, all killed (check run G140qr at 9fbb8ec); `tests/pk-127-sanctum-adds.test.mjs` checks the live run.
 
 
 **reachable - FL-5 death is difficulty (numbers).** The shades are not stuck behind geometry: the
