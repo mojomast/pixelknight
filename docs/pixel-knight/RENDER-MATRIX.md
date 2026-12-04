@@ -36,21 +36,26 @@ Each cell gets a new Chrome on a fresh temporary profile. Before the page loads,
 
 The driver runs Chrome with SwiftShader when no GPU is available. Every frame time is a **ratio between cells on the same machine**, not a hardware prediction. A real GPU will rank the cells differently in absolute milliseconds. The pass/fail checks are about boot, errors, backend, first-frame latency and whether the grade applied; the frame columns are context only.
 
+## First-frame threshold (#120)
+
+The 3 s first-frame limit applies to **hardware** cells. On a software-rasteriser run (SwiftShader, llvmpipe, softpipe, or another software renderer), the driver still records the first-frame time, but it does not judge it: the cell is scored on boot, backend, console errors and the HD-2D grade. The table marks those values as `(software, not judged)`. Real-GPU confirmation of the 3 s limit is still owed by the owners; this page records no hardware numbers.
+
 ## Results
 
 <!-- render-matrix:start -->
 Measured on: Chrome/158.0.8127.107 · ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+Machine class: software (SwiftShader) - first-frame limit applies to hardware only
 
 | backend | tier | boots | backend used | console errors | first frame ms | frame ms median / p95 | HD-2D applied | result |
 |---|---|---|---|---:|---:|---|---|---|
-| webgpu | low | yes | WebGPU | 0 | 2613 | 600.05 / 716.6 | yes (4.7%) | PASS |
-| webgpu | medium | yes | WebGPU | 0 | 5277 | 800 / 916.6 | no (1.3%) | FAIL: first frame 5277 ms, max 3000 ms; HD-2D diff 0.012667926112510495, min 0.02 |
-| webgpu | high | yes | WebGPU | 0 | 5917 | 883.3 / 1000 | no (1.2%) | FAIL: first frame 5917 ms, max 3000 ms; HD-2D diff 0.012347816960537364, min 0.02 |
-| webgpu | ultra | yes | WebGPU | 0 | 6115 | 899.9 / 1083.2 | no (0.1%) | FAIL: first frame 6115 ms, max 3000 ms; HD-2D diff 0.0011702350965575147, min 0.02 |
-| webgl2 | low | yes | WebGL2 | 0 | 3598 | 400 / 500.1 | yes (70.8%) | FAIL: first frame 3598 ms, max 3000 ms |
-| webgl2 | medium | yes | WebGL2 | 0 | 4474 | 583.3 / 699.9 | yes (57.2%) | FAIL: first frame 4474 ms, max 3000 ms |
-| webgl2 | high | yes | WebGL2 | 0 | 3893 | 583.2 / 600.1 | yes (70.2%) | FAIL: first frame 3893 ms, max 3000 ms |
-| webgl2 | ultra | yes | WebGL2 | 0 | 3694 | 600 / 683.4 | yes (58.1%) | FAIL: first frame 3694 ms, max 3000 ms |
+| webgpu | low | yes | WebGPU | 0 | 2050 (software, not judged) | 491.65 / 516.6 | no (1.9%) | FAIL: HD-2D diff 0.01939284214945424, min 0.02 |
+| webgpu | medium | yes | WebGPU | 0 | 3982 (software, not judged) | 600 / 700 | yes (2.2%) | PASS |
+| webgpu | high | yes | WebGPU | 0 | 4214 (software, not judged) | 649.95 / 700 | no (1.9%) | FAIL: HD-2D diff 0.018765743073047857, min 0.02 |
+| webgpu | ultra | yes | WebGPU | 0 | 4882 (software, not judged) | 791.55 / 800.1 | yes (2.0%) | PASS |
+| webgl2 | low | yes | WebGL2 | 0 | 2801 (software, not judged) | 400 / 483.3 | yes (59.3%) | PASS |
+| webgl2 | medium | yes | WebGL2 | 0 | 3690 (software, not judged) | 591.6 / 600.1 | yes (60.4%) | PASS |
+| webgl2 | high | yes | WebGL2 | 0 | 4127 (software, not judged) | 508.3 / 1700 | yes (62.3%) | PASS |
+| webgl2 | ultra | yes | WebGL2 | 0 | 3880 (software, not judged) | 608.3 / 700 | yes (62.3%) | PASS |
 
 ### Facts and predictions
 

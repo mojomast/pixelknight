@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome } from '../cdp.mjs';
 import { decodePng } from '../packet/png.mjs';
-import { cells, judgeCell, renderMatrix } from './report.mjs';
+import { cells, judgeCell, machineClass, renderMatrix } from './report.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -263,7 +263,7 @@ async function measureCell(spec, index) {
 }
 
 const list = cells();
-const judged = [];
+const outcomes = [];
 let measuredChrome = null;
 let measuredRenderer = null;
 let vite = null;
@@ -273,13 +273,9 @@ try {
   for (let index = 0; index < list.length; index++) {
     const spec = list[index];
     const outcome = await measureCell(spec, index);
-    const judgedCell = judgeCell(outcome.cell);
-    for (const note of outcome.notes) judgedCell.reasons.push(note);
-    if (outcome.notes.length > 0) judgedCell.pass = false;
-    judged.push(judgedCell);
+    outcomes.push({ spec, outcome });
     if (!measuredChrome && outcome.chromeVersion) measuredChrome = outcome.chromeVersion;
     if (!measuredRenderer && outcome.renderer) measuredRenderer = outcome.renderer;
-    console.error(`${spec.backend}/${spec.tier}: ${judgedCell.pass ? 'PASS' : 'FAIL'}`);
   }
 } finally {
   if (vite) {
@@ -290,6 +286,14 @@ try {
 }
 
 const measuredOn = `${measuredChrome ?? 'unknown Chrome'} · ${measuredRenderer ?? 'unknown renderer'}`;
+const measuredMachineClass = machineClass(measuredOn);
+const judged = outcomes.map(({ spec, outcome }) => {
+  const judgedCell = judgeCell(outcome.cell, { machineClass: measuredMachineClass });
+  for (const note of outcome.notes) judgedCell.reasons.push(note);
+  if (outcome.notes.length > 0) judgedCell.pass = false;
+  console.error(`${spec.backend}/${spec.tier}: ${judgedCell.pass ? 'PASS' : 'FAIL'}`);
+  return judgedCell;
+});
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
   join(outDir, 'matrix.json'),
