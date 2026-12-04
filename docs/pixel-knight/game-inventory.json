@@ -1,8 +1,8 @@
 {
   "meta": {
     "source": "src/game.ts",
-    "sourceLines": 4549,
-    "importedIdentifiers": 263,
+    "sourceLines": 4542,
+    "importedIdentifiers": 264,
     "cardClaim": 238,
     "total": 350,
     "module": 21,
@@ -15,10 +15,10 @@
     },
     "mutableLet": 113,
     "functionExpressionConsts": 113,
-    "nestedDeclarationsExcluded": 367,
+    "nestedDeclarationsExcluded": 366,
     "createGameStart": 273,
-    "createGameEnd": 4549,
-    "createGameNonRowLines": 417,
+    "createGameEnd": 4542,
+    "createGameNonRowLines": 410,
     "clusterCount": 22,
     "nonLooseClusters": 17,
     "looseClusters": 5,
@@ -963,7 +963,7 @@
         "buySkill"
       ],
       "startLine": 273,
-      "endLine": 4549,
+      "endLine": 4542,
       "id": "cluster-21",
       "memberCount": 6,
       "foreignRefs": [
@@ -14501,8 +14501,8 @@
       "kind": "function",
       "scope": "module",
       "startLine": 273,
-      "endLine": 4549,
-      "loc": 4277,
+      "endLine": 4542,
+      "loc": 4270,
       "inbound": [],
       "inboundCount": 0,
       "outbound": [

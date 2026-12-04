@@ -66,3 +66,13 @@ export function createReadback(deps: ReadbackDeps): () => Promise<ReadbackFrame>
     }
   };
 }
+
+/** E2E hook entry: one readback as plain numbers, or null when the renderer cannot read back. */
+export async function readbackForHook(read: () => Promise<ReadbackFrame>): Promise<{ w: number; h: number; data: number[] } | null> {
+  try {
+    const frame = await read();
+    return { w: frame.w, h: frame.h, data: Array.from(frame.data) };
+  } catch {
+    return null;
+  }
+}
