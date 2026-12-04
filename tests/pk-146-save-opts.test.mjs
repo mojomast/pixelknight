@@ -16,7 +16,7 @@ const memory = (seed = {}) => {
 const stores = [
   {
     name: 'opts',
-    key: 'pixel_knight_neon_opts_v1',
+    key: 'pixel_knight_neon_opts_v1', // gitleaks:allow — localStorage key name, not a secret
     label: 'options',
     save: (s) => M.saveOpts({ ...M.loadOpts(memory()), volume: 0.25 }, s),
     load: (s) => M.loadOpts(s),
@@ -36,7 +36,7 @@ const stores = [
   },
   {
     name: 'binds',
-    key: 'pixel_knight_neon_binds_v2',
+    key: 'pixel_knight_neon_binds_v2', // gitleaks:allow — localStorage key name, not a secret
     label: 'control bindings',
     save: (s) => P.saveBinds(A.defaultBinds(), s),
     load: (s) => P.loadBinds(s),
