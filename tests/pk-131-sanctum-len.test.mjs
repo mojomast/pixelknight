@@ -39,7 +39,8 @@ test('SanctumLen::test_report_and_doc', async () => {
   assert.equal(report.summary.runs, 6);
 
   // Same seed, same cell: the report is deterministic.
-  const again = await runCell({ encounter: ENCOUNTER, seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: PILOT });
+  // Same run options as buildReport (slice A sidestep), so this is a true reproduction of row 0.
+  const again = await runCell({ encounter: ENCOUNTER, seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: PILOT, sidestep: true });
   const rebuilt = buildRows([again, ...report.cells.slice(1)]).find((row) => row.seed === 'FL-1');
   assert.deepEqual(rebuilt, report.rows[0], 'FL-1 reproduces byte-for-byte');
 

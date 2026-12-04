@@ -281,7 +281,7 @@ export async function buildReport() {
   const rows = [];
   const traces = [];
   for (const seed of SEEDS) {
-    const cell = await runCell({ encounter: ENCOUNTER, seed, weight: DEFAULT_WEIGHT, pilot: PILOT });
+    const cell = await runCell({ encounter: ENCOUNTER, seed, weight: DEFAULT_WEIGHT, pilot: PILOT, sidestep: true });
     rows.push(analyzeCell(cell));
     traces.push(traceSeed(seed));
   }
