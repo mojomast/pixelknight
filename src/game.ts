@@ -147,7 +147,7 @@ import {
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
 import { roomExtent } from './roomsize';
-import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, shopStock, STOCK, type Merchant } from './shop.ts';
+import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, ownedRelicStock, shopStock, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
 import { LoadoutPanel } from './loadoutui.ts';
 import {
@@ -1621,7 +1621,8 @@ export async function createGame(hud: Hud): Promise<Game> {
       cycle: save.cycle,
       merchantName: m.name,
       greeting: shopGreeting,
-      stock: shopStock(m.area),
+      stock: shopStock(m.area, ownedRelics),
+      ownedStock: ownedRelicStock(m.area, ownedRelics),
     };
   };
   const openShop = (): void => {
@@ -1639,7 +1640,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     if (lastShopBuyId === id && elapsed - lastShopBuyAt < 0.25) return;
     lastShopBuyId = id;
     lastShopBuyAt = elapsed;
-    const item = shopStock(m.area).find((entry) => entry.id === id);
+    const item = shopStock(m.area, ownedRelics).find((entry) => entry.id === id);
     const def = item?.kind === 'relic'
       ? RELICS.find((relic) => `relic:${relic.id}` === item.id)
       : undefined;
@@ -1647,7 +1648,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       merchantBark(['You already carry that relic.']);
       return;
     }
-    const result = buy(extra.wallet, id, save.cycle, shopStock(m.area));
+    const result = buy(extra.wallet, id, save.cycle, shopStock(m.area, ownedRelics));
     if (!result.ok) {
       if (result.reason === 'funds') merchantBark(m.broke);
       else merchantBark(['That shelf space is already empty.']);
