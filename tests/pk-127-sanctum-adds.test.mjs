@@ -52,15 +52,20 @@ test('SanctumAdds::test_report_and_doc', async () => {
   assert.equal(committed.foes.filter((kind) => kind === 'shade').length, 2);
   assert.deepEqual(committed.left, ['shade:patrol:4/5@1.7,-4.4', 'shade:recover:2/5@-1.7,-5.8']);
 
-  // Same seed, same cell: the live harness reproduces the committed end state (both shades alive
-  // and already damaged), and a second run gives the same numbers.
+  // Live FL-5 on this build (#140 eight-wave phases): the committed cell above predates #140 and
+  // stays pinned as the #127 answer. Live, the wave still fires (48 shades), every shade dies, the
+  // knight survives, the fight sits in the 60-90 s band, and the same seed repeats exactly.
   const live = await runCell({ encounter: R.ENCOUNTER, seed: 'FL-5', weight: DEFAULT_WEIGHT, pilot: R.PILOT });
-  assert.deepEqual(live.left, committed.left, 'FL-5 leaves the same two damaged shades');
-  assert.equal(live.survived, false);
-  assert.ok(live.timeToDie !== null);
+  assert.deepEqual(live.left, [], 'no foe survives the live FL-5 fight');
+  assert.equal(live.survived, true);
+  assert.equal(live.timeToDie, null);
+  assert.equal(live.foes.filter((kind) => kind === 'shade').length, 48, 'the phase waves spawn 48 shades');
+  assert.ok(live.foes.includes('boss'));
+  assert.ok(live.duration >= 60 && live.duration <= 90, 'live FL-5 fight is in the 60-90 s band: ' + live.duration);
   const again = await runCell({ encounter: R.ENCOUNTER, seed: 'FL-5', weight: DEFAULT_WEIGHT, pilot: R.PILOT });
-  assert.deepEqual(again.left, live.left, 'the same seed leaves the same shades');
-  assert.equal(again.timeToDie, live.timeToDie, 'the same seed dies at the same frame');
+  assert.deepEqual(again.left, live.left, 'the same seed leaves the same foes');
+  assert.equal(again.timeToDie, live.timeToDie, 'the same seed ends at the same frame');
+  assert.equal(again.duration, live.duration, 'the same seed lasts the same time');
 });
 
 test('SanctumAdds::analyze_cell_parses_shade_end_state', () => {

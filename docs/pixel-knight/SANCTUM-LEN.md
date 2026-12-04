@@ -1,10 +1,57 @@
-# Sanctum boss length (card #131, slice 1)
+# Sanctum boss length (card #140, slices C-E)
 
-Measurement only. This page classifies the six `FL` sanctum seeds as boss-engaged or not and reports the numbers behind the 9.2 s survivor mean. Nothing here retunes the boss, changes its HP (still 21 in this setup) or moves the 60-90 s boss band. The band is recorded in [FIGHT-LENGTH.md](FIGHT-LENGTH.md).
+This page classifies the six `FL` sanctum seeds as boss-engaged or not and reports the survivor fight length. Slice C retunes the fight with add waves only: the phase table owes several sequential waves per phase and the boss stays warded until the current wave is cleared, so no boss HP is inflated (still 21 in this setup; `18` base). The 60-90 s band is recorded in [FIGHT-LENGTH.md](FIGHT-LENGTH.md).
+
+## Slice D: the stranded wave shade
+
+Slice C left FL-4 and FL-6 capped at 240 s with the boss warded and one wave shade still at full HP in
+`patrol`. The cause is the spawn state, not the ward rule: `spawnFoe` starts a shade in `patrol`, and
+the shade patrol only walks at the knight when `lineClear` is true. When a solid prop sits between the
+shade and the knight, the shade wanders on its seeded goal while the warded boss waits for that wave,
+so neither side can end the fight. A real player can be stuck the same way.
+
+The fix is in [`src/core/foephases.ts`](../../src/core/foephases.ts) and
+[`src/enemy.ts`](../../src/enemy.ts): `huntsKnight` marks a shade whose `summonedBy` is set as a wave
+shade, and the shade patrol branch closes on the knight for those foes even when sight is blocked.
+Ordinary shades keep their sight-gated patrol, and the ward check is unchanged.
+
+## Slice E: eight waves per phase
+
+Slice D measured a mean fight of 56.7 s over 13 waves (32 shades): all six seeds engaged and cleared,
+but the mean was a few seconds under the 60-90 s band. Time in this fight is roughly linear in the
+number of shades killed, so slice E raises only the phase table's `waves` counts in
+[`src/content/foes.ts`](../../src/content/foes.ts): phase 2 owes 8 waves of 2 shades and phase 3 owes
+8 waves of 3, 40 shades total instead of 32. `adds` and the boss HP are untouched, so the fight gets
+longer through phases and waves, not HP inflation.
+
+Estimate: at the slice D per-shade cost, 40 shades is 40/32 = 1.25 times the 32-shade fight, which
+puts the mean near 70 s, comfortably inside 60-90 s and still far under the 240 s cap. This is an
+estimate only; the table below is regenerated from a real run and is never edited by hand.
+
+## Retune after #145: three shades per phase-2 wave
+
+Once #145 made the harness deterministic, the 8-of-2 / 8-of-3 table measured FL-4 at 57.97 s (under
+60) and FL-5 at 92.78 s (over 90), so only four of six seeds were in the band. A no-commit sweep (check
+run W140) varied `waves`, `adds` and the phase `atHp` thresholds one at a time. Phase 2 calling 3 shades
+per wave (8 waves of 3 in both phases, 48 shades, boss HP unchanged) was the only variant with all six
+seeds well inside 60-90 s, so it is the shipped tune. The table below is the real run of that build.
+
+## Slice E: the sidestep control seeds
+
+`huntsKnight` in [`src/core/foephases.ts`](../../src/core/foephases.ts) is restricted to wave-spawned
+shades: it returns true only for a shade whose `summonedBy` is set, and only
+[`src/systems/bosswave.ts`](../../src/systems/bosswave.ts) sets that field, so fights outside the
+sanctum wave keep their sight-gated patrol.
+
+Measured at 2e2f8d3 (check run G140j), each seed run with the sidestep off and on: FL-3, FL-5 and FL-6
+are identical in both modes (ttk, duration, fightS, engageS, hitsTaken, damageFrames). FL-1, FL-2 and
+FL-4 cap at 240 s without the sidestep (FL-1 engages at 1.25 s, then the straight pilot wedges during
+the add-wave chase; FL-2 and FL-4 never reach the boss). So FL-1 is no longer an unblocked control,
+and `tests/pk-140-pilot-sidestep.test.mjs` now checks FL-3, FL-5 and FL-6 instead.
 
 ## Method
 
-Each seed is run through the M5 sweep harness cell `area:sanctum` with pilot `survivor` and the shipped `DEFAULT_WEIGHT`, the same cell that produces the sanctum row in [FIGHT-LENGTH.md](FIGHT-LENGTH.md). The harness runs every cell in its own process, so a seed reproduces independently of the other five. Background: [LEVER-SWEEP.md](LEVER-SWEEP.md) and `tests/harness/sweep-encounter.mjs`.
+Each seed is run through the M5 sweep harness cell `area:sanctum` with pilot `survivor`, the shipped `DEFAULT_WEIGHT` and the slice-A pilot `sidestep` enabled. The sidestep only rounds a solid prop the straight-line pilot would wedge on, so all six seeds reach the boss. The control test (`tests/pk-140-pilot-sidestep.test.mjs`) compares the two modes on the same build; its FL-1 premise and the slice E finding are recorded above. The harness runs every cell in its own process, so a seed reproduces independently of the other five. Background: [LEVER-SWEEP.md](LEVER-SWEEP.md) and `tests/harness/sweep-encounter.mjs`.
 
 Per seed the table records:
 
@@ -31,30 +78,36 @@ For one seed's per-second trace (knight, boss, pilot target, distance and the so
 node --experimental-strip-types scripts/sanctum-length-report.mjs --trace FL-2
 ```
 
+The block below is the last committed run. Slice C changed the phase waves, so regenerate it from a real report before treating the numbers as current; the table is never edited by hand.
+
 <!-- sanctum-len:start -->
 | seed | outcome | duration s | first boss hit s | hits taken | damage frames | boss HP at end | foes seen | classification |
 |---|---|---|---|---|---|---|---|---|
-| FL-1 | cleared | 9.7 | 1.25 | 3 | 18 | 0/21 | 3 | engaged |
-| FL-2 | capped | 240 | - | 0 | 0 | 21/21 | 1 | not engaged |
-| FL-3 | cleared | 12.03 | 1.25 | 5 | 19 | 0/21 | 3 | engaged |
-| FL-4 | capped | 240 | - | 0 | 0 | 21/21 | 1 | not engaged |
-| FL-5 | died | 8.65 | 1.25 | 3 | 15 | 0/21 | 3 | engaged |
-| FL-6 | cleared | 9.62 | 1.25 | 3 | 18 | 0/21 | 3 | engaged |
+| FL-1 | cleared | 82.58 | 1.25 | 24 | 160 | 0/- | 49 | engaged |
+| FL-2 | cleared | 71.58 | 2.18 | 22 | 149 | 0/- | 49 | engaged |
+| FL-3 | cleared | 75.32 | 1.25 | 15 | 138 | 0/- | 49 | engaged |
+| FL-4 | cleared | 69.67 | 2.07 | 11 | 137 | 0/- | 49 | engaged |
+| FL-5 | cleared | 80.82 | 1.25 | 23 | 147 | 0/- | 49 | engaged |
+| FL-6 | cleared | 76.65 | 1.25 | 26 | 150 | 0/- | 49 | engaged |
 
-Cleared: 3/6. Mean fight time (first boss hit to clear): 9.2 s, spread 1.1 s. Engaged: 4/6; not engaged: 2/6.
+Cleared: 6/6. Mean fight time (first boss hit to clear): 74.6 s, spread 4.9 s. Engaged: 6/6; not engaged: 0/6.
 <!-- sanctum-len:end -->
 
-## Which side the gap is on
+## Which side the gap was on (pre-slice-C)
 
-The gap is on the **fast-fight** side, not on a boss that takes too long. When the knight reaches the boss it dies in 8.4-10.8 s (mean 9.2 s over the three clears), and FL-5 is a knight death at 8.65 s with the boss already dead and two adds still up. The boss HP at the end is `0/21` on every engaged seed, so no engaged seed is a low-damage stall.
+The gap was on the **fast-fight** side, not on a boss that takes too long. When the knight reaches the boss it dies in 8.4-10.8 s (mean 9.2 s over the three clears), and FL-5 is a knight death at 8.65 s with the boss already dead and two adds still up. The boss HP at the end is `0/21` on every engaged seed, so no engaged seed is a low-damage stall.
 
 A second, separate defect is the **no-engagement** side: FL-2 and FL-4 cap at 240 s with the boss at `21/21`, zero presses and zero damage frames. The pilot never starts the fight on those two seeds. That is the pilot/pathing stall already recorded in the sanctum notes of [FIGHT-LENGTH.md](FIGHT-LENGTH.md), not a length effect of the boss.
 
 So 4 of 6 seeds are boss-engaged; 3 of those clear in about 9 s and 1 is a fast death. The mean is short because the engaged fight is short, while 2 of 6 seeds never engage at all.
 
-No fix is made here and no owner decision is taken. Closing the band gap needs an owner call: extend the engaged fight (for example more boss phases, a longer add wave, or a band revisit) and separately decide what to do about the two no-engagement seeds. Both are out of scope for this measurement slice.
+Slice C applies the owner's Dec 3 call: the engaged fight is extended with sequential add waves (no HP inflation) and the report enables the pilot sidestep so all six seeds engage. This paragraph records the pre-slice-C analysis that motivated the retune.
 
-## Why FL-2 and FL-4 never engage
+## Why FL-2 and FL-4 never engaged (straight-line trace)
+
+The report now enables the pilot sidestep, so the measured table engages both seeds. This section
+still describes the untraced straight-line diagnostic (`--trace`), which has no sidestep and is kept
+as evidence for why the tooling change was needed.
 
 **Cause (one sentence).** The `grand` boss room scatters solid props from the `boss` prop kit, and on these two seeds a pillar-sized solid lands on the straight spawn-to-boss line; the survivor pilot steers straight at its target and has no obstacle avoidance, so it wedges on the near face of the prop while the boss charges into the far face, and the two never reach the pilot's 1.75 m attack range. A real player can step around the prop, so this is a **pilot-steering/measurement** failure caused by unlucky room dressing, not a broken boss, aggro radius, gate, spawn or a second foe.
 
