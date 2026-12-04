@@ -76,3 +76,41 @@ test('Arena::reward_once (real path: cleared arena stays disarmed on re-entry, r
   assert.equal(arenaRecords(), 1, 'still exactly one clearedArenas record after re-entry');
   assert.equal(relicCount(), 1, 'relic not granted again');
 });
+
+test('Hall::pickup_once (real path: clear, pick up, re-enter, pickup absent, owned unchanged)', async () => {
+  const h = await bootGame();
+  h.game.startRun('G85');
+  h.step(10);
+  await h.clearScreens();
+  const p = RELIC_PLACEMENTS.find((pl) => pl.area === 'cloister') ?? RELIC_PLACEMENTS[0];
+  const owned = () => h.pk.snap().relics.filter((r) => r === p.relic).length;
+  assert.ok(h.e2e.teleport(p.area, 0, 0));
+  h.step(6);
+  await h.clearScreens();
+  // A hall relic is placed only once the room is cleared (src/game.ts:3209-3211).
+  for (let k = 0; k < 40 && !h.e2e.state().relicPickups.includes(p.relic); k++) {
+    h.e2e.defeatAll();
+    h.step(20);
+    await h.flush();
+    await h.clearScreens();
+  }
+  assert.ok(h.e2e.state().relicPickups.includes(p.relic), 'a cleared hall places its relic');
+  // Walk onto it (proximity pickup, src/game.ts:3258-3260).
+  assert.ok(h.e2e.teleport(p.area, p.x, p.z));
+  for (let k = 0; k < 40 && !h.pk.snap().relics.includes(p.relic); k++) {
+    h.step(4);
+    await h.flush();
+  }
+  assert.equal(owned(), 1, 'relic owned exactly once after pickup');
+  assert.ok(!h.e2e.state().relicPickups.includes(p.relic), 'pickup removed once collected');
+  // Leave and return.
+  h.e2e.teleport('courtyard', 0, 0);
+  h.step(6);
+  await h.flush();
+  h.e2e.teleport(p.area, 0, 0);
+  h.step(6);
+  await h.flush();
+  // Guard src/game.ts:1511: an owned relic is never re-placed.
+  assert.equal(owned(), 1, 'owned set unchanged after re-entry');
+  assert.ok(!h.e2e.state().relicPickups.includes(p.relic), 'pickup absent after re-entry');
+});

@@ -17413,6 +17413,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-enemies-hook.test.mjs",
         "pk-f82-foe-family.test.mjs",
+        "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook4.test.mjs",
         "pk-m112-build.test.mjs",
