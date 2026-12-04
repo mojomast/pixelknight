@@ -18,6 +18,11 @@
         "declarations": 2
       },
       {
+        "file": "src/systems/bosswave.ts",
+        "lines": 67,
+        "declarations": 2
+      },
+      {
         "file": "src/systems/codex.ts",
         "lines": 36,
         "declarations": 2

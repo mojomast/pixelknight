@@ -4,13 +4,14 @@ Card #95 (feeds #70), branch `claude/95-sub1-game-inventory`. Regenerate: `node 
 
 ## Scope
 
-This inventory scans `src/game.ts` only; the 15 modules moved out of it into `src/systems/` are intentionally not inventoried, and are listed here so the map does not shrink silently.
+This inventory scans `src/game.ts` only; the 16 modules moved out of it into `src/systems/` are intentionally not inventoried, and are listed here so the map does not shrink silently.
 
 | Not scanned | Lines | Top-level declarations |
 |---|---|---|
 | `src/systems/api-setters.ts` | 201 | 2 |
 | `src/systems/arena.ts` | 185 | 3 |
 | `src/systems/blocks.ts` | 138 | 2 |
+| `src/systems/bosswave.ts` | 67 | 2 |
 | `src/systems/codex.ts` | 36 | 2 |
 | `src/systems/dialogue.ts` | 57 | 2 |
 | `src/systems/exitindicator.ts` | 86 | 7 |
