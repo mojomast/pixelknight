@@ -3,6 +3,7 @@ import { RELICS, type RelicId } from './content/relics.ts';
 import { normalizeLoadout } from './loadout.ts';
 import type { QualityTier } from './core/types.ts';
 import type { KeyValueStore } from './ports/storage.ts';
+import { inspectVersioned, storeProblemText } from './savestore.ts';
 
 const META_KEY = 'pixel_knight_neon_meta_v1';
 const OPTS_KEY = 'pixel_knight_neon_opts_v1';
@@ -225,6 +226,10 @@ export function saveMeta(meta: MetaState, store: KeyValueStore): void {
   } catch {
     // Ignore storage quota / private mode failures
   }
+}
+
+export function savedMetaProblem(store: KeyValueStore): string | null {
+  return storeProblemText('upgrades and relics', inspectVersioned(store.getItem(META_KEY), META_VERSION, 1));
 }
 
 export function upgradeCost(def: MetaUpgradeDef, rank: number): number {

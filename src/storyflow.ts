@@ -1,4 +1,9 @@
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey } from './savestore.ts';
+import type { KeyValueStore } from './ports/storage.ts';
+
 export const SAVE_KEY = 'pixel-knight-neon-codex-v1';
+export const CODEX_VERSION = 1;
+export const CODEX_BACKUP_KEY = unreadableKey(SAVE_KEY);
 
 export type CodexSave = {
   v: 1;
@@ -91,6 +96,15 @@ export function parseSave(raw: string | null): CodexSave {
 
 export function serialize(save: CodexSave): string {
   return JSON.stringify(save);
+}
+
+export function writeCodexSave(store: KeyValueStore, save: CodexSave): void {
+  stashIfUnreadable(store, SAVE_KEY, CODEX_BACKUP_KEY, CODEX_VERSION);
+  store.setItem(SAVE_KEY, serialize(save));
+}
+
+export function savedCodexProblem(store: KeyValueStore): string | null {
+  return storeProblemText('codex (lore, achievements)', inspectVersioned(store.getItem(SAVE_KEY), CODEX_VERSION));
 }
 
 export function addKill(save: CodexSave, kind: string): CodexSave {

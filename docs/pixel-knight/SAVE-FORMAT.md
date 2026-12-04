@@ -50,3 +50,15 @@ Only the run save is covered by this card's code. The others are listed so the g
 - `extra`, `codex`, `meta`, `opts`, `setup` and `binds` have no migration chain and no stash. Section 1 shows which can lose data.
 - The player-facing notice text is a placeholder, and I have not checked where it appears on the title screen in a real browser.
 - There is no version bump in this pass: version 1 is the only shipped shape. Card #94 adds an optional field inside version 1 on purpose (rule 1); that branch is in `review` with PR #46, not merged, so the field is not in version 1 on `main` yet.
+
+## 6. Other stores (#128)
+
+`src/savestore.ts` applies the same keep-and-tell rule to the long-lived stores. Before a write, it inspects the stored document and, only when it is from a newer version or cannot be read, copies the exact text to a one-slot backup.
+
+| Store | Live key | Backup slot |
+|---|---|---|
+| Arena and shop progress (`extra`) | `pixel-knight-neon-extra-v1` | `pixel-knight-neon-extra-v1-unreadable` |
+| Codex, lore and achievements (`codex`) | `pixel-knight-neon-codex-v1` | `pixel-knight-neon-codex-v1-unreadable` |
+| Upgrades and relics (`meta`) | `pixel_knight_neon_meta_v1` | `pixel_knight_neon_meta_v1_backup` |
+
+A readable or missing document is left alone and nothing is copied. At boot the title notice shows the first problem found among the run save, the extra store, the codex and the meta store (or the blocked-storage notice).
