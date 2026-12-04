@@ -92,6 +92,7 @@ import {
 import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
+import { exitMarkersForRoom } from './systems/exitindicator';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { startTravelFade, stepTravelFade, TRAVEL_ENTER_MS, type TravelFade } from './systems/travelfade';
@@ -3520,6 +3521,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
       const flames = room.torches.map((t) => t.flame);
       updateFlipbooks([...flames, ...bursts], dt, camera.position.x, camera.position.z);
+      hud.setExitMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? exitMarkersForRoom(camera, viewport, room.exits) : []);
 
       // World-projected Door Reward Labels once gates unlock
       if (started && !runOver && roomCleared && roomRewardClaimed && modalMode === 'none') {
