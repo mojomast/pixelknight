@@ -5,7 +5,11 @@
 import type { SeededRng } from './rng';
 import type { KeyValueStore } from './ports/storage.ts';
 
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey } from './savestore.ts';
+
 const SETUP_KEY = 'pixel_knight_neon_setup_v1';
+const SETUP_VERSION = 1;
+const SETUP_BACKUP_KEY = unreadableKey(SETUP_KEY);
 
 export type OathId = 'unbound' | 'glass' | 'swarm' | 'greed';
 export type ModifierId = 'thickShell' | 'keenHunt' | 'bloodPrice';
@@ -189,10 +193,15 @@ export function loadSetup(store: KeyValueStore): RunSetup {
 
 export function saveSetup(setup: RunSetup, store: KeyValueStore): void {
   try {
-    store.setItem(SETUP_KEY, JSON.stringify(setup));
+    stashIfUnreadable(store, SETUP_KEY, SETUP_BACKUP_KEY, SETUP_VERSION, 1);
+    store.setItem(SETUP_KEY, JSON.stringify({ ...setup, v: SETUP_VERSION }));
   } catch {
     // Ignore private-mode / quota failures.
   }
+}
+
+export function savedSetupProblem(store: KeyValueStore): string | null {
+  return storeProblemText('run setup (oaths and modifiers)', inspectVersioned(store.getItem(SETUP_KEY), SETUP_VERSION, 1));
 }
 
 export type GradeLetter = 'S' | 'A' | 'B' | 'C' | 'D';
