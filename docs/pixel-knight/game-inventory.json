@@ -11758,6 +11758,7 @@
         "createPool"
       ],
       "tests": [
+        "pk-148-mechanics.test.mjs",
         "pk-projectile-multiremove.test.mjs"
       ],
       "tags": []
@@ -14155,6 +14156,7 @@
         "pk-124-roomwaves.test.mjs",
         "pk-131-sanctum-len.test.mjs",
         "pk-140-sanctum-phases.test.mjs",
+        "pk-148-mechanics.test.mjs",
         "pk-b40-stays-empty.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-counter-tip.test.mjs",
@@ -16170,6 +16172,7 @@
         "pk-135-hud-coverage.test.mjs",
         "pk-140-sanctum-phases.test.mjs",
         "pk-146-save-opts.test.mjs",
+        "pk-148-mechanics.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",

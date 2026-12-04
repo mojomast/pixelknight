@@ -60,7 +60,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 function readKeys() {
   const mx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   const mz = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
-  return { mx, mz, dash: keys.has('Space'), attack: keys.has('KeyJ'), throwing: keys.has('KeyK'), ax: 0, az: 0 };
+  return { mx, mz, dash: keys.has('Space'), attack: keys.has('KeyJ'), throwing: keys.has('KeyK'), ax: 0, az: 0, climb: keys.has('KeyC') || keys.has('Space'), grapple: keys.has('KeyK'), parry: keys.has('KeyL'), interact: keys.has('KeyE') };
 }
 
 // Dark text panel in the project palette: background #121722, text #f4e6c8, accent #7ce8ff.

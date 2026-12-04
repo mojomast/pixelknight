@@ -11,17 +11,17 @@ PoC status: **built** means a pure core, a gallery view, an autopilot and a test
 | id | Name | Ability | Adds | Combat-compatible | PoC |
 |---|---|---|---|---|---|
 | `spike-gate-dash-window` | Spike Gate Dash Window | dash | ~5 s | yes | built |
-| `saw-corridor-climb` | Saw Corridor Climb | climb | ~12 s | no | planned |
-| `grapple-ring-chain` | Grapple Ring Chain | grapple | ~6 s | yes | planned |
+| `saw-corridor-climb` | Saw Corridor Climb | climb | ~12 s | no | built |
+| `grapple-ring-chain` | Grapple Ring Chain | grapple | ~6 s | yes | built |
 | `bash-launch-off-projectile` | Launch Off Incoming Projectile | dodge-parry | ~4 s | yes | planned |
-| `parry-volley-riposte` | Parry Volley into Riposte | dodge-parry | ~6 s | yes | planned |
+| `parry-volley-riposte` | Parry Volley into Riposte | dodge-parry | ~6 s | yes | built |
 | `riposte-deathblow-duel` | Riposte Window Duel | dodge-parry | ~8 s | yes | planned |
 | `grapple-pull-block-bridge` | Grapple-Pull Block Bridge | grapple | ~7 s | yes | planned |
 | `spike-pit-lure` | Spike Pit Lure | none (combat) | ~5 s | yes | built |
 | `primed-egg-blast` | Primed Explosive Egg | projectile | ~5 s | yes | built |
 | `rubble-pillar-drop` | Rubble Pillar Drop | projectile | ~4 s | yes | planned |
-| `crossbow-sentry-line` | Crossbow Sentry Line | none (combat) | ~5 s | yes | planned |
-| `barrel-on-plate` | Barrel on Pressure Plate | none | ~8 s | yes | planned |
+| `crossbow-sentry-line` | Crossbow Sentry Line | none (combat) | ~5 s | yes | built |
+| `barrel-on-plate` | Barrel on Pressure Plate | none | ~8 s | yes | built |
 | `twin-lever-lift` | Twin Lever Lift | none | ~12 s | yes | planned |
 | `cursed-chest-bargain` | Cursed Chest Bargain | none | ~5 s | yes | planned |
 
@@ -53,8 +53,13 @@ Card #93 (BAND-RETUNE) measured the short standard rooms against the 12-25 s ban
 | `spike-gate-dash-window` | `mechanics.html?el=spike-gate-dash-window` | 169 frames (2.8 s) |
 | `spike-pit-lure` | `mechanics.html?el=spike-pit-lure` | 99 frames (1.6 s) |
 | `primed-egg-blast` | `mechanics.html?el=primed-egg-blast` | 173 frames (2.9 s) |
+| `saw-corridor-climb` | `mechanics.html?el=saw-corridor-climb` | 276 frames (4.6 s) |
+| `grapple-ring-chain` | `mechanics.html?el=grapple-ring-chain` | 153 frames (2.5 s) |
+| `parry-volley-riposte` | `mechanics.html?el=parry-volley-riposte` | 201 frames (3.4 s) |
+| `barrel-on-plate` | `mechanics.html?el=barrel-on-plate` | 527 frames (8.8 s) |
+| `crossbow-sentry-line` | `mechanics.html?el=crossbow-sentry-line` | 314 frames (5.2 s) |
 
-Screenshots (headless Chrome, software GL, autopilot) are in [room-mechanics/](./room-mechanics/): `spike-gate-dash-window.png` (just after the dash), `spike-pit-lure.png`, `primed-egg-blast.png` (fuse nearly out, foes inside the ring). They are taken with `&ff=<seconds>`, which pre-plays that much autopilot at the fixed timestep before the first render; the scene is the real core state at that frame, not a mock-up. The autopilot is a bot that does it perfectly, so the times above are the floor. A human adds reading and positioning time; the "Adds" column is the estimate for a person.
+Screenshots (headless Chrome, software GL, autopilot) are in [room-mechanics/](./room-mechanics/): `spike-gate-dash-window.png` (just after the dash), `spike-pit-lure.png`, `primed-egg-blast.png` (fuse nearly out, foes inside the ring). The five phase B elements (`saw-corridor-climb`, `grapple-ring-chain`, `parry-volley-riposte`, `barrel-on-plate`, `crossbow-sentry-line`) have no screenshots yet; this run could not take them. They are taken with `&ff=<seconds>`, which pre-plays that much autopilot at the fixed timestep before the first render; the scene is the real core state at that frame, not a mock-up. The autopilot is a bot that does it perfectly, so the times above are the floor. A human adds reading and positioning time; the "Adds" column is the estimate for a person.
 
 ## Elements
 
@@ -75,26 +80,28 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### saw-corridor-climb — Saw Corridor Climb
 
-**Planned.**
+**Built.** `?el=saw-corridor-climb`, core `src/core/mechanics/saw-corridor-climb.ts`.
 
 - **What the player does.** A shaft of ledges is swept by two buzz-saws on offset cycles, with thorn strips on the walls. Climb a ledge, wait for the near saw to retreat, climb again, hop the thorn gap when the second saw clears. No combat, only sequencing.
 - **Ability.** climb (Rook Climb).
 - **Fits.** Tall rooms behind climb gates: `rookery` (elite, via `forge`), `cinder-foundry` and the approach to `rookery`; a `bell-spire` side shaft.
 - **Adds.** About 12 s.
-- **Pilot.** Climb ledge 1, wait for the saw-A retreat flag, climb ledge 2, wait for saw-B, climb to the exit in the authored order.
+- **Pilot.** On a ledge, hop as soon as the guarding saw will stay quiet for the whole hop (`climbIsSafe`), in ledge order. Clears in 276 frames.
+- **In the PoC.** Five ledges, four stretches, saws A and B alternating, each on a 2.0 s cycle that is dangerous for 1.1 s and quiet for 0.9 s (54 frames) against a 0.5 s (30 frame) hop; B runs half a cycle behind A. A hop is committed: if the stretch's saw is dangerous on any of its 30 frames the run fails. A held climb key fails at frame 0, and so does climbing on the last quiet frame of a window. The thorn strips are scenery only: no rule is attached to them, so the "hop the thorn gap" part of the idea is not tested. The climb is a 1D vertical shaft drawn top-down along z, not a real ledge-grab. It reads the new optional `climb` input bit; the three phase A cores do not read it (a test pins this).
 - **Combat.** No: melee foes on narrow ledges shove the player into the saws. Ranged harassment from a balcony is the only safe addition.
 - **Cost.** Medium: ledge-grab climbing and synchronised moving hazard volumes.
 - **Reference.** Hollow Knight (2017), White Palace. Source: https://hollowknight.wiki/w/White_Palace
 
 ### grapple-ring-chain — Grapple Ring Chain
 
-**Planned.**
+**Built.** `?el=grapple-ring-chain`, core `src/core/mechanics/grapple-ring-chain.ts`.
 
 - **What the player does.** A pit or fire channel splits the room with three or four glowing anchor rings above it. Aim until a ring highlights green, grapple to it, re-aim at the next ring before the last de-activates. A wrong or late aim drops the player into the hazard.
 - **Ability.** grapple (Hook).
 - **Fits.** Rooms behind grapple gates: `sanctum` approach, `belfry`, `bell-spire`, `ossuary-garden`; lava in `forge` and `cinder-foundry`.
 - **Adds.** About 6 s.
-- **Pilot.** Aim at ring A (a fixed world coordinate), fire, wait for the arrival flag, aim at ring B, repeat in the authored A-B-C order.
+- **Pilot.** Aim at ring A (a fixed world coordinate), fire, wait for the arrival flag, aim at ring B, repeat in the authored A-B-C order. Clears in 153 frames.
+- **In the PoC.** Three rings plus a permanent anchor on the far platform. Each ring is live for 1.7 s (100 frames) and the next goes live 60 frames after it, so the next ring is up 40 frames before the one you hang from dies. The grapple locks onto the live anchor best aligned with the aim (within about 23 degrees, range 7) and zips at 16 u/s. A ring that expires while hanging, or before a zip lands, drops the actor into the hazard band and fails the run. Hanging on the first ring and waiting fails; so does re-aiming after it dies. It uses the new optional `grapple` input bit with the `ax`/`az` aim. There are no foes and no i-frames in the PoC, so the combat claim below is untested here.
 - **Combat.** Yes: ranged foes can still shoot mid-zip, but the zip grants brief i-frames and the ring route stays outside melee reach.
 - **Cost.** Low: one aim-assist raycast, a tagged anchor list and a timed lerp with i-frames.
 - **Reference.** Sekiro: Shadows Die Twice (2019); Metroid Dread (2021). Sources: https://sekiroshadowsdietwice.wiki.fextralife.com/Grappling_Hook, https://metroid.fandom.com/wiki/Grapple_Beam
@@ -114,13 +121,14 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### parry-volley-riposte — Parry Volley into Riposte
 
-**Planned.**
+**Built.** `?el=parry-volley-riposte`, core `src/core/mechanics/parry-volley-riposte.ts`.
 
 - **What the player does.** An archer or turret fires a readable volley. The player parries on the incoming frame, which negates damage and staggers the shooter, then closes and lands a riposte inside the counter window before the next volley.
 - **Ability.** dodge-parry.
 - **Fits.** Any standard room with a ranged squad: `bell-cache` (chanter), `ossuary-cache` (chanter), `courtyard`.
 - **Adds.** About 6 s, inside the fight window.
-- **Pilot.** Face the shooter, press parry on the projectile-spawn frame counter, walk forward, attack inside the stagger window.
+- **Pilot.** Face the shooter, press parry on the projectile-spawn frame counter, walk forward, attack inside the stagger window. Clears in 201 frames.
+- **In the PoC.** One turret on a fixed line, a 0.5 s charge tell, then a volley of three bolts 39 frames apart, each taking about 20 frames to arrive. The parry opens a 12-frame deflect span with a 30-frame cooldown; the autopilot presses it 6 frames before impact. A bolt that arrives outside the span ends the run. Deflecting the last bolt staggers the turret for 1.5 s and cancels the rest of that volley; a strike in reach during the stagger is the riposte and clears the room, a strike on an armed turret only clangs. Never parrying, parrying 20 frames early, and striking after the stagger ends all fail to clear. This is one scripted volley, not a squad; the stagger length and reach are placeholders. It uses the new optional `parry` input bit.
 - **Combat.** Yes: it is the combat loop itself and the 12-frame deflect window is the fairness contract.
 - **Cost.** Low: reuse the existing parry, add a stagger state and a riposte window on the shooter.
 - **Reference.** Sekiro (2019), Deflection. Source: https://sekiroshadowsdietwice.wiki.fextralife.com/Deflection
@@ -192,26 +200,28 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ### crossbow-sentry-line — Crossbow Sentry Line
 
-**Planned.**
+**Built.** `?el=crossbow-sentry-line`, core `src/core/mechanics/crossbow-sentry-line.ts`.
 
 - **What the player does.** Wall-mounted crossbows fire along fixed lanes on a metronome. The player reads the lanes, steps into one so the bolt passes through a foe behind them, then crosses on the reload beat.
 - **Ability.** None needed.
 - **Fits.** Long thin rooms: `courtyard`, `bell-cache`, `crypt`, `sunken-cache`.
 - **Adds.** About 5 s, inside the fight window.
-- **Pilot.** Stand on the marked lane tile with a foe aligned, wait for the fire tick, step out, cross on the reload tick.
+- **Pilot.** Stand on the marked lane tile with a foe aligned, wait for the fire tick, step out, cross on the reload tick. Clears in 314 frames.
+- **In the PoC.** Three hitscan lanes on a 2.0 s metronome (each lane fires every 120 frames; the top lane's first shot is frame 165, the middle lane's 205 and the bottom lane's 21; laser tell for the 0.4 s before each). A bolt hits the body nearest the wall. A chasing foe starts outside the lanes; the player stands in the top lane so the foe is between the wall and them, the foe soaks the bolt and dies, then the player crosses each lane right after it fires. The room clears only if the foe died to a bolt that was meant for the player (`soaked`) and the exit is reached unhit. Sprinting for the exit (the foe may still die to a stray bolt, but unsoaked), crossing straight after the kill, and a foe standing east of the player all fail. The foe is a plain chaser with no sword interaction. The fire frames are placeholders, not tuned.
 - **Combat.** Yes: lanes are fixed and telegraphed, a positioning puzzle with enemies in it.
 - **Cost.** Low: timed hitscan volumes with a visible laser tell.
 - **Reference.** Hades (2020), Elysium automatic crossbow traps. Source: https://hades.fandom.com/wiki/Elysium
 
 ### barrel-on-plate — Barrel on Pressure Plate
 
-**Planned.**
+**Built.** `?el=barrel-on-plate`, core `src/core/mechanics/barrel-on-plate.ts`.
 
 - **What the player does.** A door is open only while a plate is weighted. The player picks up a barrel, carries it across low grates and moving platforms, drops it on the plate and walks through.
 - **Ability.** None needed.
 - **Fits.** `puzzle` rooms: `vault` (already has a plate), `cinder-cooling`, `sunken-mosaic`.
 - **Adds.** About 8 s.
-- **Pilot.** Interact to pick up, walk the authored path around grate volumes, stand on the plate, drop, walk through the door.
+- **Pilot.** Interact to pick up, walk the authored path around grate volumes, stand on the plate, drop, walk through the door. Clears in 527 frames.
+- **In the PoC.** An 8 by 6 field of hazard tiles with one 12-tile winding safe path. Carrying slows the walk to 60 percent and blocks the dash. Walking on a hazard tile fails the run; so does putting the barrel down on one (it is lost). The barrel goes down 0.9 in front of the actor and only a barrel on the plate (radius 0.8) holds the door open; standing on the plate yourself does nothing, and lifting the barrel shuts the door again. Walking straight at the plate, dropping early at the field edge, and walking the path without the barrel all fail to clear. The hazard is a tile floor, not grates or moving platforms, and tile checks use the actor's centre only. It uses the new optional `interact` input bit, edge-triggered in the core.
 - **Combat.** Yes: the plate can be weighted before foes spawn, and carrying costs a hand, a fair trade-off.
 - **Cost.** Low: carry state and a plate that counts weight.
 - **Reference.** The Legend of Zelda: Breath of the Wild (2017), Kah Yah Shrine. Source: https://zeldacentral.com/games/breath-of-the-wild/shrines/kah-yah-shrine/

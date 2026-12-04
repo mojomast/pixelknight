@@ -28,6 +28,15 @@ export interface MechInput {
   /** Throw direction (need not be unit length; zero falls back to facing). */
   ax: number;
   az: number;
+  // Optional verb bits for the phase B elements. Omitted means false, so the first three cores never read them.
+  /** Climb (Rook Climb): start the hop to the next ledge from a ledge. */
+  climb?: boolean;
+  /** Fire the grapple along (ax, az), or the facing when that is zero. */
+  grapple?: boolean;
+  /** Parry: opens a short deflect period. */
+  parry?: boolean;
+  /** Interact: pick up or put down a carried prop (edge-triggered by the core that uses it). */
+  interact?: boolean;
 }
 
 export const NO_INPUT: Readonly<MechInput> = Object.freeze({ mx: 0, mz: 0, dash: false, attack: false, throwing: false, ax: 0, az: 0 });

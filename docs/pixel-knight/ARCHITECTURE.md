@@ -324,10 +324,20 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/mechanics/spike-gate-dash-window.ts` | core | Pure core of the shutter-timing PoC: a spike gate that opens for 0.4 s every 3 s, and the crossing rule | `ID`, `CYCLE_FRAMES`, `OPEN_FRAMES`, `gateOpen`, `create`, `step`, `autopilot` |
 | `src/core/mechanics/spike-pit-lure.ts` | core | Pure core of the lure-the-foe-onto-the-spikes PoC: plate fuse, spike burst, foe chase and the kill rule | `ID`, `PLATE`, `FUSE_FRAMES`, `create`, `step`, `autopilot` |
 | `src/core/mechanics/primed-egg-blast.ts` | core | Pure core of the javelin-the-egg PoC: fuse, blast radius, foe cluster lane and regrow timer | `ID`, `BLAST_RADIUS`, `FUSE_FRAMES`, `foeX`, `create`, `step`, `autopilot` |
+| `src/core/mechanics/saw-corridor-climb.ts` | core | Pure core of the saw-shaft PoC: ledge ladder, two saws on a fixed cycle, climb action and the touch rule | `ID`, `LEDGES`, `CLIMB_FRAMES`, `core` |
+| `src/core/mechanics/grapple-ring-chain.ts` | core | Pure core of the anchor-chain PoC: stagger of grapple anchors, per-anchor life, zip travel, hazard band | `ID`, `START`, `RANGE`, `core` |
+| `src/core/mechanics/parry-volley-riposte.ts` | core | Pure core of the parry PoC: turret volley schedule, parry window, stagger and the follow-up strike | `ID`, `TURRET`, `VOLLEY_BOLTS`, `core` |
+| `src/core/mechanics/barrel-on-plate.ts` | core | Pure core of the carry-the-barrel PoC: pickup, slow carry, hazard floor and the plate that holds a door | `ID`, `BARREL_START`, `CARRY_SPEED_SCALE`, `core` |
+| `src/core/mechanics/crossbow-sentry-line.ts` | core | Pure core of the sentry-lane PoC: three wall crossbows on a metronome, lane alignment and the cross-on-reload rule | `ID`, `LANES`, `FIRE_AT`, `core` |
 | `src/rooms/mechanics/types.ts` | render | Element contract for the #148 gallery: solver boxes, hazard volumes, the actor proxy and `MechDescriptor` | `SolidBox`, `HazardVolume`, `MechCtx`, `MechDescriptor` |
 | `src/rooms/mechanics/kit.ts` | render | Sample three.js helpers the gallery elements draw with (materials, boxes, discs, rings, spikes, easing) | `makeInstance`, `mat`, `box`, `disc`, `ring`, `spikes` |
 | `src/rooms/mechanics/index.ts` | render | Registry of implemented room-mechanic PoCs plus the planned ids the doc lists | `MECHANICS`, `PLANNED`, `findMechanic` |
 | `src/rooms/mechanics/gallery.ts` | render | The gallery entry the `mechanics.html` page loads: scene, camera, the walk/dash/attack proxy, the element list panel and the `?el=<id>&auto=1` autopilot loop | (entry script) |
+| `src/rooms/mechanics/saw-corridor-climb.ts` | render | View half of the saw-shaft PoC: shaft walls, ledges, two spinning saws | `descriptor` |
+| `src/rooms/mechanics/grapple-ring-chain.ts` | render | View half of the anchor-chain PoC: rings over the hazard, rope, expiry fade | `descriptor` |
+| `src/rooms/mechanics/parry-volley-riposte.ts` | render | View half of the parry PoC: turret, bolt lines, stagger flash | `descriptor` |
+| `src/rooms/mechanics/barrel-on-plate.ts` | render | View half of the barrel PoC: barrel, carry pose, hazard tiles, plate, door | `descriptor` |
+| `src/rooms/mechanics/crossbow-sentry-line.ts` | render | View half of the sentry-lane PoC: three wall crossbows, lane beams, reload tell | `descriptor` |
 | `src/rooms/mechanics/spike-gate-dash-window.ts` | render | View half of the shutter PoC: gate pillars, spike bed and the open/closed anim | `descriptor` |
 | `src/rooms/mechanics/spike-pit-lure.ts` | render | View half of the spike-pit PoC: plate, spike bed, chasing foe | `descriptor` |
 | `src/rooms/mechanics/primed-egg-blast.ts` | render | View half of the primed-egg PoC: egg, pulse, blast ring, patrol lane | `descriptor` |

@@ -16,6 +16,11 @@ const common = await import('../src/core/mechanics/common.ts');
 const gate = await import('../src/core/mechanics/spike-gate-dash-window.ts');
 const pit = await import('../src/core/mechanics/spike-pit-lure.ts');
 const egg = await import('../src/core/mechanics/primed-egg-blast.ts');
+const saw = await import('../src/core/mechanics/saw-corridor-climb.ts');
+const grapple = await import('../src/core/mechanics/grapple-ring-chain.ts');
+const parry = await import('../src/core/mechanics/parry-volley-riposte.ts');
+const barrel = await import('../src/core/mechanics/barrel-on-plate.ts');
+const sentry = await import('../src/core/mechanics/crossbow-sentry-line.ts');
 const { run, runAutopilot, input, frames } = common;
 
 for (const mod of [gate, pit, egg]) {
@@ -42,6 +47,299 @@ for (const mod of [gate, pit, egg]) {
     assert.notEqual(result.status, 'done');
   });
 }
+
+// Phase B: the same three generic checks for the next five elements.
+for (const mod of [saw, grapple, parry, barrel, sentry]) {
+  const core = mod.core;
+
+  test(`${core.id}: the autopilot clears it inside its budget with no hit`, () => {
+    const { state, result } = runAutopilot(core);
+    assert.equal(result.status, 'done', result.events.join('\n'));
+    assert.ok(result.frames < core.budgetFrames, 'finished before the budget ran out');
+    assert.equal(state.actor.hits, 0);
+  });
+
+  test(`${core.id}: two replays give the same transcript and checksum`, () => {
+    const a = runAutopilot(core).result;
+    const b = runAutopilot(core).result;
+    assert.deepEqual(a.events, b.events);
+    assert.equal(a.checksum, b.checksum);
+    assert.equal(a.frames, b.frames);
+    assert.ok(a.events.length > 0);
+  });
+
+  test(`${core.id}: standing still does not complete it`, () => {
+    const { result } = run(core, () => input({}));
+    assert.notEqual(result.status, 'done');
+  });
+}
+
+// --- saw-corridor-climb ----------------------------------------------------------------------
+
+test('saw: the saws are pure functions of the frame, offset from each other, with a safe window longer than a hop', () => {
+  assert.equal(saw.sawDanger(0, 5), saw.sawDanger(0, 5 + saw.SAW_CYCLE));
+  assert.notEqual(saw.sawDanger(0, 30), saw.sawDanger(1, 30));
+  let safe = 0;
+  for (let f = 0; f < saw.SAW_CYCLE; f++) if (!saw.sawDanger(0, f)) safe++;
+  assert.equal(safe, saw.SAW_CYCLE - saw.SAW_DANGER);
+  assert.ok(safe > saw.CLIMB_FRAMES);
+});
+
+test('saw: the autopilot climbs four stretches and only on windows that fit the whole hop', () => {
+  const { state, result } = runAutopilot(saw.core);
+  assert.equal(state.climbs, saw.LEDGES.length - 1);
+  assert.equal(state.ledge, saw.LEDGES.length - 1);
+  for (const e of result.events.filter((x) => x.includes('climb-start'))) {
+    const f = Number(e.match(/^f(\d+)/)[1]);
+    const k = Number(e.match(/ledge=(\d+)/)[1]);
+    assert.ok(saw.climbIsSafe(k, f), e);
+  }
+});
+
+test('saw: pressing climb the moment you can (a held key) is cut by the first saw', () => {
+  const { state, result } = run(saw.core, () => input({ climb: true }));
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('saw-touch')));
+});
+
+test('saw: climbing on the last quiet frame of a window (the hop outlasts it) is cut', () => {
+  const late = (s) => {
+    if (s.climbLeft > 0 || s.ledge >= saw.LEDGES.length - 1) return input({});
+    const saw1 = saw.SEGMENT_SAW[s.ledge];
+    return !saw.sawDanger(saw1, s.frame) && saw.sawDanger(saw1, s.frame + 1) ? input({ climb: true }) : input({});
+  };
+  const { result } = run(saw.core, late);
+  assert.equal(result.status, 'failed');
+});
+
+test('saw: climb does nothing mid-hop, and the other cores never read the climb bit', () => {
+  const s = saw.create();
+  s.frame = 66;
+  saw.step(s, input({ climb: true }));
+  const left = s.climbLeft;
+  saw.step(s, input({ climb: true }));
+  assert.equal(s.climbLeft, left - 1);
+  assert.equal(s.climbs, 1);
+  const withBit = run(gate.core, (st) => ({ ...gate.autopilot(st), climb: true, grapple: true, parry: true, interact: true })).result;
+  assert.equal(withBit.checksum, runAutopilot(gate.core).result.checksum);
+});
+
+// --- grapple-ring-chain ----------------------------------------------------------------------
+
+test('grapple: the autopilot hits the rings in order and arrives before each expires', () => {
+  const { result } = runAutopilot(grapple.core);
+  const order = result.events.filter((e) => e.includes('grapple-fired')).map((e) => e.split(' ').pop());
+  assert.deepEqual(order, ['ring0', 'ring1', 'ring2', 'exit']);
+});
+
+test('grapple: aiming is a cone around a live ring; a ring that is not yet live is not a target', () => {
+  assert.equal(grapple.aimTarget(grapple.START.x, grapple.START.z, 1, 0.2, 0), 0);
+  assert.equal(grapple.aimTarget(grapple.START.x, grapple.START.z, -1, 0, 0), null, 'aiming away finds nothing');
+  const r0 = grapple.RINGS[0];
+  assert.equal(grapple.aimTarget(r0.x, r0.z, grapple.RINGS[1].x - r0.x, grapple.RINGS[1].z - r0.z, 10), null, 'ring 1 is not live at frame 10');
+  assert.equal(grapple.aimTarget(r0.x, r0.z, grapple.RINGS[1].x - r0.x, grapple.RINGS[1].z - r0.z, 70), 1);
+});
+
+test('grapple: hanging on a ring until it expires drops the actor into the hazard', () => {
+  const hangs = (s) => (s.mode === 'ground' ? grapple.autopilot(s) : input({}));
+  const { state, result } = run(grapple.core, hangs);
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('ring0-expired-while-hanging')));
+});
+
+test('grapple: re-aiming too late (after the previous ring died) fails', () => {
+  const slow = (s) => (s.mode !== 'zipping' && s.frame < grapple.RING_LIFE + 5 && s.mode === 'hanging' ? input({}) : grapple.autopilot(s));
+  const { result } = run(grapple.core, slow);
+  assert.equal(result.status, 'failed');
+});
+
+test('grapple: firing at a ring that expires before the zip lands drops the actor', () => {
+  const s = grapple.create();
+  s.mode = 'hanging';
+  s.target = 1;
+  s.actor.x = grapple.RINGS[1].x;
+  s.actor.z = grapple.RINGS[1].z;
+  s.frame = grapple.RINGS[2].activeUntil - 3;
+  const r = grapple.RINGS[2];
+  grapple.step(s, input({ grapple: true, ax: r.x - s.actor.x, az: r.z - s.actor.z }));
+  assert.equal(s.mode, 'zipping');
+  for (let n = 0; n < 6 && !s.failed; n++) grapple.step(s, input({}));
+  assert.equal(s.failed, true);
+  assert.ok(s.events.some((e) => e.includes('expired-mid-zip')));
+});
+
+// --- parry-volley-riposte --------------------------------------------------------------------
+
+test('parry: the volley schedule is a pure function of the frame and a bolt takes about 20 frames to arrive', () => {
+  assert.equal(parry.boltSpawnAt(parry.VOLLEY_START).index, 0);
+  assert.equal(parry.boltSpawnAt(parry.VOLLEY_START + parry.BOLT_GAP).index, 1);
+  assert.equal(parry.boltSpawnAt(parry.VOLLEY_START + parry.BOLT_GAP + 1), null);
+  assert.equal(parry.boltSpawnAt(parry.VOLLEY_START + parry.VOLLEY_PERIOD).volley, 1);
+  assert.equal(parry.charging(parry.VOLLEY_START - 1), true);
+  assert.equal(parry.PARRY_FRAMES, 12);
+});
+
+test('parry: the autopilot deflects all three bolts, staggers the turret and strikes inside the stagger', () => {
+  const { state, result } = runAutopilot(parry.core);
+  assert.equal(state.deflected, parry.VOLLEY_BOLTS);
+  assert.equal(state.riposted, true);
+  const stag = Number(result.events.find((e) => e.includes('turret-staggered')).match(/^f(\d+)/)[1]);
+  const hit = Number(result.events.find((e) => e.includes('riposte')).match(/^f(\d+)/)[1]);
+  assert.ok(hit > stag && hit - stag < parry.STAGGER_FRAMES);
+});
+
+test('parry: never parrying gets the actor shot by the first bolt', () => {
+  const { state, result } = run(parry.core, () => input({}));
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+});
+
+test('parry: parrying 20 frames early (the window is spent before the bolt lands) fails', () => {
+  const early = (s) => (parry.framesToImpact(s) <= parry.PARRY_LEAD + 20 ? input({ parry: true }) : input({}));
+  const { result } = run(parry.core, early);
+  assert.equal(result.status, 'failed');
+});
+
+test('parry: parrying on time but striking after the stagger has ended does not clear it', () => {
+  const late = (s) => {
+    if (s.stagger > 0) return input({ mx: 1 });
+    if (s.cancelled >= 0) return Math.hypot(parry.TURRET.x - s.actor.x, parry.TURRET.z - s.actor.z) <= parry.RIPOSTE_REACH ? input({ attack: true }) : input({ mx: 1 });
+    return parry.autopilot(s);
+  };
+  const { state } = run(parry.core, late, frames(6));
+  assert.equal(state.riposted, false);
+});
+
+test('parry: a strike on an unstaggered turret clangs and does nothing', () => {
+  const s = parry.create();
+  s.actor.x = parry.TURRET.x - 1;
+  parry.step(s, input({ attack: true }));
+  assert.equal(s.done, false);
+  assert.ok(s.events.some((e) => e.includes('clang')));
+});
+
+// --- barrel-on-plate -------------------------------------------------------------------------
+
+test('barrel: the safe path is one tile wide, connected, and every other tile of the field is a hazard', () => {
+  for (let k = 1; k < barrel.SAFE_PATH.length; k++) {
+    const [ax, az] = barrel.SAFE_PATH[k - 1];
+    const [bx, bz] = barrel.SAFE_PATH[k];
+    assert.equal(Math.abs(ax - bx) + Math.abs(az - bz), 1, `tiles ${k - 1} and ${k} touch`);
+  }
+  let hazards = 0;
+  for (let tx = barrel.GRID.minX; tx < barrel.GRID.maxX; tx++) for (let tz = barrel.GRID.minZ; tz < barrel.GRID.maxZ; tz++) if (barrel.isHazard(tx + 0.5, tz + 0.5)) hazards++;
+  const cells = (barrel.GRID.maxX - barrel.GRID.minX) * (barrel.GRID.maxZ - barrel.GRID.minZ);
+  assert.equal(hazards, cells - barrel.SAFE_PATH.length);
+  assert.equal(barrel.isHazard(-6, 0.5), false, 'outside the field is safe floor');
+});
+
+test('barrel: the autopilot lifts it, drops it on the plate, opens the door and walks through', () => {
+  const { state, result } = runAutopilot(barrel.core);
+  assert.equal(state.plateHeld, true);
+  assert.equal(state.doorOpen, true);
+  assert.ok(state.actor.x >= barrel.EXIT_X);
+  for (const what of ['barrel-lifted', 'barrel-dropped', 'plate-weighted', 'door-open', 'cleared']) assert.ok(result.events.some((e) => e.includes(what)), what);
+});
+
+test('barrel: walking straight at the plate steps on a hazard tile and fails', () => {
+  const { state, result } = run(barrel.core, () => input({ mx: 1 }));
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('stepped-on-hazard')));
+});
+
+test('barrel: dropping it onto a hazard tile loses the barrel and fails', () => {
+  const dropper = (s) => {
+    if (!s.barrel.carried) return barrel.autopilot(s);
+    const tx = -4.7;
+    const tz = -1.0;
+    if (Math.abs(s.actor.z - tz) > 0.05) return input({ mz: tz - s.actor.z });
+    if (Math.abs(s.actor.x - tx) > 0.05) return input({ mx: tx - s.actor.x });
+    return input({ interact: true });
+  };
+  const { state, result } = run(barrel.core, dropper);
+  assert.equal(result.status, 'failed');
+  assert.equal(state.barrel.lost, true);
+  assert.ok(result.events.some((e) => e.includes('barrel-lost-in-hazard')));
+});
+
+test('barrel: walking the path without the barrel leaves the door shut', () => {
+  const walkerOnly = (s) => barrel.route(s, barrel.EXIT_X + 0.2, barrel.DOOR.z);
+  const { state, result } = run(barrel.core, walkerOnly);
+  assert.notEqual(result.status, 'done');
+  assert.equal(state.doorOpen, false);
+  assert.ok(state.actor.x < barrel.EXIT_X);
+});
+
+test('barrel: standing on the plate yourself does not weigh it, and lifting the barrel off shuts the door', () => {
+  const s = barrel.create();
+  s.actor.x = barrel.PLATE.x;
+  s.actor.z = barrel.PLATE.z;
+  barrel.step(s, input({}));
+  assert.equal(s.plateHeld, false);
+  const t = barrel.create();
+  t.barrel.x = barrel.PLATE.x;
+  t.barrel.z = barrel.PLATE.z;
+  t.actor.x = barrel.PLATE.x - 0.5;
+  t.actor.z = barrel.PLATE.z;
+  barrel.step(t, input({}));
+  assert.equal(t.doorOpen, true);
+  barrel.step(t, input({ interact: true }));
+  assert.equal(t.barrel.carried, true);
+  assert.equal(t.doorOpen, false);
+});
+
+// --- crossbow-sentry-line --------------------------------------------------------------------
+
+test('sentry: the lane metronome is a pure function of the frame and the tell leads each shot', () => {
+  for (let k = 0; k < sentry.LANES.length; k++) {
+    assert.equal(sentry.laneFires(k, sentry.FIRE_AT[k]), true);
+    assert.equal(sentry.laneFires(k, sentry.FIRE_AT[k] + sentry.CYCLE), true);
+    assert.equal(sentry.laneFires(k, sentry.FIRE_AT[k] + 1), false);
+    assert.equal(sentry.framesToFire(k, sentry.FIRE_AT[k] + 1), sentry.CYCLE - 1);
+    assert.equal(sentry.laneTelling(k, sentry.FIRE_AT[k] - sentry.TELL_FRAMES), true);
+  }
+});
+
+test('sentry: the autopilot gets the foe killed by a bolt, crosses every lane unhit and finishes past the exit', () => {
+  const { state, result } = runAutopilot(sentry.core);
+  assert.equal(state.foe.killedBy, 'bolt');
+  assert.equal(state.soaked, true, 'the foe took a bolt that was meant for the actor');
+  assert.ok(state.actor.z <= sentry.EXIT_Z);
+  assert.ok(result.events.some((e) => e.includes('lane0-fired-hit-foe')));
+  const downAt = Number(result.events.find((e) => e.includes('foe-down-by-bolt')).match(/^f(\d+)/)[1]);
+  const crossedAt = Number(result.events.find((e) => e.includes('crossed')).match(/^f(\d+)/)[1]);
+  assert.ok(crossedAt > downAt);
+});
+
+test('sentry: crossing right after the foe is down, ignoring the beat, is shot in a lane', () => {
+  const rash = (s) => (s.foe.dead ? input({ mz: -1 }) : sentry.autopilot(s));
+  const { state, result } = run(sentry.core, rash);
+  assert.equal(result.status, 'failed');
+  assert.ok(state.actor.hits >= 1);
+  assert.ok(result.events.some((e) => e.includes('player-hit-by-bolt')));
+});
+
+test('sentry: sprinting straight for the exit never completes it (the foe, if a bolt gets it, was not lined up)', () => {
+  const { state, result } = run(sentry.core, () => input({ mz: -1 }));
+  assert.notEqual(result.status, 'done');
+  assert.equal(state.crossed, true, 'the sprinter did get across');
+  assert.equal(state.soaked, false, 'no bolt was soaked for the player');
+});
+
+test('sentry: a foe east of the actor in a lane does not shield it', () => {
+  const s = sentry.create();
+  s.actor.x = -2;
+  s.actor.z = sentry.LANES[0];
+  s.foe.x = 3;
+  s.foe.z = sentry.LANES[0];
+  s.frame = sentry.FIRE_AT[0];
+  sentry.step(s, input({}));
+  assert.equal(s.failed, true);
+  assert.equal(s.foe.dead, false);
+});
 
 // --- spike-gate-dash-window ------------------------------------------------------------------
 
@@ -191,7 +489,7 @@ test('egg: it regrows after the burst, so the next wave can prime it again', () 
 // --- the split -------------------------------------------------------------------------------
 
 test('the pure cores contain no three.js, DOM, clock or Math.random', () => {
-  for (const file of ['common', 'spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast']) {
+  for (const file of ['common', 'spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line']) {
     const src = fs.readFileSync(new URL(`../src/core/mechanics/${file}.ts`, import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(src, /from 'three|Math\.random|document\.|window\.|performance\.now|Date\.now/, file);
   }
@@ -201,7 +499,7 @@ test('the gallery autopilot is core.autopilot, not a second implementation', () 
   const read = (p) => fs.readFileSync(new URL(`../src/rooms/mechanics/${p}`, import.meta.url), 'utf8');
   assert.match(read('gallery.ts'), /instance\.autopilot\(\)/, 'the gallery asks the instance for its autopilot');
   assert.match(read('kit.ts'), /autopilot: \(\) => spec\.core\.autopilot\(s\)/, 'the instance forwards to core.autopilot');
-  for (const id of ['spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast']) {
+  for (const id of ['spike-gate-dash-window', 'spike-pit-lure', 'primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate', 'crossbow-sentry-line']) {
     const view = read(`${id}.ts`);
     assert.match(view, new RegExp(`core/mechanics/${id}`), `${id} view imports its pure core`);
     assert.match(view, /makeInstance<\w+>\(\{\s*core,/, `${id} view hands the pure core to makeInstance`);
