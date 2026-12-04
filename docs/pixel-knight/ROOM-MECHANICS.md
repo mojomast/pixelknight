@@ -1,6 +1,6 @@
 # Room mechanics menu (card #148, phase A)
 
-Status: **research and proofs of concept for Kyle to pick from.** Nothing here is in a real room, no band target changed, and `AREAS` is untouched. The elements live in a standalone gallery (`mechanics.html`) and in pure cores under `src/core/mechanics/`. Phase A is this document, the gallery skeleton and the first three elements working end to end. Phase B and later runs add the other eleven on the same branch (`claude/148-room-mechanics`).
+Status: **research and proofs of concept for Kyle to pick from.** Three of the built elements are placed in four real rooms (see [In the game](#in-the-game)); no band target changed and `AREAS` is untouched. The elements live in a standalone gallery (`mechanics.html`) and in pure cores under `src/core/mechanics/`. Phase A is this document, the gallery skeleton and the first three elements working end to end. Phase B and later runs add the other eleven on the same branch (`claude/148-room-mechanics`).
 
 Kyle's ask (Dec 4 2026, 12:55 PM ET): find more gameplay elements for rooms, "different stuff in different rooms the player has to engage with that makes advantage of the abilities unlocked for progression", researched widely, at least 12 examples, a proof of concept each so he can pick.
 
@@ -254,9 +254,42 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 - **Cost.** Low: a chest flag, a one-hit-down state and a kill counter.
 - **Reference.** Dead Cells (2018), curse. Source: https://deadcells.wiki.gg/wiki/Curse
 
+## In the game
+
+The elements are now in four real rooms, reachable by playing the run (no gallery needed). Status: **placeholders for Kyle to move or drop**, no band target or `AREAS` entry changed.
+
+**Where they are.** One data file, [`src/content/roommechanics.ts`](../../src/content/roommechanics.ts), lists a `RoomPlan` per room: `{ area, placements: [{ element, x, z, rot? }] }`. Adding, moving or removing an element is a one-line data edit. `x`/`z` are room-local metres, `rot` is snapped to quarter turns.
+
+| Room | Elements (x, z) |
+|---|---|
+| `courtyard` | `spike-pit-lure` (-8, 5.5), `spike-gate-dash-window` (8, -6) |
+| `cloister` | `spike-pit-lure` (8, -6), `crossbow-sentry-line` (-13.5, -5) |
+| `crypt` | `crossbow-sentry-line` (-10, -5.5), `spike-pit-lure` (6, -5.5) |
+| `bell-cache` | `spike-gate-dash-window` (6.5, -5.5), `spike-pit-lure` (-6.5, -5) |
+
+**How it runs.** `buildRoom` calls `installRoomMechanics` ([`src/rooms/mechanics/install.ts`](../../src/rooms/mechanics/install.ts)); the existing `updateRoomProps(room, elapsed, player)` calls `updateRoomMechanics`, so the game loop gained nothing. Each element steps its pure core rule on the fixed 1/60 s frame. There is no second damage system: a dangerous element pushes its live hazard box into `room.lavaZones` for the frames it is dangerous, and `game.ts` already burns the knight and foes standing in those (the knight is spared while dodging, which is the gate's dash window). Boxes are taken out again at the start of the next tick.
+
+- **Live now:** `spike-pit-lure` (the plate arms under the knight or any foe, fires after 1.2 s, spikes stay up 0.25 s, re-arms after 3 s), `spike-gate-dash-window` (spike bed live while shut, 2.6 s of every 3 s), `crossbow-sentry-line` (three lanes on the core's metronome; a bolt stops at the body nearest the wall).
+- **Gallery only:** `primed-egg-blast`, `saw-corridor-climb`, `grapple-ring-chain`, `parry-volley-riposte`, `barrel-on-plate`. They read verbs the room cannot see (throw, climb, hook, parry, carry), so wiring them needs player-side hooks that belong in a separate card. `install.ts` throws on a plan id with no live adapter, and a test keeps the plan to live ids.
+- **Sprites (assetrizz `pixel_32`, through the room's `Bank` and `createBillboard`):** only the three sentry posts use one, the `lamppost` prop, added to `room.props` so the game's facing loop handles them. The gate lamp was meant to be the `crystal` prop but stayed geometry: a crystal billboard in the courtyard (every run boots through it) shifted the pinned belfry cell in `tests/pk-p56-remeasure.test.mjs` from 50.77 s to 54.23 s and I did not find why. The pit plate and spike bed, the shutters, the gate walls and the lane lasers stay geometry too: no shipped sprite is a floor trap, a slab or a light bar. `barrel` would only matter for `barrel-on-plate`, which is not live.
+- **Kill switch:** add `?mech=0` to the URL. `installRoomMechanics` reads it once per room build and builds nothing, so the old rooms run for #93's measurements and the e2e harness. Default is on.
+- **Never in an arena or boss room:** `buildRoom` skips `boss` rooms and a test checks every planned area is neither a boss room nor an arena.
+- **Placeholders to flag:** positions are guesses that clear the spawn point and the exit corridors but were not looked at on screen; the live gate is a spike toll with two short wall stubs, not a corridor, so a knight can walk around it; the sentry uses the core's lane timing with a 7 m lane and a 0.4 s laser tell; foe damage is the game's own lava damage, not the core's `SPIKE_FOE_DAMAGE`.
+
+**Measured (press pilot, 3 seeds FL-1..3, DEFAULT_WEIGHT, fight seconds; the same cell runner `npm run measure:fights` uses).** Before is the committed standard table; after is the same cells with the four plans on, taken after the random-stream isolation described in the code (an earlier pass without it moved the numbers).
+
+| Room | Band | Before mean (range) | After seeds FL-1 / FL-2 / FL-3 | After mean |
+|---|---|---|---|---|
+| courtyard | 12-25 | 2.9 (2.78-3.02) | 2.78 / 2.83 / 3.02 | 2.88 |
+| cloister | 12-25 | 5.8 (5.17-6.77) | 6.77 / 5.17 / 5.37 | 5.77 |
+| crypt | 12-25 | 8.4 (7.9-8.67) | 8.67 / 7.13 / 7.9 | 7.90 |
+| bell-cache | 12-25 | 4.4 (4.23-4.68) | 4.23 / 4.4 / 4.68 | 4.44 |
+
+All four rooms are still **too short** (none overshoots 25 s) and nothing was retuned. Courtyard, cloister and bell-cache reproduce the committed cells exactly: the press pilot fights where the foes are, the elements sit off to the side, and the fight clock starts at the first exchange of damage, so an element the knight never has to engage adds nothing. Crypt moved on one seed (7.13 s on FL-2; the sentry is the only live element that can reach the fight, cause not traced). This is the "which clock" open question above, now with data. `measure:fights` itself was started and stopped after its first phase because it rewrites the committed table and `results.jsonl` and its survivor phase runs for hours; those files are untouched.
+
 ## Not decided here
 
-- Which elements ship and in which rooms. Kyle picks. Nothing in this branch is wired to a real room.
+- Which elements ship and in which rooms. Kyle picks. The four rooms above are a first placement, not a decision.
 - Whether the fight-length clock should count time outside the damage window (see the open question above).
 - Reward and failure rules for the real game (what a crush, a spike hit or a failed climb costs a run). The PoCs treat a hit as a count, with a reset or a failed state, and every number is a placeholder.
 - No band target, `AREAS` entry or `SPEC.md` line was changed.

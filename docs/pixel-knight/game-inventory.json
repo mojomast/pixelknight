@@ -11983,6 +11983,7 @@
         "pk-132-meta-recover.test.mjs",
         "pk-140-sanctum-phases.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -13279,6 +13280,7 @@
         "pk-124-roomwaves.test.mjs",
         "pk-131-sanctum-len.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -14998,6 +15000,7 @@
         "pk-145-harness-clock.test.mjs",
         "pk-146-save-opts.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-combat-weight.test.mjs",
@@ -15063,6 +15066,7 @@
         "run"
       ],
       "tests": [
+        "pk-148-room-mechanics.test.mjs",
         "pk-arena.test.mjs",
         "pk-b87-band-targets.test.mjs",
         "pk-c53-validator-coverage.test.mjs",
@@ -16176,6 +16180,7 @@
         "pk-140-sanctum-phases.test.mjs",
         "pk-146-save-opts.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
@@ -16998,6 +17003,7 @@
         "beginRun"
       ],
       "tests": [
+        "pk-148-room-mechanics.test.mjs",
         "pk-b40-stays-empty.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-bestiary.test.mjs",
@@ -18006,6 +18012,7 @@
         "pk-140-sanctum-phases.test.mjs",
         "pk-145-harness-clock.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-148-room-mechanics.test.mjs",
         "pk-boss-phases.test.mjs",
         "pk-combatmath.test.mjs",
         "pk-e79-encounters.test.mjs",

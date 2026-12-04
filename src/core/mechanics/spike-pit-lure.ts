@@ -22,8 +22,37 @@ export const FOE_WINDUP = frames(0.5);
 
 export type PlateMode = 'idle' | 'armed' | 'fired';
 
+export interface Plate {
+  mode: PlateMode;
+  fuse: number;
+  /** Frames since it fired; only kept when `rearm` is finite. */
+  since?: number;
+}
+
+/** Frames the spikes stay up after firing when the plate lives in a real room. */
+export const SPIKES_UP_FRAMES = frames(0.25);
+
+/**
+ * One frame of the plate. `occupied` is whether anything stands on it. Returns true on the frame the spikes fire.
+ * `rearm` is how many frames after firing it resets to idle: Infinity (the gallery) is one shot, a live room
+ * passes a finite number so the plate can be used again. Pure: no clock, no random.
+ */
+export function stepPlate(p: Plate, occupied: boolean, rearm = Infinity): boolean {
+  if (p.mode === 'idle' && occupied) {
+    p.mode = 'armed';
+    p.fuse = FUSE_FRAMES;
+  } else if (p.mode === 'armed' && --p.fuse <= 0) {
+    p.mode = 'fired';
+    p.since = 0;
+    return true;
+  } else if (p.mode === 'fired' && ++(p.since as number) >= rearm) {
+    p.mode = 'idle';
+  }
+  return false;
+}
+
 export interface PitState extends CoreState {
-  plate: { mode: PlateMode; fuse: number };
+  plate: Plate;
   foe: { x: number; z: number; hp: number; dead: boolean; killedBy: 'spikes' | 'melee' | null; windup: number };
 }
 
@@ -71,13 +100,10 @@ export function step(s: PitState, i: MechInput): void {
     }
   }
   // The plate: anything on it arms it; the fuse runs out; the spikes fire once on whoever is still there.
-  const p = s.plate;
-  if (p.mode === 'idle' && (onPlate(a.x, a.z) || (!f.dead && onPlate(f.x, f.z)))) {
-    p.mode = 'armed';
-    p.fuse = FUSE_FRAMES;
-    log(s, 'plate-armed');
-  } else if (p.mode === 'armed' && --p.fuse <= 0) {
-    p.mode = 'fired';
+  const wasIdle = s.plate.mode === 'idle';
+  const fired = stepPlate(s.plate, onPlate(a.x, a.z) || (!f.dead && onPlate(f.x, f.z)));
+  if (wasIdle && s.plate.mode === 'armed') log(s, 'plate-armed');
+  if (fired) {
     log(s, 'plate-fired');
     if (onPlate(a.x, a.z)) {
       a.hits++;

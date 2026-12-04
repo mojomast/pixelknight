@@ -29,6 +29,7 @@ import { areaById, type AreaId } from './region';
 import { hashSeed, type SeededRng } from './rng';
 import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
+import { emptyMechanics, installRoomMechanics, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
 
@@ -97,6 +98,8 @@ export type BuiltRoom = {
   bounds: AABB;
   solids: AABB[];
   lavaZones: AABB[];
+  /** Planned room mechanics (card #148); empty under `?mech=0` or for an unplanned room. */
+  mechanics: RoomMechanics;
   blocks: PushBlock[];
   plate: Mesh | null;
   plateX: number;
@@ -257,8 +260,13 @@ export function disposeRoom(scene: Scene, room: BuiltRoom | null): void {
   }
 }
 
-export function updateRoomProps(room: BuiltRoom | null, t: number): void {
+export function updateRoomProps(room: BuiltRoom | null, t: number, player?: { x: number; z: number }): void {
   room?.propLayer?.update(t);
+  if (room && player && room.mechanics.list.length > 0) {
+    const dt = t - room.mechanics.lastT;
+    room.mechanics.lastT = t;
+    updateRoomMechanics(room, dt, player);
+  }
 }
 
 const NEUTRAL_RULES: RoomRules = { swarm: false, thickShell: false, ashWarden: false };
@@ -971,12 +979,13 @@ export function buildRoom(
   group.add(propLayer.group);
   solids.push(...propLayer.solids);
 
-  return {
+  const built: BuiltRoom = {
     group,
     blueprint,
     bounds,
     solids,
     lavaZones,
+    mechanics: emptyMechanics(),
     blocks,
     plate,
     plateX,
@@ -1007,4 +1016,7 @@ export function buildRoom(
     hemiGround: theme.hemiGround,
     emberHex: theme.ember,
   };
+  // Planned room mechanics (card #148). Never in a boss room; the plan is data in src/content/roommechanics.ts.
+  if (kind !== 'boss' && blueprint.areaId) installRoomMechanics(scene, built, blueprint.areaId, bank);
+  return built;
 }
