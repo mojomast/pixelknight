@@ -41,7 +41,7 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // no other press row changed.
   // Card #93 (Kyle 2026-12-04): the forge press rows re-measured with +2 fodder and the
   // saltglass-cache press rows with its 5-foe lineup; no other press row changed.
-  assert.equal(sha(press), 'bfe0edc8773131231d63e93450f529d6f770b5f3f134cf2d4d0dfd304adfc034', 'the press rows are the card #124 second-wave re-measure');
+  assert.equal(sha(press), '3f494635d29526fb0d8fc5dd633fbe07b3ce99c067bc8dd3968e5354091e9201', 'the press rows are the card #124 second-wave re-measure');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
   assert.equal(old.length, 18);
   assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');

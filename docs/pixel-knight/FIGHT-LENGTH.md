@@ -16,7 +16,7 @@ npm run measure:fights
 | courtyard | courtyard | standard | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | -9.1 |
 | cloister | crypt | standard | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | -6.2 |
 | well | well | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| forge | forge | standard | 8 | 3 | 11.4 | 4.4 | 7.82-17.57 | 2 | 0 | -0.6 |
+| forge | forge | standard | 10 | 3 | 9.1 | 1.3 | 7.42-10.68 | 2.7 | 0 | -2.9 |
 | crypt | crypt | standard | 5 | 3 | 8.4 | 0.4 | 7.9-8.67 | 2.3 | 0 | -3.6 |
 | rookery | elite | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | belfry | elite | arena | 1 | 3 | 12.8 | 2.1 | 10.62-14.88 | 2.3 | 0 | -47.2 |
@@ -38,12 +38,12 @@ npm run measure:fights
 | ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
 | gale-aerie | elite | elite | 4 | 3 | 18.5 | 0.6 | 17.77-19.2 | 3.3 | 0 | 0 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| saltglass-cache | crypt | standard | 3 | 3 | 11.1 | 2.6 | 8.3-14.62 | 1.3 | 0 | -0.9 |
+| saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
 
 Outside the band:
 - courtyard: -9.1 s
 - cloister: -6.2 s
-- forge: -0.6 s
+- forge: -2.9 s
 - crypt: -3.6 s
 - belfry: -47.2 s
 - sanctum: -51.5 s
@@ -54,7 +54,6 @@ Outside the band:
 - bell-cache: -7.6 s
 - ossuary-garden: -0.9 s
 - ossuary-cache: -4.8 s
-- saltglass-cache: -0.9 s
 <!-- table:end -->
 
 ## Fight length with a build on (card #112)
