@@ -1,7 +1,8 @@
 # Level plan: room mechanics as level design (card #150)
 
-Status: **proposal for Kyle's approval.** No code in this card. The plan describes the branch
-`claude/148-room-mechanics` (head `ea231b2`, 12 built elements, 8 with live room adapters).
+Status: **proposal for Kyle's approval.** No code in this card. The plan describes the tree that
+`claude/148-room-mechanics` (head `ea231b2`) merged into `main` as `b7afcfe` — 12 built elements,
+8 with live room adapters. Measurements below are against that tree.
 
 Why this card exists: the shipped `ROOM_MECHANICS` table is a placeholder — its own header says
 *"Placements are PLACEHOLDERS for the owners to move."* Positions were chosen to clear the spawn point
