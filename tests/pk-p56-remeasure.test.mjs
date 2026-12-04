@@ -37,7 +37,9 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // gauntlet, rookery) re-measured; these hashes are the regenerated results, not the #47/#54 originals.
   // Card #124: gale-aerie shrank to normal and re-measured. A re-measure of plain main 3079459 also moves the
   // sanctum, cinder-foundry and sunken-undercroft press rows (main's committed rows were stale), so this hash is the #124 re-measure.
-  assert.equal(sha(press), '568f30a59678a60c8b78978180ebfdd24893d3e8993c407b206ed5d3ac228739', 'the press rows are the card #124 re-measure');
+  // Card #124 (Kyle 2026-12-04): gale-aerie's 7-elite second wave re-measured its 3 press rows (8.1-9.4 s -> 17.8-19.2 s);
+  // no other press row changed.
+  assert.equal(sha(press), 'bfe0edc8773131231d63e93450f529d6f770b5f3f134cf2d4d0dfd304adfc034', 'the press rows are the card #124 second-wave re-measure');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
   assert.equal(old.length, 18);
   assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');
