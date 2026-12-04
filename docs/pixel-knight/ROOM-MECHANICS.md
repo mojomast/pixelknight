@@ -262,10 +262,17 @@ The elements are now in four real rooms, reachable by playing the run (no galler
 
 | Room | Elements (x, z) |
 |---|---|
-| `courtyard` | `spike-pit-lure` (-8, 5.5), `spike-gate-dash-window` (8, -6) |
-| `cloister` | `spike-pit-lure` (8, -6), `crossbow-sentry-line` (-13.5, -5) |
-| `crypt` | `crossbow-sentry-line` (-10, -5.5), `spike-pit-lure` (6, -5.5) |
-| `bell-cache` | `spike-gate-dash-window` (6.5, -5.5), `spike-pit-lure` (-6.5, -5) |
+| `courtyard` | `spike-pit-lure` (-8, 5.5), `spike-gate-dash-window` (8, -6), `barrel-on-plate` (-9, -6) |
+| `cloister` | `spike-pit-lure` (8, -6), `crossbow-sentry-line` (-13.5, -5), `grapple-ring-chain` (8, 8.5) |
+| `crypt` | `crossbow-sentry-line` (-10, -5.5), `spike-pit-lure` (6, -5.5), `primed-egg-blast` (-4, 5) |
+| `bell-cache` | `spike-gate-dash-window` (6.5, -5.5), `spike-pit-lure` (-6.5, -5), `parry-volley-riposte` (0, 6) |
+| `ossuary-memorial` | `saw-corridor-climb` (7, 6.5) |
+
+**All eight built elements are live in rooms.** The last five wait on the knight's verbs, which the room tick cannot read from a position, so `src/rooms/mechanics/verbs.ts` derives one `VerbFrame` per tick and nothing is duplicated: `dashing` from `Player.state === 'dodge'`, `attacking` from `state === 'attack'`, `throwing` from the javelin cue/cooldown, `hookCast` from the Hook key's press edge, `hooking` from `Player.hookT`, `parrying`/`riposting` from a swing facing the source or `Player.riposteT` (the one new `Player` field, set in `src/systems/verbs-cast.ts`), `interact`/`climbing` from the game's own confirm key, and `carrying` from the barrel's own latch. `game.ts` still holds one line for this: `updateRoomProps(room, elapsed, player, { projectiles, input, verbs })`, and the file is exactly 3621 lines.
+
+- **Live now (all eight):** `spike-pit-lure`, `spike-gate-dash-window`, `crossbow-sentry-line` (position and time only); `primed-egg-blast` (a real javelin that reaches the egg primes it); `saw-corridor-climb` (Rook Climb over rubble cliffs, walk cannot cross them); `grapple-ring-chain` (the Hook zips to a timed anchor); `parry-volley-riposte` (swing or riposte deflects the volley, then a swing inside the stagger disarms the turret); `barrel-on-plate` (confirm lifts the barrel, hazard tiles burn it, the plate opens a door).
+- **Sprites (assetrizz `pixel_32`, through the room's `Bank`):** lamppost for the sentry posts and the grapple anchors, crystal for the egg, rock for the climb cliffs, barrel for the carry prop, chest (closed/open) beside the vault. Floor traps, shutters, lanes and the plate stay geometry: no shipped sprite is a floor trap or a light bar.
+- **Carry is a placeholder:** the knight is not slowed while carrying and his dash still crosses the hazard tiles, because the player step is the game's, not the room's.
 
 **How it runs.** `buildRoom` calls `installRoomMechanics` ([`src/rooms/mechanics/install.ts`](../../src/rooms/mechanics/install.ts)); the existing `updateRoomProps(room, elapsed, player)` calls `updateRoomMechanics`, so the game loop gained nothing. Each element steps its pure core rule on the fixed 1/60 s frame. There is no second damage system: a dangerous element pushes its live hazard box into `room.lavaZones` for the frames it is dangerous, and `game.ts` already burns the knight and foes standing in those (the knight is spared while dodging, which is the gate's dash window). Boxes are taken out again at the start of the next tick.
 
@@ -274,7 +281,7 @@ The elements are now in four real rooms, reachable by playing the run (no galler
 - **Sprites (assetrizz `pixel_32`, through the room's `Bank` and `createBillboard`):** only the three sentry posts use one, the `lamppost` prop, added to `room.props` so the game's facing loop handles them. The gate lamp was meant to be the `crystal` prop but stayed geometry: a crystal billboard in the courtyard (every run boots through it) shifted the pinned belfry cell in `tests/pk-p56-remeasure.test.mjs` from 50.77 s to 54.23 s and I did not find why. The pit plate and spike bed, the shutters, the gate walls and the lane lasers stay geometry too: no shipped sprite is a floor trap, a slab or a light bar. `barrel` would only matter for `barrel-on-plate`, which is not live.
 - **Kill switch:** add `?mech=0` to the URL. `installRoomMechanics` reads it once per room build and builds nothing, so the old rooms run for #93's measurements and the e2e harness. Default is on.
 - **Never in an arena or boss room:** `buildRoom` skips `boss` rooms and a test checks every planned area is neither a boss room nor an arena.
-- **Placeholders to flag:** positions are guesses that clear the spawn point and the exit corridors but were not looked at on screen; the live gate is a spike toll with two short wall stubs, not a corridor, so a knight can walk around it; the sentry uses the core's lane timing with a 7 m lane and a 0.4 s laser tell; foe damage is the game's own lava damage, not the core's `SPIKE_FOE_DAMAGE`.
+- **Placeholders to flag:** positions are guesses that clear the spawn point and the exit corridors; the spawn-safe check is the test, not a human eye. The gate is a spike toll with two short wall stubs, not a corridor, so a knight can walk around it. The climb and the vault use solids, so their cliff and wall boxes also stop foes. The sentry uses the core's lane timing with a 7 m lane and a 0.4 s laser tell; foe damage is the game's own lava damage, not the core's `SPIKE_FOE_DAMAGE`.
 
 **Measured (press pilot, 3 seeds FL-1..3, DEFAULT_WEIGHT, fight seconds; the same cell runner `npm run measure:fights` uses).** Before is the committed standard table; after is the same cells with the four plans on, taken after the random-stream isolation described in the code (an earlier pass without it moved the numbers).
 
@@ -286,6 +293,8 @@ The elements are now in four real rooms, reachable by playing the run (no galler
 | bell-cache | 12-25 | 4.4 (4.23-4.68) | 4.23 / 4.4 / 4.68 | 4.44 |
 
 All four rooms are still **too short** (none overshoots 25 s) and nothing was retuned. Courtyard, cloister and bell-cache reproduce the committed cells exactly: the press pilot fights where the foes are, the elements sit off to the side, and the fight clock starts at the first exchange of damage, so an element the knight never has to engage adds nothing. Crypt moved on one seed (7.13 s on FL-2; the sentry is the only live element that can reach the fight, cause not traced). This is the "which clock" open question above, now with data. `measure:fights` itself was started and stopped after its first phase because it rewrites the committed table and `results.jsonl` and its survivor phase runs for hours; those files are untouched.
+
+**Re-measured after all eight elements went live (phase E).** courtyard 2.9 s, cloister 5.8 s, crypt 7.9 s (one seed 8.62 -> 7.13), bell-cache 4.4 s, ossuary-memorial unchanged (still no clear). Ten cells of the 156 moved; nine of them are in rooms with **no** placement (sanctum survivor 8.45 committed vs 81.33 measured, vault 5.55 -> 7.27), which reproduces identically on the pre-change tree (`git stash`, same cell, 81.33 both runs) — so the committed table is stale against main, not moved by this card. The regenerated table was reverted rather than committed here so this card does not re-baseline somebody else's numbers; #93/#89 own that.
 
 ## Not decided here
 
