@@ -83,6 +83,22 @@ export const AREA_KITS: Readonly<Record<string, readonly PropReq[]>> = {
 };
 
 /** Curated foes for the new rooms. The loft is a rest room and stays empty. */
+/** One foe of a room's second wave, in room coordinates (normal-size room, in front of solids). */
+export type WaveFoe = { kind: 'swooper'; x: number; z: number; elite: boolean };
+
+/**
+ * A second wave for a named-elite room: spawned once, the first time the room's opening pack is
+ * all down (card #124, Kyle 2026-12-04: "add a second swooper wave" so gale-aerie lands in the
+ * 25-45 s named-elite band). The room clears only after this wave falls too.
+ */
+export const AREA_SECOND_WAVE: Readonly<Record<string, readonly WaveFoe[]>> = {
+  'gale-aerie': [
+    { kind: 'swooper', x: -3.2, z: -3.6, elite: false },
+    { kind: 'swooper', x: 3.2, z: -3.6, elite: false },
+    // wave-end
+  ],
+};
+
 export const AREA_SQUADS: Readonly<Record<string, readonly string[]>> = {
   'gale-aerie': ['harrier', 'swooper', 'caster', 'swooper'],
   'saltglass-cache': ['burrower', 'charger', 'splitter'],

@@ -62,6 +62,7 @@ import { createReadback, readbackForHook } from './e2ereadback';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
 import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { AREA_SECOND_WAVE } from './areadress';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -2484,8 +2485,17 @@ export async function createGame(hud: Hud): Promise<Game> {
         floatAt(7.2, 1.6, -4.4, `VAULT OPEN! +${healAmount(2)} HP`, 'heal');
       }
       const waveKinds: RoomKind[] = ['courtyard', 'crypt', 'forge', 'elite'];
-      if (!waitingWell && allDead && puzzleSolved && room.wave === 0 && oathId === 'swarm' && waveKinds.includes(room.blueprint.kind)) {
+      const secondWave = room.blueprint.areaId ? AREA_SECOND_WAVE[room.blueprint.areaId] : undefined;
+      const swarmAt = secondWave ? 1 : 0;
+      if (!waitingWell && allDead && puzzleSolved && room.wave === 0 && secondWave && !cleared.has(room.blueprint.areaId as AreaId)) {
         room.wave = 1;
+        for (const foe of secondWave) {
+          spawnFoe(scene, bank, room, foe.kind, foe.x, foe.z, { hpScale: foeScale(), elite: foe.elite });
+        }
+        audio.roar();
+        hud.flashRoomBanner('ANOTHER WAVE', 'More swoopers ride the gale into the nest.');
+      } else if (!waitingWell && allDead && puzzleSolved && room.wave === swarmAt && oathId === 'swarm' && waveKinds.includes(room.blueprint.kind)) {
+        room.wave = swarmAt + 1;
         const kind = room.blueprint.kind;
         const pack: [Enemy['kind'], number, number, boolean][] = kind === 'elite'
           ? [['shade', -2.2, -3.2, true], ['moth', 2.4, -4.4, false]]

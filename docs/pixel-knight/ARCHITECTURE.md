@@ -200,6 +200,7 @@ flowchart TD
   m_extrasave --> m_shop
   m_extrasave --> m_sidequests
   m_extrasave --> m_setpieces
+  m_game --> m_areadress
   m_game --> m_assets
   m_game --> m_audio
   m_game --> m_sound_cues
