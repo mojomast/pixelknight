@@ -12,6 +12,7 @@
 // context such as http://localhost or file://, not data:. Software rendering (SwiftShader) is used:
 // times measured this way are ratios, not hardware predictions.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 export const CHROME_FLAGS = [
   '--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run', '--no-default-browser-check',
@@ -19,6 +20,34 @@ export const CHROME_FLAGS = [
   '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader',
   '--window-size=960,540', '--remote-allow-origins=*',
 ];
+
+/**
+ * Real-GPU flags (card #144): the same headless page as CHROME_FLAGS, but WebGL and WebGPU run on
+ * the machine's own GPU instead of being forced onto SwiftShader. Used by
+ * `node scripts/render-matrix/run.mjs --hardware` (`npm run render:hw`).
+ */
+export const CHROME_FLAGS_HARDWARE = [
+  '--headless=new', '--no-first-run', '--no-default-browser-check',
+  '--ignore-gpu-blocklist', '--enable-gpu', '--enable-unsafe-webgpu',
+  '--window-size=960,540', '--remote-allow-origins=*',
+];
+
+/**
+ * The Chrome binary to launch: PK_CHROME if set, else the usual install path for the platform
+ * (Windows: Program Files / Program Files (x86) / LocalAppData; macOS: /Applications), else
+ * `fallback`. `exists` is injectable so the lookup can be tested without a Chrome install.
+ */
+export function defaultChrome({ platform = process.platform, env = process.env, exists = existsSync, fallback = 'google-chrome' } = {}) {
+  if (env.PK_CHROME) return env.PK_CHROME;
+  const candidates = platform === 'win32'
+    ? [env.ProgramFiles, env['ProgramFiles(x86)'], env.LOCALAPPDATA]
+      .filter(Boolean)
+      .map((dir) => dir + '\\Google\\Chrome\\Application\\chrome.exe')
+    : platform === 'darwin'
+      ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
+      : [];
+  return candidates.find((path) => exists(path)) ?? fallback;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,8 +121,8 @@ export class Page {
 }
 
 /** Start Chrome as a normal process on a persistent profile folder and attach to its first page. */
-export async function launchChrome({ profile, port, chrome = process.env.PK_CHROME || '/usr/bin/google-chrome', extraArgs = [] }) {
-  const proc = spawn(chrome, [...CHROME_FLAGS, `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', ...extraArgs, 'about:blank'],
+export async function launchChrome({ profile, port, chrome = process.env.PK_CHROME || '/usr/bin/google-chrome', extraArgs = [], flags = CHROME_FLAGS }) {
+  const proc = spawn(chrome, [...flags, `--user-data-dir=${profile}`, `--remote-debugging-port=${port}`, '--remote-debugging-address=127.0.0.1', ...extraArgs, 'about:blank'],
     { stdio: ['ignore', 'ignore', 'ignore'], detached: true });
   const exited = (ms) => new Promise((r) => { if (proc.exitCode !== null || proc.signalCode) return r(true); const t = setTimeout(() => r(false), ms); proc.once('exit', () => { clearTimeout(t); r(true); }); });
   let targets = null;

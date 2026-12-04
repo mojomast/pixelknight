@@ -10,6 +10,16 @@ The driver needs a Chrome binary and, on a machine without a display, `xvfb-run`
 PK_CHROME=<chrome-binary> xvfb-run -a node scripts/render-matrix/run.mjs --write-doc
 ```
 
+### On a real GPU (card #144)
+
+Every committed number so far comes from SwiftShader: the default flags force WebGL and WebGPU onto the software rasteriser. `--hardware` drops those flags so Chrome uses the machine's own GPU, and prints one summary line at the end. On a machine with a GPU, Chrome installed and Node 22 or newer, from the repo root:
+
+```sh
+npm ci && npm run render:hw
+```
+
+`npm run render:hw` is `node scripts/render-matrix/run.mjs --hardware --frames 30`. Chrome is found at `PK_CHROME` or its usual Windows/macOS install path. The last line reads `FIRSTFRAME-HW class=hardware renderer="<GPU>" ... maxFirstFrameMs=<n> over3000=<k>`; paste it and the table above it onto card #144. If `class` is not `hardware`, Chrome did not use the GPU and the run cannot confirm the 3000 ms limit. Add `--write-doc` to rewrite the results block below from that run.
+
 Options:
 
 - `--out <dir>` writes the screenshots and `matrix.json` there. Default: the `render-matrix` folder next to this page.

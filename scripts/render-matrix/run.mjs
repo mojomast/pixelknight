@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchChrome } from '../cdp.mjs';
+import { CHROME_FLAGS, CHROME_FLAGS_HARDWARE, defaultChrome, launchChrome } from '../cdp.mjs';
 import { decodePng } from '../packet/png.mjs';
 import { cells, judgeCell, machineClass, renderMatrix } from './report.mjs';
 
@@ -24,7 +24,11 @@ const vitePort = Number(opt('port', 5174));
 const cdpBase = Number(opt('cdp-port', 9300));
 const writeDoc = args.includes('--write-doc');
 const readback = args.includes('--readback');
-const chromePath = process.env.PK_CHROME || 'google-chrome';
+// --hardware (card #144): run on this machine's own GPU (no SwiftShader flags) and print one
+// FIRSTFRAME-HW summary line to paste back. `npm run render:hw` is this with --frames 30.
+const hardware = args.includes('--hardware');
+const chromePath = defaultChrome();
+const chromeFlags = hardware ? CHROME_FLAGS_HARDWARE : CHROME_FLAGS;
 const OPTS_KEY = 'pixel_knight_neon_opts_v1'; // gitleaks:allow (a localStorage key name, same as src/meta.ts)
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -229,7 +233,7 @@ async function measureCell(spec, index) {
   let renderer = null;
 
   try {
-    chrome = await launchChrome({ profile, port: cdpBase + index, chrome: chromePath });
+    chrome = await launchChrome({ profile, port: cdpBase + index, chrome: chromePath, flags: chromeFlags });
     page = chrome.page;
     chromeVersion = chrome.version ? String(chrome.version) : null;
     await page.addInitScript(optsScript(spec.tier));
@@ -369,4 +373,13 @@ if (writeDoc) {
 }
 
 console.log(table);
+if (hardware) {
+  const firsts = judged.map((cell) => cell.firstFrameMs).filter((ms) => typeof ms === 'number');
+  const worst = firsts.length ? Math.max(...firsts) : null;
+  const over = firsts.filter((ms) => ms >= 3000).length;
+  if (measuredMachineClass !== 'hardware') {
+    console.log(`WARNING: renderer is "${measuredRenderer ?? 'unknown'}", which is not a hardware GPU; this run cannot confirm the hardware limit.`);
+  }
+  console.log(`FIRSTFRAME-HW class=${measuredMachineClass} renderer="${measuredRenderer ?? 'unknown'}" chrome="${measuredChrome ?? 'unknown'}" cells=${judged.length} booted=${judged.filter((cell) => cell.booted).length} maxFirstFrameMs=${worst ?? 'none'} over3000=${over}`);
+}
 process.exit(0);
