@@ -49,4 +49,4 @@ Only the run save is covered by this card's code. The others are listed so the g
 - No export or import path (the card says "if cheap"; it is not).
 - `extra`, `codex`, `meta`, `opts`, `setup` and `binds` have no migration chain and no stash. Section 1 shows which can lose data.
 - The player-facing notice text is a placeholder, and I have not checked where it appears on the title screen in a real browser.
-- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 adds an optional field inside version 1 on purpose (rule 1); that branch is in `review` with PR #46, not merged, so the field is not in version 1 on `main` yet.
+- There is no version bump in this pass: version 1 is the only shipped shape. Card #94 added an optional `rng` field inside version 1 on purpose (rule 1). It is in version 1 on `main` since `d7b12b5` (PR #46). No bump was needed. A save written before the field loads with the hall it was saved in re-rolled from the start of the run's seed sequence.
