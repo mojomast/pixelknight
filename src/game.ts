@@ -98,6 +98,7 @@ import { createApiSetters } from './systems/api-setters';
 import { createModals } from './systems/modals';
 import { createVerbsCast } from './systems/verbs-cast';
 import { createLoreNpc, type LoreMarker } from './systems/lore-npc';
+import { createQuestStory } from './systems/quest-story';
 import type { GearMarker, RelicMarker, RunState } from './systems/runstate';
 import { stepTravelFade, type TravelFade } from './systems/travelfade';
 import { MAP_BOUNDS, createMapTravel } from './systems/map-travel';
@@ -1014,7 +1015,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     map.refreshCells(cells);
   };
 
-  const DIR_NAME: Record<Dir, string> = { n: 'North', e: 'East', s: 'South', w: 'West' };
 
   const mapTravelEl = document.getElementById('map-travel');
   const mapTravelList = document.getElementById('map-travel-list');
@@ -1051,192 +1051,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     setTravelFade: (next) => { travelFade = next; },
   });
   const setMapOpen = map.setOpen;
-
-  const questGlyphs = () => ({
-    dodge: promptGlyph('dodge'),
-    grapple: promptGlyph('grapple'),
-  });
-
-  /** Announce step changes, save progress, and steer the tracker, map and marker. */
-  const tickQuest = () => {
-    if (!started) {
-      hud.quest(null);
-      hud.questMarker(null);
-      hud.sideQuests([]);
-      return;
-    }
-    if (sideHudDirty) {
-      sideHudDirty = false;
-      hud.sideQuests(SIDE_QUESTS.flatMap((quest) => {
-        const status = sideStatus(quest, extra.side);
-        if (status !== 'active' && status !== 'ready') return [];
-        const progress = extra.side.progress[quest.id] ?? 0;
-        return [`${status === 'ready' ? '✓' : '○'} ${quest.title} · ${progress}/${quest.count}${status === 'ready' ? ' · return' : ''}`];
-      }));
-    }
-    for (const npc of npcMarkers) {
-      const quest = SIDE_QUESTS.find((entry) => entry.giver === npc.speaker && entry.area === areaId);
-      const status = quest ? sideStatus(quest, extra.side) : 'done';
-      npc.alert.visible = status === 'offered' || status === 'ready';
-    }
-    const idx = questIndex({ verbs, cleared, visited, won });
-    if (idx !== questShown) {
-      const prev = questShown;
-      questShown = idx;
-      if (prev >= 0) autoSave.mark('quest');
-      for (const key of questBeats(prev, idx, QUEST_IDS)) queueScript(key);
-      if (idx > (meta.questBest ?? 0)) {
-        meta.questBest = idx;
-        saveMeta(meta, localStore);
-      }
-      if (!runOver) {
-        const step = QUESTS[idx];
-        if (step) {
-          const heard = meta.questHeard.includes(step.id);
-          const voice = `“${step.voice}” — ${step.speaker}`;
-          if (prev < 0) hud.questToast(`QUEST ${idx + 1}/${QUESTS.length}`, step.title, questHint(step, questGlyphs()), voice);
-          else hud.questToast(`QUEST COMPLETE · ${QUESTS[prev].title}`, `Next: ${step.title}`, questHint(step, questGlyphs()), voice);
-          if (!heard) {
-            meta.questHeard = [...meta.questHeard, step.id];
-            saveMeta(meta, localStore);
-          }
-        }
-      }
-    }
-    const step = QUESTS[idx];
-    const playing = !runOver && !paused && !mapOpen && modalMode === 'none' && room !== null && areaId !== null;
-    let markX: number | null = null;
-    let markZ = 0;
-    let next = '';
-    if (!step) {
-      next = 'The Sovereign is defeated.';
-    } else if (areaId === step.target) {
-      const grant = room?.extras.find((e) => e.kind === 'grant');
-      if (step.done.kind === 'verb' && grant) {
-        markX = grant.x;
-        markZ = grant.z;
-        next = `Here · touch the glowing pedestal for ${verbName(step.done.verb)}`;
-      } else if (step.done.kind === 'clear') next = 'Here · defeat the Chain Seneschal';
-      else if (step.done.kind === 'boss') next = 'Here · defeat the Sovereign';
-      else next = 'Here';
-    } else if (areaId) {
-      const hop = nextExit(areaId, step.target, verbs, shortcuts);
-      const exit = hop && room ? room.exits.find((ex) => ex.dir === hop.dir) : undefined;
-      if (hop) {
-        const left = hop.hops - 1;
-        next = `${DIR_NAME[hop.dir]} door → ${areaById(hop.to).title}${left > 0 ? ` · ${left} more` : ''}`;
-        const entrance = entryDir !== null && hop.dir === entryDir;
-        if (!roomCleared && !entrance) next += ' (clear the room first)';
-        if (exit) {
-          markX = exit.x;
-          markZ = exit.z;
-        }
-      } else {
-        next = 'Explore to find a way through.';
-      }
-    }
-    let angle: number | null = null;
-    if (playing && markX !== null) {
-      const { w, h } = viewport;
-      const at = projectToScreen(markX, 1.4, markZ);
-      const me = projectToScreen(player.x, 1.0, player.z);
-      angle = Math.atan2(at.y - me.y, at.x - me.x);
-      // Keep the marker clear of the HUD corners; the HUD also nudges it below the tracker.
-      const mx = 64;
-      const top = 120;
-      const bottom = 130;
-      const inside = at.visible && at.x >= mx && at.x <= w - mx && at.y >= top && at.y <= h - bottom;
-      if (inside) {
-        hud.questMarker({ x: at.x, y: at.y - 26, angle, edge: false });
-      } else {
-        const cx = w / 2;
-        const cy = (top + h - bottom) / 2;
-        const a = Math.atan2(at.y - cy, at.x - cx);
-        const dx = Math.cos(a);
-        const dy = Math.sin(a);
-        const t = Math.min(Math.abs((w / 2 - mx) / (dx || 1e-6)), Math.abs(((h - top - bottom) / 2) / (dy || 1e-6)));
-        hud.questMarker({ x: cx + dx * t, y: cy + dy * t, angle: a, edge: true });
-      }
-    } else {
-      hud.questMarker(null);
-    }
-    if (settings.questTracker) {
-      hud.quest({
-        step: idx + 1,
-        total: QUESTS.length,
-        best: meta.questBest ?? 0,
-        title: step ? step.title : 'The Sovereign falls',
-        hint: step ? questHint(step, questGlyphs()) : 'Every quest in the region is done.',
-        next,
-        angle,
-      });
-    } else {
-      hud.quest(null);
-    }
-    if (endingRequested && idx === QUESTS.length && !presentingEnding) {
-      endingRequested = false;
-      void presentEnding();
-    }
-  };
-
-  const addStoryToRoom = (id: AreaId): void => {
-    npcMarkers = [];
-    loreMarkers = [];
-    if (!room) return;
-    const def = areaById(id);
-    const extent = roomExtent(def.size, def.kind);
-    const spots = BARK_SPOTS.map((spot) => ({ ...spot }));
-    for (const merchant of MERCHANTS) {
-      if (!spots.some((spot) => spot.speaker === merchant.speaker && spot.area === merchant.area)) {
-        spots.push({ speaker: merchant.speaker, area: merchant.area });
-      }
-    }
-    for (const quest of SIDE_QUESTS) {
-      if (!spots.some((spot) => spot.speaker === quest.giver && spot.area === quest.area)) {
-        spots.push({ speaker: quest.giver, area: quest.area });
-      }
-    }
-    let spotIndex = 0;
-    for (const spot of spots) {
-      if (spot.area !== id) continue;
-      const side = spotIndex % 2 === 0 ? -1 : 1;
-      const candidates = [
-        { x: side * extent.halfW * 0.3, z: extent.halfD * (0.24 + spotIndex * 0.12) },
-        { x: -side * extent.halfW * 0.34, z: extent.halfD * 0.34 },
-        { x: side * extent.halfW * 0.18, z: extent.halfD * 0.52 },
-      ];
-      let chosen = candidates[0]!;
-      for (const candidate of candidates) {
-        if (!hitsAny(candidate.x, candidate.z, 0.55, room.solids)) {
-          chosen = candidate;
-          break;
-        }
-      }
-      const merchant = merchantAt(spot.area)?.speaker === spot.speaker;
-      const mesh = new Mesh(npcGeometry, merchant ? merchantMaterial : npcMaterial);
-      mesh.position.set(chosen.x, 0.63, chosen.z);
-      room.group.add(mesh);
-      const alert = new Group();
-      const stem = new Mesh(questAlertStemGeometry, questAlertMaterial);
-      stem.position.y = 0.18;
-      const dot = new Mesh(questAlertDotGeometry, questAlertMaterial);
-      dot.position.y = -0.16;
-      alert.add(stem, dot);
-      alert.position.set(chosen.x, 1.85, chosen.z);
-      alert.visible = false;
-      room.group.add(alert);
-      npcMarkers.push({ speaker: spot.speaker, mesh, alert, merchant });
-      if (merchant) {
-        const stall = new Mesh(merchantStallGeometry, merchantStallMaterial);
-        stall.position.set(chosen.x - side * 0.95, 0.31, chosen.z + 0.25);
-        const lantern = new Mesh(merchantLanternGeometry, merchantLanternMaterial);
-        lantern.position.set(chosen.x - side * 0.95, 0.9, chosen.z + 0.25);
-        room.group.add(stall, lantern);
-      }
-      spotIndex += 1;
-    }
-    placeLorePages(id, extent);
-  };
 
   const merchantHere = (): Merchant | undefined => (areaId ? merchantAt(areaId) : undefined);
 
@@ -1295,6 +1109,38 @@ export async function createGame(hud: Hud): Promise<Game> {
     getRoom: () => room,
     getLoreMarkers: () => loreMarkers,
     getRunStats: () => runStats,
+  });
+
+  const { tickQuest, addStoryToRoom, questGlyphs } = createQuestStory({
+    run, hud, autoSave, localStore, player, cleared, visited, shortcuts, placeLorePages,
+    art: {
+      npcGeometry, npcMaterial, merchantMaterial, questAlertMaterial, questAlertStemGeometry, questAlertDotGeometry,
+      merchantStallGeometry, merchantStallMaterial, merchantLanternGeometry, merchantLanternMaterial,
+    },
+    getRoom: () => room,
+    getAreaId: () => areaId,
+    getEntryDir: () => entryDir,
+    getRoomCleared: () => roomCleared,
+    getRunOver: () => runOver,
+    getPaused: () => paused,
+    getMapOpen: () => mapOpen,
+    getModalMode: () => modalMode,
+    getStarted: () => started,
+    getWon: () => won,
+    getSettings: () => settings,
+    getViewport: () => viewport,
+    getNpcMarkers: () => npcMarkers,
+    setNpcMarkers: (next) => { npcMarkers = next; },
+    setLoreMarkers: (next) => { loreMarkers = next; },
+    getQuestShown: () => questShown,
+    setQuestShown: (next) => { questShown = next; },
+    getEndingRequested: () => endingRequested,
+    setEndingRequested: (next) => { endingRequested = next; },
+    getPresentingEnding: () => presentingEnding,
+    presentEnding: () => void presentEnding(),
+    projectToScreen, promptGlyph, queueScript, saveMeta, verbName,
+    QUESTS, QUEST_IDS, questIndex, questBeats, questHint, nextExit,
+    SIDE_QUESTS, sideStatus, MERCHANTS, BARK_SPOTS, merchantAt, hitsAny, roomExtent, areaById,
   });
 
   const talkToNpc = (): boolean => {
