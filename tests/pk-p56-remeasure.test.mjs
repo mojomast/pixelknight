@@ -19,7 +19,7 @@ const sha = (lines) => createHash('sha256').update(lines.join('\n') + '\n').dige
 const NEW = ['belfry', 'bell-spire'];
 
 test('Remeasure::the follow-up covers belfry and bell-spire with 24 seeds each, the old areas keep 6', () => {
-  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum']);
+  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum', 'saltglass-cache']);
   assert.equal(FL.FOLLOW_UP.pilot, 'survivor');
   assert.equal(FL.seedsFor('vault'), 6);
   assert.equal(FL.seedsFor('gauntlet'), 6);
