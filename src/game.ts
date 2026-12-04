@@ -36,6 +36,8 @@ import { advanceCoach, coachText, loadCoach, saveCoach, type CoachStep } from '.
 import { ensureSkills } from './build.ts';
 import {
   loadMeta,
+  metaBackupOffer,
+  recoverMetaBackup,
   loadoutIds,
   loadOpts,
   ownedRelicIds,
@@ -43,6 +45,7 @@ import {
   saveMeta,
   saveOpts,
   savedMetaProblem,
+  savedOptsProblem,
   setLoadout,
   type AccessibilityOpts,
   type MetaState,
@@ -62,6 +65,7 @@ import { createReadback, readbackForHook } from './e2ereadback';
 import { ProjectileManager } from './projectiles';
 import { computeBuildStats, RELICS, type BuildStats, type RelicId } from './relics';
 import { WELL_SEAL_SHARDS } from './content/relicplacements.ts';
+import { nextRoomWave } from './core/roomwaves';
 import { makeRandomSeed, SeededRng } from './rng';
 import {
   letterGrade,
@@ -70,6 +74,7 @@ import {
   oathById,
   rollPact,
   saveSetup,
+  savedSetupProblem,
   stackMult,
   type BoonId,
   type CurseId,
@@ -88,7 +93,6 @@ import {
   updateRoomProps,
   type BuiltRoom,
   type RoomBlueprint,
-  type RoomKind,
   type RoomRules,
 } from './rooms';
 import { createArena, type PendingArenaSpawn } from './systems/arena';
@@ -128,7 +132,7 @@ import {
   type Link,
   type Verb,
 } from './region';
-import { loadBinds, type Action, type Binds } from './pad';
+import { loadBinds, savedBindsProblem, type Action, type Binds } from './pad';
 import { QUESTS, nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
@@ -281,7 +285,10 @@ export async function createGame(hud: Hud): Promise<Game> {
     : savedRunProblem(localStore)
       ?? savedExtraProblem(localStore)
       ?? savedCodexProblem(localStore)
-      ?? savedMetaProblem(localStore));
+      ?? savedMetaProblem(localStore)
+      ?? savedOptsProblem(localStore)
+      ?? savedSetupProblem(localStore)
+      ?? savedBindsProblem(localStore));
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
@@ -2483,22 +2490,14 @@ export async function createGame(hud: Hud): Promise<Game> {
         player.hp = Math.min(player.maxHp, player.hp + healAmount(2));
         floatAt(7.2, 1.6, -4.4, `VAULT OPEN! +${healAmount(2)} HP`, 'heal');
       }
-      const waveKinds: RoomKind[] = ['courtyard', 'crypt', 'forge', 'elite'];
-      if (!waitingWell && allDead && puzzleSolved && room.wave === 0 && oathId === 'swarm' && waveKinds.includes(room.blueprint.kind)) {
-        room.wave = 1;
-        const kind = room.blueprint.kind;
-        const pack: [Enemy['kind'], number, number, boolean][] = kind === 'elite'
-          ? [['shade', -2.2, -3.2, true], ['moth', 2.4, -4.4, false]]
-          : kind === 'forge'
-            ? [['moth', -2.1, -4.2, false], ['wisp', 2.2, -5.1, false]]
-            : kind === 'crypt'
-              ? [['shade', 0.2, -3.4, false], ['skeleton', 3.1, -4.6, false]]
-              : [['shade', -2.2, -2.4, false], ['beetle', 2.4, -3.2, false]];
-        for (const [ek, x, z, elite] of pack) {
-          spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
-        }
+      const nextWave = !waitingWell && allDead && puzzleSolved
+        ? nextRoomWave({ areaId: room.blueprint.areaId, kind: room.blueprint.kind, wave: room.wave, swarm: oathId === 'swarm', areaCleared: !!room.blueprint.areaId && cleared.has(room.blueprint.areaId as AreaId) })
+        : null;
+      if (nextWave) {
+        room.wave = nextWave.wave;
+        for (const [ek, x, z, elite] of nextWave.foes) spawnFoe(scene, bank, room, ek, x, z, { hpScale: foeScale(), elite });
         audio.roar();
-        hud.flashRoomBanner('ANOTHER WAVE', 'Swarm Pact — the next pack heard the first fall.');
+        hud.flashRoomBanner('ANOTHER WAVE', nextWave.banner);
       } else if (!waitingWell && allDead && puzzleSolved) {
         roomCleared = true;
         if (room.blueprint.areaId) {
@@ -3443,6 +3442,9 @@ export async function createGame(hud: Hud): Promise<Game> {
   hud.refreshBinds(binds, 'key', true);
   hud.title(true, meta, opts);
   hud.bindAudioSettings(setMusicVolume, setSfxVolume);
+  hud.bindRecover(() => metaBackupOffer(localStore), () => { // card #132: swap in the backup profile
+    if (recoverMetaBackup(localStore) === 'adopted') { Object.assign(meta, loadMeta(localStore)); ensureSkills(meta); hud.title(true, meta, opts); }
+  });
   hud.bindStorySettings(setDifficulty, setTextSpeed, openJournal, openAchievements);
   hud.story(save.difficulty, save.textSpeed, save.cycle);
   applySettingsLive();

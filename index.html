@@ -795,6 +795,15 @@
               <button id="begin-confirm-no" class="primary pad-target" type="button">Keep it</button>
               <button id="begin-confirm-yes" class="secondary pad-target" type="button">Erase it and begin</button>
             </div>
+            <div id="recover-row" class="row-actions" hidden>
+              <button id="recover-btn" class="secondary pad-target" type="button">Recover previous profile</button>
+              <p id="recover-note" hidden>A backup of an earlier profile was saved by a newer version of the game, and this build cannot read it.</p>
+            </div>
+            <div id="recover-confirm" class="start-bar" role="alertdialog" aria-label="Recover previous profile" hidden>
+              <p id="recover-confirm-text"></p>
+              <button id="recover-confirm-no" class="primary pad-target" type="button">Keep current</button>
+              <button id="recover-confirm-yes" class="secondary pad-target" type="button">Replace</button>
+            </div>
             <div class="row-actions">
               <button id="title-journal-btn" class="secondary pad-target" type="button">Journal</button>
               <button id="title-achievements-btn" class="secondary pad-target" type="button">Achievements</button>

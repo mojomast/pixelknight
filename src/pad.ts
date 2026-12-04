@@ -10,7 +10,11 @@ import type { KeyValueStore } from './ports/storage.ts';
 export { ACTIONS, ACTION_LABEL, defaultBinds, actionGlyph, keyGlyph, padGlyph } from './core/actions.ts';
 export type { Action, Binds } from './core/actions.ts';
 
+import { inspectVersioned, stashIfUnreadable, storeProblemText, unreadableKey } from './savestore.ts';
+
 const BIND_KEY = 'pixel_knight_neon_binds_v2';
+const BINDS_VERSION = 1;
+const BINDS_BACKUP_KEY = unreadableKey(BIND_KEY);
 
 export function loadBinds(store: KeyValueStore = localStore): Binds {
   const base = defaultBinds();
@@ -29,10 +33,15 @@ export function loadBinds(store: KeyValueStore = localStore): Binds {
 
 export function saveBinds(binds: Binds, store: KeyValueStore): void {
   try {
-    store.setItem(BIND_KEY, JSON.stringify(binds));
+    stashIfUnreadable(store, BIND_KEY, BINDS_BACKUP_KEY, BINDS_VERSION, 1);
+    store.setItem(BIND_KEY, JSON.stringify({ ...binds, v: BINDS_VERSION }));
   } catch {
     // Ignore private-mode quota failures.
   }
+}
+
+export function savedBindsProblem(store: KeyValueStore): string | null {
+  return storeProblemText('control bindings', inspectVersioned(store.getItem(BIND_KEY), BINDS_VERSION, 1));
 }
 
 /** Scaled radial dead zone. Values inside `dead` are zero; the rest rescale to 0–1. */
