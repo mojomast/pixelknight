@@ -5,7 +5,7 @@
 //  - The Swarm Pact oath then adds one more pack in courtyard, crypt, forge and elite rooms.
 import type { EnemyKind } from '../enemy';
 import type { RoomKind } from './types';
-import { AREA_SECOND_WAVE } from '../areadress';
+import { AREA_SECOND_WAVE } from '../areadress.ts';
 
 export type WaveSpawn = readonly [kind: EnemyKind, x: number, z: number, elite: boolean];
 export type RoomWave = { wave: number; foes: readonly WaveSpawn[]; banner: string };
