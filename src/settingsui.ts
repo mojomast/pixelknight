@@ -12,6 +12,7 @@ import {
   serializeSettings,
 } from './settings.ts';
 import type { Action, GlyphScheme, Palette, Settings, TextSize } from './settings.ts';
+import { REGION_IDS, REGIONS, type RegionId } from './content/regions.ts';
 
 type TabId = 'audio' | 'controls' | 'display' | 'accessibility';
 type VolumeKey = 'master' | 'music' | 'sfx';
@@ -274,6 +275,7 @@ export class SettingsMenu {
   private readonly status: HTMLParagraphElement;
   private readonly glyphSelect: HTMLSelectElement;
   private readonly textSizeSelect: HTMLSelectElement;
+  private readonly mapSelect: HTMLSelectElement;
   private readonly tabs = new Map<TabId, HTMLButtonElement>();
   private readonly panels = new Map<TabId, HTMLElement>();
   private readonly volumeInputs = new Map<VolumeKey, HTMLInputElement>();
@@ -355,6 +357,12 @@ export class SettingsMenu {
       (value) => this.patch({ glyphs: value as GlyphScheme }),
     );
     this.addSelectRow(this.panels.get('display')!, 'Prompt glyphs', this.glyphSelect);
+    this.mapSelect = this.makeSelect(
+      'Map for the next adventure',
+      REGION_IDS.map((id): [string, string] => [id, `${REGIONS[id].title} — ${REGIONS[id].blurb}`]),
+      (value) => this.patch({ map: value as RegionId }),
+    );
+    this.addSelectRow(this.panels.get('display')!, 'Map (next adventure)', this.mapSelect);
 
     this.buildAccessibilityPanel(this.panels.get('accessibility')!);
     this.textSizeSelect = this.makeSelect(
@@ -707,6 +715,7 @@ export class SettingsMenu {
     for (const [key, input] of this.toggleInputs) input.checked = this.settings[key];
     this.glyphSelect.value = this.settings.glyphs;
     this.textSizeSelect.value = this.settings.textSize;
+    this.mapSelect.value = this.settings.map;
     this.renderBinds();
     this.syncChrome();
   }

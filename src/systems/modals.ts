@@ -1,5 +1,5 @@
 import { SANCTUARY_SHARDS } from '../content/relicplacements.ts';
-import { REST_AREAS } from '../pacing';
+import { isRestArea, REST_AREAS } from '../pacing';
 import { respecFee, spentPoints } from '../build.ts';
 import { spawnFoe } from '../rooms.ts';
 import { spawn } from '../vfx';
@@ -227,7 +227,7 @@ export function createModals(deps: ModalsDeps) {
         pushTags();
       } else {
         room.ambush = true;
-        if (areaId && REST_AREAS.includes(areaId)) {
+        if (areaId && isRestArea(areaId)) {
           audio.stinger('grant');
           hud.flashRoomBanner('SEAL CALMED', 'The keeper stills the shades. The seal pays out clean.');
         } else {

@@ -19,6 +19,8 @@ npm run preview   # serve the production build locally
 
 Controls: WASD or arrow keys to move.
 
+Maps: new adventures start on **the Salt Road**, a hand-laid series of 19 rooms (gatehouse, abbey, mine). The original Sunlit Keep is still in Settings → Display → Map. Design rules and sources: [docs/pixel-knight/MAP-SERIES.md](docs/pixel-knight/MAP-SERIES.md).
+
 The game is Pixel Knight (Pilot E2). Design notes are in [Pixel Knight 2.5D](docs/pilots/pixel-knight-neon.md); controls and systems are described there.
 
 ## Layout

@@ -1,4 +1,5 @@
 import type { PropReq } from './scatter';
+import { SALT_ROAD_CHAPTER, SALT_ROAD_PALETTES, type Chapter } from './content/saltroad.ts';
 
 /**
  * Palette and prop kit for the Gale wing. Each room keeps its own colors and
@@ -160,3 +161,11 @@ export const AREA_SQUAD_SPOTS: Readonly<Record<string, Readonly<Record<number, r
 export const AREA_EXTRA_FODDER: Readonly<Record<string, number>> = {
   forge: 2,
 };
+
+/** The palette for a room of any region: the table above, then the Salt Road's chapter palettes. */
+export function paletteFor(areaId: string): RoomPalette | undefined {
+  const own = AREA_DRESS[areaId];
+  if (own) return own;
+  const chapter = (SALT_ROAD_CHAPTER as Readonly<Record<string, Chapter | undefined>>)[areaId];
+  return chapter ? SALT_ROAD_PALETTES[chapter] : undefined;
+}
