@@ -1,6 +1,6 @@
 # Room mechanics menu (card #148, phase A)
 
-Status: **research and proofs of concept for Kyle to pick from.** 12 of the 14 elements are built, each with a runnable proof of concept (a pure core under `src/core/mechanics/`, a gallery entry in `mechanics.html`, an autopilot and tests); 2 are still planned (`twin-lever-lift`, `cursed-chest-bargain`). 8 of the built elements are live in 5 real rooms (courtyard, cloister, crypt, bell-cache, ossuary-memorial; see [In the game](#in-the-game)); the other 4 (`bash-launch-off-projectile`, `riposte-deathblow-duel`, `grapple-pull-block-bridge`, `rubble-pillar-drop`) are gallery-only for now. No band target changed and `AREAS` is untouched. All work is on `claude/148-room-mechanics`.
+Status: **research and proofs of concept for Kyle to pick from.** 12 of the 14 elements are built, each with a runnable proof of concept (a pure core under `src/core/mechanics/`, a gallery entry in `mechanics.html`, an autopilot and tests); 2 are still planned (`twin-lever-lift`, `cursed-chest-bargain`). 8 of the built elements have live adapters, and the approved level plan (card #151) places 4 of them (`spike-pit-lure`, `primed-egg-blast`, `crossbow-sentry-line`, `parry-volley-riposte`) as 9 placements in 8 real rooms (see [In the game](#in-the-game)); the other 4 (`bash-launch-off-projectile`, `riposte-deathblow-duel`, `grapple-pull-block-bridge`, `rubble-pillar-drop`) are gallery-only for now. No band target changed and `AREAS` is untouched. All work is on `claude/148-room-mechanics`.
 
 Kyle's ask (Dec 4 2026, 12:55 PM ET): find more gameplay elements for rooms, "different stuff in different rooms the player has to engage with that makes advantage of the abilities unlocked for progression", researched widely, at least 12 examples, a proof of concept each so he can pick.
 
@@ -262,17 +262,30 @@ Rooms are named by their `AREAS` id and kind (`src/content/areas.ts`). "Fits" is
 
 ## In the game
 
-Eight elements are now in five real rooms, reachable by playing the run (no gallery needed). Status: **placeholders for Kyle to move or drop**, no band target or `AREAS` entry changed.
+Card #151 (PLAN-B) executed the approved level plan: **9 placements in 8 rooms**, replacing the 13 placeholder placements of #148 (courtyard, cloister, crypt, bell-cache and ossuary-memorial had them; `cloister` and `ossuary-memorial` now have none). No band target or `AREAS` entry changed. One planned placement is held back, see "Held back" below.
 
-**Where they are.** One data file, [`src/content/roommechanics.ts`](../../src/content/roommechanics.ts), lists a `RoomPlan` per room: `{ area, placements: [{ element, x, z, rot? }] }`. Adding, moving or removing an element is a one-line data edit. `x`/`z` are room-local metres, `rot` is snapped to quarter turns.
+**Where they are.** One data file, [`src/content/roommechanics.ts`](../../src/content/roommechanics.ts), lists a `RoomPlan` per room: `{ area, placements: [{ element, x, z, rot? }] }`. Adding, moving or removing an element is a one-line data edit. `x`/`z` are room-local metres, `rot` is snapped to quarter turns. The same file holds each element's footprint (`placementReserve`, `placementCore`).
 
 | Room | Elements (x, z) |
 |---|---|
-| `courtyard` | `spike-pit-lure` (-8, 5.5), `spike-gate-dash-window` (8, -6), `barrel-on-plate` (-9, -6) |
-| `cloister` | `spike-pit-lure` (8, -6), `crossbow-sentry-line` (-13.5, -5), `grapple-ring-chain` (8, 8.5) |
-| `crypt` | `crossbow-sentry-line` (-10, -5.5), `spike-pit-lure` (6, -5.5), `primed-egg-blast` (-4, 5) |
-| `bell-cache` | `spike-gate-dash-window` (6.5, -5.5), `spike-pit-lure` (-6.5, -5), `parry-volley-riposte` (0, 6) |
-| `ossuary-memorial` | `saw-corridor-climb` (7, 6.5) |
+| `courtyard` | `spike-pit-lure` (0, 4.6): the teaching instance, on the spawn-to-centre line |
+| `forge` | `primed-egg-blast` (0, -2.6): on the 8.8 m bridge between the lava trenches |
+| `crypt` | `crossbow-sentry-line` (7.2, 1.4) rot pi: three lanes across the room's only traffic line |
+| `cinder-foundry` | `primed-egg-blast` (4.2, -6.6): south bowl |
+| `cinder-cache` | `parry-volley-riposte` (0, -3.0) rot 0 and `spike-pit-lure` (0, -5.6): the one combination room |
+| `sunken-cache` | `spike-pit-lure` (0, 2.2): inside the new bulkhead throat |
+| `ossuary-garden` | `crossbow-sentry-line` (6.0, -1.2) rot pi: lanes run west across the hall's column |
+| `bell-cache` | `spike-pit-lure` (0, -3.2): inside the new spur throat |
+
+**Rebuilt with the plan (card #151).**
+
+- **Scatter fix.** `installRoomMechanics` ran after the seeded prop scatter, so a scattered solid could land on a placement. `buildRoom` now reserves every planned placement's footprint (plus 0.5 m, because a prop's solid is its circle's bounding square) before the scatter, with `?mech=0` too, so both modes scatter the same props. The shared RNG is not touched; rooms with no placement scatter exactly as before.
+- **`sunken-cache` bulkhead.** Two 1.2 m spurs at z = 2.2 from x +-1.2 to the side walls (the pillar pair at +-5.4 are the anchors), one 2.4 m throat at x = 0 holding the pit plate. Keyed on `area.id`: the crypt branch builds six rooms.
+- **`bell-cache` spurs.** Two 1.2 m spurs at z = -3.2 from x +-1.2 to the inner pool edge (x +-5.1), 2.4 m throat at x = 0 holding the pit plate. Keyed on `area.id`: the courtyard branch builds three rooms. The room's mite pack spawns on the plate, so the pit fires on entry; that is the pit doing what it does to foes, but it is a visible change for #93's numbers.
+- **`ossuary-cache` squad nudge.** The hexer (`ROOM_SPAWN_NUDGE`, entry 3) and the chanter (`SQUAD_SPAWN_NUDGE`) are moved off the x = 0 exit column (they overlapped the wisp near (0, -5.2)). No element is in this room yet; this only unblocks it later.
+- **Placement audit** (`tests/pk-148-room-mechanics.test.mjs`): every placement's core boxes clear the spawn point, every exit pad, `room.solids`, `room.lavaZones` and the centre, and no scattered prop solid sits on a footprint across ten seeds, with and without `?mech=0`.
+
+**Held back: `saltglass-cache` (`grapple-ring-chain` at (-1, -1) over a new lava band).** Not built, and an open question for Kyle. A static `addLavaChannel` band (about x -6..4, z -4..2) cannot coexist with the adapter: the game burns whoever stands in `room.lavaZones` (only a dodge is spared), so a static band burns the knight while he hangs on a ring, which the element is built to make safe; its two bank anchors (world x -4.9 and 2.9) would also sit in the lava; and the placement origin is inside the band, so it cannot pass the audit. Separately, the room is 19.6 m deep and the band only 6 m, so walking round it stays possible and the Hook would not be the only route. The adapter already owns a band (6 x 4.4 m around the origin) that is safe while hanging. The room needs a decision on the band's shape (full depth? the adapter's own band?) before it is built.
 
 **All eight built elements are live in rooms.** The last five wait on the knight's verbs, which the room tick cannot read from a position, so `src/rooms/mechanics/verbs.ts` derives one `VerbFrame` per tick and nothing is duplicated: `dashing` from `Player.state === 'dodge'`, `attacking` from `state === 'attack'`, `throwing` from the javelin cue/cooldown, `hookCast` from the Hook key's press edge, `hooking` from `Player.hookT`, `parrying`/`riposting` from a swing facing the source or `Player.riposteT` (the one new `Player` field, set in `src/systems/verbs-cast.ts`), `interact`/`climbing` from the game's own confirm key, and `carrying` from the barrel's own latch. `game.ts` still holds one line for this: `updateRoomProps(room, elapsed, player, { projectiles, input, verbs })`, and the file is exactly 3621 lines.
 

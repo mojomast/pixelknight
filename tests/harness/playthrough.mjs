@@ -13,7 +13,9 @@ export function playthrough() {
 
 async function run() {
   // Pinned to the pre-M4 numbers: this session measures port coverage and must not move with the combat feel.
-  const h = await bootApp({ query: 'weight=today' });
+  // mech=0 (card #151): the run starts in the courtyard, where the level plan now puts a spike pit on the spawn line;
+  // a pit that fires changes which cues play, and this session is about port coverage, not room mechanics.
+  const h = await bootApp({ query: 'weight=today&mech=0' });
   h.pk.injectPad({ buttons: Array(17).fill(false), axes: [0, 0, 0, 0] });
   h.click('play-btn');
   h.step(10);

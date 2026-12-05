@@ -27,7 +27,8 @@ import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
 import { hashSeed, SeededRng } from './rng';
-import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
+import { miteCount, spawnNudge, spawnPlan, squadNudge, type RoomReward, type RoomRules } from './roomplan';
+import { planFor, placementReserve } from './content/roommechanics.ts';
 import { roomExtent } from './roomsize';
 import { emptyMechanics, installRoomMechanics, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
 import type { LiveSources, PlayerView } from './rooms/mechanics/verbs.ts';
@@ -878,6 +879,14 @@ export function buildRoom(
     addProp(bank.lanternTree, -8.2, 3.4, 2.1, 2.6, { sway: 0.08, emissive: [0.55, 0.4, 0.12] });
     addProp(bank.altar, 2.2, 2.4, 1.2, 1.35, { emissive: [0.45, 0.35, 0.1] });
     addShaft(1.2, -1.5, 0.9, 2.6, 11, 0xfff1c4, 0.2);
+  } else if (area?.id === 'sunken-cache') {
+    // Card #151 bulkhead: two 1.2 m spurs at z 2.2 from x +-1.2 out to the side walls (anchored on the pillar pair at
+    // +-5.4) leave one 2.4 m throat at x 0, where the spike-pit-lure plate sits. Keyed on the area: the crypt branch builds six rooms.
+    for (const side of [-1, 1]) addWall(side * (1.2 + halfW) / 2, 2.2, halfW - 1.2, 1.2, 1.4);
+  } else if (area?.id === 'bell-cache') {
+    // Card #151 spurs: two 1.2 m spurs at z -3.2 from x +-1.2 to the inner pool edge (x +-5.1) leave a 2.4 m throat at x 0
+    // for the spike-pit-lure plate. Keyed on the area: the courtyard branch builds three rooms.
+    for (const side of [-1, 1]) addWall(side * 3.15, -3.2, 3.9, 1.2, 1.4);
   } else if (area?.id === 'saltglass-cache') {
     addProp(bank.crystalProp, -6.4, -2.2, 1.35, 1.7, { solid: 0.45, emissive: [0.55, 0.2, 0.85] });
     addProp(bank.crystalProp, 6.2, -2.6, 1.2, 1.55, { solid: 0.45, emissive: [0.7, 0.35, 0.9] });
@@ -897,7 +906,7 @@ export function buildRoom(
   if (blueprint.squad === 'seneschal') spawnEnemy('seneschal', 0, -2.2);
   if (blueprint.squad === 'bulwark') spawnEnemy('bulwark', -2.2, -3.2);
   if (blueprint.squad === 'lancer') spawnEnemy('lancer', 1.6, -3.4);
-  if (blueprint.squad === 'chanter') spawnEnemy('chanter', 0.2, -5.2);
+  if (blueprint.squad === 'chanter') spawnEnemy('chanter', 0.2, -5.2, false, squadNudge(blueprint.areaId));
 
   if (rules.swarm && (kind === 'courtyard' || kind === 'crypt' || kind === 'forge' || kind === 'elite')) {
     const extra: EnemyKind = rng.next() < 0.5 ? 'shade' : 'moth';
@@ -965,6 +974,16 @@ export function buildRoom(
       minZ: landmarkZ - landmark.half,
       maxZ: landmarkZ + landmark.half,
     });
+  }
+
+  // Card #151: a planned mechanic's footprint is reserved before the seeded prop scatter, so no scattered solid lands on it.
+  // Reserved whether or not ?mech=0 is set, so both modes scatter the same props.
+  if (kind !== 'boss' && blueprint.areaId) {
+    for (const p of planFor(blueprint.areaId)?.placements ?? []) {
+      const b = placementReserve(p);
+      // +0.5 m: scatter keeps a prop's circle off the box, but its solid is the circle's bounding square, whose corners reach further.
+      reserve((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (b.maxX - b.minX) / 2 + 0.5, (b.maxZ - b.minZ) / 2 + 0.5);
+    }
   }
 
   reserve(0, halfD - 4, 2);
