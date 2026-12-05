@@ -35,7 +35,8 @@ node --experimental-strip-types --test tests/pk-127-sanctum-adds.test.mjs
 
 The first command runs the six cells and the six traces and prints the JSON plus the two tables
 below. `--from-results` re-renders the tables from the committed
-[fight-length/results.jsonl](fight-length/results.jsonl) cells without booting the game.
+[fight-length/sanctum-adds-127.jsonl](fight-length/sanctum-adds-127.jsonl) cells without booting the game
+(the six pre-#140 sanctum survivor cells, frozen by card #152 when `results.jsonl` was regenerated with the post-#140 fight).
 
 ## Per-seed result
 

@@ -19,7 +19,7 @@ const sha = (lines) => createHash('sha256').update(lines.join('\n') + '\n').dige
 const NEW = ['belfry', 'bell-spire'];
 
 test('Remeasure::the follow-up covers belfry and bell-spire with 24 seeds each, the old areas keep 6', () => {
-  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum']);
+  assert.deepEqual(FL.FOLLOW_UP.areas, ['vault', 'gauntlet', 'rookery', 'belfry', 'bell-spire', 'gale-aerie', 'sanctum', 'saltglass-cache']);
   assert.equal(FL.FOLLOW_UP.pilot, 'survivor');
   assert.equal(FL.seedsFor('vault'), 6);
   assert.equal(FL.seedsFor('gauntlet'), 6);
@@ -41,10 +41,15 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // no other press row changed.
   // Card #93 (Kyle 2026-12-04): the forge press rows re-measured with +2 fodder and the
   // saltglass-cache press rows with its 5-foe lineup; no other press row changed.
-  assert.equal(sha(press), '3f494635d29526fb0d8fc5dd633fbe07b3ce99c067bc8dd3968e5354091e9201', 'the press rows are the card #124 second-wave re-measure');
-  const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum'; }); // card #89: sanctum cells are new, not part of this hash
+  // Card #152: a full measure:fights on main 01ff86b replaced stale committed rows: crypt FL-2 press and
+  // sanctum FL-1/FL-3 press (the #140 phases), so this hash is the #152 regeneration.
+  // Card #124 (Kyle 2026-12-04 19:36 ET): gale-aerie's third 7-elite swooper wave re-measured its 3 press rows
+  // (17.8-19.2 s -> FL-1 27.62 s; FL-2/FL-3 die at about 26-28 s, as the press pilot gets no health refill); no other press row changed.
+  assert.equal(sha(press), 'f9e4da58c75d5f603fae11f050094cfa06aed60813026da545388410360e5887', 'the press rows are the card #124 third-wave re-measure');
+  const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum' && c.area !== 'saltglass-cache'; }); // card #89: sanctum cells are new, not part of this hash; card #152: saltglass-cache cells are new too
   assert.equal(old.length, 18);
-  assert.equal(sha(old), '98b262fd230c6279fb9cc52b9f550e7beac363d839d44026c74e6f82c311842b', 'the vault, gauntlet and rookery rows are the card #88 re-measure');
+  // Card #152: the regeneration also replaced four stale vault survivor rows (FL-2, FL-4, FL-5, FL-6).
+  assert.equal(sha(old), '63064b208102631e02863fee70f65fbeba672414388ade0433d77f9978d1fcc8', 'the vault, gauntlet and rookery rows are the card #152 regeneration');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {
