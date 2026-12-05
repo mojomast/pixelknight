@@ -10949,6 +10949,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
         "pk-f82-foe-family.test.mjs",
+        "pk-fight-targets.test.mjs",
         "pk-g83-meta-backup.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-loadout.test.mjs",

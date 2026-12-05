@@ -334,14 +334,17 @@ export const AREAS: readonly AreaDef[] = [
 ];
 
 /**
- * Target fight length per standard room, in seconds (card #71).
- * The band is decided (card #74, DECISION-PACK decisions 6-8: standard 12-25 s); the point inside
- * the band is scaled by the room's designed `intensity`, linear from 12 s at 0.15 to 25 s at 0.55,
- * rounded to the nearest second. PLACEHOLDER proportions: an owner may move any number without
- * touching code, and the shape is what the card asked to land as data rather than prose.
+ * Target fight length per standard room, in seconds (card #71). Standard rooms are the ones whose kind
+ * band is standard (crypt onward); the point inside the band is scaled by the room's designed
+ * `intensity`, linear from 12 s at 0.35 (`crypt`, the first standard room) to 25 s at 0.55
+ * (`cinder-foundry`), rounded to the nearest second. PLACEHOLDER proportions: an owner may move any
+ * number without touching code.
+ *
+ * `courtyard` and `cloister` are deliberately absent: Kyle, 2026-12-05 09:51 ET (card #163) gave the
+ * opening rooms their own ramp band, 2.5-11 s, so they have no per-room target inside 12-25 s.
  */
 export const FIGHT_TARGET_S: Readonly<Record<string, number>> = {
-  courtyard: 12, cloister: 14, crypt: 19, forge: 19, 'sunken-undercroft': 19,
-  'ossuary-garden': 20, 'saltglass-cache': 21, 'sunken-cache': 22, 'bell-cache': 23,
-  'cinder-cache': 23, 'ossuary-cache': 24, 'cinder-foundry': 25,
+  crypt: 12, forge: 14, 'sunken-undercroft': 14, 'ossuary-garden': 15,
+  'saltglass-cache': 18, 'sunken-cache': 19, 'bell-cache': 20,
+  'cinder-cache': 22, 'ossuary-cache': 23, 'cinder-foundry': 25,
 };
