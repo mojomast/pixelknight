@@ -37,28 +37,39 @@ Measured values are from the fresh run in section 8 (the forge row is the 9.1 s 
 
 ## 4. Where scaling cannot be the answer
 
-Ratios below use the old bands from the first version except where noted. The card says: do not raise HP globally to hit a target, and if a foe *type* has to change, say so. Ratio to reach each band minimum, from the measurements:
+Ratios below use the old bands from the first version except where noted. The card says: do not raise HP globally to hit a target, and if a foe *type* has to change, say so. Ratio to reach each band minimum, from the measurements. The `direction` column is the data answer — what moves, if anything — and **no HP number is changed by this card**; every row is an input for #93 (retune) or #163 (standard-band content):
 
-| Room | Needs | What that means |
-|---|---|---|
-| `sanctum` (boss) | 9.4x to the 60 s floor (18.8x to the old 120 s) | Decided: phases, not hit points (card #89). |
-| `gale-aerie` (mini-boss) | 2.2x to the 25 s floor (5.3x to the old 60 s) | Decided: phases, 25-45 s (card #88). |
-| `courtyard` | 5.2x | The opener at 2.9 s. Probably fine as an opener; the owners may want a lower band for it instead of a longer fight. |
-| `bell-cache` | 3.4x | Eight foes dying in 4.4 s means they are mostly fodder. A foe *type* or count change, not HP. |
-| `cloister` | 2.6x | |
-| `crypt`-kind rooms (`sunken-cache`, `ossuary-cache`, `sunken-undercroft`, `crypt`) | 1.5x to 2.1x | |
-| `forge`-kind rooms (`forge`, `cinder-foundry`, `cinder-cache`) | 1.1x to 1.9x | Closest to band. |
+| Room | Ratio to band floor | direction | What that means |
+|---|---|---|---|
+| `sanctum` (boss) | 9.4x to the 60 s floor (18.8x to the old 120 s) | `phases` | Decided: phases, not hit points (card #89). Measured effect of the phase: +3 s. |
+| `gale-aerie` (mini-boss) | 2.2x to the 25 s floor (5.3x to the old 60 s) | `phases` | Decided: phases, 25-45 s (card #88). Now 30 s, in band. |
+| `courtyard` | 5.2x | `band-exception` | The opener at 2.9 s with one foe. Probably fine as an opener; the owners may want a lower band for it instead of a longer fight. |
+| `bell-cache` | 3.4x | `type-or-count` | Eight foes dying in 4.4 s means they are mostly fodder. A foe *type* or count change, not HP. |
+| `cloister` | 2.6x | `type-or-count` | One of the ten standard rooms tracked on #163. |
+| `crypt`-kind rooms (`sunken-cache`, `ossuary-cache`, `sunken-undercroft`, `crypt`) | 1.5x to 2.1x | `type-or-count` | Same: room content, not a multiplier. |
+| `forge`-kind rooms (`forge`, `cinder-foundry`, `cinder-cache`) | 1.1x to 1.9x | `hold` | Closest to band; `cinder-foundry` already lands inside 12-25 s. |
 
-Rooms already in band: `rookery`, `gauntlet`, `bell-spire`, `vault`. `belfry` is 0.3 s under its minimum.
+Rooms already in band: `rookery`, `gauntlet`, `bell-spire`, `vault`. `belfry` is in its 60-120 s arena band at 60.1 s (the 59.7 s / -0.3 s figure in older text is superseded by the 24-seed follow-up row).
 
 ## 5. Spikes and rests
 
-By designed intensity the spikes are `sanctum` (1.00), `bell-spire` (0.85), `gauntlet` (0.78), `belfry` (0.75), `rookery` (0.72) and `gale-aerie` (0.68), and `src/pacing.ts` documents the rule that every peak of 0.7 or more touches a rest of 0.4 or less (I did not re-check that rule here). Of those, only `bell-spire`, `gauntlet` and `rookery` are in their band today. Whether those should stay the three hardest moments is the owners' call; I changed none of it.
+The card asks for the three or four places difficulty is meant to spike. By designed intensity (`src/pacing.ts` `INTENSITY`) they are these four, and each one's measured duration is banded below (survivor pilot, seeds FL-1..FL-6; `belfry` and `bell-spire` at 24 seeds — `docs/pixel-knight/FIGHT-LENGTH.md`, follow-up table):
+
+| Spike | intensity | band s | measured s | in band | what follows it in `AREAS` order |
+|---|---|---|---|---|---|
+| `sanctum` | 1.00 | 60-90 | 77.6 | yes | `sanctuary` 0.05 (rest) |
+| `bell-spire` | 0.85 | 60-120 | 71.4 | yes | `bell-chapel` 0.04 (rest) |
+| `gauntlet` | 0.78 | 60-120 | 76.5 | yes | `cinder-foundry` 0.55 (combat, not a rest) |
+| `belfry` | 0.75 | 60-120 | 60.1 | yes, at the floor | `sanctum` 1.00 (a second peak) |
+
+Data notes: all four sit inside their bands; `belfry` is 60.1 s against a 60 s floor, i.e. at the edge. The rule `src/pacing.ts` documents ("every peak >= 0.7 touches a rest <= 0.4") holds for `sanctum` and `bell-spire` in `AREAS` order only — `rookery` (0.72) and `belfry` (0.75) are back-to-back peaks with no rest between them, and `gauntlet` is followed by a 0.55 room. That is a property of the map table, not a fight-length change, and I changed none of it: whether those four should stay the hardest moments is the owners' call (#163 carries the ten short standard rooms).
+
+**Scope of this page:** what this card changed is the duration targets only (`FIGHT_TARGET_S`). The `direction` column in section 4 and the spike table above are measured data and proposals for #93 / #163; no foe, spawn or HP number moves on this branch.
 
 ## 6. What I could not do
 
 - **Reconcile with R4 (13 relics) and R3 (24 nodes).** The pilots play without a build, so the measurements say nothing about how much a build shortens a fight. Without that number I cannot say how much room the curve leaves for the build. A build-on pilot run is the missing measurement.
-- **Measured-vs-target after a change.** There is no change to measure. After the owners pick targets, `npm run measure:fights` produces that table.
+- **Measured-vs-target *after* the retune.** Section 8 is measured on main `5dcb297` with the targets in place but **before** #93 changes any foe or spawn number, so it is a before table. The after table needs #93 to land; `npm run measure:fights` produces it then, against the same 12 standard rooms.
 - **Survivorship in the elite rows.** Most survivor runs hit the 150 s cap (see FIGHT-LENGTH.md), so the elite means are for runs the pilot finished.
 
 ## 7. Answers, and what is left
@@ -71,7 +82,7 @@ The three questions this page carried are answered from the code and the decisio
 
 The targets are now data (`FIGHT_TARGET_S` in `src/content/areas.ts`), the measured-vs-target table is in section 8, and the rooms still under band are tracked on #148 (mechanic work) and the elite/boss cards.
 
-## 8. Measured vs target after card #93
+## 8. Measured vs target on main `5dcb297` (before #93)
 
 | area | intensity | target s | measured s | gap s | band |
 |---|---|---|---|---|---|
