@@ -8,12 +8,12 @@ The complaint (2026-12-03): the three gate verbs "behave as keys". That is accur
 
 | # | Verb | What it is | Re-reads | Cost | Your call |
 |---|---|---|---|---|---|
-| V1 | **Phase Step** (extend) | Dodge passes through thin "phase" walls anywhere in a room, not only at an exit pad | `courtyard`, `cloister`, `sanctuary` | S | accept / reject |
-| V2 | **Gale Dash as movement** (change) | Gale Dash lengthens the dodge, so it becomes a gap-crosser as well as a damage rider | `forge`, `cinder-foundry`, `sanctum` | S | accept / reject |
-| V3 | **Hook-zip** (extend) | Hook can pull the *knight* to a hook post or a guarded foe, over lava | `forge`, `cinder-foundry`, `gauntlet` | M | accept / reject |
-| V4 | **Mantle** (replace `climb`) | Hop over low walls and crates. Replaces the `climb` fade-to-next-room | `vault`, `gauntlet`, `ossuary-garden` | M | accept / reject |
+| V1 | **Phase Step** (extend) | Dodge passes through thin "phase" walls anywhere in a room, not only at an exit pad | `courtyard`, `cloister`, `sanctuary` | S | **accepted** for v1 (owner, 2026-12-04) |
+| V2 | **Gale Dash as movement** (change) | Gale Dash lengthens the dodge, so it becomes a gap-crosser as well as a damage rider | `forge`, `cinder-foundry`, `sanctum` | S | **rejected** for v1 |
+| V3 | **Hook-zip** (extend) | Hook can pull the *knight* to a hook post or a guarded foe, over lava | `forge`, `cinder-foundry`, `gauntlet` | M | **rejected** for v1 |
+| V4 | **Mantle** (replace `climb`) | Hop over low walls and crates. Replaces the `climb` fade-to-next-room | `vault`, `gauntlet`, `ossuary-garden` | M | **rejected** for v1 |
 
-Recommended order if you accept all four: **V1, then V2, then V3, then V4** (section 6). If you accept only one, accept V1: it is the cheapest, and its mechanism is already half built.
+**The owners' pick is made (Kyle, 2026-12-04 19:38 ET): V1 only.** V2, V3 and V4 are rejected for v1; they stay in this page as the research record, with their costs, so nobody re-derives them. Building V1 is its own card — this page decides nothing further and touches no code. [MECHANICS.md](./MECHANICS.md) section 1's *Decision* now records both the reopen and the V1 pick.
 
 Rejected (section 7): double jump and wall jump, a speed booster with a charge strip, Ori-style bash, swimming, a revealing lantern, and a glide.
 
