@@ -15,6 +15,9 @@ export const ACTIONS = [
   'moveDown',
   'moveLeft',
   'moveRight',
+  'turnLeft',
+  'turnRight',
+  'view',
   'grade',
   'quality',
   'shake',
@@ -48,6 +51,8 @@ export type Settings = {
   glyphs: GlyphScheme;
   holdToSkip: boolean;
   reducedMotion: boolean;
+  /** Optional first-person camera. Off by default; the top-down camera is the game's default view. */
+  firstPerson: boolean;
   binds: Record<Action, string[]>;
 };
 
@@ -68,6 +73,11 @@ const DEFAULT_BINDS: Record<Action, readonly string[]> = {
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
+  // [Claude] Placeholder keys for the optional first-person camera: U/O sit either side of I, above
+  // the J/K attack keys, so a keyboard-only player can turn without leaving the right-hand cluster.
+  turnLeft: ['KeyU'],
+  turnRight: ['KeyO'],
+  view: ['KeyT'],
   grade: ['KeyP'],
   quality: ['KeyV'],
   shake: ['KeyG'],
@@ -104,6 +114,7 @@ export function defaultSettings(): Settings {
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
+    firstPerson: false,
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -152,6 +163,7 @@ export function parseSettings(raw: unknown): Settings {
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
+  base.firstPerson = booleanValue(value.firstPerson, base.firstPerson);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {

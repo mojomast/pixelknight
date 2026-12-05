@@ -15,7 +15,7 @@ import type { Action, GlyphScheme, Palette, Settings, TextSize } from './setting
 
 type TabId = 'audio' | 'controls' | 'display' | 'accessibility';
 type VolumeKey = 'master' | 'music' | 'sfx';
-type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip';
+type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip' | 'firstPerson';
 
 type SettingsMenuOptions = {
   onChange: (settings: Settings) => void;
@@ -47,6 +47,9 @@ const ACTION_LABELS: Record<Action, string> = {
   moveDown: 'Move down',
   moveLeft: 'Move left',
   moveRight: 'Move right',
+  turnLeft: 'Turn left (first person)',
+  turnRight: 'Turn right (first person)',
+  view: 'Toggle first-person camera',
   grade: 'Cycle picture style',
   quality: 'Cycle quality',
   shake: 'Toggle soft shake',
@@ -622,6 +625,7 @@ export class SettingsMenu {
     this.addToggle(panel, 'shake', 'Screen shake');
     this.addToggle(panel, 'damageNumbers', 'Damage numbers');
     this.addToggle(panel, 'questTracker', 'Quest tracker');
+    this.addToggle(panel, 'firstPerson', 'First-person camera');
   }
 
   private buildAccessibilityPanel(panel: HTMLElement): void {
