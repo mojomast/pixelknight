@@ -20,16 +20,18 @@ test('BandTargets::test_band_table_is_the_decided_targets', () => {
   assert.deepEqual(FL.BANDS, { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] });
 });
 
-// Kyle 2026-12-04 11:16 ET (card #124): a swooper-only second wave can't reach 25-45 s, so gale-aerie
-// accepts about 20 s and gets its own 15-25 s band. Every other room keeps the #87 band for its kind.
+// Kyle 2026-12-04 19:36 ET (card #124): "Add one swooper wave and move gale-aerie to the 25-45 s
+// named-elite band". This withdraws his 11:16 ET 15-25 s override, so no room has its own band.
 test('BandTargets::test_gale_aerie_band_is_kyles_dec4_decision', () => {
-  assert.deepEqual(FL.AREA_BANDS, { 'gale-aerie': [15, 25] });
-  assert.deepEqual(FL.bandRange('gale-aerie', 'elite'), [15, 25]);
+  assert.deepEqual(FL.AREA_BANDS, {});
+  assert.deepEqual(FL.bandRange('gale-aerie', 'elite'), [25, 45]);
   assert.deepEqual(FL.bandRange('rookery', 'elite'), [25, 45], 'other named elites keep 25-45 s');
   const c = (a, fightS) => ({ area: a, foeCount: 11, fightS, ttk: fightS, engageS: 1, hitsTaken: 0, survived: true, capped: false });
   const by = Object.fromEntries(FL.summarize([c('gale-aerie', 20)], AREAS).map((r) => [r.area, r]));
   assert.equal(by['gale-aerie'].band, 'elite', 'still classed a named elite');
-  assert.equal(by['gale-aerie'].outside, 0, '20 s is inside gale-aerie\'s 15-25 s band');
+  assert.ok(by['gale-aerie'].outside < 0, '20 s is now under gale-aerie\'s 25-45 s band');
+  const by30 = Object.fromEntries(FL.summarize([c('gale-aerie', 30)], AREAS).map((r) => [r.area, r]));
+  assert.equal(by30['gale-aerie'].outside, 0, '30 s is inside the 25-45 s named-elite band');
 });
 
 test('BandTargets::test_bandFor_splits_named_elites_from_wave_arenas', () => {
@@ -47,10 +49,10 @@ test('BandTargets::test_bandFor_splits_named_elites_from_wave_arenas', () => {
 
 test('BandTargets::test_outside_uses_the_new_numbers', () => {
   const c = (a, fightS) => ({ area: a, foeCount: 3, fightS, ttk: fightS, engageS: 1, hitsTaken: 0, survived: true, capped: false });
-  const by = Object.fromEntries(FL.summarize([c('courtyard', 11), c('forge', 26), c('gale-aerie', 30), c('sanctum', 100), c('belfry', 59)], AREAS).map((r) => [r.area, r]));
+  const by = Object.fromEntries(FL.summarize([c('courtyard', 11), c('forge', 26), c('gale-aerie', 50), c('sanctum', 100), c('belfry', 59)], AREAS).map((r) => [r.area, r]));
   assert.equal(by.courtyard.outside, -1, '11 s is 1 s under the 12 s standard floor');
   assert.equal(by.forge.outside, 1, '26 s is 1 s over the 25 s standard ceiling');
-  assert.equal(by['gale-aerie'].outside, 5, '30 s is 5 s over gale-aerie\'s own 15-25 s band (Kyle 2026-12-04, card #124)');
+  assert.equal(by['gale-aerie'].outside, 5, '50 s is 5 s over the 45 s named-elite ceiling (gale-aerie, Kyle 2026-12-04 19:36 ET, card #124)');
   assert.equal(by.sanctum.outside, 10, '100 s is 10 s over the 90 s boss ceiling');
   assert.equal(by.belfry.outside, -1, '59 s is 1 s under the 60 s arena floor');
 });
