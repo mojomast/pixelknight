@@ -36,7 +36,7 @@ npm run measure:fights
 | ossuary-garden | courtyard | standard | 13 | 3 | 11.1 | 0.2 | 10.9-11.28 | 0.7 | 0 | -0.9 |
 | ossuary-memorial | courtyard | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
-| gale-aerie | elite | elite | 4 | 3 | 18.5 | 0.6 | 17.77-19.2 | 3.3 | 0 | 0 |
+| gale-aerie | elite | elite | 4 | 3 | 27.6 | 0 | 27.62-27.62 | 5 | 2 | 0 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
 
@@ -134,7 +134,7 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 | rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
-| gale-aerie | elite | elite | 11 | 6 | 6 | 18.5 | 1.5 | 16.75-21.55 | 3.5 | 0 | 0 | 0 |
+| gale-aerie | elite | elite | 18 | 6 | 6 | 30 | 2.8 | 27.62-36.02 | 6.7 | 0.8 | 0 | 0 |
 | sanctum | boss | boss | 49 | 6 | 4 | 77.6 | 3 | 74.07-81.33 | 14.7 | 4.5 | 2 | 0 |
 | saltglass-cache | crypt | standard | 9 | 6 | 6 | 13.4 | 1.3 | 12.02-15.43 | 3.7 | 0.8 | 0 | 0 |
 

@@ -43,7 +43,9 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // saltglass-cache press rows with its 5-foe lineup; no other press row changed.
   // Card #152: a full measure:fights on main 01ff86b replaced stale committed rows: crypt FL-2 press and
   // sanctum FL-1/FL-3 press (the #140 phases), so this hash is the #152 regeneration.
-  assert.equal(sha(press), '2983e73b193c7b5fb3a097f26976dbbc0c231a7417cc88a3124cb27632d56582', 'the press rows are the card #152 regeneration');
+  // Card #124 (Kyle 2026-12-04 19:36 ET): gale-aerie's third 7-elite swooper wave re-measured its 3 press rows
+  // (17.8-19.2 s -> FL-1 27.62 s; FL-2/FL-3 die at about 26-28 s, as the press pilot never heals); no other press row changed.
+  assert.equal(sha(press), 'f9e4da58c75d5f603fae11f050094cfa06aed60813026da545388410360e5887', 'the press rows are the card #124 third-wave re-measure');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum' && c.area !== 'saltglass-cache'; }); // card #89: sanctum cells are new, not part of this hash; card #152: saltglass-cache cells are new too
   assert.equal(old.length, 18);
   // Card #152: the regeneration also replaced four stale vault survivor rows (FL-2, FL-4, FL-5, FL-6).
