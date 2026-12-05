@@ -7,6 +7,23 @@ cells #93's band retune moved: the `forge` fight time is current at `main` `01ff
 the `saltglass-cache` survivor row is #152's `measure:fights` run started from `c547744` and **not yet
 committed**, so `crypt`, `vault` and that row are re-pointed when #152 lands the row.
 
+**Shipped (card #151, branch `claude/151-execute-plan`).** 9 placements in 8 rooms are in
+`ROOM_MECHANICS` and live: `courtyard`, `forge`, `crypt`, `cinder-foundry`, `cinder-cache` (2),
+`sunken-cache`, `ossuary-garden`, `bell-cache`. Three plan rows did not ship, and none of them is a code
+gap:
+
+- `saltglass-cache` — held on Kyle's decision about the lava band: the adapter's own 6 x 4.4 m band, a
+  full-depth band with the two anchors moved onto dry banks, or dropping the placement. Nothing should be
+  built behind that choice; the full conflict is in ROOM-MECHANICS.md, "Held back".
+- `ossuary-cache` — no element: the squad nudge that would move the hexer and chanter off the exit
+  column was written, measured and reverted (seed FL-2 stopped clearing the room), so the room stays as
+  it is until the squad is moved properly and re-measured.
+- `ossuary-memorial` — the `saw-corridor-climb` removal is still open (#148 data, not this branch).
+
+`?mech=0` builds no mechanics, but it is **not byte-identical** in `sunken-cache` and `bell-cache`: the
+new throats there are room geometry keyed on the area id and add 2 wall solids each in both modes. The
+other 24 rooms build exactly as before.
+
 Why this card exists: the shipped `ROOM_MECHANICS` table is a placeholder — its own header says
 *"Placements are PLACEHOLDERS for the owners to move."* Positions were chosen to clear the spawn point
 and the exit, not because the room needs them, so several elements can be walked around. That is what
