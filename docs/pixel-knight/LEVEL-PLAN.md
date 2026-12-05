@@ -2,7 +2,9 @@
 
 Status: **proposal for Kyle's approval.** No code in this card. The plan describes the tree that
 `claude/148-room-mechanics` (head `ea231b2`) merged into `main` as `b7afcfe` — 12 built elements,
-8 with live room adapters. Measurements below are against that tree.
+8 with live room adapters. Measurements are against that tree unless a row says otherwise: the two
+cells #93's band retune moved (`forge` fight time, the `saltglass-cache` survivor row) are current at
+`main` `01ff86b`, the #93 merge, and `crypt`/`vault` are re-pointed when #152 lands.
 
 Why this card exists: the shipped `ROOM_MECHANICS` table is a placeholder — its own header says
 *"Placements are PLACEHOLDERS for the owners to move."* Positions were chosen to clear the spawn point
@@ -37,7 +39,7 @@ or the boss.
 |---|---|---|---|---|---|---|---|
 | 1 | `courtyard` | courtyard | standard | `spike-pit-lure` | (0, 4.6) | The hub's first pack walks the spawn-to-centre line; the plate sits on it, and the floor kills a 3 HP foe in one press where the sword needs two. This is the teaching instance: one rule, met on the way in, no new key. | none |
 | 2 | `cloister` | crypt | standard | **none** | — | This is the room that *grants* Phase Step. The dash is the mechanic here and it teaches itself at the gate. A second element in the same room competes with the lesson. | — |
-| 3 | `forge` | forge | standard | **none — cut to hold the chapter-1 cap** | — | Eight foes funnelled onto one 8.8 m bridge between two lava trenches is the room where `primed-egg-blast` pays most, and it is also where the plan's density broke: with `courtyard` and `crypt` it put chapter 1 at 3 element rooms of 8, one in 2.7, over the one-in-three cap this card sets. It is the cheapest of the three to cut, because the same element keeps an honest home in `cinder-foundry` (13 foes, hop 3), the `crypt` lanes are the placement the plan argues for hardest, and the `courtyard` pit is the teaching instance. Cost of the cut: forge stays at 11.4 s, 0.6 s under its floor (section 5) — a fodder question that #93 owns, not an element question. Kyle can restore it; chapter 1 then reads 3 of 8 and the deviation is his call, made in the open. | none (javelin is a starting key) |
+| 3 | `forge` | forge | standard | **none — cut to hold the chapter-1 cap** | — | Ten foes funnelled onto one 8.8 m bridge between two lava trenches is the room where `primed-egg-blast` pays most, and it is also where the plan's density broke: with `courtyard` and `crypt` it put chapter 1 at 3 element rooms of 8, one in 2.7, over the one-in-three cap this card sets. It is the cheapest of the three to cut, because the same element keeps an honest home in `cinder-foundry` (13 foes, hop 3), the `crypt` lanes are the placement the plan argues for hardest, and the `courtyard` pit is the teaching instance. Cost of the cut, on the current table (`main` `01ff86b`): forge measures **9.1 s over 10 foes** (7.42–10.68 s), **2.9 s under** its 12 s floor — the pre-#93 row said 11.4 s and 0.6 s. #93 has already added the fodder (8 → 10 foes) and the room is still under, so this is no longer a fodder question: `primed-egg-blast` is estimated at ~5 s and would put the room at ~14 s, in band. The cut is held for the chapter-1 density cap, and restoring it — 3 of 8, one in 2.7, over the cap — remains Kyle's call, made in the open. | none (javelin is a starting key) |
 | 4 | `sanctuary` | sanctuary | none | **none** | — | Rest room, no fight. An element replaces the breather. | — |
 | 5 | `well` | well | none | **none** | — | Rest room between the cloister and a 60–120 s arena; it is the pacing trough that makes both legible. | — |
 | 6 | `crypt` | crypt | standard | `crossbow-sentry-line` | (7.2, 1.4), rot π | Entered through the phase gate, both of its other doors are grapple-gated, so it has exactly **one** traffic line. Three sentry lanes cross it: the room becomes read-the-metronome rather than walk-through. | none |
@@ -186,14 +188,17 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 | Room | Band | Now (press) | Element adds (est.) | Expected after | Honest statement |
 |---|---|---|---|---|---|
 | courtyard | standard 12–25 | 2.9 | +5 | ~8 (if engaged) | **Miss, and it stays a miss.** The 9.1 s gap is a foe-count problem; one element cannot close it and three stacked elements already measured 2.9 s. |
-| forge | standard | 11.4 | — (placement cut) | ~11.4 | **Miss by 0.6 s.** The element that closed the gap was cut to hold the chapter-1 density cap (section 1, row 3); 0.6 s under an 8-foe floor is a fodder count, which #93 owns, not an element. |
+| forge | standard | 9.1 (10 foes) | — (placement cut) | ~9.1 | **Miss by 2.9 s** (`FIGHT-LENGTH.md` at `main` `01ff86b`: 9.1 s, 7.42–10.68, floor 12 s). #93 has already added the fodder and the room is still under, so the cut is the only lever the plan holds here: `primed-egg-blast` is estimated at ~5 s and would read ~14 s, in band. Held as cut for the chapter-1 density cap (section 1, row 3); restoring it is Kyle's call. |
 | crypt | standard | 8.4 | +5 | ~13 | In band, if the lanes are on the traffic line (that is the whole point of the move). |
 | cinder-foundry | standard | 12.7 | +5 | ~18 | In band. |
 | cinder-cache | standard | 7.9 | +6 +5 | ~19 | In band; the combination room. |
 | sunken-cache | standard | 7.2 | +5 | ~12 | Just inside; needs the throat or the plate is decoration. |
 | ossuary-garden | standard | 11.1 | +5 | ~16 | In band. |
-| saltglass-cache | standard | 11.1 | +6 | ~17 | In band. |
+| saltglass-cache | standard | 13.4 (survivor) | +6 | ~19 | In band before the element. The press pilot dies 3/3 here (press cell `-`); the survivor pilot clears 6/6 at 12.40/13.47/15.43/14.83/12.02/12.47 s, mean 13.4, inside 12–25 s (`main` `01ff86b`; #152's run and frank-bot's agree). |
 | bell-cache | standard | 4.4 | +5 | ~9 | **Miss.** Needs +1–2 fodder from #93 as well; two elements would crowd a 2.4 m throat. |
+
+Basis: the `Now` column is the press pilot in `FIGHT-LENGTH.md`, except `saltglass-cache`, where the
+press pilot dies in all three seeds and the row is the survivor mean (marked `survivor`).
 
 So: 6 rooms reach their band by estimate, 3 do not and say so. **No band target is changed by this plan.**
 
