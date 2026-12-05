@@ -10933,6 +10933,7 @@
         "pk-144-render-hw.test.mjs",
         "pk-146-save-opts.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-155-cinema-setting.test.mjs",
         "pk-155-letterbox.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
@@ -11242,6 +11243,7 @@
         "defaultSettings"
       ],
       "tests": [
+        "pk-155-cinema-setting.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook4.test.mjs",
         "pk-mod-storage.test.mjs",
