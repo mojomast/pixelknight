@@ -598,6 +598,52 @@
         max-width: 34em; font-size: 13px; pointer-events: none;
       }
       .save-warning[hidden] { display: none; }
+
+      /* #155 cinema mode: fixed gameplay rect with the HUD moved into the bands. */
+      html:has(body.cinema-bands), html:has(body.cinema-overlay),
+      body.cinema-bands, body.cinema-overlay { background: #000; }
+      /* Only the game canvas (a direct child of body); the minimap canvas lives inside its own panel. */
+      body.cinema-bands > canvas, body.cinema-overlay > canvas {
+        position: fixed;
+        left: var(--cine-x);
+        top: var(--cine-y);
+        width: var(--cine-w);
+        height: var(--cine-h);
+      }
+      body.cinema-bands #top-left,
+      body.cinema-bands #top-center,
+      body.cinema-bands #top-right {
+        top: 0;
+        max-height: var(--cine-top);
+        overflow: hidden;
+      }
+      /* Bottom band: ability box left, objective/interact prompt centre, coach right, side by side so nothing stacks. */
+      body.cinema-bands #weapon-box,
+      body.cinema-bands #objective,
+      body.cinema-bands #coach {
+        bottom: 0;
+        max-height: var(--cine-bottom);
+        overflow-y: auto;
+      }
+      body.cinema-bands #coach {
+        left: auto; right: max(16px, env(safe-area-inset-right)); transform: none;
+        width: min(420px, 28vw);
+      }
+      body.cinema-bands #touch { max-height: var(--cine-bottom); }
+      /* World-projected layers use gameplay-rect coordinates, so they sit on the rect, not the window. */
+      body.cinema-bands #float-layer, body.cinema-overlay #float-layer,
+      body.cinema-bands #door-layer, body.cinema-overlay #door-layer,
+      body.cinema-bands #exit-marker-layer, body.cinema-overlay #exit-marker-layer {
+        inset: auto !important;
+        left: var(--cine-x) !important;
+        top: var(--cine-y) !important;
+        width: var(--cine-w) !important;
+        height: var(--cine-h) !important;
+      }
+      body.cinema-bands #quest-marker, body.cinema-overlay #quest-marker {
+        left: var(--cine-x);
+        top: var(--cine-y);
+      }
     </style>
   </head>
   <body>

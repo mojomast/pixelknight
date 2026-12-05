@@ -100,6 +100,7 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // moved to src/core/roomwaves.ts; game.ts only spawns what nextRoomWave() returns.
 // #132: 3616 -> 3621 for the recover-profile wiring (two imports + a 3-line hud.bindRecover call) on top of
 // the #124 extraction; measured on the post-merge tree after merging origin/main into this branch.
+// #155: cinema-mode wiring fits under the cap (no raise); caps are a ratchet.
 export const LINE_CAPS = { 'game.ts': 3621, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
 
 export function layerOf(rel) {
