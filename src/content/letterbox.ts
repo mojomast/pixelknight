@@ -55,3 +55,22 @@ export function pointerToGameplay(px: number, py: number, layout: CinemaLayout):
   if (px < r.x || py < r.y || px >= r.x + r.w || py >= r.y + r.h) return null;
   return { x: px - r.x, y: py - r.y };
 }
+
+/** Body class for the DOM layer: null when cinema mode is off or does not apply (portrait), else the layout mode. */
+export function cinemaBodyClass(enabled: boolean, layout: CinemaLayout): 'cinema-bands' | 'cinema-overlay' | null {
+  if (!enabled || layout.mode === 'portrait') return null;
+  return layout.mode === 'bands' ? 'cinema-bands' : 'cinema-overlay';
+}
+
+/** CSS custom properties the DOM layer sets on <body> so index.html can place the canvas and the bands. */
+export function cinemaVars(layout: CinemaLayout): Record<string, string> {
+  const r = layout.rect;
+  return {
+    '--cine-x': `${r.x}px`,
+    '--cine-y': `${r.y}px`,
+    '--cine-w': `${r.w}px`,
+    '--cine-h': `${r.h}px`,
+    '--cine-top': `${layout.topBand}px`,
+    '--cine-bottom': `${layout.bottomBand}px`,
+  };
+}
