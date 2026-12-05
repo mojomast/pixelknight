@@ -10764,6 +10764,7 @@
         "pk-m5-encounter.test.mjs",
         "pk-m5-report.test.mjs",
         "pk-m5-runner.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
         "pk-p56-remeasure.test.mjs",
         "pk-t66-playtest.test.mjs"
@@ -12012,6 +12013,7 @@
         "pk-m1-mechanics.test.mjs",
         "pk-m2-packet.test.mjs",
         "pk-m4-mix.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-mod-player.test.mjs",
         "pk-mod-projsim.test.mjs",
         "pk-p50-room-dispose.test.mjs",
@@ -12155,6 +12157,7 @@
       "tests": [
         "pk-hook4.test.mjs",
         "pk-mix.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-mod-audioport.test.mjs",
         "pk-play-b-session.test.mjs",
         "pk-t111-systems.test.mjs",
@@ -13320,6 +13323,7 @@
         "pk-hook4.test.mjs",
         "pk-m112-build.test.mjs",
         "pk-mix.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-p50-room-dispose.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
         "pk-p56-remeasure.test.mjs",
@@ -13914,7 +13918,9 @@
       "outbound": [
         "frame"
       ],
-      "tests": [],
+      "tests": [
+        "pk-mod-audioport-default.test.mjs"
+      ],
       "tags": [
         "frame"
       ]
@@ -15040,6 +15046,7 @@
         "pk-m112-build.test.mjs",
         "pk-m2-packet.test.mjs",
         "pk-m5-runner.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-mod-audioport.test.mjs",
         "pk-mod-docs.test.mjs",
         "pk-mod-inputport.test.mjs",
@@ -16478,6 +16485,7 @@
       ],
       "tests": [
         "pk-hook.test.mjs",
+        "pk-mod-audioport-default.test.mjs",
         "pk-wire.test.mjs"
       ],
       "tags": [

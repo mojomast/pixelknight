@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootGame, harnessImport } from './harness/game.mjs';
 
-const { ROOM_MECHANICS } = await import('../src/content/roommechanics.ts');
+const { ROOM_MECHANICS, planFor, placementCore, placementReserve } = await import('../src/content/roommechanics.ts');
 const { MECHANICS, PLANNED } = await harnessImport('../../src/rooms/mechanics/index.ts');
 const { LIVE_ELEMENTS } = await harnessImport('../../src/rooms/mechanics/install.ts');
 const { AREAS } = await harnessImport('../../src/region.ts');
@@ -24,9 +24,9 @@ const { PLATE, FUSE_FRAMES } = await import('../src/core/mechanics/spike-pit-lur
 const built = new Set(MECHANICS.map((m) => m.id));
 
 /** Boot, start a run, and stand in `area`. Returns the live room, player and helpers. */
-async function enter(area, { query = '' } = {}) {
+async function enter(area, { query = '', seed = 'M148-' + area } = {}) {
   const h = await bootGame({ query });
-  h.game.startRun('M148-' + area);
+  h.game.startRun(seed);
   h.step(10);
   await h.clearScreens();
   h.e2e.teleport(area, 0, 0);
@@ -43,7 +43,7 @@ const vitals = (h) => { const s = h.pk.snap().player; return s.hp + (s.shield ??
 
 const NEW_FIVE = ['primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate'];
 
-test('every built element has a live adapter, and at least three of the five verb elements are placed', () => {
+test('every built element has a live adapter, and at least two of the five verb elements are placed', () => {
   // Four built elements are gallery-only on purpose (card #148 round 2): a core, a view and tests, no install.ts adapter.
   const galleryOnly = ['bash-launch-off-projectile', 'riposte-deathblow-duel', 'grapple-pull-block-bridge', 'rubble-pillar-drop'];
   for (const id of galleryOnly) {
@@ -52,7 +52,8 @@ test('every built element has a live adapter, and at least three of the five ver
   }
   assert.deepEqual([...LIVE_ELEMENTS].sort(), MECHANICS.map((m) => m.id).filter((id) => !galleryOnly.includes(id)).sort(), 'live adapters = built elements minus the gallery-only four');
   const placed = new Set(ROOM_MECHANICS.flatMap((p) => p.placements.map((e) => e.element)));
-  assert.ok(NEW_FIVE.filter((id) => placed.has(id)).length >= 3, 'three or more of the five are in a room');
+  // Card #151: the approved table places egg and volley; the ring chain (saltglass-cache) is held back, so two. Restore 3 when it lands.
+  assert.ok(NEW_FIVE.filter((id) => placed.has(id)).length >= 2, 'two or more of the five are in a room');
 });
 
 test('install throws only on a genuinely unknown element id', async () => {
@@ -74,7 +75,9 @@ test('install throws only on a genuinely unknown element id', async () => {
 });
 
 test('every id in ROOM_MECHANICS is a built, live element in a standard room', () => {
-  assert.equal(ROOM_MECHANICS.length, 5);
+  assert.equal(ROOM_MECHANICS.length, 8, 'card #151: eight rooms (saltglass-cache is held back, see ROOM-MECHANICS.md)');
+  assert.equal(ROOM_MECHANICS.reduce((n, p) => n + p.placements.length, 0), 9, 'nine placements');
+  for (const dropped of ['cloister', 'ossuary-memorial']) assert.equal(planFor(dropped), undefined, `${dropped} has no placement`);
   const arenaAreas = new Set(SET_PIECES.map((p) => p.area));
   for (const plan of ROOM_MECHANICS) {
     const area = AREAS.find((a) => a.id === plan.area);
@@ -103,8 +106,10 @@ test('a planned room builds one instance per placement; ?mech=0 builds none', as
 });
 
 test('an unplanned room gets no elements', async () => {
-  const { room } = await enter('forge');
-  assert.equal(room().mechanics.list.length, 0);
+  for (const area of ['cloister', 'ossuary-memorial', 'ossuary-cache']) {
+    const { room } = await enter(area);
+    assert.equal(room().mechanics.list.length, 0, area);
+  }
 });
 
 test('the spike pit hurts a foe standing on the plate and not one two metres away', async () => {
@@ -131,6 +136,9 @@ test('no element damages the knight outside its hazard frames', async () => {
       const { h, room, player } = await enter(plan.area);
       h.e2e.defeatAll();
       h.step(2);
+      // Let the room settle with the knight at his spawn: a foe that spawns on a plate (bell-cache's mites) arms it at
+      // entry, and the plate rearms 180 frames after it fires, so the fuse below starts from an idle plate.
+      for (let i = 0; i < 300; i++) { player.x = room().spawnX; player.z = room().spawnZ; h.step(1); }
       // Stand where the element is most dangerous: its origin, one metre in for a lane.
       const at = p.element === 'crossbow-sentry-line' ? { x: p.x + 2, z: p.z } : { x: p.x, z: p.z };
       let last = vitals(h);
@@ -154,7 +162,7 @@ test('no element damages the knight outside its hazard frames', async () => {
         last = now;
       }
       if (p.element === 'spike-pit-lure') {
-        assert.ok(armedFrames >= FUSE_FRAMES - 2, 'the fuse ran before any box appeared');
+        assert.ok(armedFrames >= FUSE_FRAMES - 2, `${plan.area}: the fuse ran before any box appeared (${armedFrames} armed frames, left room: ${h.e2e.state().area !== plan.area})`);
         assert.ok(hurt >= 1, `${plan.area}: the fired spikes do hurt a knight left on the plate`);
       }
     }
@@ -195,6 +203,12 @@ async function ready(area, verbs = []) {
   e.h.step(2);
   return e;
 }
+/** `ready`, in a room that has no plan of its own, with `placements` added to the plan for the length of the build. */
+async function hosted(area, placements, verbs = []) {
+  const plan = { area, placements };
+  ROOM_MECHANICS.push(plan);
+  try { return await ready(area, verbs); } finally { ROOM_MECHANICS.splice(ROOM_MECHANICS.indexOf(plan), 1); }
+}
 const stand = (player, p, face) => { player.x = p.x; player.z = p.z; if (face) { player.facingX = face[0]; player.facingZ = face[1]; } };
 
 test('verbs.ts derives each verb from the Player field it names', () => {
@@ -229,14 +243,14 @@ test('verbs.ts derives each verb from the Player field it names', () => {
 
 test('primed-egg-blast: a real javelin primes it, no javelin does not, the blast burns a foe on it', async () => {
   // No throw: the egg stays idle with the knight standing right there.
-  const quiet = await ready('crypt');
+  const quiet = await ready('cinder-foundry');
   const qm = inst(quiet.room, 'primed-egg-blast');
   for (let i = 0; i < 100; i++) { stand(quiet.player, at(qm, 2, 0), [-1, 0]); quiet.h.step(1); }
   assert.equal(dbg(qm).mode, 'idle', 'no javelin, no prime');
   assert.equal(qm.pushed.length, 0);
 
   // Javelin: prime, fuse, blast, regrow. Foes are parked far away until the fuse is running.
-  const { h, room, player } = await enter('crypt');
+  const { h, room, player } = await enter('cinder-foundry');
   const m = inst(room, 'primed-egg-blast');
   const foes = room().enemies.filter((e) => e.alive && e.kind !== 'wisp' && e.kind !== 'gargoyle').slice(0, 2);
   assert.equal(foes.length, 2, 'two ordinary foes');
@@ -271,7 +285,8 @@ test('primed-egg-blast: a real javelin primes it, no javelin does not, the blast
 
 test('saw-corridor-climb: Rook Climb + interact hops a cliff; no verb or no press does not; a hop in a saw phase burns', async () => {
   const hop = async ({ verbs, press, frame }) => {
-    const { h, room, player } = await ready('ossuary-memorial', verbs);
+    // The saw climb is no longer in the level plan (card #151): host it in a room with no placement, at its old spot.
+    const { h, room, player } = await hosted('ossuary-memorial', [{ element: 'saw-corridor-climb', x: 7, z: 6.5 }], verbs);
     const m = inst(room, 'saw-corridor-climb');
     const from = at(m, 0, 3.6);
     m.frame = frame;
@@ -306,7 +321,8 @@ test('saw-corridor-climb: Rook Climb + interact hops a cliff; no verb or no pres
 
 test('grapple-ring-chain: the Hook zips the knight to a live ring, the band is safe while he hangs, and burns when the ring expires', async () => {
   const run = async ({ verbs, press }) => {
-    const { h, room, player } = await ready('cloister', verbs);
+    // The ring chain's level-plan home (saltglass-cache) is held back (card #151): host it in the cloister at its old spot.
+    const { h, room, player } = await hosted('cloister', [{ element: 'grapple-ring-chain', x: 8, z: 8.5 }], verbs);
     const m = inst(room, 'grapple-ring-chain');
     const start = at(m, -4.7, 0);
     m.frame = 10; // ring 0 live (frames 0-149), ring 1 not yet (from 90)
@@ -342,7 +358,7 @@ test('grapple-ring-chain: the Hook zips the knight to a live ring, the band is s
 
 test('parry-volley-riposte: unguarded bolts burn, a riposte window or a swing deflects them, the last deflect staggers, a strike disarms', async () => {
   const setup = async () => {
-    const e = await ready('bell-cache');
+    const e = await ready('cinder-cache');
     const m = inst(e.room, 'parry-volley-riposte');
     const spot = at(m, -1, 0);
     m.frame = 55; // the first bolt leaves on frame 60
@@ -380,7 +396,8 @@ test('parry-volley-riposte: unguarded bolts burn, a riposte window or a swing de
 });
 
 test('barrel-on-plate: interact lifts and sets down, the plate opens the door, a hazard tile loses it', async () => {
-  const { h, room, player } = await ready('courtyard');
+  // The barrel is no longer in the level plan (card #151): host it in a room with no placement, at its old spot.
+  const { h, room, player } = await hosted('cloister', [{ element: 'barrel-on-plate', x: -9, z: -6 }]);
   const m = inst(room, 'barrel-on-plate');
   const solids0 = room().solids.length;
   const barrelAt = at(m, -3.2, 0.5);
@@ -419,4 +436,85 @@ test('barrel-on-plate: interact lifts and sets down, the plate opens the door, a
   assert.equal(dbg(m).carrying, false);
   assert.equal(dbg(m).lost, true, 'dropped on a hazard tile: lost');
   assert.equal(dbg(m).open, false);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Card #151: the placement audit, and the rebuilt geometry the plan stands on.
+
+// Boxes that only touch (a plate edge on a spur end) do not overlap; 1e-6 absorbs float error in the room's wall maths.
+const hits = (a, b, pad = 0) => a.minX - pad < b.maxX - 1e-6 && a.maxX + pad > b.minX + 1e-6 && a.minZ - pad < b.maxZ - 1e-6 && a.maxZ + pad > b.minZ + 1e-6;
+const hitsPoint = (b, x, z, pad = 0) => x > b.minX - pad && x < b.maxX + pad && z > b.minZ - pad && z < b.maxZ + pad;
+
+test('placement audit: every placement clears the spawn, every exit pad, room.solids, room.lavaZones and the centre', async () => {
+  let checked = 0;
+  for (const plan of ROOM_MECHANICS) {
+    const { room } = await enter(plan.area);
+    const r = room();
+    const own = new Set(r.mechanics.list.flatMap((m) => m.pushed));
+    const lava = r.lavaZones.filter((z) => !own.has(z));
+    for (const p of plan.placements) {
+      const tag = `${plan.area}/${p.element}@(${p.x},${p.z})`;
+      for (const core of placementCore(p)) {
+        assert.ok(!hitsPoint(core, r.spawnX, r.spawnZ, 0.5), `${tag}: clear of the spawn (${r.spawnX}, ${r.spawnZ})`);
+        for (const ex of r.exits) assert.ok(!hitsPoint(core, ex.x, ex.z, 1.0), `${tag}: clear of the ${ex.dir} exit pad (${ex.x}, ${ex.z})`);
+        assert.ok(!hitsPoint(core, 0, 0, 0.5), `${tag}: clear of the room centre`);
+        for (const s of r.solids) assert.ok(!hits(core, s), `${tag}: clear of solid ${JSON.stringify(s)}`);
+        for (const z of lava) assert.ok(!hits(core, z), `${tag}: clear of lava ${JSON.stringify(z)}`);
+        assert.ok(core.minX > r.bounds.minX && core.maxX < r.bounds.maxX && core.minZ > r.bounds.minZ && core.maxZ < r.bounds.maxZ, `${tag}: inside the walkable bounds`);
+      }
+      checked++;
+    }
+  }
+  assert.equal(checked, 9);
+});
+
+test('scatter ordering: no seeded prop solid lands on a planned placement footprint, with or without ?mech=0', async () => {
+  // Several seeds per room: one layout can miss a footprint by luck, which is how the unreserved scatter went unnoticed.
+  const seeds = Array.from({ length: 10 }, (_, i) => `M151-scatter-${i}`);
+  for (const query of ['', 'mech=0']) {
+    for (const plan of ROOM_MECHANICS) {
+      for (const seed of seeds) {
+        const { room } = await enter(plan.area, { query, seed });
+        for (const p of plan.placements) {
+          const foot = placementReserve(p);
+          for (const s of room().propLayer.solids) assert.ok(!hits(foot, s), `${plan.area}/${p.element} ${query} ${seed}: a scattered prop solid sits on its footprint`);
+        }
+      }
+    }
+  }
+});
+
+test('sunken-cache bulkhead and bell-cache spurs leave exactly one 2.4 m throat at x 0, holding the pit plate', async () => {
+  const spur = (s) => s.maxZ - s.minZ > 1.1 && s.maxZ - s.minZ < 1.3 && s.maxX - s.minX > 3;
+  for (const [area, z] of [['sunken-cache', 2.2], ['bell-cache', -3.2]]) {
+    const { room } = await enter(area);
+    const walls = room().solids.filter((s) => spur(s) && s.minZ < z && s.maxZ > z);
+    assert.equal(walls.length, 2, `${area}: two spurs`);
+    const [west, east] = walls.sort((a, b) => a.minX - b.minX);
+    assert.ok(Math.abs(west.maxX + 1.2) < 1e-6 && Math.abs(east.minX - 1.2) < 1e-6, `${area}: throat from x -1.2 to 1.2`);
+    assert.ok(!room().solids.some((s) => hitsPoint(s, 0, z)), `${area}: nothing blocks the throat`);
+    const pit = room().mechanics.list.find((m) => m.id === 'spike-pit-lure');
+    assert.ok(pit && pit.x === 0 && pit.z === z, `${area}: the plate is in the throat`);
+  }
+  // Other rooms of the same kind build no such wall.
+  for (const area of ['crypt', 'courtyard']) {
+    const { room } = await enter(area);
+    assert.ok(!room().solids.some(spur), `${area}: no spur`);
+  }
+});
+
+test('ossuary-cache: no placement, and the squad nudge that was written for it is gone (card #151)', async () => {
+  // The nudge (hexer west, chanter east, off the x 0 exit column) was written to unblock a future element and then
+  // measured: with it the room stopped clearing on seed FL-2 (6.02 s -> no clear, three guards left alive at their
+  // spawn points, identical on repeat). It was reverted rather than shipped, so this test pins the revert: no
+  // placement in the room, and no nudge table entry that could silently come back.
+  const { planFor } = await import('../src/content/roommechanics.ts');
+  assert.equal(planFor('ossuary-cache'), undefined, 'ossuary-cache carries no placement');
+  const { ROOM_SPAWN_NUDGE, SQUAD_SPAWN_NUDGE } = await import('../src/roomplan.ts');
+  assert.equal(ROOM_SPAWN_NUDGE['ossuary-cache'], undefined, 'no room nudge for ossuary-cache');
+  assert.equal(SQUAD_SPAWN_NUDGE['ossuary-cache'], undefined, 'no squad nudge for ossuary-cache');
+  const { room } = await enter('ossuary-cache');
+  const foes = room().enemies.filter((e) => e.alive);
+  assert.ok(foes.length >= 4, `the room still spawns its squad (${foes.length} foes)`);
+  for (const kind of ['chanter', 'hexer']) assert.equal(foes.filter((e) => e.kind === kind).length, 1, `${kind} is present`);
 });
