@@ -63,3 +63,21 @@ test('Phase panel::three areas carry a panel and others do not', async () => {
   assert.equal(solids.length, 1);
   assert.equal(solids[0].phase, true);
 });
+
+test('Phase panel::build draws nothing from the shared Math.random stream', async () => {
+  const { Group } = await import('three/webgpu');
+  const real = Math.random;
+  const group = new Group(); // built before the stub: three.js draws from Math.random in constructors
+  let calls = 0;
+  let seq = 0;
+  Math.random = () => { calls++; return ++seq / 1000; };
+  try {
+    const before = seq;
+    assert.equal(buildPhasePanels(group, [], 'courtyard'), 1);
+    assert.equal(calls, 0);
+    assert.equal(seq, before);
+    assert.equal(Math.random(), (before + 1) / 1000);
+  } finally {
+    Math.random = real;
+  }
+});

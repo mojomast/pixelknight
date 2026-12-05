@@ -26,8 +26,24 @@ export function panelBox(p: PhasePanel, halfW = PANEL_HALF_W, halfD = PANEL_HALF
   return { minX: p.x - hx, maxX: p.x + hx, minZ: p.z - hz, maxZ: p.z + hz, phase: true };
 }
 
-/** Builds the panels for `areaId` into `group` and pushes their phase-tagged boxes into `solids`. Returns the count. */
+/**
+ * Builds the panels for `areaId` into `group` and pushes their phase-tagged boxes into `solids`. Returns the count.
+ * three.js draws from `Math.random` (object uuids) even under Node, which would advance the harness's seeded
+ * stream and shift foe sway/wander in rooms built after a panel. The build therefore runs against a local stub
+ * and the real `Math.random` is restored in `finally`: panel and panel-less rooms leave the stream identical.
+ */
 export function buildPhasePanels(group: Group, solids: AABB[], areaId: string): number {
+  const real = Math.random;
+  let s = 0x2f6e2b1;
+  Math.random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  try {
+    return buildPanels(group, solids, areaId);
+  } finally {
+    Math.random = real;
+  }
+}
+
+function buildPanels(group: Group, solids: AABB[], areaId: string): number {
   let n = 0;
   for (const p of PHASE_PANELS) {
     if (p.area !== areaId) continue;
