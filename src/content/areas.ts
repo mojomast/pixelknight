@@ -332,3 +332,16 @@ export const AREAS: readonly AreaDef[] = [
     ],
   },
 ];
+
+/**
+ * Target fight length per standard room, in seconds (card #71).
+ * The band is decided (card #74, DECISION-PACK decisions 6-8: standard 12-25 s); the point inside
+ * the band is scaled by the room's designed `intensity`, linear from 12 s at 0.15 to 25 s at 0.55,
+ * rounded to the nearest second. PLACEHOLDER proportions: an owner may move any number without
+ * touching code, and the shape is what the card asked to land as data rather than prose.
+ */
+export const FIGHT_TARGET_S: Readonly<Record<string, number>> = {
+  courtyard: 12, cloister: 14, crypt: 19, forge: 19, 'sunken-undercroft': 19,
+  'ossuary-garden': 20, 'saltglass-cache': 21, 'sunken-cache': 22, 'bell-cache': 23,
+  'cinder-cache': 23, 'ossuary-cache': 24, 'cinder-foundry': 25,
+};

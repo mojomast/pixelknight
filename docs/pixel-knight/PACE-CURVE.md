@@ -1,6 +1,6 @@
-# Pacing curve: measured against designed (card #71, proposal only)
+# Pacing curve: measured against designed (card #71)
 
-Status: **proposal for the owners. No difficulty, foe or area data was changed.** The card asks for the curve to land as data, but a difficulty curve is a design choice (the card's acceptor is the owners, and AGENTS.md says not to decide the team's design). This page gives the measured picture, a concrete target per area to react to, and the places where scaling cannot work. If the owners accept or edit the targets, the data change is a separate, mechanical step.
+Status: **the curve's targets are now data in `src/content/areas.ts` (`FIGHT_TARGET_S`). No fight, foe or spawning number was changed by this card.** The shape is a design choice and the owners may move any number in that table without touching code. Section 3 is the curve, section 8 is the measured-vs-target table.
 
 ## 1. Inputs
 
@@ -18,22 +18,22 @@ Across the 12 standard rooms that have a measurement, the rank correlation betwe
 
 Table: the lowest-intensity standard room gets 12 s, the highest 25 s, the rest in proportion to designed intensity. This is arbitrary on purpose; it exists so there is a number to argue with. The alternative is a flat 12 s floor for all (what #93 does today). Gap = target minus measured.
 
-| area | intensity | measured s | intensity-shaped target s | gap s |
+| area | intensity | measured s | intensity-shaped target s | gap s (target − measured) |
 |---|---|---|---|---|
 | courtyard | 0.15 | 2.9 | 12 | 9.1 |
 | cloister | 0.22 | 5.8 | 14 | 8.2 |
-| forge | 0.38 | 11.4 | 19 | 7.6 |
-| crypt | 0.35 | 8.4 | 19 | 10.6 |
-| cinder-foundry | 0.55 | 14.1 | 25 | 10.9 |
-| cinder-cache | 0.50 | 7.9 | 23 | 15.1 |
-| sunken-undercroft | 0.38 | 10.1 | 19 | 8.9 |
+| crypt | 0.35 | 7.9 | 19 | 10.9 |
+| forge | 0.38 | 9.1 | 19 | 9.9 |
+| sunken-undercroft | 0.38 | 8.2 | 19 | 10.8 |
+| ossuary-garden | 0.40 | 11.1 | 20 | 8.9 |
+| saltglass-cache | 0.44 | 13.4 | 21 | 7.6 |
 | sunken-cache | 0.45 | 7.2 | 22 | 14.8 |
 | bell-cache | 0.48 | 4.4 | 23 | 18.6 |
-| ossuary-garden | 0.40 | 11.1 | 20 | 8.9 |
+| cinder-cache | 0.50 | 7.9 | 23 | 15.1 |
 | ossuary-cache | 0.52 | 7.2 | 24 | 16.8 |
-| saltglass-cache | 0.44 | 11.1 | 21 | 9.9 |
+| cinder-foundry | 0.55 | 12.7 | 25 | 12.3 |
 
-The 12 s floor alone already puts 11 of 12 rooms under target (`cinder-foundry`, 14.1 s, is in band). The shaped targets add about 0 to 13 s on top of the floor.
+Measured values are from the fresh run in section 8 (the forge row is the 9.1 s press row, no longer mixed with the older 11.4 s). Targets are data: `FIGHT_TARGET_S` in `src/content/areas.ts`, locked to the shape by `tests/pk-fight-targets.test.mjs`.
 
 ## 4. Where scaling cannot be the answer
 
@@ -69,4 +69,27 @@ The three questions this page carried are answered from the code and the decisio
 2. **The opening courtyard (2.9 s): a stated exception in #87's table, not a retune.** `src/content/areas.ts:92` gives it intensity 0.15, so `foeBudget` is 1 (`src/pacing.ts:163-172`); 2.9 s is the whole fight because there is one foe. Reaching 12 s there means inflating that foe's hit points, which this card forbids.
 3. **Build reconciliation (R3, R4): card #112 owns it.** A build-on pilot run is measured there before #93 retunes anything; the bands here describe a knight with no relics and no tree.
 
-The data change itself (targets into `src/content/` and the measured-vs-target table after it) is still not in this page, and is still not mine to make: it is the mechanical step after the owners accept the shape, and #93 does the retuning.
+The targets are now data (`FIGHT_TARGET_S` in `src/content/areas.ts`), the measured-vs-target table is in section 8, and the rooms still under band are tracked on #148 (mechanic work) and the elite/boss cards.
+
+## 8. Measured vs target after card #93
+
+| area | intensity | target s | measured s | gap s | band |
+|---|---|---|---|---|---|
+| courtyard | 0.15 | 12 | 2.9 | -9.1 | out |
+| cloister | 0.22 | 14 | 5.8 | -8.2 | out |
+| crypt | 0.35 | 19 | 7.9 | -10.9 | out |
+| forge | 0.38 | 19 | 9.1 | -9.9 | out |
+| sunken-undercroft | 0.38 | 19 | 8.2 | -10.8 | out |
+| ossuary-garden | 0.40 | 20 | 11.1 | -8.9 | out |
+| saltglass-cache | 0.44 | 21 | 13.4 (survivor, 6 seeds; press dies on all 3) | -7.6 | in band |
+| sunken-cache | 0.45 | 22 | 7.2 | -14.8 | out |
+| bell-cache | 0.48 | 23 | 4.4 | -18.6 | out |
+| cinder-cache | 0.50 | 23 | 7.9 | -15.1 | out |
+| ossuary-cache | 0.52 | 24 | 7.2 | -16.8 | out |
+| cinder-foundry | 0.55 | 25 | 12.7 | -12.3 | in band (12.7 s), 12.3 s under the shaped target |
+
+2 of 12 standard rooms are inside the decided band; 10 are under it.
+
+Method: press pilot, seeds FL-1..FL-3, no build, `npm run measure:fights`, measured 2026-12-05 on main `5dcb297`. Gap = target minus measured (negative = short of target).
+
+Owner: the residual gaps are #148's mechanic work and the elite/boss cards, not this card.
