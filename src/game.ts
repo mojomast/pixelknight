@@ -99,6 +99,7 @@ import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { exitMarkersForRoom } from './systems/exitindicator';
+import { threatMarkers } from './systems/threatmarkers';
 import { createBlocks } from './systems/blocks';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
@@ -164,6 +165,8 @@ import {
 } from './storyflow';
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
+import { softTarget } from './core/softtarget.ts';
+import { createFoeNav } from './core/foenav.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
@@ -740,6 +743,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
   let arena: { piece: SetPiece; run: ArenaRun } | null = null;
   const arenaFoes = new Set<Enemy>();
+  const foeNav = createFoeNav(() => settings.foeHunt);
   let arenaPending: PendingArenaSpawn[] = [];
   let arenaEntryX = 0;
   let arenaEntryZ = 0;
@@ -2189,9 +2193,9 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     // Update enemies
-    const movers = solids.concat(blockBoxes());
+    const movers = foeNav.frame(solids.concat(blockBoxes()), room.enemies);
     for (const enemy of room.enemies) {
-      const see = lineClear(enemy.x, enemy.z, player.x, player.z, movers);
+      const see = foeNav.see(enemy, player.x, player.z, movers, dt); // line of sight + pathing (core/foenav.ts)
       updateEnemy(
         enemy,
         dt,
@@ -2637,19 +2641,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       return { x: player.x + input.gpAimX * 4, z: player.z + input.gpAimZ * 4 };
     }
     if (input.aimFresh <= 0) {
-      // Soft target: no lock button. The swing faces the nearest foe when the mouse and right stick are idle.
-      if (!room) return null;
-      let best: Enemy | null = null;
-      let bestD = 5.2;
-      for (const enemy of room.enemies) {
-        if (!enemy.alive || (enemy.kind === 'gargoyle' && !enemy.awake)) continue;
-        const d = Math.hypot(enemy.x - player.x, enemy.z - player.z);
-        if (d < bestD) {
-          best = enemy;
-          bestD = d;
-        }
-      }
-      return best ? { x: best.x, z: best.z } : null;
+      // Soft target (core/softtarget.ts): a foe in sight, preferring the way the stick pushes. No lock button.
+      const wish = input.wish();
+      return room ? softTarget(player.x, player.z, wish.x, wish.z, room.enemies, activeSolids().concat(blockBoxes())) : null;
     }
     const size = input.canvasSize();
     ndc.set((input.mx / size.w) * 2 - 1, -(input.my / size.h) * 2 + 1);
@@ -2808,6 +2802,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       const flames = room.torches.map((t) => t.flame);
       updateFlipbooks([...flames, ...bursts], dt, camera.position.x, camera.position.z);
       hud.setExitMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? exitMarkersForRoom(camera, viewport, room.exits) : []);
+      hud.setThreatMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? threatMarkers(camera, viewport, room.enemies, player.x, player.z) : []);
 
       // World-projected Door Reward Labels once gates unlock
       if (started && !runOver && roomCleared && roomRewardClaimed && modalMode === 'none') {

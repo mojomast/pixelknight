@@ -48,6 +48,11 @@ export type Settings = {
   glyphs: GlyphScheme;
   holdToSkip: boolean;
   reducedMotion: boolean;
+  /**
+   * Melee foes keep chasing around cover after losing sight (core/foenav.ts). Off by default:
+   * it changes how fights play, so it stays a playtest toggle until the owners decide (SPEC Open questions).
+   */
+  foeHunt: boolean;
   binds: Record<Action, string[]>;
 };
 
@@ -104,6 +109,7 @@ export function defaultSettings(): Settings {
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
+    foeHunt: false,
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -152,6 +158,7 @@ export function parseSettings(raw: unknown): Settings {
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
+  base.foeHunt = booleanValue(value.foeHunt, base.foeHunt);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {

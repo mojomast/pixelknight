@@ -319,7 +319,9 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/dofkernel.ts` | core | Tilt-shift DoF kernel as data: focus band constants, the 8-tap baseline, the shipped 6-tap kernel, cost helpers | `DOF_KERNEL`, `DOF_BASELINE`, `dofCoc`, `dofFetches`, `dofAvgFetches` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/core/foephases.ts` | core | Foe phase template (card #88): `FOE_PHASES` rows say trigger hp, tell moves, speed, spacing, idle and tint; enemy.ts reads the live row | `phaseOf`, `phaseIndex`, `phaseIndexAt`, `crossesPhase` |
+| `src/core/foenav.ts` | core | Foe steering around solids: snagged melee foes detour, stuck wanderers repick a reachable goal, and (opt-in `foeHunt` setting) melee foes hunt the knight around cover. Wraps line of sight for the foe loop in `game.ts` | `createFoeNav`, `HUNT_MEMORY_S`, `DETOUR_S` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
+| `src/core/navfield.ts` | core | Walkability grid from collision boxes, a breadth-first distance field to one target, and a string-pulled next waypoint | `createNavGrid`, `buildDistances`, `nextWaypoint`, `gridLineClear` |
 | `src/core/mechanics/common.ts` | core | Shared constants and the one fixed timestep for the room-mechanic cores (card #148): walk/dash/attack numbers, the actor state machine and the arena box | `DT`, `WALK_SPEED`, `DASH_FRAMES`, `Actor`, `stepActor` |
 | `src/core/mechanics/spike-gate-dash-window.ts` | core | Pure core of the shutter-timing PoC: a spike gate that opens for 0.4 s every 3 s, and the crossing rule | `ID`, `CYCLE_FRAMES`, `OPEN_FRAMES`, `gateOpen`, `create`, `step`, `autopilot` |
 | `src/core/mechanics/spike-pit-lure.ts` | core | Pure core of the lure-the-foe-onto-the-spikes PoC: plate fuse, spike burst, foe chase and the kill rule | `ID`, `PLATE`, `FUSE_FRAMES`, `create`, `step`, `autopilot` |
@@ -397,6 +399,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |
 | `src/systems/exitindicator.ts` | systems | Off-screen exit edge markers for the current room: projects exits and clamps hidden ones inside the viewport (card #133 CAM-EXIT) | `projectExitMarkers`, `exitMarkersForRoom` |
+| `src/systems/threatmarkers.ts` | systems | Off-screen threat edge markers for awake foes, marked hot while one winds up or charges; reuses the exit-marker projection | `threatMarkers`, `THREAT_RANGE`, `THREAT_MARGIN` |
 | `src/systems/gear-rewards.ts` | systems | Verb, world-gear, relic and side-quest reward grants, and side-quest event advance (card #110, first module over `RunState`) | `createGearRewards`, `GearRewardsDeps` |
 | `src/systems/verbs-cast.ts` | systems | Hook (`castGrapple`) and Riposte (`castRiposte`) casts (card #110, over `RunState`) | `createVerbsCast`, `VerbsCastDeps` |
 | `src/systems/lore-npc.ts` | systems | Lore-page pickup placement and collection; NPC markers and barks stay in `game.ts` (card #110, over `RunState`) | `createLoreNpc`, `LoreNpcDeps`, `LoreMarker` |
@@ -416,6 +419,8 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/roomplan.ts` | core | Room titles, rewards, rules types and static foe tables, incl. the level-gated extras (`whenIndex` entries), `spawnPlan` and `miteCount`; `scripts/room-spawn-report.mjs` prints per-area spawn counts | `ROOM_SPAWNS`, `spawnPlan`, `miteCount`, `roomTitle`, `roomRewardMeta`, `RoomRules` |
 | `src/core/roomrolls.ts` | core | Seed-stable draw for the retired 5-room rolls | `advanceLegacyRoomRolls` |
 | `src/core/roomwaves.ts` | core | Extra waves once a room is otherwise clear (card #124): an area's own second wave (`AREA_SECOND_WAVE`, gale-aerie's 7 elite swoopers) once, then the Swarm Pact pack; game.ts spawns what it returns | `nextRoomWave` |
+| `src/core/softtarget.ts` | core | Soft target when the mouse and right stick are idle: the nearest foe in sight, weighted toward the stick push | `softTarget`, `SOFT_TARGET_RANGE`, `SOFT_TARGET_BIAS` |
+| `src/core/texsampling.ts` | core | Texture sampling policy: sprites nearest with no mipmaps, repeating tiles trilinear mipmaps plus anisotropy (no moiré on far floor rows) | `samplingFor`, `TILE_ANISOTROPY` |
 | `src/region.ts` | core | Lock-and-key graph (re-exports `AREAS`) | `AREAS`, `linkPassable`, `auditReachability`, `areaById`, `mapCells` |
 | `src/areadress.ts` | core | Per-area palette, props, Gale and cache squads, squad adds and spot overrides, extra fodder | `AREA_DRESS`, `AREA_KITS`, `AREA_SQUADS`, `AREA_SQUAD_ADDS`, `AREA_SQUAD_SPOTS`, `AREA_EXTRA_FODDER` |
 | `src/propkit.ts` | render | Instanced prop meshes | `buildPropLayer` |
