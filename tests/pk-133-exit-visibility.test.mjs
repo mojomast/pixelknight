@@ -14,6 +14,11 @@ const DOC = new URL('../docs/pixel-knight/CAM-EXIT.md', import.meta.url);
 const START = '<!-- exit-visibility:start -->';
 const END = '<!-- exit-visibility:end -->';
 
+test('ExitVisibility::test_viewports_are_the_owner_supported_list', () => {
+  // Kyle 2026-12-04 19:38 ET (card #133): 360x640, 1280x800 and 1920x1080; ultrawide is card #155.
+  assert.deepEqual(VIEWPORTS.map((vp) => vp.id), ['360x640', '1280x800', '1920x1080']);
+});
+
 test('ExitVisibility::test_report_complete_and_doc_current', () => {
   const rows = measureExitVisibility();
 
