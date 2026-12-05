@@ -113,7 +113,6 @@ import { MAP_BOUNDS, createMapTravel } from './systems/map-travel';
 import { FogGrid, MarkerSet } from './mapfog.ts';
 import { Minimap } from './minimap.ts';
 import { performanceClock as clock } from './adapters/clock';
-import type { Viewport } from './ports/viewport';
 import { readViewport, setCinemaMode, watchViewport } from './adapters/dom/viewport';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
@@ -292,7 +291,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   // M4 combat weight switch: ?weight=a or ?weight=b (see src/content/combatweight.ts).
   const weight = weightFor(weightVariant(params.get('weight')));
   const forceGl = params.get('gl') === '1';
-  let viewport: Viewport = readViewport();
+  let viewport = readViewport();
   const renderer = new WebGPURenderer({ antialias: false, forceWebGL: forceGl });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(viewport.w, viewport.h);
@@ -3482,7 +3481,6 @@ export async function createGame(hud: Hud): Promise<Game> {
     renderer.setSize(viewport.w, viewport.h);
     map.relayout();
   });
-  setCinemaMode(settings.cinemaMode);
   renderer.setAnimationLoop(frame);
 
   // Diagnostic handle for verification & playtesting inspection

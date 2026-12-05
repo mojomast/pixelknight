@@ -53,5 +53,6 @@ export function watchViewport(cb: (v: Viewport) => void): () => void {
     cb(readViewport());
   };
   window.addEventListener('resize', onResize);
+  if (cinema) onResize(); // cinema mode set before the watcher existed: size the renderer to the rect now
   return () => window.removeEventListener('resize', onResize);
 }
