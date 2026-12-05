@@ -84,13 +84,13 @@ The block below is the last committed run. Slice C changed the phase waves, so r
 | seed | outcome | duration s | first boss hit s | hits taken | damage frames | boss HP at end | foes seen | classification |
 |---|---|---|---|---|---|---|---|---|
 | FL-1 | cleared | 82.58 | 1.25 | 24 | 160 | 0/- | 49 | engaged |
-| FL-2 | cleared | 71.58 | 2.18 | 22 | 149 | 0/- | 49 | engaged |
+| FL-2 | cleared | 71.38 | 2.18 | 21 | 149 | 0/- | 49 | engaged |
 | FL-3 | cleared | 75.32 | 1.25 | 15 | 138 | 0/- | 49 | engaged |
-| FL-4 | cleared | 69.67 | 2.07 | 11 | 137 | 0/- | 49 | engaged |
-| FL-5 | cleared | 80.82 | 1.25 | 23 | 147 | 0/- | 49 | engaged |
+| FL-4 | cleared | 76.57 | 2.07 | 23 | 146 | 0/- | 49 | engaged |
+| FL-5 | cleared | 87.15 | 1.25 | 34 | 162 | 0/- | 49 | engaged |
 | FL-6 | cleared | 76.65 | 1.25 | 26 | 150 | 0/- | 49 | engaged |
 
-Cleared: 6/6. Mean fight time (first boss hit to clear): 74.6 s, spread 4.9 s. Engaged: 6/6; not engaged: 0/6.
+Cleared: 6/6. Mean fight time (first boss hit to clear): 76.7 s, spread 5.4 s. Engaged: 6/6; not engaged: 0/6.
 <!-- sanctum-len:end -->
 
 ## Which side the gap was on (pre-slice-C)

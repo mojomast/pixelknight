@@ -139,6 +139,8 @@ export type Hud = {
   spawnFloatText: (screenX: number, screenY: number, text: string, cls?: string) => void;
   setDoorLabels: (labels: { x: number; y: number; title: string; reward: string }[]) => void;
   setExitMarkers: (markers: { exitId: string; x: number; y: number; angle: number }[]) => void;
+  /** Off-screen foes (systems/threatmarkers.ts). `hot` = winding up or charging. */
+  setThreatMarkers: (markers: { id: number; x: number; y: number; angle: number; hot: boolean }[]) => void;
   flashRoomBanner: (title: string, sub: string) => void;
   quest: (view: QuestView | null) => void;
   sideQuests: (lines: readonly string[]) => void;
@@ -261,6 +263,10 @@ export function bindHud(cb: HudCallbacks): Hud {
   exitLayer.id = 'exit-marker-layer';
   exitLayer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
   document.getElementById('hud')!.append(exitLayer);
+  const threatLayer = document.createElement('div');
+  threatLayer.id = 'threat-marker-layer';
+  threatLayer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
+  document.getElementById('hud')!.append(threatLayer);
   const roomToast = document.getElementById('room-toast')!;
   const roomToastTitle = document.getElementById('room-toast-title')!;
   const roomToastSub = document.getElementById('room-toast-sub')!;
@@ -1140,6 +1146,27 @@ export function bindHud(cb: HudCallbacks): Hud {
         const el = exitLayer.children[idx] as HTMLElement;
         el.dataset.exitId = mark.exitId;
         el.style.transform = `translate(${Math.round(mark.x)}px, ${Math.round(mark.y)}px) translate(-50%, -50%) rotate(${(mark.angle - Math.PI / 2).toFixed(2)}rad)`;
+      });
+    },
+
+    setThreatMarkers: (markers) => {
+      while (threatLayer.childElementCount > markers.length) threatLayer.lastElementChild!.remove();
+      while (threatLayer.childElementCount < markers.length) {
+        const el = document.createElement('div');
+        el.className = 'threat-marker';
+        el.textContent = '▲';
+        el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = 'position:absolute;left:0;top:0;font-size:16px;line-height:1;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;transition:color 80ms;';
+        threatLayer.append(el);
+      }
+      markers.forEach((mark, idx) => {
+        const el = threatLayer.children[idx] as HTMLElement;
+        el.dataset.foeId = String(mark.id);
+        el.dataset.hot = mark.hot ? '1' : '0';
+        // Calm: dim red. Winding up: bright, larger. The arrow points out of the screen toward the foe.
+        el.style.color = mark.hot ? '#ff5a3c' : 'rgba(255, 120, 100, 0.55)';
+        const scale = mark.hot ? 1.45 : 1;
+        el.style.transform = `translate(${Math.round(mark.x)}px, ${Math.round(mark.y)}px) translate(-50%, -50%) rotate(${(mark.angle + Math.PI / 2).toFixed(2)}rad) scale(${scale})`;
       });
     },
 

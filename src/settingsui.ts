@@ -15,7 +15,7 @@ import type { Action, GlyphScheme, Palette, Settings, TextSize } from './setting
 
 type TabId = 'audio' | 'controls' | 'display' | 'accessibility';
 type VolumeKey = 'master' | 'music' | 'sfx';
-type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip';
+type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip' | 'foeHunt';
 
 type SettingsMenuOptions = {
   onChange: (settings: Settings) => void;
@@ -622,6 +622,7 @@ export class SettingsMenu {
     this.addToggle(panel, 'shake', 'Screen shake');
     this.addToggle(panel, 'damageNumbers', 'Damage numbers');
     this.addToggle(panel, 'questTracker', 'Quest tracker');
+    this.addToggle(panel, 'foeHunt', 'Foes chase around cover (playtest)');
   }
 
   private buildAccessibilityPanel(panel: HTMLElement): void {

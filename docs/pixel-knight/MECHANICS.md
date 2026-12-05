@@ -81,6 +81,14 @@ Lengthen fights by foe health and encounter size (section 4), not by slowing the
 
 **Why.** The two variants are the two ends of one dial and the owners have not played them yet. Responsiveness is the cheaper regret (a slightly light-feeling game is easy to add weight to with hit-stop and recoveries; a heavy game is hard to make responsive without rewriting animations). **The owners should still play B and A back to back before this is final.**
 
+### Soft target and foe movement (game-polish pass, 2026-12-05)
+
+These are not feel targets; they are notes so the next pass knows they exist.
+
+- **Soft target** (`src/core/softtarget.ts`). With the mouse and right stick idle, the knight faces a foe within 5.2 m, as before. Two changes: the foe must be in sight (its centre or either flank, or within 2 m), so the knight no longer turns toward a foe through a wall; and a stick push prefers foes in that direction, so with two foes close by the push picks the target. A foe behind the knight can still win when it is the only one in reach.
+- **Foe movement** (`src/core/foenav.ts`, `src/core/navfield.ts`). A melee foe that can see the knight but is snagged on a corner now walks a short detour (0.7 s) around it. A wandering foe that stops making progress (for example, its random goal was inside a pillar) picks a new goal it can walk to. Both are always on.
+- **Hunting around cover** is built but off by default (Settings → Display → "Foes chase around cover (playtest)"). It is an open question in [SPEC.md](../../SPEC.md).
+
 ## 3. Damage model
 
 Today: the knight has 6 HP and loses 1 per hit (2 from the boss and its contact). Secrets add up to +3 max HP, and the Heart Locket (`src/gear.ts`) adds more. Hurt grants 0.65 s of invulnerability. Foes have HP from 2 (ember mite) to 18 (boss) and a **poise** meter (1–12); heavies and a riposte fill it, and a full meter sets BREAK, a punish window. M5 measured about 1.7 hits taken per room today (so 6 HP is about 3.5 rooms between shrines).
