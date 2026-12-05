@@ -555,6 +555,8 @@
         body #coach { top: 112px; max-height: 20vh; max-height: 20dvh; }
         body:has(#combo-wrap:not([hidden])) #coach,
         body:has(#boss:not([hidden])) #coach { top: 251px; max-height: 12vh; max-height: 12dvh; }
+        /* The talk panel already says what to do; the objective banner sat under it. */
+        body:has(.dialogue-panel:not([hidden])) #objective { display: none; }
       }
       /* Shop dialog on the phone tier: modal, scrolls, capped at SHOP_MAX_VH_PHONE = 80. */
       @media (max-width: 599px) {
