@@ -10813,7 +10813,8 @@
         "pk-133-exit-visibility.test.mjs",
         "pk-135-hud-caps.test.mjs",
         "pk-135-hud-coverage.test.mjs",
-        "pk-143-hud-overlap.test.mjs"
+        "pk-143-hud-overlap.test.mjs",
+        "pk-155-letterbox.test.mjs"
       ],
       "tags": []
     },
@@ -10932,6 +10933,7 @@
         "pk-144-render-hw.test.mjs",
         "pk-146-save-opts.test.mjs",
         "pk-148-mechanics.test.mjs",
+        "pk-155-letterbox.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
