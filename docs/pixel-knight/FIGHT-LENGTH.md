@@ -36,7 +36,7 @@ npm run measure:fights
 | ossuary-garden | courtyard | standard | 13 | 3 | 11.1 | 0.2 | 10.9-11.28 | 0.7 | 0 | -0.9 |
 | ossuary-memorial | courtyard | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
-| gale-aerie | elite | elite | 4 | 3 | 18.5 | 0.6 | 17.77-19.2 | 3.3 | 0 | 0 |
+| gale-aerie | elite | elite | 4 | 3 | 27.6 | 0 | 27.62-27.62 | 5 | 2 | 0 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
 
@@ -134,7 +134,7 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 | rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
-| gale-aerie | elite | elite | 11 | 6 | 6 | 18.5 | 1.5 | 16.75-21.55 | 3.5 | 0 | 0 | 0 |
+| gale-aerie | elite | elite | 18 | 6 | 6 | 30 | 2.8 | 27.62-36.02 | 6.7 | 0.8 | 0 | 0 |
 | sanctum | boss | boss | 49 | 6 | 4 | 77.6 | 3 | 74.07-81.33 | 14.7 | 4.5 | 2 | 0 |
 | saltglass-cache | crypt | standard | 9 | 6 | 6 | 13.4 | 1.3 | 12.02-15.43 | 3.7 | 0.8 | 0 | 0 |
 
@@ -238,3 +238,5 @@ Fix: gale-aerie's `size` is `normal` instead of `large` in `src/content/areas.ts
 The "clears; no foe left" column is the contract in `tests/pk-124-gale-aerie-reach.test.mjs`. The gale-aerie rows in the committed `results.jsonl` and in the tables above are the re-measure after the second wave below (all six survivor seeds clear).
 
 **Second wave and band (Kyle, 2026-12-04).** After the reach fix the opening pack fell in about 8.5 s. Kyle chose to add a second swooper wave (`AREA_SECOND_WAVE['gale-aerie']` in `src/areadress.ts`, spawned by `nextRoomWave` in `src/core/roomwaves.ts`). A swooper-only wave plateaus near 20 s (4 to 8 elites measured 13 to 22 s), so at 11:16 ET he accepted about 20 s: the wave is 7 elite swoopers and gale-aerie has its own 15-25 s band (`AREA_BANDS` in `scripts/fight-length.mjs`) instead of the 25-45 s named-elite band. Survivor pilot, FL-1 to FL-6: 18.42, 17.77, 19.2, 17.55, 21.55, 16.75 s (mean 18.5 s), all in band; `tests/pk-124-gale-aerie-wave.test.mjs` pins every seed.
+
+**Third wave and band (Kyle, 2026-12-04 19:36 ET).** "Add one swooper wave and move gale-aerie to the 25-45 s named-elite band" replaces the 11:16 ET 15-25 s override. `AREA_THIRD_WAVE['gale-aerie']` adds 7 more elite swoopers on the second wave's spots (which the knight already reaches, so the stall above cannot return); it spawns once the second wave is down, and `AREA_BANDS` is now empty. Survivor pilot, FL-1 to FL-6 (bee X124): 27.62, 29.97, 28.98, 28.97, 36.02, 28.42 s, all in 25-45 s; without the third wave the same seeds measure 16.75-21.55 s.
