@@ -1,3 +1,5 @@
+import { CAMERA_MODES, type CameraMode } from './core/fpview.ts';
+
 export const ACTIONS = [
   'attack',
   'heavy',
@@ -51,8 +53,11 @@ export type Settings = {
   glyphs: GlyphScheme;
   holdToSkip: boolean;
   reducedMotion: boolean;
-  /** Optional first-person camera. Off by default; the top-down camera is the game's default view. */
-  firstPerson: boolean;
+  /**
+   * Camera view: 'top' (the default diorama camera), or the opt-in 'first' (eyes) and 'third'
+   * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
+   */
+  cameraMode: CameraMode;
   binds: Record<Action, string[]>;
 };
 
@@ -114,7 +119,7 @@ export function defaultSettings(): Settings {
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
-    firstPerson: false,
+    cameraMode: 'top',
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -163,7 +168,8 @@ export function parseSettings(raw: unknown): Settings {
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
-  base.firstPerson = booleanValue(value.firstPerson, base.firstPerson);
+  const legacyMode: CameraMode = value.firstPerson === true ? 'first' : base.cameraMode;
+  base.cameraMode = enumValue(value.cameraMode, CAMERA_MODES, legacyMode);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {

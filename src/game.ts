@@ -837,9 +837,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       visible: projVec.z < 1 && projVec.x >= -1.15 && projVec.x <= 1.15 && projVec.y >= -1.15 && projVec.y <= 1.15,
     };
   };
-  const cameraRig = createCameraRig({ camera, sun, post, input, player, projectToScreen, getViewportH: () => viewport.h,
-    wantFirstPerson: () => settings.firstPerson && started && player.alive && !runOver, isFirstPersonSetting: () => settings.firstPerson,
-    setFirstPerson: (on) => { settings = { ...settings, firstPerson: on }; saveSettings(); } });
+  const cameraRig = createCameraRig({ camera, sun, post, input, player, projectToScreen, getViewportH: () => viewport.h, getBounds: () => room?.bounds ?? null,
+    wantMode: () => (started && player.alive && !runOver ? settings.cameraMode : 'top'), getModeSetting: () => settings.cameraMode,
+    setModeSetting: (cameraMode) => { settings = { ...settings, cameraMode }; saveSettings(); } });
 
   const promptGlyph = (action: string): string => {
     const scheme = settings.glyphs === 'auto'
@@ -2696,7 +2696,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     moon.position.x = 14 + focus.x * 0.08;
     mist.position.x = player.x;
     mist.position.z = player.z;
-    // Camera (top-down or optional first person), tilt-shift focus and sun shadow: src/systems/camera-rig.ts.
+    // Camera (top-down, or optional first/third person), tilt-shift focus and sun shadow: src/systems/camera-rig.ts.
     cameraRig.place(focus, trauma * trauma * shakeScale, elapsed);
 
     // Cool HD-2D front fill follows the knight gently
@@ -2734,7 +2734,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       player.rig.mesh.position.y = 0;
       player.rig.mesh.visible = player.iframes <= 0 || Math.floor(elapsed * 24) % 2 === 0;
     }
-    if (cameraRig.isFirstPerson()) player.rig.mesh.visible = false;
+    if (cameraRig.hidesKnight()) player.rig.mesh.visible = false;
     decayFlash(player.rig, dt);
 
     // Update room torches (organic flicker), props, enemies, boss ring, exit labels

@@ -24,7 +24,7 @@
       },
       {
         "file": "src/systems/camera-rig.ts",
-        "lines": 113,
+        "lines": 123,
         "declarations": 4
       },
       {
@@ -106,18 +106,18 @@
     "createGameStart": 281,
     "createGameEnd": 3612,
     "createGameNonRowLines": 412,
-    "clusterCount": 21,
-    "nonLooseClusters": 16,
+    "clusterCount": 22,
+    "nonLooseClusters": 17,
     "looseClusters": 5,
     "largestCluster": 136,
-    "largestNonLooseCluster": 23,
+    "largestNonLooseCluster": 19,
     "rowsCovered": 292,
     "strongComponents": 103,
     "splitComponents": [
       {
         "size": 189,
         "first": 201,
-        "removals": 30
+        "removals": 31
       }
     ]
   },
@@ -156,23 +156,18 @@
       "loose": false,
       "members": [
         "SETTINGS_KEY",
-        "viewport",
         "settings",
         "saveSettings",
-        "camera",
         "binds",
         "journal",
         "shopCloseGuard",
         "shop",
-        "minimap",
         "applySettingsLive",
         "settingsMenu",
         "started",
         "runOver",
         "paused",
         "mapOpen",
-        "projectToScreen",
-        "cameraRig",
         "promptGlyph",
         "continueRun",
         "saveOnLeave",
@@ -182,18 +177,15 @@
       "startLine": 207,
       "endLine": 2899,
       "id": "cluster-02",
-      "memberCount": 23,
+      "memberCount": 18,
       "foreignRefs": [
         "audio",
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "input",
-        "player",
         "dialogue",
         "setMapOpen",
         "opts",
-        "sun",
-        "projVec",
-        "post",
+        "player",
         "damageNumbers",
         "damagePalette",
         "run",
@@ -318,7 +310,24 @@
       ]
     },
     {
-      "label": "cluster-07 (backend-*)",
+      "label": "cluster-07 (camera-*)",
+      "loose": false,
+      "members": [
+        "viewport",
+        "camera",
+        "minimap",
+        "projectToScreen"
+      ],
+      "startLine": 296,
+      "endLine": 839,
+      "id": "cluster-07",
+      "memberCount": 4,
+      "foreignRefs": [
+        "projVec"
+      ]
+    },
+    {
+      "label": "cluster-08 (backend-*)",
       "loose": false,
       "members": [
         "isWebGPU",
@@ -326,14 +335,14 @@
       ],
       "startLine": 307,
       "endLine": 308,
-      "id": "cluster-07",
+      "id": "cluster-08",
       "memberCount": 2,
       "foreignRefs": [
         "renderer"
       ]
     },
     {
-      "label": "cluster-08 (last-*)",
+      "label": "cluster-09 (last-*)",
       "loose": false,
       "members": [
         "extra",
@@ -352,7 +361,7 @@
       ],
       "startLine": 325,
       "endLine": 1078,
-      "id": "cluster-08",
+      "id": "cluster-09",
       "memberCount": 13,
       "foreignRefs": [
         "ALL_AREA_IDS",
@@ -366,7 +375,7 @@
       ]
     },
     {
-      "label": "cluster-09 (run-*)",
+      "label": "cluster-10 (run-*)",
       "loose": false,
       "members": [
         "oathId",
@@ -382,7 +391,7 @@
       ],
       "startLine": 358,
       "endLine": 888,
-      "id": "cluster-09",
+      "id": "cluster-10",
       "memberCount": 10,
       "foreignRefs": [
         "setup",
@@ -392,7 +401,7 @@
       ]
     },
     {
-      "label": "cluster-10 (dialogue-*)",
+      "label": "cluster-11 (dialogue-*)",
       "loose": false,
       "members": [
         "dialoguePlaying",
@@ -402,7 +411,7 @@
       ],
       "startLine": 551,
       "endLine": 764,
-      "id": "cluster-10",
+      "id": "cluster-11",
       "memberCount": 4,
       "foreignRefs": [
         "dialogue",
@@ -410,7 +419,7 @@
       ]
     },
     {
-      "label": "cluster-11 (apply-*)",
+      "label": "cluster-12 (apply-*)",
       "loose": false,
       "members": [
         "grade",
@@ -419,7 +428,7 @@
       ],
       "startLine": 561,
       "endLine": 961,
-      "id": "cluster-11",
+      "id": "cluster-12",
       "memberCount": 3,
       "foreignRefs": [
         "opts",
@@ -432,7 +441,7 @@
       ]
     },
     {
-      "label": "cluster-12 (current-*)",
+      "label": "cluster-13 (current-*)",
       "loose": false,
       "members": [
         "currentSeed",
@@ -440,12 +449,12 @@
       ],
       "startLine": 644,
       "endLine": 645,
-      "id": "cluster-12",
+      "id": "cluster-13",
       "memberCount": 2,
       "foreignRefs": []
     },
     {
-      "label": "cluster-13 (quest-*)",
+      "label": "cluster-14 (quest-*)",
       "loose": false,
       "members": [
         "won",
@@ -453,7 +462,7 @@
       ],
       "startLine": 649,
       "endLine": 1019,
-      "id": "cluster-13",
+      "id": "cluster-14",
       "memberCount": 2,
       "foreignRefs": [
         "visited",
@@ -462,7 +471,7 @@
       ]
     },
     {
-      "label": "cluster-14 (combo-*)",
+      "label": "cluster-15 (combo-*)",
       "loose": false,
       "members": [
         "score",
@@ -475,14 +484,14 @@
       ],
       "startLine": 656,
       "endLine": 883,
-      "id": "cluster-14",
+      "id": "cluster-15",
       "memberCount": 7,
       "foreignRefs": [
         "runScoreMult"
       ]
     },
     {
-      "label": "cluster-15 (coach-*)",
+      "label": "cluster-16 (coach-*)",
       "loose": false,
       "members": [
         "coachStep",
@@ -490,12 +499,12 @@
       ],
       "startLine": 675,
       "endLine": 941,
-      "id": "cluster-15",
+      "id": "cluster-16",
       "memberCount": 2,
       "foreignRefs": []
     },
     {
-      "label": "cluster-16 (add-*)",
+      "label": "cluster-17 (add-*)",
       "loose": false,
       "members": [
         "trauma",
@@ -503,12 +512,12 @@
       ],
       "startLine": 705,
       "endLine": 945,
-      "id": "cluster-16",
+      "id": "cluster-17",
       "memberCount": 2,
       "foreignRefs": []
     },
     {
-      "label": "cluster-17 (loose (save))",
+      "label": "cluster-18 (loose (save))",
       "loose": true,
       "members": [
         "Game",
@@ -517,6 +526,7 @@
         "run",
         "syncRunStats",
         "checkAchievements",
+        "cameraRig",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
         "{openShop, buyFromMerchant}",
         "{tickQuest, addStoryToRoom, questGlyphs}",
@@ -538,18 +548,18 @@
       ],
       "startLine": 247,
       "endLine": 3307,
-      "id": "cluster-17",
-      "memberCount": 24,
+      "id": "cluster-18",
+      "memberCount": 25,
       "foreignRefs": [
         "player",
         "runOver",
-        "audio",
         "room",
+        "audio",
         "saveCodex",
+        "started",
         "meta",
         "save",
         "buildStats",
-        "started",
         "areaId",
         "modalMode",
         "extra",
@@ -565,19 +575,19 @@
         "cleared",
         "verbs",
         "map",
+        "settings",
         "oathId",
         "modifiers",
         "ownedRelics",
+        "input",
         "won",
         "paused",
         "entryDir",
         "visited",
         "elapsed",
         "gainShards",
-        "settings",
         "scene",
         "bank",
-        "input",
         "shop",
         "npcMarkers",
         "roomsClearedCount",
@@ -586,9 +596,12 @@
         "noHitRooms",
         "shortcuts",
         "arena",
+        "projectToScreen",
         "floatAt",
         "syncBuild",
         "pushTags",
+        "viewport",
+        "sun",
         "heals",
         "loreMarkers",
         "gearMarkers",
@@ -618,15 +631,13 @@
         "sideHudDirty",
         "focus",
         "{queueDialogue, queueScript, waitForDialogue}",
-        "projectToScreen",
         "runScoreMult",
         "runShardMult",
         "foeScale",
         "paintChart",
         "startRun",
         "SHRINE_REVIVES",
-        "viewport",
-        "sun",
+        "camera",
         "heroFill",
         "projectiles",
         "smokes",
@@ -634,6 +645,7 @@
         "barks",
         "gearGeometry",
         "gearMaterial",
+        "post",
         "grade",
         "quality",
         "roomTookDamage",
@@ -682,7 +694,7 @@
         "ALL_AREA_IDS",
         "NO_DAMAGE",
         "backend",
-        "camera",
+        "saveSettings",
         "hemi",
         "ridgeMat",
         "ridge",
@@ -717,7 +729,6 @@
         "dialoguePlaying",
         "dialogueDrain",
         "activeScreen",
-        "post",
         "damageNumbers",
         "damageLayer",
         "damagePalette",
@@ -732,7 +743,6 @@
         "arenaPending",
         "codexView",
         "codexTotals",
-        "cameraRig",
         "gainFocus",
         "rulesFor",
         "noteCoach",
@@ -756,7 +766,7 @@
       ]
     },
     {
-      "label": "cluster-18 (loose (room))",
+      "label": "cluster-19 (loose (room))",
       "loose": true,
       "members": [
         "roomTookDamage",
@@ -776,7 +786,7 @@
       ],
       "startLine": 652,
       "endLine": 3244,
-      "id": "cluster-18",
+      "id": "cluster-19",
       "memberCount": 14,
       "foreignRefs": [
         "player",
@@ -906,7 +916,7 @@
       ]
     },
     {
-      "label": "cluster-19 (loose (modal))",
+      "label": "cluster-20 (loose (modal))",
       "loose": true,
       "members": [
         "wellPact",
@@ -917,12 +927,12 @@
       ],
       "startLine": 670,
       "endLine": 751,
-      "id": "cluster-19",
+      "id": "cluster-20",
       "memberCount": 5,
       "foreignRefs": []
     },
     {
-      "label": "cluster-20 (loose (frame))",
+      "label": "cluster-21 (loose (frame))",
       "loose": true,
       "members": [
         "createGame",
@@ -933,7 +943,7 @@
       ],
       "startLine": 281,
       "endLine": 3612,
-      "id": "cluster-20",
+      "id": "cluster-21",
       "memberCount": 5,
       "foreignRefs": [
         "scene",
@@ -946,7 +956,7 @@
       ]
     },
     {
-      "label": "cluster-21 (loose (none))",
+      "label": "cluster-22 (loose (none))",
       "loose": true,
       "members": [
         "GRADES",
@@ -1088,7 +1098,7 @@
       ],
       "startLine": 198,
       "endLine": 2901,
-      "id": "cluster-21",
+      "id": "cluster-22",
       "memberCount": 136,
       "foreignRefs": [
         "map",
@@ -4304,6 +4314,11 @@
     },
     {
       "a": "room",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "room",
       "b": "foeScale",
       "weight": 3
     },
@@ -6939,6 +6954,11 @@
     },
     {
       "a": "tickAudio",
+      "b": "cameraRig",
+      "weight": 2
+    },
+    {
+      "a": "tickAudio",
       "b": "foeScale",
       "weight": 2
     },
@@ -7114,7 +7134,17 @@
     },
     {
       "a": "cameraRig",
+      "b": "foeScale",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
       "b": "pushTags",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "buildTitleRoom",
       "weight": 2
     },
     {
@@ -7124,7 +7154,17 @@
     },
     {
       "a": "cameraRig",
+      "b": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
       "b": "{openShop, buyFromMerchant}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{placeLorePages, collectLore}",
       "weight": 2
     },
     {
@@ -7174,7 +7214,32 @@
     },
     {
       "a": "cameraRig",
+      "b": "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{onAddWave, isWarded, showWard}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "damageEnemy",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "handleEnemyDeath",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
       "b": "sim",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "aimPoint",
       "weight": 2
     },
     {
@@ -7200,6 +7265,11 @@
     {
       "a": "cameraRig",
       "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}",
       "weight": 2
     },
     {
@@ -10683,6 +10753,7 @@
         "settings"
       ],
       "tests": [
+        "pk-first-person.test.mjs",
         "pk-hook4.test.mjs"
       ],
       "tags": [
@@ -13465,6 +13536,7 @@
         "aimPoint",
         "beginRun",
         "buildTitleRoom",
+        "cameraRig",
         "damageEnemy",
         "enterArea",
         "foeScale",
@@ -13485,7 +13557,7 @@
         "{resetArena, currentSetPiece, updateArena}",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 22,
+      "inboundCount": 23,
       "outbound": [
         "BuiltRoom"
       ],
@@ -15739,6 +15811,7 @@
         "player",
         "post",
         "projectToScreen",
+        "room",
         "runOver",
         "saveSettings",
         "settings",
@@ -15748,7 +15821,8 @@
       ],
       "tests": [],
       "tags": [
-        "save"
+        "save",
+        "room"
       ]
     },
     {

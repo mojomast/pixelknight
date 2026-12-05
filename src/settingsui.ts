@@ -12,10 +12,11 @@ import {
   serializeSettings,
 } from './settings.ts';
 import type { Action, GlyphScheme, Palette, Settings, TextSize } from './settings.ts';
+import type { CameraMode } from './core/fpview.ts';
 
 type TabId = 'audio' | 'controls' | 'display' | 'accessibility';
 type VolumeKey = 'master' | 'music' | 'sfx';
-type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip' | 'firstPerson';
+type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip';
 
 type SettingsMenuOptions = {
   onChange: (settings: Settings) => void;
@@ -47,9 +48,9 @@ const ACTION_LABELS: Record<Action, string> = {
   moveDown: 'Move down',
   moveLeft: 'Move left',
   moveRight: 'Move right',
-  turnLeft: 'Turn left (first person)',
-  turnRight: 'Turn right (first person)',
-  view: 'Toggle first-person camera',
+  turnLeft: 'Turn left (first/third person)',
+  turnRight: 'Turn right (first/third person)',
+  view: 'Cycle camera view',
   grade: 'Cycle picture style',
   quality: 'Cycle quality',
   shake: 'Toggle soft shake',
@@ -277,6 +278,7 @@ export class SettingsMenu {
   private readonly status: HTMLParagraphElement;
   private readonly glyphSelect: HTMLSelectElement;
   private readonly textSizeSelect: HTMLSelectElement;
+  private readonly cameraSelect: HTMLSelectElement;
   private readonly tabs = new Map<TabId, HTMLButtonElement>();
   private readonly panels = new Map<TabId, HTMLElement>();
   private readonly volumeInputs = new Map<VolumeKey, HTMLInputElement>();
@@ -358,6 +360,16 @@ export class SettingsMenu {
       (value) => this.patch({ glyphs: value as GlyphScheme }),
     );
     this.addSelectRow(this.panels.get('display')!, 'Prompt glyphs', this.glyphSelect);
+    this.cameraSelect = this.makeSelect(
+      'Camera',
+      [
+        ['top', 'Top-down (default)'],
+        ['first', 'First person'],
+        ['third', 'Third person (behind the knight)'],
+      ],
+      (value) => this.patch({ cameraMode: value as CameraMode }),
+    );
+    this.addSelectRow(this.panels.get('display')!, 'Camera', this.cameraSelect);
 
     this.buildAccessibilityPanel(this.panels.get('accessibility')!);
     this.textSizeSelect = this.makeSelect(
@@ -625,7 +637,6 @@ export class SettingsMenu {
     this.addToggle(panel, 'shake', 'Screen shake');
     this.addToggle(panel, 'damageNumbers', 'Damage numbers');
     this.addToggle(panel, 'questTracker', 'Quest tracker');
-    this.addToggle(panel, 'firstPerson', 'First-person camera');
   }
 
   private buildAccessibilityPanel(panel: HTMLElement): void {
@@ -711,6 +722,7 @@ export class SettingsMenu {
     for (const [key, input] of this.toggleInputs) input.checked = this.settings[key];
     this.glyphSelect.value = this.settings.glyphs;
     this.textSizeSelect.value = this.settings.textSize;
+    this.cameraSelect.value = this.settings.cameraMode;
     this.renderBinds();
     this.syncChrome();
   }

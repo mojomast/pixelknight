@@ -12,7 +12,7 @@ This inventory scans `src/game.ts` only; the 17 modules moved out of it into `sr
 | `src/systems/arena.ts` | 185 | 3 |
 | `src/systems/blocks.ts` | 138 | 2 |
 | `src/systems/bosswave.ts` | 67 | 2 |
-| `src/systems/camera-rig.ts` | 113 | 4 |
+| `src/systems/camera-rig.ts` | 123 | 4 |
 | `src/systems/codex.ts` | 36 | 2 |
 | `src/systems/dialogue.ts` | 57 | 2 |
 | `src/systems/exitindicator.ts` | 86 | 7 |
@@ -52,7 +52,7 @@ The total is **292, not 238**. The card's figure does not match this rule; the r
 
 ## Derivation
 
-Rows are found by indentation and regex over the source text (no TypeScript AST); a row spans from its declaration line to the last line before the next line at the same indent that does not close a bracket or continue an expression. Outbound references of a row are the identifiers in its span that are the name (or a destructured binding) of another row, plus identifiers it uses that were imported from other `src/` modules (253 imported names); inbound is the inverse, and matching is by whole identifier token, not scope-aware, so comments, strings and shadowed names also count. Clusters are built from an undirected weighted graph over rows (the full graph is in the JSON as `edges`): an edge weighs 1 when one row references the other, 2 when both do (mutual), and +2 more when both mention the same `let` name (approximate shared mutable state). Only strong edges (weight >= 2, i.e. mutual reference or shared `let`) are used for grouping. Connected components over strong edges are kept as clusters when they have 2 to 30 rows; a larger component is split by repeatedly removing the single node with the most strong edges inside the current component (ties: lowest line number) and re-running components until every piece is at most 30 rows. 1 of 103 strong components exceeded 30 rows and were split: one of 189 rows (lowest line 201) split 30 times. Removed hub rows and rows with no strong edge (including single-row leftovers) are not clustered by structure: they become members of `loose` clusters, one per tag in the order save, room, modal, frame (a row with several tags joins its first), and `loose (none)` for rows with no tag. Result: 16 non-loose clusters, largest 23 rows (cap 30, met), and 184 rows in loose clusters. Non-loose clusters are numbered by lowest line, with loose clusters last, and labelled `<most frequent leading identifier token of members>-*` (camelCase/snake split, ties alphabetical), with the lowest line number appended (`-*@line`) when another cluster has the same token. Clusters are candidates derived from references only; no seams are decided here.
+Rows are found by indentation and regex over the source text (no TypeScript AST); a row spans from its declaration line to the last line before the next line at the same indent that does not close a bracket or continue an expression. Outbound references of a row are the identifiers in its span that are the name (or a destructured binding) of another row, plus identifiers it uses that were imported from other `src/` modules (253 imported names); inbound is the inverse, and matching is by whole identifier token, not scope-aware, so comments, strings and shadowed names also count. Clusters are built from an undirected weighted graph over rows (the full graph is in the JSON as `edges`): an edge weighs 1 when one row references the other, 2 when both do (mutual), and +2 more when both mention the same `let` name (approximate shared mutable state). Only strong edges (weight >= 2, i.e. mutual reference or shared `let`) are used for grouping. Connected components over strong edges are kept as clusters when they have 2 to 30 rows; a larger component is split by repeatedly removing the single node with the most strong edges inside the current component (ties: lowest line number) and re-running components until every piece is at most 30 rows. 1 of 103 strong components exceeded 30 rows and were split: one of 189 rows (lowest line 201) split 31 times. Removed hub rows and rows with no strong edge (including single-row leftovers) are not clustered by structure: they become members of `loose` clusters, one per tag in the order save, room, modal, frame (a row with several tags joins its first), and `loose (none)` for rows with no tag. Result: 17 non-loose clusters, largest 19 rows (cap 30, met), and 185 rows in loose clusters. Non-loose clusters are numbered by lowest line, with loose clusters last, and labelled `<most frequent leading identifier token of members>-*` (camelCase/snake split, ties alphabetical), with the lowest line number appended (`-*@line`) when another cluster has the same token. Clusters are candidates derived from references only; no seams are decided here.
 
 Tag legend (substring match on the row text, so a tag is a signal and not a classification; a row may carry several): `save` = save, Save, SAVE_KEY, RUN_KEY, EXTRA_KEY, SETTINGS_KEY, localStorage, serialize. `room` = room, Room, enterArea, areaId, transition. `modal` = modal, Modal, sanctuary, shrine, well, panel. `frame` = frame, requestAnimationFrame, tick, step, update, render, sync.
 
@@ -109,7 +109,7 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `abandon` | createGame | 3246-3265 | 20 |
 | `presentEnding` | createGame | 3267-3307 | 41 |
 
-### room (41 rows)
+### room (42 rows)
 
 | Name | Scope | Lines | LOC |
 |---|---|---|---|
@@ -123,6 +123,7 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 | `noHitRooms` | createGame | 679 | 1 |
 | `areaId` | createGame | 681 | 1 |
 | `tickAudio` | createGame | 809-829 | 21 |
+| `cameraRig` | createGame | 840-842 | 3 |
 | `syncBuild` | createGame | 890-901 | 12 |
 | `rulesFor` | createGame | 903-913 | 11 |
 | `foeScale` | createGame | 915-916 | 2 |
@@ -215,31 +216,32 @@ Tag legend (substring match on the row text, so a tag is a signal and not a clas
 
 ## Clusters
 
-21 clusters (16 non-loose, 5 loose); largest cluster 136 rows (largest non-loose 23); 292 of 292 rows covered. Member names truncated at 20, foreign rows at 12; the JSON has everything.
+22 clusters (17 non-loose, 5 loose); largest cluster 136 rows (largest non-loose 19); 292 of 292 rows covered. Member names truncated at 20, foreign rows at 12; the JSON has everything.
 
 | Cluster | Members | Lines | Member names | Foreign rows referenced |
 |---|---|---|---|---|
 | cluster-01 (open-*) | 11 | 201-2878 | `FAILED_TEXT`, `save`, `saveCodex`, `dialogue`, `activeScreen`, `runMods`, `trackScreen`, `codexView`, `healAmount`, `openJournal`, `openAchievements` | `audio`, `journal`, `shop`, `meta`, `journalData`, `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}` |
-| cluster-02 (settings-*) | 23 | 207-2899 | `SETTINGS_KEY`, `viewport`, `settings`, `saveSettings`, `camera`, `binds`, `journal`, `shopCloseGuard`, `shop`, `minimap`, `applySettingsLive`, `settingsMenu`, `started`, `runOver`, `paused`, `mapOpen`, `projectToScreen`, `cameraRig`, `promptGlyph`, `continueRun` +3 more | `audio`, `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}`, `input`, `player`, `dialogue`, `setMapOpen`, `opts`, `sun`, `projVec`, `post`, `damageNumbers`, `damagePalette` +5 more |
+| cluster-02 (settings-*) | 18 | 207-2899 | `SETTINGS_KEY`, `settings`, `saveSettings`, `binds`, `journal`, `shopCloseGuard`, `shop`, `applySettingsLive`, `settingsMenu`, `started`, `runOver`, `paused`, `mapOpen`, `promptGlyph`, `continueRun`, `saveOnLeave`, `openSettingsMenu`, `openMapFromPause` | `audio`, `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}`, `input`, `dialogue`, `setMapOpen`, `opts`, `player`, `damageNumbers`, `damagePalette`, `run`, `{openShop, buyFromMerchant}`, `beginRun` +2 more |
 | cluster-03 (fog-*) | 2 | 208-578 | `FOG_KEY`, `fog` | `map` |
 | cluster-04 (marker-*) | 2 | 209-587 | `MARKER_KEY`, `markers` | `map` |
 | cluster-05 (checkpoint-*) | 4 | 210-1409 | `SHRINE_REVIVES`, `checkpoint`, `revives`, `tryRevive` | `player`, `audio`, `run`, `floatAt`, `pushTags`, `enterArea`, `finishRun` |
 | cluster-06 (room-*) | 19 | 218-2669 | `E2EState`, `npcMarkers`, `loreMarkers`, `room`, `roomCleared`, `roomRewardClaimed`, `entryDir`, `elapsed`, `runStats`, `arena`, `journalData`, `merchantBark`, `{placeLorePages, collectLore}`, `lastRunSave`, `saveFailureShown`, `writeRun`, `{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}`, `{onAddWave, isWarded, showWard}`, `aimPoint` | `audio`, `run`, `saveCodex`, `player`, `input`, `verbs`, `FAILED_TEXT`, `FOE_NAMES`, `meta`, `saveExtra`, `scene`, `camera` +18 more |
-| cluster-07 (backend-*) | 2 | 307-308 | `isWebGPU`, `backend` | `renderer` |
-| cluster-08 (last-*) | 13 | 325-1078 | `extra`, `saveExtra`, `chartDirty`, `lastChartArea`, `lastChartCount`, `lastChartTarget`, `lastChartHop`, `runShards`, `areaId`, `gainShards`, `sideQuestAtMarker`, `paintChart`, `merchantHere` | `ALL_AREA_IDS`, `input`, `audio`, `visited`, `verbs`, `shortcuts`, `questTarget`, `map` |
-| cluster-09 (run-*) | 10 | 358-888 | `oathId`, `modifiers`, `ownedRelics`, `buildStats`, `player`, `riposteGauge`, `silenceT`, `runScoreMult`, `runShardMult`, `gainFocus` | `setup`, `meta`, `playerRig`, `FOCUS_MAX` |
-| cluster-10 (dialogue-*) | 4 | 551-764 | `dialoguePlaying`, `dialogueDrain`, `e2eSkipDialogue`, `{queueDialogue, queueScript, waitForDialogue}` | `dialogue`, `dialogueJobs` |
-| cluster-11 (apply-*) | 3 | 561-961 | `grade`, `quality`, `applyQuality` | `opts`, `renderer`, `sun`, `particles`, `post`, `map`, `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}` |
-| cluster-12 (current-*) | 2 | 644-645 | `currentSeed`, `rng` | - |
-| cluster-13 (quest-*) | 2 | 649-1019 | `won`, `questTarget` | `visited`, `cleared`, `verbs` |
-| cluster-14 (combo-*) | 7 | 656-883 | `score`, `hallEntry`, `combo`, `maxCombo`, `comboTimer`, `comboMult`, `addComboHit` | `runScoreMult` |
-| cluster-15 (coach-*) | 2 | 675-941 | `coachStep`, `noteCoach` | - |
-| cluster-16 (add-*) | 2 | 705-945 | `trauma`, `addShake` | - |
-| cluster-17 (loose (save)) | 24 | 247-3307 | `Game`, `autoSave`, `saveIndicator`, `run`, `syncRunStats`, `checkAchievements`, `{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}`, `{openShop, buyFromMerchant}`, `{tickQuest, addStoryToRoom, questGlyphs}`, `talkToNpc`, `{resetArena, currentSetPiece, updateArena}`, `enterArea`, `finishRun`, `beginRun`, `loadoutPanel`, `clearRun`, `snapshotRun`, `hasSavedRun`, `handleEnemyDeath`, `sim` +4 more | `player`, `runOver`, `audio`, `room`, `saveCodex`, `meta`, `save`, `buildStats`, `started`, `areaId`, `modalMode`, `extra` +200 more |
-| cluster-18 (loose (room)) | 14 | 652-3244 | `roomTookDamage`, `roomsClearedCount`, `noHitRooms`, `tickAudio`, `syncBuild`, `rulesFor`, `foeScale`, `buildTitleRoom`, `map`, `damageEnemy`, `applyPlayerHurt`, `frame`, `{castGrapple, castRiposte}`, `{openSanctuaryModal, openShrineModal, openWellModal, pickModal}` | `player`, `room`, `audio`, `opts`, `particles`, `buildStats`, `floatAt`, `input`, `areaId`, `hitstop`, `meta`, `oathId` +112 more |
-| cluster-19 (loose (modal)) | 5 | 670-751 | `wellPact`, `shrineCd`, `modalMode`, `sanctuaryOptions`, `modalSelected` | - |
-| cluster-20 (loose (frame)) | 5 | 281-3612 | `createGame`, `renderer`, `particles`, `post`, `coachGlyphs` | `scene`, `Game`, `forceGl`, `isWebGPU`, `camera`, `input`, `promptGlyph` |
-| cluster-21 (loose (none)) | 136 | 198-2901 | `GRADES`, `QUALITIES`, `BLOCKED_TEXT`, `QUEST_IDS`, `FOE_NAMES`, `ALL_AREA_IDS`, `NO_DAMAGE`, `GameOpts`, `E2EHook`, `params`, `storageAtBoot`, `weight`, `forceGl`, `meta`, `storedOpts`, `opts`, `setup`, `scene`, `hemi`, `sun` +116 more | `map`, `player`, `E2EState`, `oathId`, `modifiers`, `camera`, `particles`, `started`, `revives`, `projectToScreen`, `beginRun`, `loadoutPanel` |
+| cluster-07 (camera-*) | 4 | 296-839 | `viewport`, `camera`, `minimap`, `projectToScreen` | `projVec` |
+| cluster-08 (backend-*) | 2 | 307-308 | `isWebGPU`, `backend` | `renderer` |
+| cluster-09 (last-*) | 13 | 325-1078 | `extra`, `saveExtra`, `chartDirty`, `lastChartArea`, `lastChartCount`, `lastChartTarget`, `lastChartHop`, `runShards`, `areaId`, `gainShards`, `sideQuestAtMarker`, `paintChart`, `merchantHere` | `ALL_AREA_IDS`, `input`, `audio`, `visited`, `verbs`, `shortcuts`, `questTarget`, `map` |
+| cluster-10 (run-*) | 10 | 358-888 | `oathId`, `modifiers`, `ownedRelics`, `buildStats`, `player`, `riposteGauge`, `silenceT`, `runScoreMult`, `runShardMult`, `gainFocus` | `setup`, `meta`, `playerRig`, `FOCUS_MAX` |
+| cluster-11 (dialogue-*) | 4 | 551-764 | `dialoguePlaying`, `dialogueDrain`, `e2eSkipDialogue`, `{queueDialogue, queueScript, waitForDialogue}` | `dialogue`, `dialogueJobs` |
+| cluster-12 (apply-*) | 3 | 561-961 | `grade`, `quality`, `applyQuality` | `opts`, `renderer`, `sun`, `particles`, `post`, `map`, `{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}` |
+| cluster-13 (current-*) | 2 | 644-645 | `currentSeed`, `rng` | - |
+| cluster-14 (quest-*) | 2 | 649-1019 | `won`, `questTarget` | `visited`, `cleared`, `verbs` |
+| cluster-15 (combo-*) | 7 | 656-883 | `score`, `hallEntry`, `combo`, `maxCombo`, `comboTimer`, `comboMult`, `addComboHit` | `runScoreMult` |
+| cluster-16 (coach-*) | 2 | 675-941 | `coachStep`, `noteCoach` | - |
+| cluster-17 (add-*) | 2 | 705-945 | `trauma`, `addShake` | - |
+| cluster-18 (loose (save)) | 25 | 247-3307 | `Game`, `autoSave`, `saveIndicator`, `run`, `syncRunStats`, `checkAchievements`, `cameraRig`, `{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}`, `{openShop, buyFromMerchant}`, `{tickQuest, addStoryToRoom, questGlyphs}`, `talkToNpc`, `{resetArena, currentSetPiece, updateArena}`, `enterArea`, `finishRun`, `beginRun`, `loadoutPanel`, `clearRun`, `snapshotRun`, `hasSavedRun`, `handleEnemyDeath` +5 more | `player`, `runOver`, `room`, `audio`, `saveCodex`, `started`, `meta`, `save`, `buildStats`, `areaId`, `modalMode`, `extra` +200 more |
+| cluster-19 (loose (room)) | 14 | 652-3244 | `roomTookDamage`, `roomsClearedCount`, `noHitRooms`, `tickAudio`, `syncBuild`, `rulesFor`, `foeScale`, `buildTitleRoom`, `map`, `damageEnemy`, `applyPlayerHurt`, `frame`, `{castGrapple, castRiposte}`, `{openSanctuaryModal, openShrineModal, openWellModal, pickModal}` | `player`, `room`, `audio`, `opts`, `particles`, `buildStats`, `floatAt`, `input`, `areaId`, `hitstop`, `meta`, `oathId` +112 more |
+| cluster-20 (loose (modal)) | 5 | 670-751 | `wellPact`, `shrineCd`, `modalMode`, `sanctuaryOptions`, `modalSelected` | - |
+| cluster-21 (loose (frame)) | 5 | 281-3612 | `createGame`, `renderer`, `particles`, `post`, `coachGlyphs` | `scene`, `Game`, `forceGl`, `isWebGPU`, `camera`, `input`, `promptGlyph` |
+| cluster-22 (loose (none)) | 136 | 198-2901 | `GRADES`, `QUALITIES`, `BLOCKED_TEXT`, `QUEST_IDS`, `FOE_NAMES`, `ALL_AREA_IDS`, `NO_DAMAGE`, `GameOpts`, `E2EHook`, `params`, `storageAtBoot`, `weight`, `forceGl`, `meta`, `storedOpts`, `opts`, `setup`, `scene`, `hemi`, `sun` +116 more | `map`, `player`, `E2EState`, `oathId`, `modifiers`, `camera`, `particles`, `started`, `revives`, `projectToScreen`, `beginRun`, `loadoutPanel` |
 
 ## Rows
 
@@ -254,7 +256,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `QUEST_IDS` | module | 202 | 1 | 1 | - | - |
 | `FOE_NAMES` | module | 203-205 | 3 | 2 | - | - |
 | `ALL_AREA_IDS` | module | 206 | 1 | 3 | - | - |
-| `SETTINGS_KEY` | module | 207 | 1 | 1 | save | pk-hook4.test.mjs |
+| `SETTINGS_KEY` | module | 207 | 1 | 1 | save | pk-first-person.test.mjs, pk-hook4.test.mjs |
 | `FOG_KEY` | module | 208 | 1 | 1 | - | pk-hook4.test.mjs |
 | `MARKER_KEY` | module | 209 | 1 | 1 | - | pk-hook4.test.mjs |
 | `SHRINE_REVIVES` | module | 210 | 1 | 2 | modal | - |
@@ -370,7 +372,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `settingsMenu` | createGame | 621-634 | 14 | 3 | save | - |
 | `currentSeed` | createGame | 644 | 1 | 4 | - | - |
 | `rng` | createGame | 645 | 1 | 4 | - | pk-roomplan.test.mjs, pk-roomrolls.test.mjs, pk-s72-save-format.test.mjs, pk-s94-room-rng.test.mjs |
-| `room` | createGame | 646 | 1 | 22 | room | pk-124-gale-aerie-reach.test.mjs, pk-124-gale-aerie-wave.test.mjs, pk-124-roomwaves.test.mjs, pk-131-sanctum-len.test.mjs, pk-148-mechanics.test.mjs, pk-148-room-mechanics.test.mjs, pk-93-band-retune.test.mjs, pk-areas-table.test.mjs, pk-arena.test.mjs, pk-b40-stays-empty.test.mjs, pk-b87-band-targets.test.mjs, pk-bestiary.test.mjs, pk-c81-first-chapter.test.mjs, pk-codex.test.mjs, pk-content.test.mjs, pk-counter-tip.test.mjs, pk-d116-sanctuary-skip.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-dress.test.mjs, pk-e79-encounters.test.mjs, pk-enemies-hook.test.mjs, pk-f82-foe-family.test.mjs, pk-first-person.test.mjs, pk-g85-find-once.test.mjs, pk-game-inventory.test.mjs, pk-hook4.test.mjs, pk-m112-build.test.mjs, pk-mix.test.mjs, pk-p50-room-dispose.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-quest.test.mjs, pk-r2-adventure.test.mjs, pk-r4-placement.test.mjs, pk-r4-route.test.mjs, pk-region.test.mjs, pk-roomplan.test.mjs, pk-roomrolls.test.mjs, pk-s94-room-rng.test.mjs, pk-t111-systems.test.mjs, pk-t66-playtest.test.mjs, pk-wave5.test.mjs |
+| `room` | createGame | 646 | 1 | 23 | room | pk-124-gale-aerie-reach.test.mjs, pk-124-gale-aerie-wave.test.mjs, pk-124-roomwaves.test.mjs, pk-131-sanctum-len.test.mjs, pk-148-mechanics.test.mjs, pk-148-room-mechanics.test.mjs, pk-93-band-retune.test.mjs, pk-areas-table.test.mjs, pk-arena.test.mjs, pk-b40-stays-empty.test.mjs, pk-b87-band-targets.test.mjs, pk-bestiary.test.mjs, pk-c81-first-chapter.test.mjs, pk-codex.test.mjs, pk-content.test.mjs, pk-counter-tip.test.mjs, pk-d116-sanctuary-skip.test.mjs, pk-d47-fight-length.test.mjs, pk-d54-fight-length-rest.test.mjs, pk-dress.test.mjs, pk-e79-encounters.test.mjs, pk-enemies-hook.test.mjs, pk-f82-foe-family.test.mjs, pk-first-person.test.mjs, pk-g85-find-once.test.mjs, pk-game-inventory.test.mjs, pk-hook4.test.mjs, pk-m112-build.test.mjs, pk-mix.test.mjs, pk-p50-room-dispose.test.mjs, pk-p55-puzzle-band.test.mjs, pk-p56-remeasure.test.mjs, pk-quest.test.mjs, pk-r2-adventure.test.mjs, pk-r4-placement.test.mjs, pk-r4-route.test.mjs, pk-region.test.mjs, pk-roomplan.test.mjs, pk-roomrolls.test.mjs, pk-s94-room-rng.test.mjs, pk-t111-systems.test.mjs, pk-t66-playtest.test.mjs, pk-wave5.test.mjs |
 | `started` | createGame | 647 | 1 | 18 | - | pk-148-room-mechanics.test.mjs, pk-e79-encounters.test.mjs, pk-s36-confirm.test.mjs, pk-s36-save.test.mjs |
 | `runOver` | createGame | 648 | 1 | 17 | - | pk-play-b-session.test.mjs, pk-s36-save.test.mjs, pk-shrine-checkpoint.test.mjs, pk-t111-systems.test.mjs |
 | `won` | createGame | 649 | 1 | 6 | - | pk-quest.test.mjs |
@@ -467,7 +469,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `journalData` | createGame | 794-807 | 14 | 1 | frame | - |
 | `tickAudio` | createGame | 809-829 | 21 | 1 | room, frame | - |
 | `projectToScreen` | createGame | 831-839 | 9 | 6 | - | pk-first-person.test.mjs |
-| `cameraRig` | createGame | 840-842 | 3 | 2 | save | - |
+| `cameraRig` | createGame | 840-842 | 3 | 2 | save, room | - |
 | `promptGlyph` | createGame | 844-849 | 6 | 3 | - | - |
 | `floatAt` | createGame | 851-867 | 17 | 11 | - | - |
 | `comboMult` | createGame | 869 | 1 | 3 | - | pk-combatmath.test.mjs |
