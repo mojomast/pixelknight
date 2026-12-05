@@ -10,6 +10,8 @@
 //   - the talk panel is taller than TEXT_PANEL_MAX_VH of the viewport.
 // The shop is a modal that owns the whole screen (SHOP_MAX_VH_PHONE caps its
 // card list), so only its overlaps are checked. Coverage is printed, not gated.
+// The touch stick and pad are measured as their own boxes (children of #touch),
+// so a HUD panel sitting on the pad fails the check.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtempSync } from 'node:fs';
@@ -98,7 +100,7 @@ const COVER_JS = `(() => {
       const v = vis(e); if (!v) continue;
       const full = (v.x1 - v.x0) * (v.y1 - v.y0) > 0.9 * W * H;
       const pos = v.cs.position === 'fixed' || v.cs.position === 'absolute';
-      if (pos && e.id !== 'touch' && !(full && !painted(v.cs))) { boxes.push({ id: e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName, x: Math.round(v.x0), y: Math.round(v.y0), w: Math.round(v.x1 - v.x0), h: Math.round(v.y1 - v.y0), pct: +(100 * (v.x1 - v.x0) * (v.y1 - v.y0) / (W * H)).toFixed(1) }); continue; }
+      if ((pos || el.id === 'touch') && e.id !== 'touch' && !(full && !painted(v.cs))) { boxes.push({ id: e.id || (e.className && String(e.className).split(' ')[0]) || e.tagName, x: Math.round(v.x0), y: Math.round(v.y0), w: Math.round(v.x1 - v.x0), h: Math.round(v.y1 - v.y0), pct: +(100 * (v.x1 - v.x0) * (v.y1 - v.y0) / (W * H)).toFixed(1) }); continue; }
       if (depth < 4) walk(e, depth + 1);
     }
   };
