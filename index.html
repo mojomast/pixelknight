@@ -630,6 +630,20 @@
         width: min(420px, 28vw);
       }
       body.cinema-bands #touch { max-height: var(--cine-bottom); }
+      /* World-projected layers use gameplay-rect coordinates, so they sit on the rect, not the window. */
+      body.cinema-bands #float-layer, body.cinema-overlay #float-layer,
+      body.cinema-bands #door-layer, body.cinema-overlay #door-layer,
+      body.cinema-bands #exit-marker-layer, body.cinema-overlay #exit-marker-layer {
+        inset: auto !important;
+        left: var(--cine-x) !important;
+        top: var(--cine-y) !important;
+        width: var(--cine-w) !important;
+        height: var(--cine-h) !important;
+      }
+      body.cinema-bands #quest-marker, body.cinema-overlay #quest-marker {
+        left: var(--cine-x);
+        top: var(--cine-y);
+      }
     </style>
   </head>
   <body>
