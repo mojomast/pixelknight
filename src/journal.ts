@@ -1,4 +1,4 @@
-import { AREAS } from './region.ts';
+import { ALL_AREAS as AREAS } from './region.ts';
 import {
   JOURNAL,
   JOURNAL_TIERS,

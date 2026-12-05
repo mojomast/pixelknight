@@ -73,6 +73,24 @@ test('Region::test_salt_stair_opens_with_the_hook', () => {
 
 `tests/pk-pace.test.mjs` will fail if `INTENSITY` has no key for the new id. Add the number there too. Run `validateContent` and `npm run check:boundaries` as above.
 
+## Add a hand-laid room (the Salt Road and later map series)
+
+The rules, the research behind them and the legend are in [MAP-SERIES.md](./MAP-SERIES.md).
+
+1. Add the id to `SaltRoadAreaId` and a row to `SALT_ROAD_AREAS` in `src/content/saltroad.ts`: kind, size,
+   map cell (the shared 6 × 6 grid; neighbours by cell), links (both ways), intensity, landmark text. Add
+   it to `SALT_ROAD_CHAPTER` for its palette.
+2. Draw its layout in `SALT_ROAD_LAYOUTS` on 1.4 m tiles, north at the top: a shell of `#`/`_`, a
+   two-tile door letter on each linked edge, floor, walls, hazards, an `L`, 2–8 `t`, foes by letter, and at
+   least four `*` for a fight.
+3. Run `node --experimental-strip-types --test tests/pk-map-series.test.mjs`. Every message from
+   `validateLayout` names the tile and the rule it breaks. The chase test reports any foe that pins on its
+   way to a door, and the build test enters the room in the real game and checks that no foe stands in a wall.
+4. If it changes a quest target, update `SALT_ROAD_QUESTS`. `auditQuests(REGIONS.saltroad)` must stay empty.
+
+A new series is a new region: its areas, layouts, quest line and start go in a content file, and an entry
+goes in `REGIONS` in `src/content/regions.ts`. `layoutFor` in `src/core/roomlayout.ts` looks layouts up by area id.
+
 ## Add an enemy
 
 Data alone is not enough. A kind that is missing from the `updateEnemy` chain uses the beetle charge, because that branch is the final `else`.
