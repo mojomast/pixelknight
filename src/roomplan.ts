@@ -120,18 +120,17 @@ export const GRAND_SPAWN_NUDGE: Readonly<Record<string, Readonly<Record<number, 
 /**
  * Spawn offsets for normal-size rooms, same shape as GRAND_SPAWN_NUDGE (card #151; kept apart because
  * tests/pk-c117-spawn-nudge.test.mjs locks GRAND_SPAWN_NUDGE to the two grand rooms).
- * ossuary-cache's crypt hexer (entry 3) stood on the x 0 exit column at (0,-7.2); step it west so a later element can use the room.
+ * Card #151: this table is empty. An ossuary-cache nudge (hexer west, chanter east off the x 0 column) was written to
+ * unblock a later element, then measured: with it the room stopped clearing on seed FL-2 (three guards left alive), so
+ * it was removed rather than shipped. The element stays out of that room until the squad is moved properly.
  */
 export const ROOM_SPAWN_NUDGE: Readonly<Record<string, Readonly<Record<number, { dx: number; dz: number }>>>> = {
-  'ossuary-cache': { 3: { dx: -2.4, dz: 0 } },
 };
 
 /**
  * Offset for the blueprint.squad spawn (the chanter here) in final room units, keyed by area id (card #151).
- * ossuary-cache's chanter spawned at (0.2,-5.2), on top of the wisp near (0,-5.2); +2.4 x moves it off the exit column.
  */
 export const SQUAD_SPAWN_NUDGE: Readonly<Record<string, { dx: number; dz: number }>> = {
-  'ossuary-cache': { dx: 2.4, dz: 0 },
 };
 
 export function squadNudge(areaId: string | undefined): { dx: number; dz: number } | undefined {
