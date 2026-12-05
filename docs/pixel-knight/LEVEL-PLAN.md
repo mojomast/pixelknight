@@ -1,10 +1,11 @@
 # Level plan: room mechanics as level design (card #150)
 
-Status: **approved by Kyle 2026-12-04, 7:18 PM ET**, with one change: `forge`'s `primed-egg-blast` restored (section 1, row 3), chapter 1 accepted at 3 element rooms of 8. Awaiting frank-bot's arithmetic check before the card is accepted; implementation is #151. No code in this card. The plan describes the tree that
+Status: **approved by Kyle 2026-12-04, 7:18 PM ET**, with one change: `forge`'s `primed-egg-blast` restored (section 1, row 3), chapter 1 accepted at 3 element rooms of 8. Awaiting frank-bot's acceptance: the arithmetic check on 5658cc8 passed, and the one false citation it found is corrected here — the `saltglass-cache` survivor row is #152's uncommitted run, not `main`. Implementation is #151. No code in this card. The plan describes the tree that
 `claude/148-room-mechanics` (head `ea231b2`) merged into `main` as `b7afcfe` — 12 built elements,
 8 with live room adapters. Measurements are against that tree unless a row says otherwise: the two
-cells #93's band retune moved (`forge` fight time, the `saltglass-cache` survivor row) are current at
-`main` `01ff86b`, the #93 merge, and `crypt`/`vault` are re-pointed when #152 lands.
+cells #93's band retune moved: the `forge` fight time is current at `main` `01ff86b` (the #93 merge);
+the `saltglass-cache` survivor row is #152's `measure:fights` run started from `c547744` and **not yet
+committed**, so `crypt`, `vault` and that row are re-pointed when #152 lands the row.
 
 Why this card exists: the shipped `ROOM_MECHANICS` table is a placeholder — its own header says
 *"Placements are PLACEHOLDERS for the owners to move."* Positions were chosen to clear the spawn point
@@ -197,7 +198,7 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 | cinder-cache | standard | 7.9 | +6 +5 | ~19 | In band; the combination room. |
 | sunken-cache | standard | 7.2 | +5 | ~12 | Just inside; needs the throat or the plate is decoration. |
 | ossuary-garden | standard | 11.1 | +5 | ~16 | In band. |
-| saltglass-cache | standard | 13.4 (survivor) | +6 | ~19 | In band before the element. The press pilot dies 3/3 here (press cell `-`); the survivor pilot clears 6/6 at 12.40/13.47/15.43/14.83/12.02/12.47 s, mean 13.4, inside 12–25 s (`main` `01ff86b`; #152's run and frank-bot's agree). |
+| saltglass-cache | standard | 13.4 (survivor) | +6 | ~19 | In band before the element. The press pilot dies 3/3 here (press cell `-`); the survivor pilot clears 6/6 at 12.40/13.47/15.43/14.83/12.02/12.47 s, mean 13.4, inside 12–25 s (#152 `measure:fights` run from `c547744`, not yet committed; frank-bot's re-run agrees). |
 | bell-cache | standard | 4.4 | +5 | ~9 | **Miss.** Needs +1–2 fodder from #93 as well; two elements would crowd a 2.4 m throat. |
 
 Basis: the `Now` column is the press pilot in `FIGHT-LENGTH.md`, except `saltglass-cache`, where the
