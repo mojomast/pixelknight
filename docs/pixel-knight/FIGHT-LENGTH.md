@@ -120,7 +120,7 @@ The follow-up table adds one row outside its band:
 |---|---|---|---|
 | belfry | arena | 59.7 | -0.3 |
 
-**Sanctum (card #89).** The press-pilot sanctum row above (6.4 s) is the one-foe, pre-phase press number and is kept only as history; the survivor row in the follow-up table is the real before and after. Before the Sovereign Beetle got its half-health phase (new move list, tighter spacing, faster cadence, two-shade add wave; `FOE_PHASES.boss`), the survivor pilot cleared 4 of 6 seeds with a mean of 6.5 s (spread 0.1). After it: 3 of 6 cleared, mean 9.2 s, spread 1.1, against the 60-90 s boss band. **Residual gap: -50.8 s; the band is not reached.** The phase and add wave are the only lever allowed by the card (boss HP stays 21, no sponge), and they add about 3 s. Three seeds do not clear, for two different reasons. FL-2 and FL-4 cap at 240 s with the boss idle and zero presses: a pilot/pathing condition that predates the phase, not a phase effect, and untouched here. FL-5 ends at 8.65 s with the knight down and both add-wave shades still alive (`shade:patrol:4/5@1.7,-4.4`, `shade:recover:2/5@-1.7,-5.8`); that seed cleared in 6.52 s before the phase, so there the add wave is the difference (filed as #127). Closing the rest of the gap is an owner decision (more phases, a longer add wave, or a band revisit).
+**Sanctum (card #89).** The press-pilot sanctum row above (6.4 s) is the one-foe, pre-phase press number and is kept only as history; the survivor row in the follow-up table is the real number. That survivor row is 77.6 s over the 4 seeds that finish (FL-1 81.33, FL-3 74.07, FL-5 79.57, FL-6 75.4), inside the 60-90 s boss band. An earlier revision of this paragraph reported a post-phase mean of 9.2 s and a residual -50.8 s gap; a full re-measure on `main` at d0f19be (card #90, 2026-12-05) reproduces the 74.07-81.33 s cells and does not reproduce 9.2 s, so the paragraph was corrected. FL-2 and FL-4 still cap at 240 s with the boss idle and zero presses: a pilot/pathing condition, filed as #127 and untouched here.
 
 ## Follow-up: vault, gauntlet, rookery, belfry and bell-spire (cards #54, #56)
 
@@ -240,3 +240,28 @@ The "clears; no foe left" column is the contract in `tests/pk-124-gale-aerie-rea
 **Second wave and band (Kyle, 2026-12-04).** After the reach fix the opening pack fell in about 8.5 s. Kyle chose to add a second swooper wave (`AREA_SECOND_WAVE['gale-aerie']` in `src/areadress.ts`, spawned by `nextRoomWave` in `src/core/roomwaves.ts`). A swooper-only wave plateaus near 20 s (4 to 8 elites measured 13 to 22 s), so at 11:16 ET he accepted about 20 s: the wave is 7 elite swoopers and gale-aerie has its own 15-25 s band (`AREA_BANDS` in `scripts/fight-length.mjs`) instead of the 25-45 s named-elite band. Survivor pilot, FL-1 to FL-6: 18.42, 17.77, 19.2, 17.55, 21.55, 16.75 s (mean 18.5 s), all in band; `tests/pk-124-gale-aerie-wave.test.mjs` pins every seed.
 
 **Third wave and band (Kyle, 2026-12-04 19:36 ET).** "Add one swooper wave and move gale-aerie to the 25-45 s named-elite band" replaces the 11:16 ET 15-25 s override. `AREA_THIRD_WAVE['gale-aerie']` adds 7 more elite swoopers on the second wave's spots (which the knight already reaches, so the stall above cannot return); it spawns once the second wave is down, and `AREA_BANDS` is now empty. Survivor pilot, FL-1 to FL-6 (bee X124): 27.62, 29.97, 28.98, 28.97, 36.02, 28.42 s, all in 25-45 s; without the third wave the same seeds measure 16.75-21.55 s.
+
+## Card #90: HP/poise pass after the phase cards (2026-12-05)
+
+Gate, from the card: ELITE-A (#88) and BOSS-A (#89) are both Done. Method unchanged from #47: one full `npm run measure:fights` on `main` at d0f19be, 84 cells, 16m53s.
+
+**Result: no HP or poise change was needed in any room the phase cards own, and none was made.** Every survivor-pilot row is inside its band, before and after this card:
+
+| area | band | survivor mean s | cleared/runs | in band |
+|---|---|---|---|---|
+| gale-aerie | elite 25-45 | 30 | 6/6 | yes |
+| belfry | arena 60-120 | 60.1 | 5/24 | yes |
+| bell-spire | arena 60-120 | 71.4 | 3/24 | yes |
+| gauntlet | arena 60-120 | 76.5 | 3/6 | yes |
+| rookery | arena 60-120 | 70.3 | 4/6 | yes |
+| sanctum | boss 60-90 | 77.6 | 4/6 | yes |
+| saltglass-cache | standard 12-25 | 13.4 | 6/6 | yes |
+| vault | puzzle 5-15 | 6.5 | 4/6 | yes |
+
+The card allows a change "only where a phase card left a measured gap"; there is no such gap, so HP and poise are untouched and `tests/pk-bestiary.test.mjs`'s `OLD_HP` was not re-baselined. The capped runs in the follow-up table are pilot stalls with foes at full HP (wisps and sleepers the harness cannot reach, and the two idle-boss sanctum seeds filed as #127), not fight-length evidence, and an HP change would not move them.
+
+**The standard rooms are short, and HP is the wrong lever.** Ten rooms measured with the press pilot (all cleared, no falls) sit below the 12 s floor: courtyard 2.9, bell-cache 4.4, cloister 5.8, sunken-cache 7.2, ossuary-cache 7.2, crypt 7.9, cinder-cache 7.9, sunken-undercroft 8.2, forge 9.1, ossuary-garden 11.1. Closing that with HP needs roughly 2x on the courtyard and 4x on the 3 s rooms, which is the sponge this card and Kyle's decision forbid; #90's exclusions route a gap that needs a mechanic to a new card. Filed as **#163 STANDARD-BAND** for the owners to choose between re-banding the opening rooms and adding content.
+
+**One correction in this document.** The sanctum paragraph above (#89) reported a post-phase survivor mean of 9.2 s and a residual -50.8 s gap. This run reproduces 74.07-81.33 s on the four seeds that finish and does not reproduce 9.2 s, so that paragraph now carries the measured numbers.
+
+The run wrote `FIGHT-LENGTH.md` and `results.jsonl`; both are byte-identical to the committed files apart from this section and the sanctum correction, so the committed tables were already current on `main` at d0f19be.
