@@ -17,10 +17,10 @@ npm run measure:fights
 | cloister | crypt | standard | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | -6.2 |
 | well | well | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | forge | forge | standard | 10 | 3 | 9.1 | 1.3 | 7.42-10.68 | 2.7 | 0 | -2.9 |
-| crypt | crypt | standard | 5 | 3 | 8.4 | 0.4 | 7.9-8.67 | 2.3 | 0 | -3.6 |
+| crypt | crypt | standard | 5 | 3 | 7.9 | 0.6 | 7.13-8.67 | 2.3 | 0 | -4.1 |
 | rookery | elite | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | belfry | elite | arena | 1 | 3 | 12.8 | 2.1 | 10.62-14.88 | 2.3 | 0 | -47.2 |
-| sanctum | boss | boss | 1 | 3 | 8.5 | 0 | 8.45-8.45 | 2 | 1 | -51.5 |
+| sanctum | boss | boss | 1 | 3 | - | - | - | 2 | 2 | - |
 | sanctuary | sanctuary | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | vault | puzzle | puzzle | 3 | 3 | - | - | - | 2.3 | 1 | - |
 | gauntlet | elite | arena | 6 | 3 | - | - | - | 2.3 | 3 | - |
@@ -44,9 +44,8 @@ Outside the band:
 - courtyard: -9.1 s
 - cloister: -6.2 s
 - forge: -2.9 s
-- crypt: -3.6 s
+- crypt: -4.1 s
 - belfry: -47.2 s
-- sanctum: -51.5 s
 - cinder-cache: -4.1 s
 - sunken-undercroft: -3.8 s
 - sunken-cache: -4.8 s
@@ -130,16 +129,17 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 <!-- followup:start -->
 | area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| vault | puzzle | puzzle | 3 | 6 | 4 | 5.9 | 0.5 | 5.43-6.53 | 9.7 | 0 | 2 | 0 |
+| vault | puzzle | puzzle | 3 | 6 | 4 | 6.5 | 0.5 | 5.78-7.27 | 9.7 | 0 | 2 | 0 |
 | gauntlet | elite | arena | 25 | 6 | 3 | 76.5 | 11 | 67.12-91.93 | 10.8 | 2.3 | 3 | 0 |
 | rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
 | gale-aerie | elite | elite | 11 | 6 | 6 | 18.5 | 1.5 | 16.75-21.55 | 3.5 | 0 | 0 | 0 |
-| sanctum | boss | boss | 3 | 6 | 3 | 9.2 | 1.1 | 8.37-10.78 | 2.3 | 0.3 | 2 | -50.8 |
+| sanctum | boss | boss | 49 | 6 | 4 | 77.6 | 3 | 74.07-81.33 | 14.7 | 4.5 | 2 | 0 |
+| saltglass-cache | crypt | standard | 9 | 6 | 6 | 13.4 | 1.3 | 12.02-15.43 | 3.7 | 0.8 | 0 | 0 |
 
 Outside the band:
-- sanctum: -50.8 s
+- none
 
 Not measured:
 - vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
@@ -191,7 +191,6 @@ Not measured:
 - bell-spire FL-24: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - sanctum FL-2: capped at 240 s (left: boss:idle:21/21@-0.3,-4.5)
 - sanctum FL-4: capped at 240 s (left: boss:idle:21/21@-0.3,-3.9)
-- sanctum FL-5: fell at 8.65 s (left: shade:patrol:4/5@1.7,-4.4, shade:recover:2/5@-1.7,-5.8)
 <!-- followup:end -->
 
 ## Re-measured: belfry and bell-spire (card #56)
