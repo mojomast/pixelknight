@@ -23,6 +23,11 @@
         "declarations": 2
       },
       {
+        "file": "src/systems/camera-rig.ts",
+        "lines": 123,
+        "declarations": 4
+      },
+      {
         "file": "src/systems/codex.ts",
         "lines": 36,
         "declarations": 2
@@ -83,36 +88,36 @@
         "declarations": 2
       }
     ],
-    "sourceLines": 3621,
-    "importedIdentifiers": 252,
+    "sourceLines": 3612,
+    "importedIdentifiers": 253,
     "cardClaim": 238,
-    "total": 291,
+    "total": 292,
     "module": 17,
-    "createGame": 274,
+    "createGame": 275,
     "kinds": {
-      "const": 182,
+      "const": 183,
       "function": 1,
       "let": 104,
       "type": 4
     },
     "mutableLet": 104,
     "functionExpressionConsts": 60,
-    "nestedDeclarationsExcluded": 225,
-    "createGameStart": 280,
-    "createGameEnd": 3621,
+    "nestedDeclarationsExcluded": 218,
+    "createGameStart": 281,
+    "createGameEnd": 3612,
     "createGameNonRowLines": 412,
     "clusterCount": 22,
     "nonLooseClusters": 17,
     "looseClusters": 5,
     "largestCluster": 136,
     "largestNonLooseCluster": 19,
-    "rowsCovered": 291,
+    "rowsCovered": 292,
     "strongComponents": 103,
     "splitComponents": [
       {
-        "size": 188,
-        "first": 200,
-        "removals": 30
+        "size": 189,
+        "first": 201,
+        "removals": 31
       }
     ]
   },
@@ -133,8 +138,8 @@
         "openJournal",
         "openAchievements"
       ],
-      "startLine": 200,
-      "endLine": 2889,
+      "startLine": 201,
+      "endLine": 2878,
       "id": "cluster-01",
       "memberCount": 11,
       "foreignRefs": [
@@ -169,8 +174,8 @@
         "openSettingsMenu",
         "openMapFromPause"
       ],
-      "startLine": 206,
-      "endLine": 2910,
+      "startLine": 207,
+      "endLine": 2899,
       "id": "cluster-02",
       "memberCount": 18,
       "foreignRefs": [
@@ -197,8 +202,8 @@
         "FOG_KEY",
         "fog"
       ],
-      "startLine": 207,
-      "endLine": 577,
+      "startLine": 208,
+      "endLine": 578,
       "id": "cluster-03",
       "memberCount": 2,
       "foreignRefs": [
@@ -212,8 +217,8 @@
         "MARKER_KEY",
         "markers"
       ],
-      "startLine": 208,
-      "endLine": 586,
+      "startLine": 209,
+      "endLine": 587,
       "id": "cluster-04",
       "memberCount": 2,
       "foreignRefs": [
@@ -229,8 +234,8 @@
         "revives",
         "tryRevive"
       ],
-      "startLine": 209,
-      "endLine": 1405,
+      "startLine": 210,
+      "endLine": 1409,
       "id": "cluster-05",
       "memberCount": 4,
       "foreignRefs": [
@@ -267,8 +272,8 @@
         "{onAddWave, isWarded, showWard}",
         "aimPoint"
       ],
-      "startLine": 217,
-      "endLine": 2665,
+      "startLine": 218,
+      "endLine": 2669,
       "id": "cluster-06",
       "memberCount": 19,
       "foreignRefs": [
@@ -313,8 +318,8 @@
         "minimap",
         "projectToScreen"
       ],
-      "startLine": 295,
-      "endLine": 838,
+      "startLine": 296,
+      "endLine": 839,
       "id": "cluster-07",
       "memberCount": 4,
       "foreignRefs": [
@@ -328,8 +333,8 @@
         "isWebGPU",
         "backend"
       ],
-      "startLine": 306,
-      "endLine": 307,
+      "startLine": 307,
+      "endLine": 308,
       "id": "cluster-08",
       "memberCount": 2,
       "foreignRefs": [
@@ -354,8 +359,8 @@
         "paintChart",
         "merchantHere"
       ],
-      "startLine": 324,
-      "endLine": 1074,
+      "startLine": 325,
+      "endLine": 1078,
       "id": "cluster-09",
       "memberCount": 13,
       "foreignRefs": [
@@ -384,8 +389,8 @@
         "runShardMult",
         "gainFocus"
       ],
-      "startLine": 357,
-      "endLine": 884,
+      "startLine": 358,
+      "endLine": 888,
       "id": "cluster-10",
       "memberCount": 10,
       "foreignRefs": [
@@ -404,8 +409,8 @@
         "e2eSkipDialogue",
         "{queueDialogue, queueScript, waitForDialogue}"
       ],
-      "startLine": 550,
-      "endLine": 763,
+      "startLine": 551,
+      "endLine": 764,
       "id": "cluster-11",
       "memberCount": 4,
       "foreignRefs": [
@@ -421,8 +426,8 @@
         "quality",
         "applyQuality"
       ],
-      "startLine": 560,
-      "endLine": 957,
+      "startLine": 561,
+      "endLine": 961,
       "id": "cluster-12",
       "memberCount": 3,
       "foreignRefs": [
@@ -442,8 +447,8 @@
         "currentSeed",
         "rng"
       ],
-      "startLine": 643,
-      "endLine": 644,
+      "startLine": 644,
+      "endLine": 645,
       "id": "cluster-13",
       "memberCount": 2,
       "foreignRefs": []
@@ -455,8 +460,8 @@
         "won",
         "questTarget"
       ],
-      "startLine": 648,
-      "endLine": 1015,
+      "startLine": 649,
+      "endLine": 1019,
       "id": "cluster-14",
       "memberCount": 2,
       "foreignRefs": [
@@ -477,8 +482,8 @@
         "comboMult",
         "addComboHit"
       ],
-      "startLine": 655,
-      "endLine": 879,
+      "startLine": 656,
+      "endLine": 883,
       "id": "cluster-15",
       "memberCount": 7,
       "foreignRefs": [
@@ -492,8 +497,8 @@
         "coachStep",
         "noteCoach"
       ],
-      "startLine": 674,
-      "endLine": 937,
+      "startLine": 675,
+      "endLine": 941,
       "id": "cluster-16",
       "memberCount": 2,
       "foreignRefs": []
@@ -505,8 +510,8 @@
         "trauma",
         "addShake"
       ],
-      "startLine": 704,
-      "endLine": 941,
+      "startLine": 705,
+      "endLine": 945,
       "id": "cluster-17",
       "memberCount": 2,
       "foreignRefs": []
@@ -521,6 +526,7 @@
         "run",
         "syncRunStats",
         "checkAchievements",
+        "cameraRig",
         "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
         "{openShop, buyFromMerchant}",
         "{tickQuest, addStoryToRoom, questGlyphs}",
@@ -540,20 +546,20 @@
         "abandon",
         "presentEnding"
       ],
-      "startLine": 246,
-      "endLine": 3316,
+      "startLine": 247,
+      "endLine": 3307,
       "id": "cluster-18",
-      "memberCount": 24,
+      "memberCount": 25,
       "foreignRefs": [
         "player",
         "runOver",
-        "audio",
         "room",
+        "audio",
         "saveCodex",
+        "started",
         "meta",
         "save",
         "buildStats",
-        "started",
         "areaId",
         "modalMode",
         "extra",
@@ -569,19 +575,19 @@
         "cleared",
         "verbs",
         "map",
+        "settings",
         "oathId",
         "modifiers",
         "ownedRelics",
+        "input",
         "won",
         "paused",
         "entryDir",
         "visited",
         "elapsed",
         "gainShards",
-        "settings",
         "scene",
         "bank",
-        "input",
         "shop",
         "npcMarkers",
         "roomsClearedCount",
@@ -590,9 +596,12 @@
         "noHitRooms",
         "shortcuts",
         "arena",
+        "projectToScreen",
         "floatAt",
         "syncBuild",
         "pushTags",
+        "viewport",
+        "sun",
         "heals",
         "loreMarkers",
         "gearMarkers",
@@ -622,15 +631,13 @@
         "sideHudDirty",
         "focus",
         "{queueDialogue, queueScript, waitForDialogue}",
-        "projectToScreen",
         "runScoreMult",
         "runShardMult",
         "foeScale",
         "paintChart",
         "startRun",
         "SHRINE_REVIVES",
-        "viewport",
-        "sun",
+        "camera",
         "heroFill",
         "projectiles",
         "smokes",
@@ -687,7 +694,7 @@
         "ALL_AREA_IDS",
         "NO_DAMAGE",
         "backend",
-        "camera",
+        "saveSettings",
         "hemi",
         "ridgeMat",
         "ridge",
@@ -777,8 +784,8 @@
         "{castGrapple, castRiposte}",
         "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}"
       ],
-      "startLine": 651,
-      "endLine": 3253,
+      "startLine": 652,
+      "endLine": 3244,
       "id": "cluster-19",
       "memberCount": 14,
       "foreignRefs": [
@@ -883,6 +890,7 @@
         "shopSpeedMult",
         "shopShieldBonus",
         "buffers",
+        "cameraRig",
         "runScoreMult",
         "runShardMult",
         "gainShards",
@@ -917,8 +925,8 @@
         "sanctuaryOptions",
         "modalSelected"
       ],
-      "startLine": 669,
-      "endLine": 750,
+      "startLine": 670,
+      "endLine": 751,
       "id": "cluster-20",
       "memberCount": 5,
       "foreignRefs": []
@@ -933,8 +941,8 @@
         "post",
         "coachGlyphs"
       ],
-      "startLine": 280,
-      "endLine": 3621,
+      "startLine": 281,
+      "endLine": 3612,
       "id": "cluster-21",
       "memberCount": 5,
       "foreignRefs": [
@@ -1088,8 +1096,8 @@
         "placeRig",
         "lastMs"
       ],
-      "startLine": 197,
-      "endLine": 2912,
+      "startLine": 198,
+      "endLine": 2901,
       "id": "cluster-22",
       "memberCount": 136,
       "foreignRefs": [
@@ -1252,6 +1260,11 @@
     {
       "a": "SETTINGS_KEY",
       "b": "settingsMenu",
+      "weight": 2
+    },
+    {
+      "a": "SETTINGS_KEY",
+      "b": "cameraRig",
       "weight": 2
     },
     {
@@ -1517,6 +1530,11 @@
     {
       "a": "viewport",
       "b": "projectToScreen",
+      "weight": 3
+    },
+    {
+      "a": "viewport",
+      "b": "cameraRig",
       "weight": 3
     },
     {
@@ -2021,6 +2039,11 @@
     },
     {
       "a": "settings",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "settings",
       "b": "promptGlyph",
       "weight": 3
     },
@@ -2057,6 +2080,11 @@
     {
       "a": "saveSettings",
       "b": "settingsMenu",
+      "weight": 3
+    },
+    {
+      "a": "saveSettings",
+      "b": "cameraRig",
       "weight": 3
     },
     {
@@ -2276,6 +2304,11 @@
     },
     {
       "a": "camera",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "camera",
       "b": "map",
       "weight": 2
     },
@@ -2307,6 +2340,11 @@
     {
       "a": "hemi",
       "b": "enterArea",
+      "weight": 1
+    },
+    {
+      "a": "sun",
+      "b": "cameraRig",
       "weight": 1
     },
     {
@@ -2841,6 +2879,11 @@
     },
     {
       "a": "player",
+      "b": "cameraRig",
+      "weight": 1
+    },
+    {
+      "a": "player",
       "b": "floatAt",
       "weight": 1
     },
@@ -2987,6 +3030,11 @@
     {
       "a": "input",
       "b": "applySettingsLive",
+      "weight": 1
+    },
+    {
+      "a": "input",
+      "b": "cameraRig",
       "weight": 1
     },
     {
@@ -3351,6 +3399,11 @@
     },
     {
       "a": "journal",
+      "b": "cameraRig",
+      "weight": 2
+    },
+    {
+      "a": "journal",
       "b": "pushTags",
       "weight": 2
     },
@@ -3468,6 +3521,11 @@
       "a": "shop",
       "b": "tickAudio",
       "weight": 3
+    },
+    {
+      "a": "shop",
+      "b": "cameraRig",
+      "weight": 2
     },
     {
       "a": "shop",
@@ -3821,12 +3879,12 @@
     },
     {
       "a": "post",
-      "b": "applyQuality",
+      "b": "cameraRig",
       "weight": 1
     },
     {
       "a": "post",
-      "b": "sync",
+      "b": "applyQuality",
       "weight": 1
     },
     {
@@ -3951,6 +4009,11 @@
     },
     {
       "a": "minimap",
+      "b": "cameraRig",
+      "weight": 2
+    },
+    {
+      "a": "minimap",
       "b": "map",
       "weight": 3
     },
@@ -4026,6 +4089,11 @@
     },
     {
       "a": "applySettingsLive",
+      "b": "cameraRig",
+      "weight": 2
+    },
+    {
+      "a": "applySettingsLive",
       "b": "promptGlyph",
       "weight": 2
     },
@@ -4077,6 +4145,11 @@
     {
       "a": "settingsMenu",
       "b": "tickAudio",
+      "weight": 2
+    },
+    {
+      "a": "settingsMenu",
+      "b": "cameraRig",
       "weight": 2
     },
     {
@@ -4241,6 +4314,11 @@
     },
     {
       "a": "room",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "room",
       "b": "foeScale",
       "weight": 3
     },
@@ -4346,6 +4424,11 @@
     },
     {
       "a": "started",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "started",
       "b": "pushTags",
       "weight": 3
     },
@@ -4412,6 +4495,11 @@
     {
       "a": "started",
       "b": "abandon",
+      "weight": 3
+    },
+    {
+      "a": "runOver",
+      "b": "cameraRig",
       "weight": 3
     },
     {
@@ -6866,6 +6954,11 @@
     },
     {
       "a": "tickAudio",
+      "b": "cameraRig",
+      "weight": 2
+    },
+    {
+      "a": "tickAudio",
       "b": "foeScale",
       "weight": 2
     },
@@ -7001,6 +7094,11 @@
     },
     {
       "a": "projectToScreen",
+      "b": "cameraRig",
+      "weight": 3
+    },
+    {
+      "a": "projectToScreen",
       "b": "floatAt",
       "weight": 1
     },
@@ -7028,6 +7126,161 @@
       "a": "projectToScreen",
       "b": "sync",
       "weight": 3
+    },
+    {
+      "a": "cameraRig",
+      "b": "promptGlyph",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "foeScale",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "pushTags",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "buildTitleRoom",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "map",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{openShop, buyFromMerchant}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{placeLorePages, collectLore}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{tickQuest, addStoryToRoom, questGlyphs}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "talkToNpc",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{resetArena, currentSetPiece, updateArena}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "enterArea",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "finishRun",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "beginRun",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "snapshotRun",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "continueRun",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "saveOnLeave",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{onAddWave, isWarded, showWard}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "damageEnemy",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "handleEnemyDeath",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "sim",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "aimPoint",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "sync",
+      "weight": 3
+    },
+    {
+      "a": "cameraRig",
+      "b": "openSettingsMenu",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "frame",
+      "weight": 3
+    },
+    {
+      "a": "cameraRig",
+      "b": "{castGrapple, castRiposte}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "abandon",
+      "weight": 2
+    },
+    {
+      "a": "cameraRig",
+      "b": "presentEnding",
+      "weight": 2
     },
     {
       "a": "promptGlyph",
@@ -10365,8 +10618,8 @@
       "name": "GRADES",
       "kind": "const",
       "scope": "module",
-      "startLine": 197,
-      "endLine": 197,
+      "startLine": 198,
+      "endLine": 198,
       "loc": 1,
       "inbound": [
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
@@ -10382,8 +10635,8 @@
       "name": "QUALITIES",
       "kind": "const",
       "scope": "module",
-      "startLine": 198,
-      "endLine": 198,
+      "startLine": 199,
+      "endLine": 199,
       "loc": 1,
       "inbound": [
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
@@ -10399,8 +10652,8 @@
       "name": "BLOCKED_TEXT",
       "kind": "const",
       "scope": "module",
-      "startLine": 199,
-      "endLine": 199,
+      "startLine": 200,
+      "endLine": 200,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -10412,8 +10665,8 @@
       "name": "FAILED_TEXT",
       "kind": "const",
       "scope": "module",
-      "startLine": 200,
-      "endLine": 200,
+      "startLine": 201,
+      "endLine": 201,
       "loc": 1,
       "inbound": [
         "writeRun"
@@ -10431,8 +10684,8 @@
       "name": "QUEST_IDS",
       "kind": "const",
       "scope": "module",
-      "startLine": 201,
-      "endLine": 201,
+      "startLine": 202,
+      "endLine": 202,
       "loc": 1,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -10449,8 +10702,8 @@
       "name": "FOE_NAMES",
       "kind": "const",
       "scope": "module",
-      "startLine": 202,
-      "endLine": 204,
+      "startLine": 203,
+      "endLine": 205,
       "loc": 3,
       "inbound": [
         "journalData",
@@ -10468,8 +10721,8 @@
       "name": "ALL_AREA_IDS",
       "kind": "const",
       "scope": "module",
-      "startLine": 205,
-      "endLine": 205,
+      "startLine": 206,
+      "endLine": 206,
       "loc": 1,
       "inbound": [
         "map",
@@ -10489,8 +10742,8 @@
       "name": "SETTINGS_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 206,
-      "endLine": 206,
+      "startLine": 207,
+      "endLine": 207,
       "loc": 1,
       "inbound": [
         "saveSettings"
@@ -10500,6 +10753,7 @@
         "settings"
       ],
       "tests": [
+        "pk-first-person.test.mjs",
         "pk-hook4.test.mjs"
       ],
       "tags": [
@@ -10510,8 +10764,8 @@
       "name": "FOG_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 207,
-      "endLine": 207,
+      "startLine": 208,
+      "endLine": 208,
       "loc": 1,
       "inbound": [
         "map"
@@ -10530,8 +10784,8 @@
       "name": "MARKER_KEY",
       "kind": "const",
       "scope": "module",
-      "startLine": 208,
-      "endLine": 208,
+      "startLine": 209,
+      "endLine": 209,
       "loc": 1,
       "inbound": [
         "map"
@@ -10550,8 +10804,8 @@
       "name": "SHRINE_REVIVES",
       "kind": "const",
       "scope": "module",
-      "startLine": 209,
-      "endLine": 209,
+      "startLine": 210,
+      "endLine": 210,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -10572,8 +10826,8 @@
       "name": "NO_DAMAGE",
       "kind": "const",
       "scope": "module",
-      "startLine": 210,
-      "endLine": 210,
+      "startLine": 211,
+      "endLine": 211,
       "loc": 1,
       "inbound": [
         "sync"
@@ -10589,8 +10843,8 @@
       "name": "GameOpts",
       "kind": "type",
       "scope": "module",
-      "startLine": 212,
-      "endLine": 215,
+      "startLine": 213,
+      "endLine": 216,
       "loc": 4,
       "inbound": [
         "opts"
@@ -10606,8 +10860,8 @@
       "name": "E2EState",
       "kind": "type",
       "scope": "module",
-      "startLine": 217,
-      "endLine": 234,
+      "startLine": 218,
+      "endLine": 235,
       "loc": 18,
       "inbound": [
         "E2EHook"
@@ -10629,8 +10883,8 @@
       "name": "E2EHook",
       "kind": "type",
       "scope": "module",
-      "startLine": 236,
-      "endLine": 244,
+      "startLine": 237,
+      "endLine": 245,
       "loc": 9,
       "inbound": [],
       "inboundCount": 0,
@@ -10644,8 +10898,8 @@
       "name": "Game",
       "kind": "type",
       "scope": "module",
-      "startLine": 246,
-      "endLine": 278,
+      "startLine": 247,
+      "endLine": 279,
       "loc": 33,
       "inbound": [
         "createGame"
@@ -10680,9 +10934,9 @@
       "name": "createGame",
       "kind": "function",
       "scope": "module",
-      "startLine": 280,
-      "endLine": 3621,
-      "loc": 3342,
+      "startLine": 281,
+      "endLine": 3612,
+      "loc": 3332,
       "inbound": [],
       "inboundCount": 0,
       "outbound": [
@@ -10702,8 +10956,8 @@
       "name": "params",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 281,
-      "endLine": 281,
+      "startLine": 282,
+      "endLine": 282,
       "loc": 1,
       "inbound": [
         "forceGl",
@@ -10720,8 +10974,8 @@
       "name": "storageAtBoot",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 282,
-      "endLine": 282,
+      "startLine": 283,
+      "endLine": 283,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -10735,8 +10989,8 @@
       "name": "weight",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 293,
-      "endLine": 293,
+      "startLine": 294,
+      "endLine": 294,
       "loc": 1,
       "inbound": [
         "frame"
@@ -10774,8 +11028,8 @@
       "name": "forceGl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 294,
-      "endLine": 294,
+      "startLine": 295,
+      "endLine": 295,
       "loc": 1,
       "inbound": [
         "renderer"
@@ -10791,18 +11045,19 @@
       "name": "viewport",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 295,
-      "endLine": 295,
+      "startLine": 296,
+      "endLine": 296,
       "loc": 1,
       "inbound": [
         "camera",
+        "cameraRig",
         "map",
         "minimap",
         "projectToScreen",
         "sync",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 6,
+      "inboundCount": 7,
       "outbound": [
         "Viewport",
         "readViewport"
@@ -10821,8 +11076,8 @@
       "name": "renderer",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 296,
-      "endLine": 296,
+      "startLine": 297,
+      "endLine": 297,
       "loc": 1,
       "inbound": [
         "applyQuality",
@@ -10847,8 +11102,8 @@
       "name": "isWebGPU",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 306,
-      "endLine": 306,
+      "startLine": 307,
+      "endLine": 307,
       "loc": 1,
       "inbound": [
         "backend",
@@ -10868,8 +11123,8 @@
       "name": "backend",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 307,
-      "endLine": 307,
+      "startLine": 308,
+      "endLine": 308,
       "loc": 1,
       "inbound": [
         "Game",
@@ -10890,8 +11145,8 @@
       "name": "meta",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 310,
-      "endLine": 310,
+      "startLine": 311,
+      "endLine": 311,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -10949,6 +11204,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
         "pk-f82-foe-family.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-g83-meta-backup.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-loadout.test.mjs",
@@ -11002,8 +11258,8 @@
       "name": "save",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 312,
-      "endLine": 312,
+      "startLine": 313,
+      "endLine": 313,
       "loc": 1,
       "inbound": [
         "FAILED_TEXT",
@@ -11060,8 +11316,8 @@
       "name": "saveCodex",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 318,
-      "endLine": 323,
+      "startLine": 319,
+      "endLine": 324,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -11092,8 +11348,8 @@
       "name": "extra",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 324,
-      "endLine": 324,
+      "startLine": 325,
+      "endLine": 325,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -11135,8 +11391,8 @@
       "name": "saveExtra",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 330,
-      "endLine": 335,
+      "startLine": 331,
+      "endLine": 336,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -11166,8 +11422,8 @@
       "name": "storedOpts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 336,
-      "endLine": 336,
+      "startLine": 337,
+      "endLine": 337,
       "loc": 1,
       "inbound": [
         "opts"
@@ -11185,8 +11441,8 @@
       "name": "opts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 337,
-      "endLine": 341,
+      "startLine": 338,
+      "endLine": 342,
       "loc": 5,
       "inbound": [
         "abandon",
@@ -11219,13 +11475,14 @@
       "name": "settings",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 342,
-      "endLine": 342,
+      "startLine": 343,
+      "endLine": 343,
       "loc": 1,
       "inbound": [
         "SETTINGS_KEY",
         "applySettingsLive",
         "beginRun",
+        "cameraRig",
         "openSettingsMenu",
         "presentEnding",
         "promptGlyph",
@@ -11234,12 +11491,13 @@
         "sync",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 10,
+      "inboundCount": 11,
       "outbound": [
         "Settings",
         "defaultSettings"
       ],
       "tests": [
+        "pk-first-person.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook4.test.mjs",
         "pk-mod-storage.test.mjs",
@@ -11254,13 +11512,14 @@
       "name": "saveSettings",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 349,
-      "endLine": 355,
+      "startLine": 350,
+      "endLine": 356,
       "loc": 7,
       "inbound": [
+        "cameraRig",
         "settingsMenu"
       ],
-      "inboundCount": 1,
+      "inboundCount": 2,
       "outbound": [
         "SETTINGS_KEY",
         "localStore",
@@ -11276,8 +11535,8 @@
       "name": "setup",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 356,
-      "endLine": 356,
+      "startLine": 357,
+      "endLine": 357,
       "loc": 1,
       "inbound": [
         "modifiers",
@@ -11299,8 +11558,8 @@
       "name": "oathId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 357,
-      "endLine": 357,
+      "startLine": 358,
+      "endLine": 358,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -11327,8 +11586,8 @@
       "name": "modifiers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 358,
-      "endLine": 358,
+      "startLine": 359,
+      "endLine": 359,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -11359,8 +11618,8 @@
       "name": "scene",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 360,
-      "endLine": 360,
+      "startLine": 361,
+      "endLine": 361,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -11388,24 +11647,26 @@
       "name": "camera",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 364,
-      "endLine": 364,
+      "startLine": 365,
+      "endLine": 365,
       "loc": 1,
       "inbound": [
         "aimPoint",
+        "cameraRig",
         "placeRig",
         "post",
         "projectToScreen",
         "sync"
       ],
-      "inboundCount": 5,
+      "inboundCount": 6,
       "outbound": [
         "TUNE",
         "viewport"
       ],
       "tests": [
         "pk-133-exit-indicator.test.mjs",
-        "pk-dress.test.mjs"
+        "pk-dress.test.mjs",
+        "pk-first-person.test.mjs"
       ],
       "tags": []
     },
@@ -11413,8 +11674,8 @@
       "name": "hemi",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 367,
-      "endLine": 367,
+      "startLine": 368,
+      "endLine": 368,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -11429,19 +11690,21 @@
       "name": "sun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 370,
-      "endLine": 370,
+      "startLine": 371,
+      "endLine": 371,
       "loc": 1,
       "inbound": [
         "applyQuality",
         "buildTitleRoom",
+        "cameraRig",
         "enterArea",
         "sync"
       ],
-      "inboundCount": 4,
+      "inboundCount": 5,
       "outbound": [],
       "tests": [
-        "pk-areas-table.test.mjs"
+        "pk-areas-table.test.mjs",
+        "pk-first-person.test.mjs"
       ],
       "tags": []
     },
@@ -11449,8 +11712,8 @@
       "name": "heroFill",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 381,
-      "endLine": 381,
+      "startLine": 382,
+      "endLine": 382,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -11465,8 +11728,8 @@
       "name": "ridgeMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 385,
-      "endLine": 391,
+      "startLine": 386,
+      "endLine": 392,
       "loc": 7,
       "inbound": [
         "enterArea",
@@ -11481,8 +11744,8 @@
       "name": "ridge",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 392,
-      "endLine": 392,
+      "startLine": 393,
+      "endLine": 393,
       "loc": 1,
       "inbound": [
         "sync"
@@ -11498,8 +11761,8 @@
       "name": "moonMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 395,
-      "endLine": 400,
+      "startLine": 396,
+      "endLine": 401,
       "loc": 6,
       "inbound": [
         "moon"
@@ -11513,8 +11776,8 @@
       "name": "moon",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 401,
-      "endLine": 401,
+      "startLine": 402,
+      "endLine": 402,
       "loc": 1,
       "inbound": [
         "sync"
@@ -11533,8 +11796,8 @@
       "name": "mistMat",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 404,
-      "endLine": 411,
+      "startLine": 405,
+      "endLine": 412,
       "loc": 8,
       "inbound": [
         "enterArea",
@@ -11549,8 +11812,8 @@
       "name": "mist",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 412,
-      "endLine": 412,
+      "startLine": 413,
+      "endLine": 413,
       "loc": 1,
       "inbound": [
         "sync"
@@ -11566,8 +11829,8 @@
       "name": "bank",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 417,
-      "endLine": 417,
+      "startLine": 418,
+      "endLine": 418,
       "loc": 1,
       "inbound": [
         "bolts",
@@ -11602,8 +11865,8 @@
       "name": "particles",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 419,
-      "endLine": 419,
+      "startLine": 420,
+      "endLine": 420,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -11638,8 +11901,8 @@
       "name": "projectiles",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 423,
-      "endLine": 423,
+      "startLine": 424,
+      "endLine": 424,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -11661,8 +11924,8 @@
       "name": "slashes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 426,
-      "endLine": 426,
+      "startLine": 427,
+      "endLine": 427,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11681,8 +11944,8 @@
       "name": "dusts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 427,
-      "endLine": 427,
+      "startLine": 428,
+      "endLine": 428,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11701,8 +11964,8 @@
       "name": "impacts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 428,
-      "endLine": 428,
+      "startLine": 429,
+      "endLine": 429,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11721,8 +11984,8 @@
       "name": "sparks",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 429,
-      "endLine": 429,
+      "startLine": 430,
+      "endLine": 430,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11740,8 +12003,8 @@
       "name": "smokes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 430,
-      "endLine": 430,
+      "startLine": 431,
+      "endLine": 431,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11760,8 +12023,8 @@
       "name": "bolts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 431,
-      "endLine": 431,
+      "startLine": 432,
+      "endLine": 432,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11784,8 +12047,8 @@
       "name": "ices",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 432,
-      "endLine": 432,
+      "startLine": 433,
+      "endLine": 433,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11804,8 +12067,8 @@
       "name": "heals",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 433,
-      "endLine": 433,
+      "startLine": 434,
+      "endLine": 434,
       "loc": 1,
       "inbound": [
         "bursts",
@@ -11828,8 +12091,8 @@
       "name": "bursts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 434,
-      "endLine": 434,
+      "startLine": 435,
+      "endLine": 435,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -11853,8 +12116,8 @@
       "name": "bossRing",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 437,
-      "endLine": 437,
+      "startLine": 438,
+      "endLine": 438,
       "loc": 1,
       "inbound": [
         "resetBursts",
@@ -11871,8 +12134,8 @@
       "name": "ownedRelics",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 440,
-      "endLine": 440,
+      "startLine": 441,
+      "endLine": 441,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -11900,8 +12163,8 @@
       "name": "buildStats",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 441,
-      "endLine": 441,
+      "startLine": 442,
+      "endLine": 442,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -11936,8 +12199,8 @@
       "name": "playerRig",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 443,
-      "endLine": 446,
+      "startLine": 444,
+      "endLine": 447,
       "loc": 4,
       "inbound": [
         "player"
@@ -11954,8 +12217,8 @@
       "name": "player",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 448,
-      "endLine": 448,
+      "startLine": 449,
+      "endLine": 449,
       "loc": 1,
       "inbound": [
         "aimPoint",
@@ -11963,6 +12226,7 @@
         "applySettingsLive",
         "beginRun",
         "buildTitleRoom",
+        "cameraRig",
         "damageEnemy",
         "damagePalette",
         "enterArea",
@@ -11987,7 +12251,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 28,
+      "inboundCount": 29,
       "outbound": [
         "buildStats",
         "createPlayer",
@@ -12007,6 +12271,7 @@
         "pk-combat-weight.test.mjs",
         "pk-combatmath.test.mjs",
         "pk-content.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-foestep.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-m1-mechanics.test.mjs",
@@ -12038,14 +12303,15 @@
       "name": "input",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 451,
-      "endLine": 451,
+      "startLine": 452,
+      "endLine": 452,
       "loc": 1,
       "inbound": [
         "aimPoint",
         "applyPlayerHurt",
         "applySettingsLive",
         "beginRun",
+        "cameraRig",
         "coachGlyphs",
         "damageEnemy",
         "frame",
@@ -12057,7 +12323,7 @@
         "{castGrapple, castRiposte}",
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
-      "inboundCount": 14,
+      "inboundCount": 15,
       "outbound": [
         "Input"
       ],
@@ -12067,6 +12333,7 @@
         "pk-148-mechanics.test.mjs",
         "pk-148-room-mechanics.test.mjs",
         "pk-combat-weight.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-hook.test.mjs",
         "pk-hook4.test.mjs",
@@ -12089,8 +12356,8 @@
       "name": "binds",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 454,
-      "endLine": 454,
+      "startLine": 455,
+      "endLine": 455,
       "loc": 1,
       "inbound": [
         "applySettingsLive",
@@ -12104,6 +12371,7 @@
       ],
       "tests": [
         "pk-146-save-opts.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-hook4.test.mjs",
         "pk-settings.test.mjs"
       ],
@@ -12113,8 +12381,8 @@
       "name": "audio",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 458,
-      "endLine": 458,
+      "startLine": 459,
+      "endLine": 459,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -12166,8 +12434,8 @@
       "name": "combatInput",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 463,
-      "endLine": 468,
+      "startLine": 464,
+      "endLine": 469,
       "loc": 6,
       "inbound": [
         "tickAudio"
@@ -12183,8 +12451,8 @@
       "name": "dialogue",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 469,
-      "endLine": 474,
+      "startLine": 470,
+      "endLine": 475,
       "loc": 6,
       "inbound": [
         "beginRun",
@@ -12218,8 +12486,8 @@
       "name": "barks",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 475,
-      "endLine": 475,
+      "startLine": 476,
+      "endLine": 476,
       "loc": 1,
       "inbound": [
         "sim",
@@ -12241,8 +12509,8 @@
       "name": "journal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 476,
-      "endLine": 478,
+      "startLine": 477,
+      "endLine": 479,
       "loc": 3,
       "inbound": [
         "beginRun",
@@ -12278,8 +12546,8 @@
       "name": "shopCloseGuard",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 479,
-      "endLine": 479,
+      "startLine": 480,
+      "endLine": 480,
       "loc": 1,
       "inbound": [
         "frame",
@@ -12294,8 +12562,8 @@
       "name": "shop",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 480,
-      "endLine": 486,
+      "startLine": 481,
+      "endLine": 487,
       "loc": 7,
       "inbound": [
         "abandon",
@@ -12345,8 +12613,8 @@
       "name": "shopGreeting",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 487,
-      "endLine": 487,
+      "startLine": 488,
+      "endLine": 488,
       "loc": 1,
       "inbound": [
         "{openShop, buyFromMerchant}"
@@ -12362,8 +12630,8 @@
       "name": "lastShopBuyAt",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 488,
-      "endLine": 488,
+      "startLine": 489,
+      "endLine": 489,
       "loc": 1,
       "inbound": [
         "{openShop, buyFromMerchant}"
@@ -12377,8 +12645,8 @@
       "name": "lastShopBuyId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 489,
-      "endLine": 489,
+      "startLine": 490,
+      "endLine": 490,
       "loc": 1,
       "inbound": [
         "{openShop, buyFromMerchant}"
@@ -12392,8 +12660,8 @@
       "name": "npcGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 490,
-      "endLine": 490,
+      "startLine": 491,
+      "endLine": 491,
       "loc": 1,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -12407,8 +12675,8 @@
       "name": "npcMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 491,
-      "endLine": 497,
+      "startLine": 492,
+      "endLine": 498,
       "loc": 7,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -12422,8 +12690,8 @@
       "name": "merchantMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 498,
-      "endLine": 504,
+      "startLine": 499,
+      "endLine": 505,
       "loc": 7,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -12437,8 +12705,8 @@
       "name": "questAlertMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 505,
-      "endLine": 510,
+      "startLine": 506,
+      "endLine": 511,
       "loc": 6,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -12450,21 +12718,6 @@
     },
     {
       "name": "questAlertStemGeometry",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 511,
-      "endLine": 511,
-      "loc": 1,
-      "inbound": [
-        "{tickQuest, addStoryToRoom, questGlyphs}"
-      ],
-      "inboundCount": 1,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "questAlertDotGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 512,
@@ -12479,7 +12732,7 @@
       "tags": []
     },
     {
-      "name": "merchantStallGeometry",
+      "name": "questAlertDotGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 513,
@@ -12494,7 +12747,7 @@
       "tags": []
     },
     {
-      "name": "merchantStallMaterial",
+      "name": "merchantStallGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 514,
@@ -12509,7 +12762,7 @@
       "tags": []
     },
     {
-      "name": "merchantLanternGeometry",
+      "name": "merchantStallMaterial",
       "kind": "const",
       "scope": "createGame",
       "startLine": 515,
@@ -12524,11 +12777,26 @@
       "tags": []
     },
     {
-      "name": "merchantLanternMaterial",
+      "name": "merchantLanternGeometry",
       "kind": "const",
       "scope": "createGame",
       "startLine": 516,
-      "endLine": 521,
+      "endLine": 516,
+      "loc": 1,
+      "inbound": [
+        "{tickQuest, addStoryToRoom, questGlyphs}"
+      ],
+      "inboundCount": 1,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "merchantLanternMaterial",
+      "kind": "const",
+      "scope": "createGame",
+      "startLine": 517,
+      "endLine": 522,
       "loc": 6,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
@@ -12542,8 +12810,8 @@
       "name": "loreGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 522,
-      "endLine": 522,
+      "startLine": 523,
+      "endLine": 523,
       "loc": 1,
       "inbound": [
         "{placeLorePages, collectLore}"
@@ -12557,8 +12825,8 @@
       "name": "loreMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 523,
-      "endLine": 528,
+      "startLine": 524,
+      "endLine": 529,
       "loc": 6,
       "inbound": [
         "sync",
@@ -12573,8 +12841,8 @@
       "name": "npcMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 530,
-      "endLine": 530,
+      "startLine": 531,
+      "endLine": 531,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -12593,8 +12861,8 @@
       "name": "loreMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 531,
-      "endLine": 531,
+      "startLine": 532,
+      "endLine": 532,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -12614,8 +12882,8 @@
       "name": "gearGeometry",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 532,
-      "endLine": 532,
+      "startLine": 533,
+      "endLine": 533,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -12630,8 +12898,8 @@
       "name": "gearMaterial",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 533,
-      "endLine": 540,
+      "startLine": 534,
+      "endLine": 541,
       "loc": 8,
       "inbound": [
         "enterArea",
@@ -12646,8 +12914,8 @@
       "name": "gearMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 547,
-      "endLine": 547,
+      "startLine": 548,
+      "endLine": 548,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -12665,8 +12933,8 @@
       "name": "relicMarkers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 548,
-      "endLine": 548,
+      "startLine": 549,
+      "endLine": 549,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -12684,8 +12952,8 @@
       "name": "dialogueJobs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 549,
-      "endLine": 549,
+      "startLine": 550,
+      "endLine": 550,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -12702,8 +12970,8 @@
       "name": "dialoguePlaying",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 550,
-      "endLine": 550,
+      "startLine": 551,
+      "endLine": 551,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -12718,8 +12986,8 @@
       "name": "dialogueDrain",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 551,
-      "endLine": 551,
+      "startLine": 552,
+      "endLine": 552,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -12734,8 +13002,8 @@
       "name": "e2eSkipDialogue",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 552,
-      "endLine": 552,
+      "startLine": 553,
+      "endLine": 553,
       "loc": 1,
       "inbound": [
         "{queueDialogue, queueScript, waitForDialogue}"
@@ -12749,8 +13017,8 @@
       "name": "activeScreen",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 553,
-      "endLine": 553,
+      "startLine": 554,
+      "endLine": 554,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -12771,8 +13039,8 @@
       "name": "raycaster",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 555,
-      "endLine": 555,
+      "startLine": 556,
+      "endLine": 556,
       "loc": 1,
       "inbound": [
         "aimPoint"
@@ -12786,8 +13054,8 @@
       "name": "ndc",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 556,
-      "endLine": 556,
+      "startLine": 557,
+      "endLine": 557,
       "loc": 1,
       "inbound": [
         "aimPoint"
@@ -12801,8 +13069,8 @@
       "name": "projVec",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 557,
-      "endLine": 557,
+      "startLine": 558,
+      "endLine": 558,
       "loc": 1,
       "inbound": [
         "projectToScreen"
@@ -12816,13 +13084,13 @@
       "name": "post",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 559,
-      "endLine": 559,
+      "startLine": 560,
+      "endLine": 560,
       "loc": 1,
       "inbound": [
         "applyQuality",
+        "cameraRig",
         "frame",
-        "sync",
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "inboundCount": 4,
@@ -12833,6 +13101,7 @@
         "scene"
       ],
       "tests": [
+        "pk-first-person.test.mjs",
         "pk-mod-types.test.mjs",
         "pk-p51-budget-doc.test.mjs",
         "pk-p51-dof-kernel.test.mjs",
@@ -12846,8 +13115,8 @@
       "name": "grade",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 560,
-      "endLine": 560,
+      "startLine": 561,
+      "endLine": 561,
       "loc": 1,
       "inbound": [
         "applyQuality",
@@ -12868,8 +13137,8 @@
       "name": "quality",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 561,
-      "endLine": 561,
+      "startLine": 562,
+      "endLine": 562,
       "loc": 1,
       "inbound": [
         "applyQuality",
@@ -12895,8 +13164,8 @@
       "name": "damageNumbers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 564,
-      "endLine": 564,
+      "startLine": 565,
+      "endLine": 565,
       "loc": 1,
       "inbound": [
         "applySettingsLive",
@@ -12917,8 +13186,8 @@
       "name": "damageLayer",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 565,
-      "endLine": 565,
+      "startLine": 566,
+      "endLine": 566,
       "loc": 1,
       "inbound": [
         "sync"
@@ -12934,8 +13203,8 @@
       "name": "damagePalette",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 566,
-      "endLine": 571,
+      "startLine": 567,
+      "endLine": 572,
       "loc": 6,
       "inbound": [
         "applySettingsLive",
@@ -12953,8 +13222,8 @@
       "name": "autoSave",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 572,
-      "endLine": 572,
+      "startLine": 573,
+      "endLine": 573,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -12976,8 +13245,8 @@
       "name": "saveIndicator",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 573,
-      "endLine": 573,
+      "startLine": 574,
+      "endLine": 574,
       "loc": 1,
       "inbound": [
         "sync"
@@ -12995,8 +13264,8 @@
       "name": "minimap",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 576,
-      "endLine": 576,
+      "startLine": 577,
+      "endLine": 577,
       "loc": 1,
       "inbound": [
         "map"
@@ -13018,8 +13287,8 @@
       "name": "fog",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 577,
-      "endLine": 577,
+      "startLine": 578,
+      "endLine": 578,
       "loc": 1,
       "inbound": [
         "FOG_KEY",
@@ -13042,8 +13311,8 @@
       "name": "markers",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 586,
-      "endLine": 586,
+      "startLine": 587,
+      "endLine": 587,
       "loc": 1,
       "inbound": [
         "MARKER_KEY",
@@ -13073,8 +13342,8 @@
       "name": "chartDirty",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 592,
-      "endLine": 592,
+      "startLine": 593,
+      "endLine": 593,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -13090,8 +13359,8 @@
       "name": "lastChartArea",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 593,
-      "endLine": 593,
+      "startLine": 594,
+      "endLine": 594,
       "loc": 1,
       "inbound": [
         "paintChart"
@@ -13107,8 +13376,8 @@
       "name": "lastChartCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 594,
-      "endLine": 594,
+      "startLine": 595,
+      "endLine": 595,
       "loc": 1,
       "inbound": [
         "paintChart"
@@ -13122,8 +13391,8 @@
       "name": "lastChartTarget",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 595,
-      "endLine": 595,
+      "startLine": 596,
+      "endLine": 596,
       "loc": 1,
       "inbound": [
         "paintChart"
@@ -13139,8 +13408,8 @@
       "name": "lastChartHop",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 596,
-      "endLine": 597,
+      "startLine": 597,
+      "endLine": 598,
       "loc": 2,
       "inbound": [
         "paintChart"
@@ -13158,8 +13427,8 @@
       "name": "applySettingsLive",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 598,
-      "endLine": 618,
+      "startLine": 599,
+      "endLine": 619,
       "loc": 21,
       "inbound": [
         "settingsMenu"
@@ -13185,8 +13454,8 @@
       "name": "settingsMenu",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 620,
-      "endLine": 633,
+      "startLine": 621,
+      "endLine": 634,
       "loc": 14,
       "inbound": [
         "abandon",
@@ -13214,8 +13483,8 @@
       "name": "currentSeed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 643,
-      "endLine": 643,
+      "startLine": 644,
+      "endLine": 644,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13234,8 +13503,8 @@
       "name": "rng",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 644,
-      "endLine": 644,
+      "startLine": 645,
+      "endLine": 645,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13260,13 +13529,14 @@
       "name": "room",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 645,
-      "endLine": 645,
+      "startLine": 646,
+      "endLine": 646,
       "loc": 1,
       "inbound": [
         "aimPoint",
         "beginRun",
         "buildTitleRoom",
+        "cameraRig",
         "damageEnemy",
         "enterArea",
         "foeScale",
@@ -13287,7 +13557,7 @@
         "{resetArena, currentSetPiece, updateArena}",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 22,
+      "inboundCount": 23,
       "outbound": [
         "BuiltRoom"
       ],
@@ -13315,6 +13585,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-enemies-hook.test.mjs",
         "pk-f82-foe-family.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook4.test.mjs",
@@ -13343,12 +13614,13 @@
       "name": "started",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 646,
-      "endLine": 646,
+      "startLine": 647,
+      "endLine": 647,
       "loc": 1,
       "inbound": [
         "abandon",
         "beginRun",
+        "cameraRig",
         "continueRun",
         "enterArea",
         "frame",
@@ -13365,7 +13637,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 17,
+      "inboundCount": 18,
       "outbound": [],
       "tests": [
         "pk-148-room-mechanics.test.mjs",
@@ -13379,12 +13651,13 @@
       "name": "runOver",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 647,
-      "endLine": 647,
+      "startLine": 648,
+      "endLine": 648,
       "loc": 1,
       "inbound": [
         "abandon",
         "beginRun",
+        "cameraRig",
         "finishRun",
         "frame",
         "openSettingsMenu",
@@ -13400,7 +13673,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 16,
+      "inboundCount": 17,
       "outbound": [],
       "tests": [
         "pk-play-b-session.test.mjs",
@@ -13414,8 +13687,8 @@
       "name": "won",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 648,
-      "endLine": 648,
+      "startLine": 649,
+      "endLine": 649,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13436,8 +13709,8 @@
       "name": "roomCleared",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 649,
-      "endLine": 649,
+      "startLine": 650,
+      "endLine": 650,
       "loc": 1,
       "inbound": [
         "E2EState",
@@ -13471,8 +13744,8 @@
       "name": "roomRewardClaimed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 650,
-      "endLine": 650,
+      "startLine": 651,
+      "endLine": 651,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -13495,8 +13768,8 @@
       "name": "roomTookDamage",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 651,
-      "endLine": 651,
+      "startLine": 652,
+      "endLine": 652,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -13515,8 +13788,8 @@
       "name": "roomsClearedCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 652,
-      "endLine": 652,
+      "startLine": 653,
+      "endLine": 653,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13536,8 +13809,8 @@
       "name": "killsCount",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 653,
-      "endLine": 653,
+      "startLine": 654,
+      "endLine": 654,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13556,8 +13829,8 @@
       "name": "killHealCounter",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 654,
-      "endLine": 654,
+      "startLine": 655,
+      "endLine": 655,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13572,8 +13845,8 @@
       "name": "score",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 655,
-      "endLine": 655,
+      "startLine": 656,
+      "endLine": 656,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -13606,8 +13879,8 @@
       "name": "runShards",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 656,
-      "endLine": 656,
+      "startLine": 657,
+      "endLine": 657,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13633,8 +13906,8 @@
       "name": "hallEntry",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 657,
-      "endLine": 658,
+      "startLine": 658,
+      "endLine": 659,
       "loc": 2,
       "inbound": [
         "enterArea",
@@ -13654,8 +13927,8 @@
       "name": "hallRng",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 659,
-      "endLine": 659,
+      "startLine": 660,
+      "endLine": 660,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -13670,8 +13943,8 @@
       "name": "combo",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 660,
-      "endLine": 660,
+      "startLine": 661,
+      "endLine": 661,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -13690,8 +13963,8 @@
       "name": "maxCombo",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 661,
-      "endLine": 661,
+      "startLine": 662,
+      "endLine": 662,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -13713,8 +13986,8 @@
       "name": "comboTimer",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 662,
-      "endLine": 662,
+      "startLine": 663,
+      "endLine": 663,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -13732,8 +14005,8 @@
       "name": "runElapsed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 663,
-      "endLine": 663,
+      "startLine": 664,
+      "endLine": 664,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13752,8 +14025,8 @@
       "name": "lavaBurnCd",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 664,
-      "endLine": 664,
+      "startLine": 665,
+      "endLine": 665,
       "loc": 1,
       "inbound": [
         "buildTitleRoom",
@@ -13769,8 +14042,8 @@
       "name": "boon",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 665,
-      "endLine": 665,
+      "startLine": 666,
+      "endLine": 666,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13793,8 +14066,8 @@
       "name": "curse",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 666,
-      "endLine": 666,
+      "startLine": 667,
+      "endLine": 667,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13815,8 +14088,8 @@
       "name": "boonName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 667,
-      "endLine": 667,
+      "startLine": 668,
+      "endLine": 668,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13833,8 +14106,8 @@
       "name": "curseName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 668,
-      "endLine": 668,
+      "startLine": 669,
+      "endLine": 669,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13851,8 +14124,8 @@
       "name": "wellPact",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 669,
-      "endLine": 669,
+      "startLine": 670,
+      "endLine": 670,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13872,8 +14145,8 @@
       "name": "riposteGauge",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 670,
-      "endLine": 670,
+      "startLine": 671,
+      "endLine": 671,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -13892,8 +14165,8 @@
       "name": "paused",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 671,
-      "endLine": 672,
+      "startLine": 672,
+      "endLine": 673,
       "loc": 2,
       "inbound": [
         "abandon",
@@ -13923,8 +14196,8 @@
       "name": "travelFade",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 673,
-      "endLine": 673,
+      "startLine": 674,
+      "endLine": 674,
       "loc": 1,
       "inbound": [
         "frame",
@@ -13942,8 +14215,8 @@
       "name": "coachStep",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 674,
-      "endLine": 674,
+      "startLine": 675,
+      "endLine": 675,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -13963,8 +14236,8 @@
       "name": "perfectDodges",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 675,
-      "endLine": 675,
+      "startLine": 676,
+      "endLine": 676,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -13983,8 +14256,8 @@
       "name": "riposteCasts",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 676,
-      "endLine": 676,
+      "startLine": 677,
+      "endLine": 677,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14001,8 +14274,8 @@
       "name": "damageTaken",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 677,
-      "endLine": 677,
+      "startLine": 678,
+      "endLine": 678,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14025,8 +14298,8 @@
       "name": "noHitRooms",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 678,
-      "endLine": 678,
+      "startLine": 679,
+      "endLine": 679,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14047,8 +14320,8 @@
       "name": "bossName",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 679,
-      "endLine": 679,
+      "startLine": 680,
+      "endLine": 680,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -14064,8 +14337,8 @@
       "name": "areaId",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 680,
-      "endLine": 680,
+      "startLine": 681,
+      "endLine": 681,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14103,8 +14376,8 @@
       "name": "entryDir",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 681,
-      "endLine": 681,
+      "startLine": 682,
+      "endLine": 682,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14126,8 +14399,8 @@
       "name": "visited",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 682,
-      "endLine": 682,
+      "startLine": 683,
+      "endLine": 683,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14157,8 +14430,8 @@
       "name": "cleared",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 683,
-      "endLine": 683,
+      "startLine": 684,
+      "endLine": 684,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14200,8 +14473,8 @@
       "name": "verbs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 684,
-      "endLine": 684,
+      "startLine": 685,
+      "endLine": 685,
       "loc": 1,
       "inbound": [
         "E2EState",
@@ -14238,8 +14511,8 @@
       "name": "shortcuts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 685,
-      "endLine": 685,
+      "startLine": 686,
+      "endLine": 686,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14261,8 +14534,8 @@
       "name": "SANCTUM_HALLS",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 686,
-      "endLine": 686,
+      "startLine": 687,
+      "endLine": 687,
       "loc": 1,
       "inbound": [
         "sanctumOpen"
@@ -14278,8 +14551,8 @@
       "name": "sanctumOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 687,
-      "endLine": 687,
+      "startLine": 688,
+      "endLine": 688,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -14298,8 +14571,8 @@
       "name": "linkOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 688,
-      "endLine": 688,
+      "startLine": 689,
+      "endLine": 689,
       "loc": 1,
       "inbound": [
         "sim",
@@ -14323,8 +14596,8 @@
       "name": "checkpoint",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 689,
-      "endLine": 689,
+      "startLine": 690,
+      "endLine": 690,
       "loc": 1,
       "inbound": [
         "SHRINE_REVIVES",
@@ -14349,8 +14622,8 @@
       "name": "revives",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 690,
-      "endLine": 690,
+      "startLine": 691,
+      "endLine": 691,
       "loc": 1,
       "inbound": [
         "SHRINE_REVIVES",
@@ -14376,8 +14649,8 @@
       "name": "mapOpen",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 691,
-      "endLine": 691,
+      "startLine": 692,
+      "endLine": 692,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -14402,8 +14675,8 @@
       "name": "silenceT",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 692,
-      "endLine": 692,
+      "startLine": 693,
+      "endLine": 693,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14419,8 +14692,8 @@
       "name": "shrineCd",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 693,
-      "endLine": 693,
+      "startLine": 694,
+      "endLine": 694,
       "loc": 1,
       "inbound": [
         "sim"
@@ -14436,8 +14709,8 @@
       "name": "phaseHits",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 694,
-      "endLine": 694,
+      "startLine": 695,
+      "endLine": 695,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -14450,22 +14723,6 @@
     },
     {
       "name": "seenFoes",
-      "kind": "const",
-      "scope": "createGame",
-      "startLine": 695,
-      "endLine": 695,
-      "loc": 1,
-      "inbound": [
-        "beginRun",
-        "sim"
-      ],
-      "inboundCount": 2,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "pendingTips",
       "kind": "const",
       "scope": "createGame",
       "startLine": 696,
@@ -14481,8 +14738,8 @@
       "tags": []
     },
     {
-      "name": "tipDelay",
-      "kind": "let",
+      "name": "pendingTips",
+      "kind": "const",
       "scope": "createGame",
       "startLine": 697,
       "endLine": 697,
@@ -14497,11 +14754,27 @@
       "tags": []
     },
     {
-      "name": "reachProblems",
-      "kind": "const",
+      "name": "tipDelay",
+      "kind": "let",
       "scope": "createGame",
       "startLine": 698,
       "endLine": 698,
+      "loc": 1,
+      "inbound": [
+        "beginRun",
+        "sim"
+      ],
+      "inboundCount": 2,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "reachProblems",
+      "kind": "const",
+      "scope": "createGame",
+      "startLine": 699,
+      "endLine": 699,
       "loc": 1,
       "inbound": [],
       "inboundCount": 0,
@@ -14515,8 +14788,8 @@
       "name": "questShown",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 699,
-      "endLine": 699,
+      "startLine": 700,
+      "endLine": 700,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14531,8 +14804,8 @@
       "name": "settledDeaths",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 700,
-      "endLine": 700,
+      "startLine": 701,
+      "endLine": 701,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14547,8 +14820,8 @@
       "name": "FOCUS_MAX",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 701,
-      "endLine": 701,
+      "startLine": 702,
+      "endLine": 702,
       "loc": 1,
       "inbound": [
         "gainFocus",
@@ -14565,8 +14838,8 @@
       "name": "hitstop",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 702,
-      "endLine": 702,
+      "startLine": 703,
+      "endLine": 703,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14591,8 +14864,8 @@
       "name": "slowmoT",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 703,
-      "endLine": 703,
+      "startLine": 704,
+      "endLine": 704,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14610,8 +14883,8 @@
       "name": "trauma",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 704,
-      "endLine": 704,
+      "startLine": 705,
+      "endLine": 705,
       "loc": 1,
       "inbound": [
         "addShake",
@@ -14627,8 +14900,8 @@
       "name": "acc",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 705,
-      "endLine": 705,
+      "startLine": 706,
+      "endLine": 706,
       "loc": 1,
       "inbound": [
         "frame"
@@ -14642,8 +14915,8 @@
       "name": "elapsed",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 706,
-      "endLine": 706,
+      "startLine": 707,
+      "endLine": 707,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14667,8 +14940,8 @@
       "name": "attackTrail",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 707,
-      "endLine": 707,
+      "startLine": 708,
+      "endLine": 708,
       "loc": 1,
       "inbound": [
         "sim"
@@ -14682,8 +14955,8 @@
       "name": "runStats",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 708,
-      "endLine": 708,
+      "startLine": 709,
+      "endLine": 709,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14710,8 +14983,8 @@
       "name": "runMods",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 709,
-      "endLine": 709,
+      "startLine": 710,
+      "endLine": 710,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14736,8 +15009,8 @@
       "name": "damageFraction",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 710,
-      "endLine": 710,
+      "startLine": 711,
+      "endLine": 711,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14754,8 +15027,8 @@
       "name": "bossTookDamage",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 711,
-      "endLine": 711,
+      "startLine": 712,
+      "endLine": 712,
       "loc": 1,
       "inbound": [
         "applyPlayerHurt",
@@ -14772,8 +15045,8 @@
       "name": "calmRemaining",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 712,
-      "endLine": 712,
+      "startLine": 713,
+      "endLine": 713,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14789,8 +15062,8 @@
       "name": "endingRequested",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 713,
-      "endLine": 713,
+      "startLine": 714,
+      "endLine": 714,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14806,8 +15079,8 @@
       "name": "presentingEnding",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 714,
-      "endLine": 714,
+      "startLine": 715,
+      "endLine": 715,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14823,8 +15096,8 @@
       "name": "endingReached",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 715,
-      "endLine": 715,
+      "startLine": 716,
+      "endLine": 716,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14839,8 +15112,8 @@
       "name": "storyGeneration",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 716,
-      "endLine": 716,
+      "startLine": 717,
+      "endLine": 717,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14855,8 +15128,8 @@
       "name": "defeatedBosses",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 717,
-      "endLine": 717,
+      "startLine": 718,
+      "endLine": 718,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14872,8 +15145,8 @@
       "name": "newAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 718,
-      "endLine": 718,
+      "startLine": 719,
+      "endLine": 719,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14889,8 +15162,8 @@
       "name": "shopDamageMult",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 719,
-      "endLine": 719,
+      "startLine": 720,
+      "endLine": 720,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14909,24 +15182,6 @@
       "name": "shopCritBonus",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 720,
-      "endLine": 720,
-      "loc": 1,
-      "inbound": [
-        "beginRun",
-        "snapshotRun",
-        "syncBuild",
-        "{openShop, buyFromMerchant}"
-      ],
-      "inboundCount": 4,
-      "outbound": [],
-      "tests": [],
-      "tags": []
-    },
-    {
-      "name": "shopSpeedMult",
-      "kind": "let",
-      "scope": "createGame",
       "startLine": 721,
       "endLine": 721,
       "loc": 1,
@@ -14942,7 +15197,7 @@
       "tags": []
     },
     {
-      "name": "shopShieldBonus",
+      "name": "shopSpeedMult",
       "kind": "let",
       "scope": "createGame",
       "startLine": 722,
@@ -14960,11 +15215,29 @@
       "tags": []
     },
     {
-      "name": "sideHudDirty",
+      "name": "shopShieldBonus",
       "kind": "let",
       "scope": "createGame",
       "startLine": 723,
       "endLine": 723,
+      "loc": 1,
+      "inbound": [
+        "beginRun",
+        "snapshotRun",
+        "syncBuild",
+        "{openShop, buyFromMerchant}"
+      ],
+      "inboundCount": 4,
+      "outbound": [],
+      "tests": [],
+      "tags": []
+    },
+    {
+      "name": "sideHudDirty",
+      "kind": "let",
+      "scope": "createGame",
+      "startLine": 724,
+      "endLine": 724,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -14980,8 +15253,8 @@
       "name": "run",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 725,
-      "endLine": 740,
+      "startLine": 726,
+      "endLine": 741,
       "loc": 16,
       "inbound": [
         "Game",
@@ -15030,6 +15303,7 @@
         "pk-d54-fight-length-rest.test.mjs",
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-g83-owned-relics.test.mjs",
         "pk-g84-runstart.test.mjs",
         "pk-g85-find-once.test.mjs",
@@ -15069,8 +15343,8 @@
       "name": "arena",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 741,
-      "endLine": 741,
+      "startLine": 742,
+      "endLine": 742,
       "loc": 1,
       "inbound": [
         "map",
@@ -15110,8 +15384,8 @@
       "name": "arenaFoes",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 742,
-      "endLine": 742,
+      "startLine": 743,
+      "endLine": 743,
       "loc": 1,
       "inbound": [
         "handleEnemyDeath",
@@ -15128,8 +15402,8 @@
       "name": "arenaPending",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 743,
-      "endLine": 743,
+      "startLine": 744,
+      "endLine": 744,
       "loc": 1,
       "inbound": [
         "{resetArena, currentSetPiece, updateArena}"
@@ -15145,8 +15419,8 @@
       "name": "arenaEntryX",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 744,
-      "endLine": 744,
+      "startLine": 745,
+      "endLine": 745,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15161,8 +15435,8 @@
       "name": "arenaEntryZ",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 745,
-      "endLine": 745,
+      "startLine": 746,
+      "endLine": 746,
       "loc": 1,
       "inbound": [
         "enterArea",
@@ -15177,8 +15451,8 @@
       "name": "modalMode",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 748,
-      "endLine": 748,
+      "startLine": 749,
+      "endLine": 749,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -15209,8 +15483,8 @@
       "name": "sanctuaryOptions",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 749,
-      "endLine": 749,
+      "startLine": 750,
+      "endLine": 750,
       "loc": 1,
       "inbound": [
         "frame",
@@ -15229,8 +15503,8 @@
       "name": "modalSelected",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 750,
-      "endLine": 750,
+      "startLine": 751,
+      "endLine": 751,
       "loc": 1,
       "inbound": [
         "frame",
@@ -15247,8 +15521,8 @@
       "name": "focus",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 752,
-      "endLine": 752,
+      "startLine": 753,
+      "endLine": 753,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -15260,6 +15534,7 @@
       "inboundCount": 5,
       "outbound": [],
       "tests": [
+        "pk-first-person.test.mjs",
         "pk-p51-budget-doc.test.mjs",
         "pk-p51-dof-kernel.test.mjs"
       ],
@@ -15269,8 +15544,8 @@
       "name": "buffers",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 753,
-      "endLine": 753,
+      "startLine": 754,
+      "endLine": 754,
       "loc": 1,
       "inbound": [
         "beginRun",
@@ -15292,8 +15567,8 @@
       "name": "{queueDialogue, queueScript, waitForDialogue}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 755,
-      "endLine": 763,
+      "startLine": 756,
+      "endLine": 764,
       "loc": 9,
       "inbound": [
         "presentEnding",
@@ -15318,8 +15593,8 @@
       "name": "trackScreen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 764,
-      "endLine": 770,
+      "startLine": 765,
+      "endLine": 771,
       "loc": 7,
       "inbound": [
         "beginRun",
@@ -15338,8 +15613,8 @@
       "name": "codexView",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 771,
-      "endLine": 771,
+      "startLine": 772,
+      "endLine": 772,
       "loc": 1,
       "inbound": [
         "journalData",
@@ -15361,8 +15636,8 @@
       "name": "codexTotals",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 772,
-      "endLine": 772,
+      "startLine": 773,
+      "endLine": 773,
       "loc": 1,
       "inbound": [
         "journalData",
@@ -15379,8 +15654,8 @@
       "name": "syncRunStats",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 773,
-      "endLine": 780,
+      "startLine": 774,
+      "endLine": 781,
       "loc": 8,
       "inbound": [
         "checkAchievements",
@@ -15407,8 +15682,8 @@
       "name": "checkAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 781,
-      "endLine": 792,
+      "startLine": 782,
+      "endLine": 793,
       "loc": 12,
       "inbound": [
         "enterArea",
@@ -15439,8 +15714,8 @@
       "name": "journalData",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 793,
-      "endLine": 806,
+      "startLine": 794,
+      "endLine": 807,
       "loc": 14,
       "inbound": [
         "openJournal"
@@ -15464,8 +15739,8 @@
       "name": "tickAudio",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 808,
-      "endLine": 828,
+      "startLine": 809,
+      "endLine": 829,
       "loc": 21,
       "inbound": [
         "frame"
@@ -15495,31 +15770,67 @@
       "name": "projectToScreen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 830,
-      "endLine": 838,
+      "startLine": 831,
+      "endLine": 839,
       "loc": 9,
       "inbound": [
+        "cameraRig",
         "floatAt",
         "merchantBark",
         "sim",
         "sync",
         "{tickQuest, addStoryToRoom, questGlyphs}"
       ],
-      "inboundCount": 5,
+      "inboundCount": 6,
       "outbound": [
         "camera",
         "projVec",
         "viewport"
       ],
-      "tests": [],
+      "tests": [
+        "pk-first-person.test.mjs"
+      ],
       "tags": []
+    },
+    {
+      "name": "cameraRig",
+      "kind": "const",
+      "scope": "createGame",
+      "startLine": 840,
+      "endLine": 842,
+      "loc": 3,
+      "inbound": [
+        "frame",
+        "sync"
+      ],
+      "inboundCount": 2,
+      "outbound": [
+        "camera",
+        "createCameraRig",
+        "input",
+        "player",
+        "post",
+        "projectToScreen",
+        "room",
+        "runOver",
+        "saveSettings",
+        "settings",
+        "started",
+        "sun",
+        "viewport"
+      ],
+      "tests": [],
+      "tags": [
+        "save",
+        "room"
+      ]
     },
     {
       "name": "promptGlyph",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 840,
-      "endLine": 845,
+      "startLine": 844,
+      "endLine": 849,
       "loc": 6,
       "inbound": [
         "coachGlyphs",
@@ -15540,8 +15851,8 @@
       "name": "floatAt",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 847,
-      "endLine": 863,
+      "startLine": 851,
+      "endLine": 867,
       "loc": 17,
       "inbound": [
         "applyPlayerHurt",
@@ -15570,8 +15881,8 @@
       "name": "comboMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 865,
-      "endLine": 865,
+      "startLine": 869,
+      "endLine": 869,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -15592,8 +15903,8 @@
       "name": "runScoreMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 867,
-      "endLine": 867,
+      "startLine": 871,
+      "endLine": 871,
       "loc": 1,
       "inbound": [
         "addComboHit",
@@ -15616,8 +15927,8 @@
       "name": "runShardMult",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 868,
-      "endLine": 868,
+      "startLine": 872,
+      "endLine": 872,
       "loc": 1,
       "inbound": [
         "finishRun",
@@ -15639,8 +15950,8 @@
       "name": "gainShards",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 869,
-      "endLine": 872,
+      "startLine": 873,
+      "endLine": 876,
       "loc": 4,
       "inbound": [
         "finishRun",
@@ -15664,8 +15975,8 @@
       "name": "addComboHit",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 874,
-      "endLine": 879,
+      "startLine": 878,
+      "endLine": 883,
       "loc": 6,
       "inbound": [
         "applyPlayerHurt",
@@ -15689,8 +16000,8 @@
       "name": "gainFocus",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 881,
-      "endLine": 884,
+      "startLine": 885,
+      "endLine": 888,
       "loc": 4,
       "inbound": [
         "applyPlayerHurt",
@@ -15712,8 +16023,8 @@
       "name": "syncBuild",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 886,
-      "endLine": 897,
+      "startLine": 890,
+      "endLine": 901,
       "loc": 12,
       "inbound": [
         "beginRun",
@@ -15746,8 +16057,8 @@
       "name": "rulesFor",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 899,
-      "endLine": 909,
+      "startLine": 903,
+      "endLine": 913,
       "loc": 11,
       "inbound": [
         "enterArea"
@@ -15772,8 +16083,8 @@
       "name": "foeScale",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 911,
-      "endLine": 912,
+      "startLine": 915,
+      "endLine": 916,
       "loc": 2,
       "inbound": [
         "handleEnemyDeath",
@@ -15799,8 +16110,8 @@
       "name": "healAmount",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 913,
-      "endLine": 913,
+      "startLine": 917,
+      "endLine": 917,
       "loc": 1,
       "inbound": [
         "handleEnemyDeath",
@@ -15818,8 +16129,8 @@
       "name": "pushTags",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 915,
-      "endLine": 930,
+      "startLine": 919,
+      "endLine": 934,
       "loc": 16,
       "inbound": [
         "beginRun",
@@ -15851,8 +16162,8 @@
       "name": "noteCoach",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 932,
-      "endLine": 937,
+      "startLine": 936,
+      "endLine": 941,
       "loc": 6,
       "inbound": [
         "applyPlayerHurt",
@@ -15876,8 +16187,8 @@
       "name": "addShake",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 939,
-      "endLine": 941,
+      "startLine": 943,
+      "endLine": 945,
       "loc": 3,
       "inbound": [
         "applyPlayerHurt",
@@ -15897,8 +16208,8 @@
       "name": "applyQuality",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 943,
-      "endLine": 957,
+      "startLine": 947,
+      "endLine": 961,
       "loc": 15,
       "inbound": [
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
@@ -15929,8 +16240,8 @@
       "name": "resetBursts",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 959,
-      "endLine": 967,
+      "startLine": 963,
+      "endLine": 971,
       "loc": 9,
       "inbound": [
         "buildTitleRoom",
@@ -15952,8 +16263,8 @@
       "name": "buildTitleRoom",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 969,
-      "endLine": 1010,
+      "startLine": 973,
+      "endLine": 1014,
       "loc": 42,
       "inbound": [
         "abandon"
@@ -15999,8 +16310,8 @@
       "name": "questTarget",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1012,
-      "endLine": 1015,
+      "startLine": 1016,
+      "endLine": 1019,
       "loc": 4,
       "inbound": [
         "map",
@@ -16023,8 +16334,8 @@
       "name": "sideQuestAtMarker",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1016,
-      "endLine": 1018,
+      "startLine": 1020,
+      "endLine": 1022,
       "loc": 3,
       "inbound": [
         "talkToNpc"
@@ -16046,8 +16357,8 @@
       "name": "paintChart",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1020,
-      "endLine": 1035,
+      "startLine": 1024,
+      "endLine": 1039,
       "loc": 16,
       "inbound": [
         "enterArea",
@@ -16082,8 +16393,8 @@
       "name": "mapTravelEl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1038,
-      "endLine": 1038,
+      "startLine": 1042,
+      "endLine": 1042,
       "loc": 1,
       "inbound": [
         "map"
@@ -16099,8 +16410,8 @@
       "name": "mapTravelList",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1039,
-      "endLine": 1039,
+      "startLine": 1043,
+      "endLine": 1043,
       "loc": 1,
       "inbound": [
         "map"
@@ -16116,8 +16427,8 @@
       "name": "mapStatusEl",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1040,
-      "endLine": 1040,
+      "startLine": 1044,
+      "endLine": 1044,
       "loc": 1,
       "inbound": [
         "map"
@@ -16133,8 +16444,8 @@
       "name": "map",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1042,
-      "endLine": 1071,
+      "startLine": 1046,
+      "endLine": 1075,
       "loc": 30,
       "inbound": [
         "ALL_AREA_IDS",
@@ -16221,6 +16532,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-ends.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook.test.mjs",
@@ -16281,8 +16593,8 @@
       "name": "setMapOpen",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1072,
-      "endLine": 1072,
+      "startLine": 1076,
+      "endLine": 1076,
       "loc": 1,
       "inbound": [
         "abandon",
@@ -16302,8 +16614,8 @@
       "name": "merchantHere",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1074,
-      "endLine": 1074,
+      "startLine": 1078,
+      "endLine": 1078,
       "loc": 1,
       "inbound": [
         "merchantBark",
@@ -16324,8 +16636,8 @@
       "name": "merchantBark",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1076,
-      "endLine": 1091,
+      "startLine": 1080,
+      "endLine": 1095,
       "loc": 16,
       "inbound": [
         "{openShop, buyFromMerchant}"
@@ -16350,8 +16662,8 @@
       "name": "{grantVerb, grantWorldGear, placeRelicPickup, grantPlacedRelic, grantRewardItem, grantSideReward, advanceSide}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1093,
-      "endLine": 1100,
+      "startLine": 1097,
+      "endLine": 1104,
       "loc": 8,
       "inbound": [
         "enterArea",
@@ -16400,8 +16712,8 @@
       "name": "{openShop, buyFromMerchant}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1102,
-      "endLine": 1124,
+      "startLine": 1106,
+      "endLine": 1128,
       "loc": 23,
       "inbound": [
         "shop",
@@ -16454,8 +16766,8 @@
       "name": "{placeLorePages, collectLore}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1126,
-      "endLine": 1131,
+      "startLine": 1130,
+      "endLine": 1135,
       "loc": 6,
       "inbound": [
         "sim",
@@ -16489,8 +16801,8 @@
       "name": "{tickQuest, addStoryToRoom, questGlyphs}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1133,
-      "endLine": 1163,
+      "startLine": 1137,
+      "endLine": 1167,
       "loc": 31,
       "inbound": [
         "enterArea",
@@ -16568,8 +16880,8 @@
       "name": "talkToNpc",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1165,
-      "endLine": 1216,
+      "startLine": 1169,
+      "endLine": 1220,
       "loc": 52,
       "inbound": [
         "frame"
@@ -16610,8 +16922,8 @@
       "name": "{resetArena, currentSetPiece, updateArena}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1218,
-      "endLine": 1244,
+      "startLine": 1222,
+      "endLine": 1248,
       "loc": 27,
       "inbound": [
         "buildTitleRoom",
@@ -16658,8 +16970,8 @@
       "name": "enterArea",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1246,
-      "endLine": 1387,
+      "startLine": 1250,
+      "endLine": 1391,
       "loc": 142,
       "inbound": [
         "beginRun",
@@ -16765,8 +17077,8 @@
       "name": "tryRevive",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1389,
-      "endLine": 1405,
+      "startLine": 1393,
+      "endLine": 1409,
       "loc": 17,
       "inbound": [
         "applyPlayerHurt"
@@ -16791,8 +17103,8 @@
       "name": "finishRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1407,
-      "endLine": 1464,
+      "startLine": 1411,
+      "endLine": 1468,
       "loc": 58,
       "inbound": [
         "handleEnemyDeath",
@@ -16856,8 +17168,8 @@
       "name": "coachGlyphs",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1466,
-      "endLine": 1476,
+      "startLine": 1470,
+      "endLine": 1480,
       "loc": 11,
       "inbound": [
         "beginRun",
@@ -16877,8 +17189,8 @@
       "name": "beginRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1478,
-      "endLine": 1656,
+      "startLine": 1482,
+      "endLine": 1660,
       "loc": 179,
       "inbound": [
         "continueRun",
@@ -17013,8 +17325,8 @@
       "name": "startRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1658,
-      "endLine": 1658,
+      "startLine": 1662,
+      "endLine": 1662,
       "loc": 1,
       "inbound": [
         "Game",
@@ -17035,6 +17347,7 @@
         "pk-dress.test.mjs",
         "pk-enemies-hook.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-flinch-cd.test.mjs",
         "pk-g84-runstart.test.mjs",
         "pk-g85-find-once.test.mjs",
@@ -17064,8 +17377,8 @@
       "name": "loadoutPanel",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1662,
-      "endLine": 1668,
+      "startLine": 1666,
+      "endLine": 1672,
       "loc": 7,
       "inbound": [
         "frame",
@@ -17089,8 +17402,8 @@
       "name": "requestStart",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1669,
-      "endLine": 1673,
+      "startLine": 1673,
+      "endLine": 1677,
       "loc": 5,
       "inbound": [
         "Game",
@@ -17111,8 +17424,8 @@
       "name": "clearRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1676,
-      "endLine": 1679,
+      "startLine": 1680,
+      "endLine": 1683,
       "loc": 4,
       "inbound": [
         "beginRun",
@@ -17133,8 +17446,8 @@
       "name": "snapshotRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1681,
-      "endLine": 1722,
+      "startLine": 1685,
+      "endLine": 1726,
       "loc": 42,
       "inbound": [
         "writeRun"
@@ -17191,8 +17504,8 @@
       "name": "lastRunSave",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 1723,
-      "endLine": 1723,
+      "startLine": 1727,
+      "endLine": 1727,
       "loc": 1,
       "inbound": [
         "sync",
@@ -17209,8 +17522,8 @@
       "name": "saveFailureShown",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 1724,
-      "endLine": 1724,
+      "startLine": 1728,
+      "endLine": 1728,
       "loc": 1,
       "inbound": [
         "writeRun"
@@ -17226,8 +17539,8 @@
       "name": "writeRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1725,
-      "endLine": 1744,
+      "startLine": 1729,
+      "endLine": 1748,
       "loc": 20,
       "inbound": [
         "saveOnLeave",
@@ -17258,8 +17571,8 @@
       "name": "hasSavedRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1746,
-      "endLine": 1746,
+      "startLine": 1750,
+      "endLine": 1750,
       "loc": 1,
       "inbound": [
         "Game",
@@ -17287,8 +17600,8 @@
       "name": "continueRun",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1748,
-      "endLine": 1757,
+      "startLine": 1752,
+      "endLine": 1761,
       "loc": 10,
       "inbound": [
         "Game",
@@ -17319,8 +17632,8 @@
       "name": "titleCase",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1759,
-      "endLine": 1759,
+      "startLine": 1763,
+      "endLine": 1763,
       "loc": 1,
       "inbound": [
         "beginRun"
@@ -17336,8 +17649,8 @@
       "name": "saveOnLeave",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1761,
-      "endLine": 1763,
+      "startLine": 1765,
+      "endLine": 1767,
       "loc": 3,
       "inbound": [
         "abandon"
@@ -17357,8 +17670,8 @@
       "name": "{activeSolids, blockBoxes, plateDown, slideBlocks, resolveBlocks}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1770,
-      "endLine": 1782,
+      "startLine": 1774,
+      "endLine": 1786,
       "loc": 13,
       "inbound": [
         "sim",
@@ -17391,8 +17704,8 @@
       "name": "{onAddWave, isWarded, showWard}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1784,
-      "endLine": 1786,
+      "startLine": 1788,
+      "endLine": 1790,
       "loc": 3,
       "inbound": [
         "damageEnemy",
@@ -17418,8 +17731,8 @@
       "name": "damageEnemy",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1787,
-      "endLine": 1935,
+      "startLine": 1791,
+      "endLine": 1939,
       "loc": 149,
       "inbound": [
         "sim",
@@ -17467,8 +17780,8 @@
       "name": "handleEnemyDeath",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1937,
-      "endLine": 1993,
+      "startLine": 1941,
+      "endLine": 1997,
       "loc": 57,
       "inbound": [
         "damageEnemy",
@@ -17528,8 +17841,8 @@
       "name": "applyPlayerHurt",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 1995,
-      "endLine": 2049,
+      "startLine": 1999,
+      "endLine": 2053,
       "loc": 55,
       "inbound": [
         "sim"
@@ -17576,8 +17889,8 @@
       "name": "sim",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2051,
-      "endLine": 2633,
+      "startLine": 2055,
+      "endLine": 2637,
       "loc": 583,
       "inbound": [
         "frame"
@@ -17713,8 +18026,8 @@
       "name": "aimPoint",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2635,
-      "endLine": 2665,
+      "startLine": 2639,
+      "endLine": 2669,
       "loc": 31,
       "inbound": [
         "frame"
@@ -17739,8 +18052,8 @@
       "name": "placeRig",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2667,
-      "endLine": 2678,
+      "startLine": 2671,
+      "endLine": 2682,
       "loc": 12,
       "inbound": [
         "sync"
@@ -17759,9 +18072,9 @@
       "name": "sync",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2680,
-      "endLine": 2878,
-      "loc": 199,
+      "startLine": 2684,
+      "endLine": 2867,
+      "loc": 184,
       "inbound": [
         "frame"
       ],
@@ -17779,6 +18092,7 @@
         "buildStats",
         "bursts",
         "camera",
+        "cameraRig",
         "coachGlyphs",
         "coachStep",
         "coachText",
@@ -17815,7 +18129,6 @@
         "paused",
         "placeRig",
         "player",
-        "post",
         "projectToScreen",
         "projectiles",
         "promptGlyph",
@@ -17862,8 +18175,8 @@
       "name": "openJournal",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2880,
-      "endLine": 2885,
+      "startLine": 2869,
+      "endLine": 2874,
       "loc": 6,
       "inbound": [
         "frame"
@@ -17885,8 +18198,8 @@
       "name": "openAchievements",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2886,
-      "endLine": 2889,
+      "startLine": 2875,
+      "endLine": 2878,
       "loc": 4,
       "inbound": [],
       "inboundCount": 0,
@@ -17908,8 +18221,8 @@
       "name": "openSettingsMenu",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2890,
-      "endLine": 2900,
+      "startLine": 2879,
+      "endLine": 2889,
       "loc": 11,
       "inbound": [],
       "inboundCount": 0,
@@ -17931,8 +18244,8 @@
       "name": "openMapFromPause",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2901,
-      "endLine": 2910,
+      "startLine": 2890,
+      "endLine": 2899,
       "loc": 10,
       "inbound": [],
       "inboundCount": 0,
@@ -17950,8 +18263,8 @@
       "name": "lastMs",
       "kind": "let",
       "scope": "createGame",
-      "startLine": 2912,
-      "endLine": 2912,
+      "startLine": 2901,
+      "endLine": 2901,
       "loc": 1,
       "inbound": [
         "frame",
@@ -17968,9 +18281,9 @@
       "name": "frame",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 2913,
-      "endLine": 3207,
-      "loc": 295,
+      "startLine": 2902,
+      "endLine": 3198,
+      "loc": 297,
       "inbound": [
         "paused",
         "sync"
@@ -17984,6 +18297,7 @@
         "aimPoint",
         "audio",
         "buffers",
+        "cameraRig",
         "continueRun",
         "dialogue",
         "elapsed",
@@ -18044,6 +18358,7 @@
         "pk-e79-encounters.test.mjs",
         "pk-elite-phases.test.mjs",
         "pk-enemies-hook.test.mjs",
+        "pk-first-person.test.mjs",
         "pk-flinch-cd.test.mjs",
         "pk-game-inventory.test.mjs",
         "pk-hook3.test.mjs",
@@ -18062,8 +18377,8 @@
       "name": "{castGrapple, castRiposte}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3209,
-      "endLine": 3225,
+      "startLine": 3200,
+      "endLine": 3216,
       "loc": 17,
       "inbound": [
         "frame"
@@ -18114,8 +18429,8 @@
       "name": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3227,
-      "endLine": 3237,
+      "startLine": 3218,
+      "endLine": 3228,
       "loc": 11,
       "inbound": [
         "Game",
@@ -18174,8 +18489,8 @@
       "name": "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3239,
-      "endLine": 3253,
+      "startLine": 3230,
+      "endLine": 3244,
       "loc": 15,
       "inbound": [
         "Game",
@@ -18234,8 +18549,8 @@
       "name": "abandon",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3255,
-      "endLine": 3274,
+      "startLine": 3246,
+      "endLine": 3265,
       "loc": 20,
       "inbound": [
         "Game",
@@ -18283,8 +18598,8 @@
       "name": "presentEnding",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3276,
-      "endLine": 3316,
+      "startLine": 3267,
+      "endLine": 3307,
       "loc": 41,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"

@@ -317,6 +317,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/core/contentcheck.ts` | core | Content bundle and cross-reference validator | `buildContentBundle`, `validateContent`, `CONTENT_SCHEMA_VERSION` |
 | `src/core/combatmath.ts` | core | Crit rolls, hit damage, status application, payouts and incoming-hit pricing | `rollCrit`, `hitDamage`, `applyHitStatus`, `deathPayout`, `priceIncoming`, `winPayout` |
 | `src/core/dofkernel.ts` | core | Tilt-shift DoF kernel as data: focus band constants, the 8-tap baseline, the shipped 6-tap kernel, cost helpers | `DOF_KERNEL`, `DOF_BASELINE`, `dofCoc`, `dofFetches`, `dofAvgFetches` |
+| `src/core/fpview.ts` | core | Maths for the optional first- and third-person cameras: camera modes and their cycle, view yaw, view-relative movement, turning, eye pose, the wall-clamped third-person boom and forward aim. Every number in `FP` and `TP` is a placeholder | `CameraMode`, `CAMERA_MODES`, `nextCameraMode`, `FP`, `TP`, `wrapYaw`, `yawFromFacing`, `fpWishToWorld`, `fpTurn`, `fpEye`, `fpAim`, `tpBoom`, `tpEye` |
 | `src/core/projectilesim.ts` | core | Projectile flight, expiry, walls, deflection | `makeProjectile`, `stepProjectile`, `deflectProjectile` |
 | `src/core/foephases.ts` | core | Foe phase template (card #88): `FOE_PHASES` rows say trigger hp, tell moves, speed, spacing, idle and tint; enemy.ts reads the live row | `phaseOf`, `phaseIndex`, `phaseIndexAt`, `crossesPhase` |
 | `src/core/foerules.ts` | core | Flinch cooldown, pack separation and first-encounter counter tips | `createFeelState`, `applyLightHit`, `tickFeel`, `canDecide`, `separatePair`, `counterTip` |
@@ -393,6 +394,7 @@ Every `.ts` file under `src/` is here with its layer and its job. Key exports ar
 | `src/collision.ts` | core | Circles and AABBs | `hitsAny`, `moveCircle`, `lineClear`, `AABB` |
 | `src/systems/arena.ts` | systems | Set-piece arena run: wave telegraphs, foe spawn, clear rewards and reset | `createArena`, `ArenaDeps`, `PendingArenaSpawn` |
 | `src/systems/blocks.ts` | systems | Push-crate and exit-solid collision for the current room | `createBlocks`, `BlocksDeps` |
+| `src/systems/camera-rig.ts` | systems | Camera placement each frame (moved out of `sync()` in game.ts): the top-down diorama camera with shake, the tilt-shift focus, the sun's shadow frustum, and the optional first-person (eye-level, knight hidden) and third-person (boom behind the knight, shortened at walls) modes with view-relative movement, forward aim and pointer-lock mouse look | `createCameraRig`, `CameraRigDeps` |
 | `src/systems/bosswave.ts` | systems | Boss add-wave spawn and ward: phase wave shades, ward while a current-wave shade lives, WARDED note | `createBossWave`, `BossWaveDeps` |
 | `src/systems/codex.ts` | systems | Codex and journal projections over the codex save and the meta save (lifted out of `game.ts` for its line cap, card #94) | `buildCodexView`, `buildCodexTotals` |
 | `src/systems/dialogue.ts` | systems | Dialogue job queue: pump, queue, script lookup and drain wait | `createDialogue`, `DialogueDeps` |

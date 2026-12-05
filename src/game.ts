@@ -100,6 +100,7 @@ import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { exitMarkersForRoom } from './systems/exitindicator';
 import { createBlocks } from './systems/blocks';
+import { createCameraRig } from './systems/camera-rig';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
 import { createApiSetters } from './systems/api-setters';
@@ -836,6 +837,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       visible: projVec.z < 1 && projVec.x >= -1.15 && projVec.x <= 1.15 && projVec.y >= -1.15 && projVec.y <= 1.15,
     };
   };
+  const cameraRig = createCameraRig({ camera, sun, post, input, player, projectToScreen, getViewportH: () => viewport.h, getBounds: () => room?.bounds ?? null,
+    wantMode: () => (started && player.alive && !runOver ? settings.cameraMode : 'top'), getModeSetting: () => settings.cameraMode,
+    setModeSetting: (cameraMode) => { settings = { ...settings, cameraMode }; saveSettings(); } });
 
   const promptGlyph = (action: string): string => {
     const scheme = settings.glyphs === 'auto'
@@ -2688,28 +2692,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     focus.x += (aimX - focus.x) * blend;
     focus.z += (aimZ - focus.z) * blend;
 
-    const s = trauma * trauma * shakeScale;
-    const n = (seed: number) => Math.sin(elapsed * 43 + seed) * 0.55 + Math.sin(elapsed * 27 + seed * 1.6) * 0.45;
-    const sx = n(1) * 0.34 * s;
-    const sy = n(2) * 0.18 * s;
-    const sz = n(3) * 0.3 * s;
     ridge.position.x = focus.x * 0.22;
     moon.position.x = 14 + focus.x * 0.08;
     mist.position.x = player.x;
     mist.position.z = player.z;
-    camera.position.set(focus.x + sx, TUNE.camHeight + sy, focus.z + TUNE.camBack + sz);
-    camera.lookAt(focus.x + sx, TUNE.camPitchLook + sy, focus.z + sz);
-
-    // Keep Tilt-Shift sharp band centered on the hero's projected screen Y!
-    const heroProj = projectToScreen(player.x, 0.85, player.z);
-    post.setFocusY(1 - heroProj.y / Math.max(1, viewport.h));
-
-    // Directional shadow frustum tracks focus cleanly
-    sun.position.set(focus.x + 8.5, 17, focus.z + 5.5);
-    sun.target.position.set(focus.x, 0, focus.z);
-    const span = 14;
-    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
-    sun.shadow.camera.updateProjectionMatrix();
+    // Camera (top-down, or optional first/third person), tilt-shift focus and sun shadow: src/systems/camera-rig.ts.
+    cameraRig.place(focus, trauma * trauma * shakeScale, elapsed);
 
     // Cool HD-2D front fill follows the knight gently
     heroFill.position.set(player.x, 2.2, player.z + 2.1);
@@ -2746,6 +2734,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       player.rig.mesh.position.y = 0;
       player.rig.mesh.visible = player.iframes <= 0 || Math.floor(elapsed * 24) % 2 === 0;
     }
+    if (cameraRig.hidesKnight()) player.rig.mesh.visible = false;
     decayFlash(player.rig, dt);
 
     // Update room torches (organic flicker), props, enemies, boss ring, exit labels
@@ -2947,6 +2936,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     shopCloseGuard = false;
     if (edges.grade) cycleGrade();
     if (edges.quality) cycleQuality();
+    if (edges.view) cameraRig.toggle();
     if (edges.shake) toggleOption('softShake');
     if (edges.mute) toggleOption('muted');
 
@@ -3188,11 +3178,12 @@ export async function createGame(hud: Hud): Promise<Game> {
       if (edges.grapple) castGrapple();
     }
 
+    cameraRig.look(rawDt);
     if (hitstop > 0) {
       hitstop = Math.max(0, hitstop - rawDt / weight.hitstop);
     } else if (!runOver) {
       acc += real;
-      const aim = aimPoint();
+      const aim = cameraRig.aim() ?? aimPoint();
       let steps = 0;
       while (acc >= TUNE.step && steps < 5) {
         sim(TUNE.step, aim);
