@@ -17,7 +17,7 @@ Recommended order if you accept all four: **V1, then V2, then V3, then V4** (sec
 
 Rejected (section 7): double jump and wall jump, a speed booster with a charge strip, Ori-style bash, swimming, a revealing lantern, and a glide.
 
-**One owner decision this needs first.** [MECHANICS.md](./MECHANICS.md) section 1 records a *Decision* that the twelve-verb set is closed for v1 and that "nothing is added in v1". Every proposal below changes or replaces an existing verb. None adds a thirteenth button. V1, V2 and V3 reuse the dodge and the Hook, and V4 replaces Climb. If the owners read "closed" as "no changes to verbs either", all four fail, and the answer to the card is that the owners must reopen that line first. I have not decided that.
+**The verb-set decision this needed is made (owner, Kyle, 2026-12-04 19:18 ET).** [MECHANICS.md](./MECHANICS.md) section 1's *Decision* is now **reopened for changes to existing verbs only**: a candidate may change how one of the twelve already behaves, but there is no new button and no thirteenth verb, and none of V1–V4 is built until the owner picks one. Every proposal below changes or replaces an existing verb; none adds a thirteenth button. V1, V2 and V3 reuse the dodge and the Hook, and V4 replaces Climb. Note which of them touch a **gate** verb (Hook, Phase, Climb): V1 extends Phase's reach, V3 extends Hook's reach and V4 replaces Climb, so those three are gate-reach changes — the case where "change to an existing verb" is a scope change in disguise and needs the owners' word. V2 (dodge length) touches no gate verb.
 
 **What this will not do:** it will not make the map feel fuller, add rooms, add rewards, or fix the placement of anything (section 8).
 
@@ -197,7 +197,7 @@ Acceptance of this page is also a gate on the next cards: no gate-data change sh
 
 ## Open questions for the owners
 
-1. May the twelve-verb "closed" decision be amended to allow V1 to V4? (Placeholder here: yes, because no new button is added.)
+1. ~~May the twelve-verb "closed" decision be amended to allow V1 to V4?~~ **Answered 2026-12-04 (Kyle, 19:18 ET): the set is reopened for changes to existing verbs only — twelve rows, no new button, no thirteenth verb. No candidate is built until the owner picks one; the three that change a gate verb's reach (V1, V3, V4) still need his word.**
 2. V2: how much longer is the dodge? (Placeholder: +40%, to be set by the forge measurement.)
 3. V4: is a hop with no i-frames acceptable, and what is its binding? (Placeholder: the dodge button, context-sensitive near a low wall.)
 4. V1: should the courtyard→crypt gate become a panel, or stay a pad? (Placeholder: stay a pad until the panel test passes.)
