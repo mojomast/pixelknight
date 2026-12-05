@@ -4,8 +4,8 @@
 // game through vite preview, visits the courtyard, a fight (forge), a talk panel
 // and the shop, and reads the real on-screen boxes of every visible fixed or
 // absolute HUD element. It fails when
-//   - two HUD boxes overlap (world-projected markers such as quest-marker and
-//     exit-marker are skipped, they follow the room, not the HUD), or
+//   - two HUD boxes overlap (world-projected markers such as quest-marker,
+//     exit-marker and door-tag are skipped, they follow the room, not the HUD), or
 //   - the coach box is taller than COACH_MAX_VH_PHONE of the viewport, or
 //   - the talk panel is taller than TEXT_PANEL_MAX_VH of the viewport.
 // The shop is a modal that owns the whole screen (SHOP_MAX_VH_PHONE caps its
@@ -114,7 +114,7 @@ const COVER_JS = `(() => {
 })()`;
 
 const VIEWPORTS = [[360, 640], [390, 844]];
-const isMarker = (id) => /marker/.test(String(id));
+const isMarker = (id) => /marker|door-tag/.test(String(id));
 const failures = [];
 function judge(state, vw, vh, cover) {
   log('COVER', state, `${vw}x${vh}`, `${cover.coverPct}%`, cover.boxes.map((b) => `${b.id}:${b.pct}`).join(' '));
