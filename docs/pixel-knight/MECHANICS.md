@@ -34,7 +34,8 @@ Stamina (100, +15 per secret, regen 22/s when idle) pays for **climb and hook on
 
 Verbs the foes have. Every foe has exactly one telegraphed attack family, shown by `teleKind` (lane, disc or ring): the charge (beetle, charger), the thrust (lancer, seneschal), the slam (golem, gargoyle, boss), the dive (swooper, harrier), the burrow (burrower), the blink (shade), the bolt or mine (wisp, moth, caster), the rune or chant (hexer, chanter: interrupt it). Three foes have a guard (bulwark, sentinel, charger) that is broken from the flank, by a spin or by the hook. None of the counters in `foes.ts` involve a foe dodging. Tells run from 0.35 s (ember mite) to 1.15 s (bell chanter), 0.62 s for the boss.
 
-**Decision.** Keep the twelve-verb set above as the v1 set and write it down as closed: nothing is added in v1. (Twelve verbs, twelve rows: Move, Light attack, Heavy attack, Dodge, Dash strike, Spin, Javelin, Riposte, Hook, Swap weapon, Phase, Climb. Hook, Phase and Climb are the three gate verbs.)
+**Decision.** Keep the twelve-verb set above as the v1 set, and **reopen it for changes to existing verbs only**: no new buttons, no thirteenth verb. (Twelve verbs, twelve rows: Move, Light attack, Heavy attack, Dodge, Dash strike, Spin, Javelin, Riposte, Hook, Swap weapon, Phase, Climb. Hook, Phase and Climb are the three gate verbs.)
+- **Owner decision, 2026-12-04, 7:18 PM ET:** the v1 verb set is reopened for changes to existing verbs only. No new buttons, no thirteenth verb. The V1–V4 traversal proposals stay unbuilt until the owner picks one (card #134).
 - Combat verbs stay stamina-free; stamina stays an exploration resource (climb, hook).
 - **Riposte is the parry.** It is the defensive-counter verb, gated by a focus meter the player earns by playing well (perfect dodges fill the most: 26).
 - There is **no item verb**. The three shop consumables (hearth tonic, aegis draught, riposte philtre) are a pre-fight purchase, not a slot (see section 5).
