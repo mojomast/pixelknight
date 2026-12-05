@@ -14,7 +14,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three/webgpu';
-import { AREA_DRESS, AREA_KITS, AREA_SQUADS } from './areadress';
+import { AREA_DRESS, AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_ADDS, AREA_SQUAD_SPOTS, AREA_SQUADS } from './areadress';
 import type { Bank } from './assets';
 import { createBillboard, type SpriteRig } from './billboard';
 import type { AABB } from './collision';
@@ -26,9 +26,11 @@ import type { QualityTier, RoomKind } from './core/types.ts';
 import { REST_AREAS } from './pacing';
 import { buildPropLayer, type PropLayer } from './propkit';
 import { areaById, type AreaId } from './region';
-import { hashSeed, type SeededRng } from './rng';
+import { hashSeed, SeededRng } from './rng';
 import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
+import { emptyMechanics, installRoomMechanics, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
+import type { LiveSources, PlayerView } from './rooms/mechanics/verbs.ts';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
 
@@ -97,6 +99,8 @@ export type BuiltRoom = {
   bounds: AABB;
   solids: AABB[];
   lavaZones: AABB[];
+  /** Planned room mechanics (card #148); empty under `?mech=0` or for an unplanned room. */
+  mechanics: RoomMechanics;
   blocks: PushBlock[];
   plate: Mesh | null;
   plateX: number;
@@ -257,8 +261,13 @@ export function disposeRoom(scene: Scene, room: BuiltRoom | null): void {
   }
 }
 
-export function updateRoomProps(room: BuiltRoom | null, t: number): void {
+export function updateRoomProps(room: BuiltRoom | null, t: number, player?: PlayerView, live?: LiveSources): void {
   room?.propLayer?.update(t);
+  if (room && player && room.mechanics.list.length > 0) {
+    const dt = t - room.mechanics.lastT;
+    room.mechanics.lastT = t;
+    updateRoomMechanics(room, dt, player, live);
+  }
 }
 
 const NEUTRAL_RULES: RoomRules = { swarm: false, thickShell: false, ashWarden: false };
@@ -279,7 +288,7 @@ export function spawnFoe(
   kind: EnemyKind,
   x: number,
   z: number,
-  opts?: { elite?: boolean; hpScale?: number; variant?: BossVariant },
+  opts?: { elite?: boolean; hpScale?: number; variant?: BossVariant; random?: () => number },
 ): Enemy {
   const variant = opts?.variant ?? 'sovereign';
   const tex =
@@ -327,6 +336,9 @@ export function spawnFoe(
   const rig = createBillboard(tex, 3, 4, w, h, {
     roughness: kind === 'gargoyle' ? 0.94 : kind === 'sentinel' ? 0.28 : kind === 'mite' ? 0.45 : kind === 'golem' || variant === 'warden' ? 0.9 : 0.65,
     metalness: kind === 'sentinel' ? 0.5 : kind === 'beetle' || kind === 'boss' ? 0.25 : 0.08,
+    // Card #93: a foe given its own roll stream takes its sway phase and wander rolls from it, so
+    // added foes leave the Math.random stream (seeded in the harness) exactly as it was.
+    phase: opts?.random ? opts.random() * 6.28 : undefined,
   });
   rig.mesh.position.set(x, 0, z);
   scene.add(rig.mesh);
@@ -334,7 +346,7 @@ export function spawnFoe(
   const eliteChance = room.eliteChance ?? 0;
   const remixed = kind !== 'boss' && eliteChance > 0
     && (room.foeRandom?.() ?? Math.random()) < eliteChance;
-  const enemy = createEnemy(kind, x, z, createFoeView(rig, kind, (opts?.elite ?? false) || remixed, variant), room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant, Math.random);
+  const enemy = createEnemy(kind, x, z, createFoeView(rig, kind, (opts?.elite ?? false) || remixed, variant), room.bounds, (opts?.elite ?? false) || remixed, hpScale, variant, opts?.random ?? Math.random);
   enemy.view.model = attachFoeModel(kind, rig.mesh);
   scene.add(viewMesh(enemy.view.lane.mesh));
   scene.add(viewMesh(enemy.view.disc.mesh));
@@ -677,12 +689,13 @@ export function buildRoom(
   let interactPos: BuiltRoom['interactPos'] = null;
 
   // Room-specific architecture, hazards, swaying foliage, volumetric rays & enemy squads
-  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }) => {
+  const spawnEnemy = (ek: EnemyKind, x: number, z: number, isElite = false, nudge?: { dx: number; dz: number }, random: () => number = foeRandom) => {
     const hpScale = (1 + blueprint.index * 0.14) * (rules.thickShell ? 1.35 : 1) * (rules.foeHp ?? 1);
-    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
+    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom: random }, ek, x * spawnScaleX + (nudge?.dx ?? 0), z * spawnScaleZ + (nudge?.dz ?? 0), {
       elite: isElite,
       hpScale,
       variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
+      random: random === foeRandom ? undefined : random,
     });
   };
   const spawnMitePack = (cx: number, cz: number) => {
@@ -891,6 +904,12 @@ export function buildRoom(
     spawnEnemy(extra, rng.range(-2.2, 2.2), -6.1, kind === 'elite');
   }
 
+  // Card #93: AREA_EXTRA_FODDER and AREA_SQUAD_ADDS roll on a side generator seeded from the room
+  // RNG's state (read, not drawn), for the elite roll, sway phase and wander rolls alike, so neither
+  // the shared room RNG nor Math.random moves and every later room plays exactly as before.
+  const sideRng = new SeededRng(hashSeed(`${area?.id ?? kind}:adds:${rng.getState()}`));
+  const sideRandom = (): number => sideRng.next();
+
   if (area && REST_AREAS.includes(area.id)) {
     for (const foe of enemies.splice(0, enemies.length)) {
       disposeFoeView(foe.view, scene, disposeObject);
@@ -903,6 +922,12 @@ export function buildRoom(
       const row = Math.floor(i / 2);
       spawnEnemy(fodder[i % fodder.length]!, side * (2.4 + (row % 3) * 1.2), -1.8 - (row % 2) * 2.2);
     }
+    const areaFodder = AREA_EXTRA_FODDER[area.id] ?? 0;
+    for (let i = extraFoes; i < extraFoes + areaFodder; i += 1) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const row = Math.floor(i / 2);
+      spawnEnemy(fodder[i % fodder.length]!, side * (2.4 + (row % 3) * 1.2), -1.8 - (row % 2) * 2.2, false, undefined, sideRandom);
+    }
   }
 
   const squad = area ? AREA_SQUADS[area.id] : undefined;
@@ -911,9 +936,16 @@ export function buildRoom(
       disposeFoeView(foe.view, scene, disposeObject);
     }
     const spots: readonly (readonly [number, number])[] = [[0, -2.2], [-3.4, -5.4], [3.4, -5.2], [0.2, -6.8]];
+    const spotOverrides = area ? AREA_SQUAD_SPOTS[area.id] : undefined;
     squad.forEach((ek, index) => {
-      const spot = spots[index] ?? spots[0]!;
+      const spot = spotOverrides?.[index] ?? spots[index] ?? spots[0]!;
       spawnEnemy(ek as EnemyKind, spot[0], spot[1]);
+    });
+    const adds = area ? AREA_SQUAD_ADDS[area.id] ?? [] : [];
+    adds.forEach((ek, i) => {
+      const index = squad.length + i;
+      const spot = spotOverrides?.[index] ?? spots[index] ?? spots[0]!;
+      spawnEnemy(ek as EnemyKind, spot[0], spot[1], false, undefined, sideRandom);
     });
   }
 
@@ -971,12 +1003,13 @@ export function buildRoom(
   group.add(propLayer.group);
   solids.push(...propLayer.solids);
 
-  return {
+  const built: BuiltRoom = {
     group,
     blueprint,
     bounds,
     solids,
     lavaZones,
+    mechanics: emptyMechanics(),
     blocks,
     plate,
     plateX,
@@ -1007,4 +1040,7 @@ export function buildRoom(
     hemiGround: theme.hemiGround,
     emberHex: theme.ember,
   };
+  // Planned room mechanics (card #148). Never in a boss room; the plan is data in src/content/roommechanics.ts.
+  if (kind !== 'boss' && blueprint.areaId) installRoomMechanics(scene, built, blueprint.areaId, bank);
+  return built;
 }

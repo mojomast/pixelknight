@@ -111,3 +111,33 @@ export const AREA_SQUADS: Readonly<Record<string, readonly string[]>> = {
   'gale-aerie': ['harrier', 'swooper', 'caster', 'swooper'],
   'saltglass-cache': ['burrower', 'charger', 'splitter'],
 };
+
+/**
+ * Foes added after an area's AREA_SQUADS lineup, taking the next squad spots (card #93, Kyle
+ * 2026-12-04: saltglass-cache becomes burrower, charger, splitter, burrower, splitter so it lands in
+ * the 12-25 s standard band; the fifth foe falls back to spot 0). rooms.ts rolls them on a side
+ * generator so the run's shared room RNG, and every later room, draws exactly as before.
+ */
+export const AREA_SQUAD_ADDS: Readonly<Record<string, readonly string[]>> = {
+  'saltglass-cache': ['burrower', 'splitter'],
+};
+
+/**
+ * Per-area squad spot overrides, keyed by squad index (card #93, Kyle 2026-12-04). The shared fourth
+ * spot (0.2,-6.8) is never reached in saltglass-cache on FL-2, so that room alone moves it to
+ * (1.5,-3.7), nudged from Kyle's (1.6,-3.8) so all six seeds land in band (12.0-15.4 s) once the
+ * courtyard fodder was dropped. gale-aerie keeps the shared spot.
+ */
+export const AREA_SQUAD_SPOTS: Readonly<Record<string, Readonly<Record<number, readonly [number, number]>>>> = {
+  'saltglass-cache': { 3: [1.5, -3.7] },
+};
+
+/**
+ * Extra weak fodder (skeleton/mite, placed after the rules.extraFoes fodder in rooms.ts) per area
+ * (card #93, Kyle 2026-12-04: weak enemies only for forge, accepted short of the band; courtyard gets
+ * none because the harness starts every run there and any courtyard foe shifts every pinned measurement).
+ * Rolled on the same side generator as AREA_SQUAD_ADDS, so the shared room RNG is untouched.
+ */
+export const AREA_EXTRA_FODDER: Readonly<Record<string, number>> = {
+  forge: 2,
+};

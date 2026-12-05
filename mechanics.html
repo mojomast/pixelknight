@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Knight - room mechanics gallery</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #121722; color: #f4e6c8; font-family: system-ui, "Segoe UI", sans-serif; }
+      #stage { position: fixed; inset: 0; }
+      canvas { display: block; }
+      #top { position: fixed; top: 12px; right: 12px; z-index: 3; display: flex; gap: 8px; }
+      #top a { padding: 6px 10px; background: rgba(18, 23, 34, 0.92); border: 1px solid #2a3246; border-radius: 6px; color: #7ce8ff; text-decoration: none; font-size: 13px; }
+      #top a:hover, #top a:focus-visible { background: #1d2433; outline: none; }
+      #panel {
+        position: fixed; top: 12px; left: 12px; width: 330px; max-height: calc(100% - 24px); overflow: auto;
+        padding: 12px 14px; background: rgba(18, 23, 34, 0.92); border: 1px solid #2a3246; border-radius: 8px;
+        font-size: 14px; line-height: 1.4; z-index: 2;
+      }
+      #panel h1 { margin: 0 0 4px; font-size: 16px; color: #7ce8ff; }
+      #panel p { margin: 6px 0; }
+      #panel .sub { font-weight: 600; }
+      #panel .keys { color: #b9ab8d; font-size: 12px; }
+      #panel .status { padding: 6px 8px; background: #1d2433; border-left: 3px solid #7ce8ff; }
+      #panel .status.done { border-left-color: #55ff99; }
+      #panel .status.failed { border-left-color: #ff6b5a; }
+      #panel ul { list-style: none; margin: 8px 0 0; padding: 0; }
+      #panel li { padding: 2px 0; }
+      #panel li span { color: #b9ab8d; font-size: 12px; }
+      #panel li.on a { color: #7ce8ff; font-weight: 600; }
+      #panel li.todo { color: #6f7890; font-size: 12px; }
+      #panel a { color: #f4e6c8; text-decoration: none; }
+      #panel a:hover, #panel a:focus-visible { color: #7ce8ff; outline: none; text-decoration: underline; }
+      #panel summary { cursor: pointer; margin-top: 8px; color: #b9ab8d; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <nav id="top"><a href="showcase.html">Showcase each element</a> <a href="showcase.html?level=demo">Combined level preview</a></nav>
+    <aside id="panel"></aside>
+    <script type="module" src="/src/rooms/mechanics/gallery.ts"></script>
+  </body>
+</html>
