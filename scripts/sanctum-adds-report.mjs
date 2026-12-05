@@ -8,7 +8,8 @@
 // Usage:
 //   node --experimental-strip-types scripts/sanctum-adds-report.mjs
 //   node --experimental-strip-types scripts/sanctum-adds-report.mjs --from-results
-//     (--from-results re-renders the base table from docs/pixel-knight/fight-length/results.jsonl;
+//     (--from-results re-renders the base table from docs/pixel-knight/fight-length/sanctum-adds-127.jsonl,
+//      the six pre-#140 sanctum survivor cells frozen when card #152 regenerated results.jsonl;
 //      it runs no cell, so it needs no game boot)
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -22,7 +23,8 @@ export const PILOT = 'survivor';
 export const REACHABLE = 'reachable - FL-5 death is difficulty (numbers)';
 export const UNREACHABLE_PREFIX = 'unreachable shade path at ';
 
-const RESULTS = new URL('../docs/pixel-knight/fight-length/results.jsonl', import.meta.url);
+// Card #152: results.jsonl now carries the post-#140 sanctum cells; the #127 answer reads its own frozen copy.
+const RESULTS = new URL('../docs/pixel-knight/fight-length/sanctum-adds-127.jsonl', import.meta.url);
 const r2 = (v) => Math.round(v * 100) / 100;
 
 /** Parse one `kind:state:hp/max@x,z` entry from a sweep cell's `left` list. */
