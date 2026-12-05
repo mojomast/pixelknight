@@ -16191,6 +16191,7 @@
       ],
       "tests": [
         "pk-115-clock.test.mjs",
+        "pk-124-gale-aerie-wave.test.mjs",
         "pk-124-roomwaves.test.mjs",
         "pk-127-sanctum-adds.test.mjs",
         "pk-128-store-versions.test.mjs",
