@@ -503,12 +503,18 @@ test('sunken-cache bulkhead and bell-cache spurs leave exactly one 2.4 m throat 
   }
 });
 
-test('ossuary-cache: the chanter and hexer are off the x 0 exit column and the chanter no longer overlaps the wisp', async () => {
+test('ossuary-cache: no placement, and the squad nudge that was written for it is gone (card #151)', async () => {
+  // The nudge (hexer west, chanter east, off the x 0 exit column) was written to unblock a future element and then
+  // measured: with it the room stopped clearing on seed FL-2 (6.02 s -> no clear, three guards left alive at their
+  // spawn points, identical on repeat). It was reverted rather than shipped, so this test pins the revert: no
+  // placement in the room, and no nudge table entry that could silently come back.
+  const { planFor } = await import('../src/content/roommechanics.ts');
+  assert.equal(planFor('ossuary-cache'), undefined, 'ossuary-cache carries no placement');
+  const { ROOM_SPAWN_NUDGE, SQUAD_SPAWN_NUDGE } = await import('../src/roomplan.ts');
+  assert.equal(ROOM_SPAWN_NUDGE['ossuary-cache'], undefined, 'no room nudge for ossuary-cache');
+  assert.equal(SQUAD_SPAWN_NUDGE['ossuary-cache'], undefined, 'no squad nudge for ossuary-cache');
   const { room } = await enter('ossuary-cache');
   const foes = room().enemies.filter((e) => e.alive);
-  const by = (k) => foes.filter((e) => e.kind === k);
-  assert.equal(by('chanter').length, 1);
-  assert.equal(by('hexer').length, 1);
-  for (const e of [...by('chanter'), ...by('hexer')]) assert.ok(Math.abs(e.x) >= 1.5, `${e.kind} at x ${e.x} is off the exit column`);
-  for (const a of foes) for (const b of foes) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.9, `${a.kind} and ${b.kind} do not overlap`);
+  assert.ok(foes.length >= 4, `the room still spawns its squad (${foes.length} foes)`);
+  for (const kind of ['chanter', 'hexer']) assert.equal(foes.filter((e) => e.kind === kind).length, 1, `${kind} is present`);
 });
