@@ -1,6 +1,6 @@
 # Level plan: room mechanics as level design (card #150)
 
-Status: **proposal for Kyle's approval.** No code in this card. The plan describes the tree that
+Status: **approved by Kyle 2026-12-04, 7:18 PM ET**, with one change: `forge`'s `primed-egg-blast` restored (section 1, row 3), chapter 1 accepted at 3 element rooms of 8. Awaiting frank-bot's arithmetic check before the card is accepted; implementation is #151. No code in this card. The plan describes the tree that
 `claude/148-room-mechanics` (head `ea231b2`) merged into `main` as `b7afcfe` — 12 built elements,
 8 with live room adapters. Measurements are against that tree unless a row says otherwise: the two
 cells #93's band retune moved (`forge` fight time, the `saltglass-cache` survivor row) are current at
@@ -33,13 +33,13 @@ Reach order is the game's own audit, converted to hops from the courtyard (secti
 room-mechanic element; every other room keeps whatever it already is: a fight, a puzzle, a rest, an arena
 or the boss.
 
-### Chapter 1 — hops 0–2 (8 rooms, 2 element rooms)
+### Chapter 1 — hops 0–2 (8 rooms, 3 element rooms)
 
 | # | Area | Kind | Band | Element(s) | Position (room-local m) | Why this room wants it | Verb gate |
 |---|---|---|---|---|---|---|---|
 | 1 | `courtyard` | courtyard | standard | `spike-pit-lure` | (0, 4.6) | The hub's first pack walks the spawn-to-centre line; the plate sits on it, and the floor kills a 3 HP foe in one press where the sword needs two. This is the teaching instance: one rule, met on the way in, no new key. | none |
 | 2 | `cloister` | crypt | standard | **none** | — | This is the room that *grants* Phase Step. The dash is the mechanic here and it teaches itself at the gate. A second element in the same room competes with the lesson. | — |
-| 3 | `forge` | forge | standard | **none — cut to hold the chapter-1 cap** | — | Ten foes funnelled onto one 8.8 m bridge between two lava trenches is the room where `primed-egg-blast` pays most, and it is also where the plan's density broke: with `courtyard` and `crypt` it put chapter 1 at 3 element rooms of 8, one in 2.7, over the one-in-three cap this card sets. It is the cheapest of the three to cut, because the same element keeps an honest home in `cinder-foundry` (13 foes, hop 3), the `crypt` lanes are the placement the plan argues for hardest, and the `courtyard` pit is the teaching instance. Cost of the cut, on the current table (`main` `01ff86b`): forge measures **9.1 s over 10 foes** (7.42–10.68 s), **2.9 s under** its 12 s floor — the pre-#93 row said 11.4 s and 0.6 s. #93 has already added the fodder (8 → 10 foes) and the room is still under, so this is no longer a fodder question: `primed-egg-blast` is estimated at ~5 s and would put the room at ~14 s, in band. The cut is held for the chapter-1 density cap, and restoring it — 3 of 8, one in 2.7, over the cap — remains Kyle's call, made in the open. | none (javelin is a starting key) |
+| 3 | `forge` | forge | standard | `primed-egg-blast` | (0, −2.6) | Ten foes funnelled onto one 8.8 m bridge between two lava trenches, and it is the cheapest seconds in the game after #93: the room measures **9.1 s over 10 foes** (7.42–10.68 s) against a 12 s floor, and the egg is estimated at ~5 s, which puts it at ~14 s, in band. **Restored by Kyle (2026-12-04, 7:18 PM ET), accepting chapter 1 at 3 element rooms of 8 rather than the one-in-three cap.** | none (javelin is a starting key) |
 | 4 | `sanctuary` | sanctuary | none | **none** | — | Rest room, no fight. An element replaces the breather. | — |
 | 5 | `well` | well | none | **none** | — | Rest room between the cloister and a 60–120 s arena; it is the pacing trough that makes both legible. | — |
 | 6 | `crypt` | crypt | standard | `crossbow-sentry-line` | (7.2, 1.4), rot π | Entered through the phase gate, both of its other doors are grapple-gated, so it has exactly **one** traffic line. Three sentry lanes cross it: the room becomes read-the-metronome rather than walk-through. | none |
@@ -74,7 +74,7 @@ or the boss.
 | 25 | `saltglass-cache` | crypt | standard | `grapple-ring-chain` | (−1.0, −1.0) over a new lava band (section 4) | The room is **grapple-gated** (`gale-aerie → saltglass-cache: grapple`), so it is the one room where the Hook is already in hand and the room is only reachable because of it. A ring chain over a crossing nothing else can make is the honest use. | grapple (granted hop 3, room is hop 6) |
 | 26 | `bell-cache` | courtyard | standard | `spike-pit-lure` | (0, −3.2) | Between the pillar pair, a 2.4 m throat is the only way from the entry chamber to the west door, splitting the 8-foe pack so the lure fires mid-fight. Replaces all three current placeholders — the dash gate there is a free-standing shutter in open floor and the volley turret sits on the spawn pad firing down the spawn lane. | none |
 
-**Summary: 8 of 26 rooms carry a mechanic (9 placements), 1 of them a combination room.** The rest take
+**Summary: 9 of 26 rooms carry a mechanic (10 placements), 1 of them a combination room.** The rest take
 none, and every one of those "none" answers is a stated reason, not an omission.
 
 ---
@@ -139,20 +139,23 @@ a throat), `bash-launch-off-projectile`/`grapple-pull-block-bridge`/`riposte-dea
 
 | Chapter | Hops | Rooms | Element rooms | Placement | Combination rooms |
 |---|---|---|---|---|---|
-| 1 | 0–2 | 8 | 2 | courtyard, crypt | none |
+| 1 | 0–2 | 8 | 3 | courtyard, forge, crypt | none |
 | 2 | 3–4 | 10 | 4 | cinder-foundry, cinder-cache, sunken-cache, ossuary-garden | **cinder-cache** (volley + pit) |
 | 3 | 5–7 | 8 | 2 | saltglass-cache, bell-cache | none |
 
-Chapter 1 is 1 in 4 rooms, chapter 2 is 1 in 2.5, chapter 3 is 1 in 4. The cap holds: chapter 1 sits
-under one element room in three, and the density rises out of it into chapter 2. Chapter 3 returns to the
+Chapter 1 is 1 in 2.7 rooms, chapter 2 is 1 in 2.5, chapter 3 is 1 in 4. **Chapter 1 is over the one-in-three
+cap and that is deliberate**: Kyle restored `forge`'s `primed-egg-blast` on 2026-12-04 (7:18 PM ET) because
+the room measures 9.1 s against a 12 s floor and the egg is the only lever left after #93 added its fodder.
+The density rises out of chapter 1 into chapter 2. Chapter 3 returns to the
 chapter-1 rate instead of rising again, and that is the exclusion rule working rather than a miss: the
 endgame's rooms are arenas (`bell-spire`, `gale-aerie`) and the boss (`sanctum`), which take no element, so
 the eight chapter-3 rooms hold only two honest hosts — `saltglass-cache` (the one grapple-gated room) and
 `bell-cache` (the throat). Raising chapter 3 means adding a side room for an element that has no host
 (section 7), not downgrading an arena.
 
-The chapter-1 count moved from 3 to 2 to meet the cap; the cut is `forge`'s `primed-egg-blast`, and the
-row in section 1 states the cost and the alternative Kyle can choose instead.
+The chapter-1 count is 3 of 8. It was cut to 2 to meet the cap, and Kyle restored it on the record: the
+cost of holding the cap was a room stuck 2.9 s under its band, and the plan would rather be honest about
+being over a density guideline than pretend the room is fine.
 
 **Combination room, justified:** `cinder-cache`. It is a 7.9 s forge room that needs about +6 s, it has
 the only bridge between two lava trenches, and both of its effects are the room's own damage. The parry
@@ -188,7 +191,7 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 | Room | Band | Now (press) | Element adds (est.) | Expected after | Honest statement |
 |---|---|---|---|---|---|
 | courtyard | standard 12–25 | 2.9 | +5 | ~8 (if engaged) | **Miss, and it stays a miss.** The 9.1 s gap is a foe-count problem; one element cannot close it and three stacked elements already measured 2.9 s. |
-| forge | standard | 9.1 (10 foes) | — (placement cut) | ~9.1 | **Miss by 2.9 s** (`FIGHT-LENGTH.md` at `main` `01ff86b`: 9.1 s, 7.42–10.68, floor 12 s). #93 has already added the fodder and the room is still under, so the cut is the only lever the plan holds here: `primed-egg-blast` is estimated at ~5 s and would read ~14 s, in band. Held as cut for the chapter-1 density cap (section 1, row 3); restoring it is Kyle's call. |
+| forge | standard | 9.1 (10 foes) | +5 | ~14 | In band once the egg is in: 9.1 s today (`main` `01ff86b`, 7.42–10.68 s) against a 12 s floor, +5 s estimated from the egg. This is the room the cap cut, and Kyle restored it (section 1, row 3). |
 | crypt | standard | 8.4 | +5 | ~13 | In band, if the lanes are on the traffic line (that is the whole point of the move). |
 | cinder-foundry | standard | 12.7 | +5 | ~18 | In band. |
 | cinder-cache | standard | 7.9 | +6 +5 | ~19 | In band; the combination room. |
@@ -200,7 +203,7 @@ herd added **0.0 s** (courtyard 2.9, cloister 5.8, bell-cache 4.4 before and aft
 Basis: the `Now` column is the press pilot in `FIGHT-LENGTH.md`, except `saltglass-cache`, where the
 press pilot dies in all three seeds and the row is the survivor mean (marked `survivor`).
 
-So: 6 rooms reach their band by estimate, 3 do not and say so. **No band target is changed by this plan.**
+So: 7 rooms reach their band by estimate, 2 do not and say so (`courtyard`, `bell-cache`). **No band target is changed by this plan.**
 
 The measurement caveat, stated for the owner: if `measure:fights` still reads 0 s movement after these
 placements, that is the pilot, not the room — it walks at the nearest foe and never herds. The plan's
