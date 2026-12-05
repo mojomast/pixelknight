@@ -20,10 +20,10 @@ import { SET_PIECES } from '../src/content/setpieces.ts';
 
 export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
 
-// Per-room band overrides, each an owner decision. gale-aerie (card #124, Kyle 2026-12-04 11:16 ET):
-// a swooper-only second wave plateaus near 20 s, so he accepted about 20 s for this room and set
-// its band to 15-25 s instead of the 25-45 s named-elite band.
-export const AREA_BANDS = { 'gale-aerie': [15, 25] };
+// Per-room band overrides, each an owner decision. None today: gale-aerie's 15-25 s override
+// (Kyle 2026-12-04 11:16 ET) was withdrawn at 19:36 ET, when he added a third swooper wave and
+// moved the room back to the 25-45 s named-elite band (card #124).
+export const AREA_BANDS = {};
 
 export function bandRange(areaId, band) {
   return AREA_BANDS[areaId] ?? BANDS[band];
