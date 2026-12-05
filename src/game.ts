@@ -114,7 +114,7 @@ import { FogGrid, MarkerSet } from './mapfog.ts';
 import { Minimap } from './minimap.ts';
 import { performanceClock as clock } from './adapters/clock';
 import type { Viewport } from './ports/viewport';
-import { readViewport, watchViewport } from './adapters/dom/viewport';
+import { readViewport, setCinemaMode, watchViewport } from './adapters/dom/viewport';
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
@@ -615,6 +615,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     damagePalette.heal = palette.quest;
     damagePalette.player = palette.danger;
     opts.reducedMotion = settings.reducedMotion;
+    setCinemaMode(settings.cinemaMode);
   };
 
   const settingsMenu = new SettingsMenu({
@@ -3481,6 +3482,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     renderer.setSize(viewport.w, viewport.h);
     map.relayout();
   });
+  setCinemaMode(settings.cinemaMode);
   renderer.setAnimationLoop(frame);
 
   // Diagnostic handle for verification & playtesting inspection
