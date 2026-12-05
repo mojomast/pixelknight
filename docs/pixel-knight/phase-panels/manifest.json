@@ -1,0 +1,53 @@
+{
+  "card": 154,
+  "harness": "shot-panels6.mjs (headless Chrome via scripts/cdp.mjs, ?e2e=1, WebGL2/swiftshader)",
+  "dist": "built from 3d53029; src/rooms/phase-panels.ts and src/rooms.ts are byte-identical between 3d53029 and the merged head (git diff --stat empty), so the shots represent the merged tree",
+  "stateSource": "__pkE2E.state() read in the same page session that wrote each image, immediately before the screenshot",
+  "shots": [
+    {
+      "file": "courtyard-before-phase.jpg",
+      "area": "courtyard",
+      "verbs": [],
+      "mode": "playing",
+      "note": "no phase verb: the panel is solid"
+    },
+    {
+      "file": "courtyard-with-phase.jpg",
+      "area": "courtyard",
+      "verbs": ["phase"],
+      "mode": "playing",
+      "grant": "__pkE2E.grant(\"phase\")",
+      "note": "after crossing the panel; HUD lists Phase Step"
+    },
+    {
+      "file": "cloister-before-phase.jpg",
+      "area": "cloister",
+      "verbs": [],
+      "mode": "playing",
+      "note": "no phase verb: the panel is solid"
+    },
+    {
+      "file": "cloister-with-phase.jpg",
+      "area": "cloister",
+      "verbs": ["phase"],
+      "mode": "playing",
+      "grant": "__pkE2E.grant(\"phase\")",
+      "note": "after crossing the panel; HUD lists Phase Step"
+    },
+    {
+      "file": "sanctuary-before-phase.jpg",
+      "area": "sanctuary",
+      "verbs": [],
+      "mode": "playing",
+      "note": "no phase verb: the panel is solid"
+    },
+    {
+      "file": "sanctuary-with-phase.jpg",
+      "area": "sanctuary",
+      "verbs": ["phase"],
+      "mode": "playing",
+      "grant": "__pkE2E.grant(\"phase\")",
+      "note": "after crossing the panel; HUD lists Phase Step"
+    }
+  ]
+}
