@@ -48,6 +48,8 @@ export type Settings = {
   glyphs: GlyphScheme;
   holdToSkip: boolean;
   reducedMotion: boolean;
+  /** Card #155: fixed 16:9 gameplay with the HUD in the bars. Off by default; additive field, old saves parse to false. */
+  cinemaMode: boolean;
   binds: Record<Action, string[]>;
 };
 
@@ -104,6 +106,7 @@ export function defaultSettings(): Settings {
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
+    cinemaMode: false,
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -152,6 +155,7 @@ export function parseSettings(raw: unknown): Settings {
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
+  base.cinemaMode = booleanValue(value.cinemaMode, base.cinemaMode);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {
