@@ -128,6 +128,8 @@ Research recommendation, relayed on #55: a named single elite gets 25-45 s throu
 
 **Decided 2026-12-02 18:42 ET (Kyle, t35s292):** option A, 60–90 s with phases, replacing 120–180 s.
 
+Amended 2026-12-05 09:51 ET (Kyle, via comment 1377, card #163): 12-25 s from Ash Crypt on; courtyard + cloister get a 3-11 s opening ramp band (floor set to 2.5 for the measured 2.877 s courtyard mean).
+
 | option | band | consequence |
 |---|---|---|
 | A. 60-90 s with phases | per the research | the Sovereign Beetle changes pattern at half health and calls a short add wave; every boss row in FIGHT-LENGTH.md changes meaning |
