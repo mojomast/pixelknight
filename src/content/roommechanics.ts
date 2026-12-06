@@ -27,7 +27,7 @@ export type Placement = { element: ElementId; x: number; z: number; rot?: number
 export type RoomPlan = { area: AreaId; placements: readonly Placement[] };
 
 // Card #151: nine placements in eight rooms. A room not listed gets nothing.
-// saltglass-cache (grapple-ring-chain at -1,-1 over a new lava band) is NOT here yet: see ROOM-MECHANICS.md, "In the game".
+// saltglass-cache gets none by owner decision (2026-12-06, Q3 c): dropped, not pending. See ROOM-MECHANICS.md.
 export const ROOM_MECHANICS: readonly RoomPlan[] = [
   { area: 'courtyard', placements: [{ element: 'spike-pit-lure', x: 0, z: 4.6 }] },
   { area: 'forge', placements: [{ element: 'primed-egg-blast', x: 0, z: -2.6 }] },

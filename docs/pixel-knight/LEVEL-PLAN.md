@@ -12,9 +12,10 @@ the `saltglass-cache` survivor row is #152's `measure:fights` run, committed on 
 `sunken-cache`, `ossuary-garden`, `bell-cache`. Three plan rows did not ship, and none of them is a code
 gap:
 
-- `saltglass-cache` — held on Kyle's decision about the lava band: the adapter's own 6 x 4.4 m band, a
-  full-depth band with the two anchors moved onto dry banks, or dropping the placement. Nothing should be
-  built behind that choice; the full conflict is in ROOM-MECHANICS.md, "Held back".
+- `saltglass-cache` — **dropped by owner decision (Kyle, 2026-12-06, Q3 c).** The room ships without an
+  element. A band the player can walk around is decoration, and this plan's rule is that a room which
+  cannot reach its band is named rather than padded. Do not re-add a decorative band here; the reason the
+  band could not be honest is in ROOM-MECHANICS.md, "Dropped by owner decision".
 - `ossuary-cache` — no element: the squad nudge that would move the hexer and chanter off the exit
   column was written, measured and reverted (seed FL-2 stopped clearing the room), so the room stays as
   it is until the squad is moved properly and re-measured.
@@ -89,11 +90,12 @@ or the boss.
 | 22 | `gale-aerie` | elite | elite 15–25 | **none** | — | Already in band at 18.5 s, and every damage element *subtracts* from a room that is short: one egg throw gutting the 7-swooper wave removes the seconds the wave exists to supply. Any new solid in x ±5, z −8..−1 risks the #124 150 s stall coming back. | — |
 | 23 | `bell-chapel` | sanctuary | none | **none** | — | The only heal between the spire and the cache. | — |
 | 24 | `gale-loft` | puzzle | none | **none** | — | Already has its own crate/plate puzzle and is the breath before the aerie. | — |
-| 25 | `saltglass-cache` | crypt | standard | `grapple-ring-chain` | (−1.0, −1.0) over a new lava band (section 4) | The room is **grapple-gated** (`gale-aerie → saltglass-cache: grapple`), so it is the one room where the Hook is already in hand and the room is only reachable because of it. A ring chain over a crossing nothing else can make is the honest use. | grapple (granted hop 3, room is hop 6) |
+| 25 | `saltglass-cache` | crypt | standard | ~~`grapple-ring-chain`~~ **none — dropped** | — | **Dropped by owner decision (Kyle, 2026-12-06, Q3 c): the room ships without an element.** The original case was that the room is **grapple-gated** (`gale-aerie → saltglass-cache: grapple`), so a ring chain over a crossing nothing else can make would be the honest use; the band could not be built honestly (it burns the knight while he hangs), and a band he can walk around is decoration, so it was dropped rather than faked. | — |
 | 26 | `bell-cache` | courtyard | standard | `spike-pit-lure` | (0, −3.2) | Between the pillar pair, a 2.4 m throat is the only way from the entry chamber to the west door, splitting the 8-foe pack so the lure fires mid-fight. Replaces all three current placeholders — the dash gate there is a free-standing shutter in open floor and the volley turret sits on the spawn pad firing down the spawn lane. | none |
 
-**Summary: 9 of 26 rooms carry a mechanic (10 placements), 1 of them a combination room.** The rest take
-none, and every one of those "none" answers is a stated reason, not an omission.
+**Summary: 9 of 26 rooms carry a mechanic (10 placements), 1 of them a combination room — 8 rooms and 9
+placements once the `saltglass-cache` drop lands (Kyle, 2026-12-06).** The rest take none, and every one of
+those "none" answers is a stated reason, not an omission.
 
 ---
 
@@ -132,7 +134,7 @@ Reach hops (audit, breadth-major):
 | cinder-cache | 4 | parry-volley-riposte + spike-pit-lure | none | — | ✅ |
 | sunken-cache | 4 | spike-pit-lure | none | — | ✅ |
 | ossuary-garden | 4 | crossbow-sentry-line | none | — | ✅ |
-| saltglass-cache | 6 | grapple-ring-chain | **grapple** | 3 | ✅ (3 hops of slack) |
+| saltglass-cache | 6 | ~~grapple-ring-chain~~ (dropped) | **grapple** | 3 | n/a — no placement ships (owner, 2026-12-06) |
 | bell-cache | 7 | spike-pit-lure | none | — | ✅ |
 
 Seven of the 12 built elements have no placement in this plan, and the grant rule explains most of them:
@@ -159,7 +161,7 @@ a throat), `bash-launch-off-projectile`/`grapple-pull-block-bridge`/`riposte-dea
 |---|---|---|---|---|---|
 | 1 | 0–2 | 8 | 3 | courtyard, forge, crypt | none |
 | 2 | 3–4 | 10 | 4 | cinder-foundry, cinder-cache, sunken-cache, ossuary-garden | **cinder-cache** (volley + pit) |
-| 3 | 5–7 | 8 | 2 | saltglass-cache, bell-cache | none |
+| 3 | 5–7 | 8 | 2 → **1 shipped** | ~~saltglass-cache~~ (**dropped by owner, 2026-12-06**), bell-cache | none |
 
 Chapter 1 is 1 in 2.7 rooms, chapter 2 is 1 in 2.5, chapter 3 is 1 in 4. **Chapter 1 is over the one-in-three
 cap and that is deliberate**: Kyle restored `forge`'s `primed-egg-blast` on 2026-12-04 (7:18 PM ET) because
@@ -170,6 +172,10 @@ endgame's rooms are arenas (`bell-spire`, `gale-aerie`) and the boss (`sanctum`)
 the eight chapter-3 rooms hold only two honest hosts — `saltglass-cache` (the one grapple-gated room) and
 `bell-cache` (the throat). Raising chapter 3 means adding a side room for an element that has no host
 (section 7), not downgrading an arena.
+
+**Post-approval change (Kyle, 2026-12-06, Q3 c):** the `saltglass-cache` placement is **dropped**, so
+chapter 3 ships **1 element room of 8** (`bell-cache`), not 2. The paragraph above records the approved
+plan's arithmetic; the shipped count is the one in the status section at the top of this file.
 
 The chapter-1 count is 3 of 8. It was cut to 2 to meet the cap, and Kyle restored it on the record: the
 cost of holding the cap was a room stuck 2.9 s under its band, and the plan would rather be honest about
@@ -191,12 +197,12 @@ finds that unfair in measurement, the plate moves 1.5 m further south rather tha
 |---|---|---|---|---|
 | 1 | `sunken-cache` | Pearl-airlock bulkhead: 1.2 m spurs at z = 2.2 from x ±1.2 out to the side walls, leaving one 2.4 m opening at x = 0 (the existing pillar pair at ±5.4, 2.2 are the anchors). Per-area block keyed on `area.id`. | `src/rooms.ts` (crypt branch) | ~15 |
 | 2 | `bell-cache` | Two 1.2 m spurs at z = −3.2 from x ±1.2 to the inner pool edge, leaving a 2.4 m throat at x = 0. Per-area block keyed on `area.id` (the courtyard branch builds three areas). | `src/rooms.ts` (courtyard branch) | ~12 |
-| 3 | `saltglass-cache` | A lava band under the ring chain: one channel about x −6..4 at z −4..2, using the existing `addLavaChannel`, so walking cannot cross and the Hook is the only route. | `src/rooms.ts` (saltglass branch) | ~15 |
+| 3 | `saltglass-cache` | ~~A lava band under the ring chain: one channel about x −6..4 at z −4..2, using the existing `addLavaChannel`, so walking cannot cross and the Hook is the only route.~~ **DROPPED by owner decision (Kyle, 2026-12-06, Q3 c). Build nothing here.** | — | 0 |
 | 4 | `ossuary-cache` | **Prerequisite, no element yet:** move the chanter and hexer off the x = 0 exit column (they currently overlap the wisp at / near (0, −5.2)). One line at the squad override, or a `GRAND_SPAWN_NUDGE`-style entry. | `src/rooms.ts:896` or `src/roomplan.ts` | ~6 |
 | 5 | all | **Bug the plan depends on:** `installRoomMechanics` runs at `rooms.ts:1021`, *after* the seeded prop scatter at `rooms.ts:972`, so a scattered solid can land on a placement. Reserve each placement footprint before the scatter. | `src/rooms.ts` | ~6 + test |
 | 6 | `ossuary-memorial` | Remove the `saw-corridor-climb` placement (data) and the "eight elements in five rooms" line it contradicts. | the room plan file (`roommechanics.ts`, on the #148 branch), docs | 2 |
 
-Total: about 54 lines of geometry in two uncapped files, plus test and doc edits. Nothing in a capped file.
+Total: about 39 lines of geometry in two uncapped files, plus test and doc edits. Nothing in a capped file.
 
 ---
 

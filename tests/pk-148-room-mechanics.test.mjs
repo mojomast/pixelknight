@@ -54,7 +54,7 @@ test('every built element has a live adapter, and exactly the planned two of the
   const placed = new Set(ROOM_MECHANICS.flatMap((p) => p.placements.map((e) => e.element)));
   // Card #151: assert the exact set, not a bound — a lower bound can always be satisfied by deleting work.
   // Placed: the egg (forge, cinder-foundry) and the volley (cinder-cache). Deliberately not placed:
-  // grapple-ring-chain (saltglass-cache is held back pending the owner's band decision), saw-corridor-climb
+  // grapple-ring-chain (the saltglass-cache band was dropped by owner decision 2026-12-06), saw-corridor-climb
   // and barrel-on-plate (no honest host room in the 26 as built). If a placement is added or removed, this
   // list changes on purpose and a reviewer sees it.
   assert.deepEqual(
