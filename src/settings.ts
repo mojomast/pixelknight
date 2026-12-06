@@ -1,3 +1,4 @@
+import { DEFAULT_REGION, REGION_IDS, type RegionId } from './content/regions.ts';
 import { CAMERA_MODES, type CameraMode } from './core/fpview.ts';
 
 export const ACTIONS = [
@@ -48,6 +49,8 @@ export type Settings = {
   shake: boolean;
   palette: Palette;
   textSize: TextSize;
+  /** Which map a new adventure starts in. A resumed adventure stays in the map its save belongs to. */
+  map: RegionId;
   damageNumbers: boolean;
   questTracker: boolean;
   glyphs: GlyphScheme;
@@ -119,6 +122,7 @@ export function defaultSettings(): Settings {
     shake: true,
     palette: 'default',
     textSize: 'normal',
+    map: DEFAULT_REGION,
     damageNumbers: true,
     questTracker: true,
     glyphs: 'auto',
@@ -169,6 +173,7 @@ export function parseSettings(raw: unknown): Settings {
   base.shake = booleanValue(value.shake, base.shake);
   base.palette = enumValue(value.palette, ['default', 'deuteranopia', 'protanopia', 'tritanopia'], base.palette);
   base.textSize = enumValue(value.textSize, ['small', 'normal', 'large', 'xl'], base.textSize);
+  base.map = enumValue(value.map, REGION_IDS, base.map);
   base.damageNumbers = booleanValue(value.damageNumbers, base.damageNumbers);
   base.questTracker = booleanValue(value.questTracker, base.questTracker);
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);

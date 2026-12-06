@@ -13,6 +13,7 @@
  */
 
 import { AREAS } from './content/areas.ts';
+import { ALL_AREAS } from './content/regions.ts';
 import { DIFFICULTIES } from './content/difficulties.ts';
 import type { Difficulty, DifficultyId } from './content/difficulties.ts';
 
@@ -62,6 +63,19 @@ export const INTENSITY: Readonly<Record<string, number>> = Object.fromEntries(
 export const REST_AREAS: readonly string[] = AREAS
   .filter((area) => area.rest === true)
   .map((area) => area.id);
+
+// INTENSITY and REST_AREAS above are the Sunlit Keep's tables, kept exactly as shipped. These two
+// answer for a room of any region (src/content/regions.ts), the Salt Road included.
+const INTENSITY_ANY = new Map(ALL_AREAS.map((area): [string, number] => [area.id, area.intensity]));
+const REST_ANY = new Set(ALL_AREAS.filter((area) => area.rest === true).map((area) => area.id as string));
+
+export function intensityOf(area: string): number {
+  return INTENSITY_ANY.get(area) ?? 0;
+}
+
+export function isRestArea(area: string): boolean {
+  return REST_ANY.has(area);
+}
 
 /**
  * Area -> short reward label. Rewards sit on the drops between teeth (abilities,
@@ -161,9 +175,9 @@ export function ngPlus(d: Difficulty, cycle: number): Mods {
  * - Monotonic in intensity, so hard is never easier than normal.
  */
 export function foeBudget(area: string, diff: DifficultyId | string, cycle = 0): number {
-  if (REST_AREAS.includes(area)) return 0;
+  if (isRestArea(area)) return 0;
   const scale = diff === 'story' ? 0.7 : diff === 'hard' ? 1.3 : 1;
-  const intensity = INTENSITY[area] ?? 0;
+  const intensity = intensityOf(area);
   const base = Math.round(intensity * 6);
   const scaled = Math.floor(base * scale);
   const c = Math.max(0, Math.floor(cycle));

@@ -14,7 +14,7 @@ import {
   type Object3D,
   type Scene,
 } from 'three/webgpu';
-import { AREA_DRESS, AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_ADDS, AREA_SQUAD_SPOTS, AREA_SQUADS } from './areadress';
+import { AREA_EXTRA_FODDER, AREA_KITS, AREA_SQUAD_ADDS, AREA_SQUAD_SPOTS, AREA_SQUADS, paletteFor } from './areadress';
 import type { Bank } from './assets';
 import { createBillboard, type SpriteRig } from './billboard';
 import type { AABB } from './collision';
@@ -33,6 +33,9 @@ import { emptyMechanics, installRoomMechanics, mechanicsEnabled, updateRoomMecha
 import { buildPhasePanels } from './rooms/phase-panels.ts';
 import type { LiveSources, PlayerView } from './rooms/mechanics/verbs.ts';
 import { kitFor, scatter } from './scatter';
+import { layoutFor, type ParsedLayout } from './core/roomlayout.ts';
+import { buildAuthoredGeometry } from './rooms/authored.ts';
+import type { AreaDef } from './region';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
 
 export type { RoomKind } from './core/types.ts';
@@ -131,7 +134,26 @@ export type BuiltRoom = {
   hemiSky: number;
   hemiGround: number;
   emberHex: number;
+  /** Where the knight arrives through each door of a hand-laid room; empty for box rooms. */
+  entries: Partial<Record<'n' | 'e' | 's' | 'w', { x: number; z: number }>>;
+  /** Where the verb grant, shrine and secret pickups sit. */
+  spots: { grant: { x: number; z: number }; shrine: { x: number; z: number }; secret: { x: number; z: number } };
 };
+
+/** Box rooms put the grant, shrine and secret on the same three spots by the south wall. */
+const BOX_SPOTS: BuiltRoom['spots'] = { grant: { x: -6.4, z: 5.4 }, shrine: { x: 0.2, z: 6.1 }, secret: { x: 6.6, z: 5.2 } };
+
+/** Where the knight appears entering through `from`, or the room's start spot for a fresh run. */
+export function entryPoint(room: BuiltRoom, from: 'n' | 'e' | 's' | 'w' | null): { x: number; z: number } {
+  const b = room.bounds;
+  const authored = from ? room.entries[from] : undefined;
+  if (authored) return { ...authored };
+  return from === 'n' ? { x: 0, z: b.minZ + 2.2 }
+    : from === 's' ? { x: 0, z: b.maxZ - 2.2 }
+      : from === 'e' ? { x: b.maxX - 2.2, z: 0 }
+        : from === 'w' ? { x: b.minX + 2.2, z: 0 }
+          : { x: room.spawnX, z: room.spawnZ };
+}
 
 type LandmarkSet = { group: Group; half: number };
 
@@ -406,7 +428,7 @@ export function buildRoom(
     boss: { bg: 0x1c0d12, fog: 0x261218, sun: 0xffc288, sunInt: 2.4, hemiSky: 0xb87a82, hemiGround: 0x2c1414, ember: 0xff5a22, shaftHex: 0xffcc7a },
     well: { bg: 0x101628, fog: 0x141a30, sun: 0xc9d6ff, sunInt: 2.15, hemiSky: 0x7ea0e8, hemiGround: 0x1a2030, ember: 0x8eb6ff, shaftHex: 0xc4d4ff },
   };
-  const dressed = area ? AREA_DRESS[area.id] : undefined;
+  const dressed = area ? paletteFor(area.id) : undefined;
   const theme = dressed
     ? {
       bg: dressed.bg,
@@ -419,6 +441,10 @@ export function buildRoom(
       shaftHex: dressed.shaftHex,
     }
     : themes[kind];
+
+  // A hand-laid room (src/content/saltroad.ts) builds from its layout instead of the box below.
+  const layout = area ? layoutFor(area.id) : null;
+  if (area && layout) return buildAuthoredRoom(scene, bank, blueprint, rng, quality, rules, group, area, layout, theme);
 
   // Outer surround floor (only clean seamless tiles: grass & moss)
   const outerTex = kind === 'courtyard' || kind === 'sanctuary' ? bank.grass : bank.moss;
@@ -1041,8 +1067,165 @@ export function buildRoom(
     hemiSky: theme.hemiSky,
     hemiGround: theme.hemiGround,
     emberHex: theme.ember,
+    entries: {},
+    spots: BOX_SPOTS,
   };
   // Planned room mechanics (card #148). Never in a boss room; the plan is data in src/content/roommechanics.ts.
   if (kind !== 'boss' && blueprint.areaId) installRoomMechanics(scene, built, blueprint.areaId, bank);
+  return built;
+}
+
+type RoomTheme = { bg: number; fog: number; sun: number; sunInt: number; hemiSky: number; hemiGround: number; ember: number; shaftHex: number };
+
+/**
+ * A hand-laid room: geometry from src/rooms/authored.ts, foes from the layout's letters, oath and
+ * swarm extras on its spare slots ('*'), and the landmark on its 'L'. Box-room squads, nudges and
+ * per-area fodder tables are keyed to Keep areas and do not apply here.
+ */
+function buildAuthoredRoom(
+  scene: Scene,
+  bank: Bank,
+  blueprint: RoomBlueprint,
+  rng: SeededRng,
+  quality: QualityTier,
+  rules: RoomRules,
+  group: Group,
+  area: AreaDef,
+  layout: ParsedLayout,
+  theme: RoomTheme,
+): BuiltRoom {
+  const kind = blueprint.kind;
+  const enemies: Enemy[] = [];
+  const eliteChance = rules.remix ? (rules.eliteChance ?? 0) : 0;
+  const foeRandom = (): number => rng.next();
+  const dress = paletteFor(area.id);
+  const parts = buildAuthoredGeometry({
+    scene, group, bank, layout, kind, quality, rng,
+    portals: (blueprint.portals ?? []).map((p) => ({ dir: p.dir, gate: p.gate })),
+    dressingSeed: hashSeed(`${area.id}:${rng.next()}`),
+    palette: { floor: dress?.floor ?? 0xe6dfd2, outer: dress?.outer ?? 0x2c323e, ember: theme.ember, shaftHex: theme.shaftHex },
+  });
+  const bounds = layout.bounds;
+  const hpScale = (1 + blueprint.index * 0.14) * (rules.thickShell ? 1.35 : 1) * (rules.foeHp ?? 1);
+  const spawn = (ek: EnemyKind, x: number, z: number, random: () => number = foeRandom): void => {
+    spawnFoe(scene, bank, { bounds, enemies, blueprint, eliteChance, foeRandom: random }, ek, x, z, {
+      hpScale,
+      variant: ek === 'boss' && rules.ashWarden ? 'warden' : 'sovereign',
+      random: random === foeRandom ? undefined : random,
+    });
+  };
+  const mitePack = (cx: number, cz: number): void => {
+    const count = miteCount(rng);
+    for (let i = 0; i < count; i++) {
+      const angle = (i * Math.PI * 2) / count;
+      spawn('mite', cx + Math.cos(angle) * 0.8, cz + Math.sin(angle) * 0.8);
+    }
+  };
+  for (const foe of layout.foes) {
+    if (foe.kind === 'mite') mitePack(foe.x, foe.z);
+    else spawn(foe.kind as EnemyKind, foe.x, foe.z);
+  }
+  if (area.rest) {
+    for (const foe of enemies.splice(0, enemies.length)) disposeFoeView(foe.view, scene, disposeObject);
+  } else {
+    // Oath extras and the swarm add go on the spare slots, never at box-room coordinates that may be wall here.
+    const slots = layout.slots;
+    const sideRng = new SeededRng(hashSeed(`${area.id}:adds:${rng.getState()}`));
+    const extra = Math.max(0, Math.floor(rules.extraFoes ?? 0));
+    const fodder: readonly EnemyKind[] = ['skeleton', 'mite'];
+    for (let i = 0; i < extra && slots.length; i += 1) {
+      const slot = slots[i % slots.length]!;
+      spawn(fodder[i % fodder.length]!, slot.x, slot.z);
+    }
+    if (rules.swarm && (kind === 'courtyard' || kind === 'crypt' || kind === 'forge' || kind === 'elite') && slots.length) {
+      const slot = slots[(extra + 1) % slots.length]!;
+      spawn(sideRng.next() < 0.5 ? 'shade' : 'moth', slot.x, slot.z);
+    }
+  }
+
+  // The landmark fills its 3×3 footprint, scaled down if its model is wider than the tiles allow.
+  if (layout.spots.landmark) {
+    const set = buildLandmark(area.landmark, theme.ember, 1);
+    const fit = Math.min(1, 2.0 / set.half);
+    set.group.scale.setScalar(fit);
+    const half = set.half * fit;
+    const p = layout.spots.landmark;
+    set.group.position.set(p.x, 0, p.z);
+    group.add(set.group);
+    parts.solids.push({ minX: p.x - half, maxX: p.x + half, minZ: p.z - half, maxZ: p.z + half });
+  }
+
+  const exits: RoomExit[] = parts.doors.map((door) => {
+    const spec = blueprint.portals!.find((p) => p.dir === door.dir)!;
+    return {
+      side: door.dir === 'w' ? 'west' : door.dir === 'e' ? 'east' : 'center',
+      x: door.x,
+      z: door.z,
+      nextKind: 'courtyard',
+      nextTitle: spec.toTitle,
+      rewardLabel: spec.hint,
+      reward: 'shards',
+      pad: door.pad,
+      gateMesh: door.gateMesh,
+      gateBaseX: door.gateBaseX,
+      gateDir: door.gateDir,
+      solid: door.solid,
+      dir: door.dir,
+      gate: spec.gate,
+      toId: spec.toId,
+      hint: spec.hint,
+      gateAxis: door.gateAxis,
+    };
+  });
+  const blocks: PushBlock[] = parts.crate && layout.spots.crate
+    ? [{ id: 'vault', mesh: parts.crate, x: layout.spots.crate.x, z: layout.spots.crate.z, half: 0.72, sliding: false, fromX: layout.spots.crate.x, fromZ: layout.spots.crate.z, toX: layout.spots.crate.x, toZ: layout.spots.crate.z, slide: 1 }]
+    : [];
+  const s = layout.spots;
+  const entries: BuiltRoom['entries'] = {};
+  for (const door of Object.values(layout.doors)) if (door) entries[door.dir] = { ...door.entry };
+  const start = s.start ?? { x: 0, z: bounds.maxZ - 3 };
+  const built: BuiltRoom = {
+    group,
+    blueprint,
+    bounds,
+    solids: parts.solids,
+    lavaZones: parts.lavaZones,
+    mechanics: emptyMechanics(),
+    blocks,
+    plate: parts.plate,
+    plateX: s.plate?.x ?? 0,
+    plateZ: s.plate?.z ?? 0,
+    chestClosed: parts.chestClosed,
+    chestOpen: parts.chestOpen,
+    altar: parts.altar,
+    campfire: parts.campfire,
+    interactPos: parts.interactPos,
+    extras: [],
+    wave: 0,
+    ambush: false,
+    props: parts.props,
+    propLayer: parts.propLayer,
+    torches: parts.torches,
+    godRays: parts.godRays,
+    exits,
+    enemies,
+    eliteChance,
+    foeRandom,
+    spawnX: start.x,
+    spawnZ: start.z,
+    fogHex: theme.fog,
+    bgHex: theme.bg,
+    sunHex: theme.sun,
+    sunIntensity: theme.sunInt,
+    hemiSky: theme.hemiSky,
+    hemiGround: theme.hemiGround,
+    emberHex: theme.ember,
+    entries,
+    spots: {
+      grant: s.grant ?? BOX_SPOTS.grant,
+      shrine: s.shrine ?? BOX_SPOTS.shrine,
+      secret: s.secret ?? BOX_SPOTS.secret,
+    },
+  };
   return built;
 }
