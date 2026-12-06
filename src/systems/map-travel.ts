@@ -1,6 +1,6 @@
 import { areaById, AREAS, type AreaId } from '../region';
 import { merchantAt } from '../shop.ts';
-import { REST_AREAS } from '../pacing';
+import { isRestArea } from '../pacing';
 import { LORE } from '../codex';
 import { roomExtent } from '../roomsize';
 import { MARKER_ICONS, layoutMap, type FogGrid, type MarkerSet, type Rect } from '../mapfog.ts';
@@ -130,7 +130,7 @@ export function createMapTravel(deps: MapTravelDeps) {
     for (const id of visited) {
       const area = areaById(id);
       const isShop = Boolean(merchantAt(id));
-      const isRest = Boolean(area.shrine || REST_AREAS.includes(id));
+      const isRest = Boolean(area.shrine || isRestArea(id));
       // #43: a tile that is both a shop and a rest spot shows both pins side by side
       if (isShop) markers.add('shop', area.col + (isRest ? 0.3 : 0.5), area.row + 0.5, 'Merchant');
       if (isRest) {

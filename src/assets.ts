@@ -1,6 +1,7 @@
 import {
   CanvasTexture,
   ClampToEdgeWrapping,
+  LinearMipmapLinearFilter,
   NearestFilter,
   NoColorSpace,
   RepeatWrapping,
@@ -8,6 +9,7 @@ import {
   Texture,
 } from 'three/webgpu';
 import { pxPath } from './core/assetpath.ts';
+import { samplingFor } from './core/texsampling.ts';
 
 export function pxUrl(path: string): string {
   return pxPath(import.meta.env.BASE_URL, path);
@@ -236,12 +238,19 @@ function buildNormalCanvas(
   return out;
 }
 
+/** Repeating tiles get mipmaps and anisotropy; sprite atlases stay nearest (see core/texsampling.ts). */
+function applySampling(tex: Texture, tile: boolean): void {
+  const rule = samplingFor(tile ? 'tile' : 'sprite');
+  tex.magFilter = NearestFilter;
+  tex.minFilter = rule.min === 'trilinear' ? LinearMipmapLinearFilter : NearestFilter;
+  tex.generateMipmaps = rule.mipmaps;
+  tex.anisotropy = rule.anisotropy;
+}
+
 function colorTex(source: HTMLCanvasElement | HTMLImageElement, repeat: boolean): Texture {
   const tex = source instanceof HTMLCanvasElement ? new CanvasTexture(source) : new Texture(source);
   tex.colorSpace = SRGBColorSpace;
-  tex.magFilter = NearestFilter;
-  tex.minFilter = NearestFilter;
-  tex.generateMipmaps = false;
+  applySampling(tex, repeat);
   tex.wrapS = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   tex.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   tex.needsUpdate = true;
@@ -257,9 +266,7 @@ function normalTex(
   const canvas = buildNormalCanvas(source, repeat, pillowWeight, detailWeight);
   const tex = new CanvasTexture(canvas);
   tex.colorSpace = NoColorSpace;
-  tex.magFilter = NearestFilter;
-  tex.minFilter = NearestFilter;
-  tex.generateMipmaps = false;
+  applySampling(tex, repeat);
   tex.wrapS = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   tex.wrapT = repeat ? RepeatWrapping : ClampToEdgeWrapping;
   tex.needsUpdate = true;

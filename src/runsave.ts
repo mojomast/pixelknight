@@ -10,7 +10,7 @@
  * title screen simply does not offer Continue. Smaller problems (an unknown relic, a stray key) are
  * repaired field by field so one bad entry does not cost the whole adventure.
  */
-import { AREAS } from './region.ts';
+import { ALL_AREAS as AREAS } from './region.ts';
 import type { AreaId, Dir, Verb } from './region.ts';
 import { RELICS } from './relics.ts';
 import { MODIFIERS, OATHS } from './runmods.ts';

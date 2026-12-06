@@ -1,4 +1,5 @@
 import type { RoomKind } from '../core/types.ts';
+import type { SaltRoadAreaId } from './saltroad.ts';
 
 /**
  * Fixed lock-and-key graph for one run. The seed changes foes and offers,
@@ -16,7 +17,8 @@ import type { RoomKind } from '../core/types.ts';
  * and Saltglass Cache behind an optional Hook gate.
  */
 
-export type AreaId =
+/** Rooms of the Sunlit Keep (the original 26-area region). The Salt Road's ids are in saltroad.ts. */
+export type KeepAreaId =
   | 'courtyard'
   | 'cloister'
   | 'forge'
@@ -43,6 +45,8 @@ export type AreaId =
   | 'gale-aerie'
   | 'gale-loft'
   | 'saltglass-cache';
+
+export type AreaId = KeepAreaId | SaltRoadAreaId;
 
 export type Dir = 'n' | 'e' | 's' | 'w';
 export type Verb = 'phase' | 'climb' | 'grapple';
@@ -332,3 +336,19 @@ export const AREAS: readonly AreaDef[] = [
     ],
   },
 ];
+
+/**
+ * Target fight length per standard room, in seconds (card #71). Standard rooms are the ones whose kind
+ * band is standard (crypt onward); the point inside the band is scaled by the room's designed
+ * `intensity`, linear from 12 s at 0.35 (`crypt`, the first standard room) to 25 s at 0.55
+ * (`cinder-foundry`), rounded to the nearest second. PLACEHOLDER proportions: an owner may move any
+ * number without touching code.
+ *
+ * `courtyard` and `cloister` are deliberately absent: Kyle, 2026-12-05 09:51 ET (card #163) gave the
+ * opening rooms their own ramp band, 2.5-11 s, so they have no per-room target inside 12-25 s.
+ */
+export const FIGHT_TARGET_S: Readonly<Record<string, number>> = {
+  crypt: 12, forge: 14, 'sunken-undercroft': 14, 'ossuary-garden': 15,
+  'saltglass-cache': 18, 'sunken-cache': 19, 'bell-cache': 20,
+  'cinder-cache': 22, 'ossuary-cache': 23, 'cinder-foundry': 25,
+};

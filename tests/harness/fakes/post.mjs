@@ -6,5 +6,6 @@ export function createPost(renderer) {
     pipeline: { render: () => { renderer.renders += 1; }, renderAsync: async () => { renderer.renders += 1; }, outputNode: null, needsUpdate: false },
     apply: (grade, quality) => record('post', 'apply', [grade, quality]),
     setFocusY: () => {},
+    setTiltShift: (on) => record('post', 'setTiltShift', [on]),
   };
 }
