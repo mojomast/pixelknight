@@ -99,6 +99,8 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // #124: game.ts 3624 -> 3616 with the room-wave rules (gale-aerie's second wave and the Swarm Pact pack)
 // moved to src/core/roomwaves.ts; game.ts only spawns what nextRoomWave() returns.
 // #132: 3616 -> 3621 for the recover-profile wiring (two imports + a 3-line hud.bindRecover call) on top of
+// merge #117: cap follows the merged tree — game.ts 3621 (main 0591b09) -> 3612, because the
+// camera-rig extraction in this branch took it below main's ceiling. The ratchet moves down, never up.
 // the #124 extraction; measured on the post-merge tree after merging origin/main into this branch.
 // First-person camera: 3621 -> 3612 with the camera, tilt-shift focus and sun-shadow placement moved out of
 // sync() into src/systems/camera-rig.ts (which also holds the optional first- and third-person modes; its

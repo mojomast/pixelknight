@@ -537,6 +537,27 @@
       body:has(.shopui-overlay:not([hidden])) #touch,
       body:has(.shopui-overlay:not([hidden])) #coach { display: none; }
       body:has(.shopui-overlay:not([hidden])) #hud { visibility: hidden; }
+      /* Card #135 round 2, phone tier (Kyle, Dec 4: option a). The phone shows
+         health, the ability ring (#weapon-box), the touch pad and a one-line
+         quest. Score, room badge, run tags, relics, the corner minimap and the
+         build stamp are hidden; Journal, Settings and the map stay reachable
+         from Pause, and Options stays in the corner. The coach is docked under
+         the top row and capped at COACH_MAX_VH_PHONE = 20 so it stays off the
+         middle of the room. */
+      @media (max-width: 599px) {
+        #score-bar, .meta-pills, #run-tags, #relic-tray, #build-stamp,
+        #journal-btn, #settings-btn,
+        .minimap-root.minimap-mini { display: none !important; }
+        #top-left { max-width: calc(100vw - 184px); }
+        #top-right { top: max(8px, env(safe-area-inset-top)); max-width: calc(100vw - 216px); }
+        #quest { width: auto; max-width: 100%; }
+        #quest-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body #coach { top: 112px; max-height: 20vh; max-height: 20dvh; }
+        body:has(#combo-wrap:not([hidden])) #coach,
+        body:has(#boss:not([hidden])) #coach { top: 251px; max-height: 12vh; max-height: 12dvh; }
+        /* The talk panel already says what to do; the objective banner sat under it. */
+        body:has(.dialogue-panel:not([hidden])) #objective { display: none; }
+      }
       /* Shop dialog on the phone tier: modal, scrolls, capped at SHOP_MAX_VH_PHONE = 80. */
       @media (max-width: 599px) {
         body .shopui-dialog { max-height: 80vh; max-height: 80dvh; }

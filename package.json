@@ -17,7 +17,8 @@
     "measure:weight": "node --experimental-strip-types --no-warnings scripts/measure-weight.mjs",
     "measure:fights": "node --experimental-strip-types --no-warnings scripts/fight-length.mjs",
     "measure:post": "node --experimental-strip-types --no-warnings scripts/perf/measure-post.mjs",
-    "render:hw": "node scripts/render-matrix/run.mjs --hardware --frames 30"
+    "render:hw": "node scripts/render-matrix/run.mjs --hardware --frames 30",
+    "check:hud-live": "node --experimental-strip-types --no-warnings scripts/hud-live-check.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

@@ -29,7 +29,8 @@ import { areaById, type AreaId } from './region';
 import { hashSeed, SeededRng } from './rng';
 import { miteCount, spawnNudge, spawnPlan, type RoomReward, type RoomRules } from './roomplan';
 import { roomExtent } from './roomsize';
-import { emptyMechanics, installRoomMechanics, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
+import { emptyMechanics, installRoomMechanics, mechanicsEnabled, updateRoomMechanics, type RoomMechanics } from './rooms/mechanics/install.ts';
+import { buildPhasePanels } from './rooms/phase-panels.ts';
 import type { LiveSources, PlayerView } from './rooms/mechanics/verbs.ts';
 import { kitFor, scatter } from './scatter';
 import { createFlipbook, createPortalPad, type Flipbook } from './vfx';
@@ -1002,6 +1003,7 @@ export function buildRoom(
   const propLayer = buildPropLayer(placements, { tint: floorTint, quality });
   group.add(propLayer.group);
   solids.push(...propLayer.solids);
+  if (kind !== 'boss' && blueprint.areaId && mechanicsEnabled()) buildPhasePanels(group, solids, blueprint.areaId);
 
   const built: BuiltRoom = {
     group,
