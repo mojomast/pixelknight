@@ -5,7 +5,8 @@
 // and the shop, and reads the real on-screen boxes of every visible fixed or
 // absolute HUD element. It fails when
 //   - two HUD boxes overlap. World-projected markers (quest-marker, exit-marker,
-//     door-tag) are skipped against the HUD and each other, except a door-tag /
+//     door-tag) and the transient damage popups (pk-qol-dmg) are skipped against
+//     the HUD and each other, except a door-tag /
 //     exit-marker over the touch stick or pad, which fails (card #160); or
 //   - the coach box is taller than COACH_MAX_VH_PHONE of the viewport, or
 //   - the talk panel is taller than TEXT_PANEL_MAX_VH of the viewport.
