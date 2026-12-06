@@ -13,7 +13,7 @@ export const PANEL_H = 2.4;
 
 /** Room-local metres. Placeholder spots (owners may move them): clear of the mechanic placements, exit lanes (x=0 / z=0) and the landmark. */
 export const PHASE_PANELS: readonly PhasePanel[] = [
-  { area: 'courtyard', x: 6.5, z: 8 },
+  { area: 'courtyard', x: 6.5, z: 1.5 },
   { area: 'cloister', x: -6, z: 6, rot: Math.PI / 2 },
   { area: 'sanctuary', x: 6.5, z: -3, rot: Math.PI / 2 },
 ];
@@ -24,8 +24,8 @@ export const PHASE_PANELS: readonly PhasePanel[] = [
  * existing solid on one side and stop short on the other, so every exit pad stays reachable on foot.
  */
 export const PHASE_ANCHORS: readonly { area: string; minX: number; maxX: number; minZ: number; maxZ: number }[] = [
-  { area: 'courtyard', minX: 8.3, maxX: 15, minZ: 7.75, maxZ: 8.25 }, // east end to the perimeter
-  { area: 'courtyard', minX: 1, maxX: 4.7, minZ: 7.75, maxZ: 8.25 }, // west stub, clear of the x=0 lane
+  { area: 'courtyard', minX: 8.3, maxX: 15, minZ: 1.25, maxZ: 1.75 }, // east end to the perimeter
+  { area: 'courtyard', minX: 1, maxX: 4.7, minZ: 1.25, maxZ: 1.75 }, // west stub, clear of the x=0 lane
   { area: 'cloister', minX: -6.25, maxX: -5.75, minZ: 2.8, maxZ: 4.2 }, // north end meets the stone block
   { area: 'cloister', minX: -6.25, maxX: -5.75, minZ: 7.8, maxZ: 12.6 }, // south end to the perimeter
   { area: 'sanctuary', minX: 6.25, maxX: 6.75, minZ: -5.9, maxZ: -4.8 }, // south end meets the dais block
