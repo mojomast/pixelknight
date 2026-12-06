@@ -58,7 +58,7 @@ export type Settings = {
    * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
    */
   cameraMode: CameraMode;
-  /** Card #155: fixed 16:9 gameplay with the HUD in the bars. Off by default; additive field, old saves parse to false. */
+  /** Card #155: widescreen 2.39:1 letterbox (bars top and bottom) with the HUD in the bars. Off by default; additive field, old saves parse to false. */
   cinemaMode: boolean;
   binds: Record<Action, string[]>;
 };

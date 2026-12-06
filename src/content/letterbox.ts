@@ -1,12 +1,10 @@
 // Card #155 LETTERBOX (cinema mode), slice 1: the geometry only. Pure, no DOM, no game state.
 // Maps a viewport and an aspect to the gameplay rect and the HUD bands around it.
+// Kyle (2026-12-06): cinema mode is a true letterbox, black bars on the TOP and BOTTOM with the picture using the
+// full screen width at a wide film aspect. Only a viewport wider than the film aspect gets side bars (pillars).
 
-/** The fixed gameplay aspect in cinema mode. One constant for every room. */
-export const CINEMA_ASPECT = 16 / 9;
-/** On a viewport wider than CINEMA_ASPECT, each of the top and bottom HUD bands is reserved up to this fraction of the viewport height. */
-export const CINEMA_BAND_FRAC = 0.1;
-/** The reserved bands ramp linearly from zero at CINEMA_ASPECT to full size at this aspect (21:9) and stay full beyond it. */
-export const CINEMA_BAND_FULL_ASPECT = 21 / 9;
+/** The fixed gameplay aspect in cinema mode: 2.39:1 anamorphic widescreen. One constant for every room. */
+export const CINEMA_ASPECT = 2.39;
 /** A band thinner than this cannot hold the HUD: the layout degrades to today's overlay on top of the gameplay rect. */
 export const CINEMA_MIN_BAND_PX = 24;
 
@@ -21,11 +19,14 @@ export type CinemaLayout = {
   rect: Rect;
   topBand: number;
   bottomBand: number;
-  /** Width of each empty pillar left and right of the rect. */
+  /** Width of each empty pillar left and right of the rect (0 unless the viewport is wider than the film aspect). */
   sideBar: number;
 };
 
 /**
+ * Letterbox rule: the gameplay rect is CINEMA_ASPECT wide, as wide as the viewport allows, centred. A viewport
+ * narrower than the film aspect (16:9, 16:10, 4:3, a phone held sideways) gets the full width and black bars top and
+ * bottom. A viewport wider than the film aspect keeps the same framing (full height) and gets side pillars.
  * Portrait rule: when the viewport is taller than it is wide (a phone held upright), cinema mode does not apply.
  * The gameplay rect is the whole viewport and the HUD is the normal overlay, so a phone never gets a postage-stamp game.
  */
@@ -35,11 +36,7 @@ export function cinemaLayout(v: Viewport, aspect: number = CINEMA_ASPECT): Cinem
   if (w === 0 || h === 0 || h > w) {
     return { mode: 'portrait', rect: { x: 0, y: 0, w, h }, topBand: 0, bottomBand: 0, sideBar: 0 };
   }
-  const va = w / h;
-  const ramp = va <= aspect ? 0 : Math.min(1, (va - aspect) / (CINEMA_BAND_FULL_ASPECT - aspect));
-  const reserve = CINEMA_BAND_FRAC * h * ramp;
-  const availH = h - 2 * reserve;
-  const rw = Math.min(w, Math.floor(availH * aspect));
+  const rw = Math.min(w, Math.floor(h * aspect));
   const rh = Math.min(h, Math.round(rw / aspect));
   const x = Math.floor((w - rw) / 2);
   const y = Math.floor((h - rh) / 2);

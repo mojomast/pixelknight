@@ -12,18 +12,18 @@ const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(resolve(here, '..', p), 'utf8');
 
 test('CinemaDom::test_body_class', () => {
-  const wide = cinemaLayout({ w: 2560, h: 1080 });
-  assert.equal(cinemaBodyClass(false, wide), null);
-  assert.equal(cinemaBodyClass(true, wide), 'cinema-bands');
-  assert.equal(cinemaBodyClass(true, cinemaLayout({ w: 1920, h: 1080 })), 'cinema-overlay');
+  const sixteenNine = cinemaLayout({ w: 1920, h: 1080 });
+  assert.equal(cinemaBodyClass(false, sixteenNine), null);
+  assert.equal(cinemaBodyClass(true, sixteenNine), 'cinema-bands');
+  assert.equal(cinemaBodyClass(true, cinemaLayout({ w: 2560, h: 1080 })), 'cinema-overlay'); // 4-5 px bars: too thin for the HUD
   assert.equal(cinemaBodyClass(true, cinemaLayout({ w: 360, h: 640 })), null);
 });
 
 test('CinemaDom::test_vars', () => {
-  const v = cinemaVars(cinemaLayout({ w: 2560, h: 1080 }));
-  assert.deepEqual(v, {
-    '--cine-x': '512px', '--cine-y': '108px', '--cine-w': '1536px', '--cine-h': '864px',
-    '--cine-top': '108px', '--cine-bottom': '108px',
+  // 16:9 desktop: full width, letterbox bars top and bottom (no side bars).
+  assert.deepEqual(cinemaVars(cinemaLayout({ w: 1920, h: 1080 })), {
+    '--cine-x': '0px', '--cine-y': '138px', '--cine-w': '1920px', '--cine-h': '803px',
+    '--cine-top': '138px', '--cine-bottom': '139px',
   });
 });
 
@@ -46,4 +46,26 @@ test('CinemaDom::test_css_places_canvas_and_bands', () => {
 test('CinemaDom::test_game_wires_setting', () => {
   const src = read('src/game.ts');
   assert.match(src, /setCinemaMode\(/);
+});
+
+test('CinemaDom::test_css_pins_world_layers_to_the_rect_and_keeps_bars_black', () => {
+  const html = read('index.html');
+  // Letterbox: the bars are the black page behind the fixed canvas, not a drawn element.
+  assert.match(html, /body\.cinema-bands, body\.cinema-overlay \{ background: #000; \}/);
+  // World-projected layers (floaters, door labels, exit markers) are pinned to the gameplay rect, which clips them
+  // (each layer is overflow:hidden), so nothing world-anchored is ever drawn inside a bar.
+  for (const id of ['float-layer', 'door-layer', 'exit-marker-layer']) {
+    assert.match(html, new RegExp(`body\\.cinema-bands #${id}`));
+  }
+  assert.match(html, /left: var\(--cine-x\) !important;[\s\S]{0,80}top: var\(--cine-y\) !important;/);
+  assert.match(html, /width: var\(--cine-w\) !important;[\s\S]{0,80}height: var\(--cine-h\) !important;/);
+});
+
+test('CinemaDom::test_pointer_offset_is_vertical_aware', () => {
+  // Input.setPointer subtracts the canvas rect's left AND top, so the letterbox top bar offsets the aim correctly.
+  const src = read('src/input.ts');
+  assert.match(src, /this\.mx = clientX - \(r\?\.left \?\? 0\);/);
+  assert.match(src, /this\.my = clientY - \(r\?\.top \?\? 0\);/);
+  // And the first-person look (pointer lock) still reads movement, not the offset position.
+  assert.match(src, /if \(this\.pointerLocked\(\)\) this\.lookDX \+= e\.movementX \?\? 0;/);
 });

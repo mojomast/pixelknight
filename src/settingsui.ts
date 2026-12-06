@@ -637,7 +637,7 @@ export class SettingsMenu {
     this.addToggle(panel, 'shake', 'Screen shake');
     this.addToggle(panel, 'damageNumbers', 'Damage numbers');
     this.addToggle(panel, 'questTracker', 'Quest tracker');
-    this.addToggle(panel, 'cinemaMode', 'Cinema mode — fixed 16:9 with HUD in the bars');
+    this.addToggle(panel, 'cinemaMode', 'Cinema mode — widescreen letterbox (2.39:1), HUD in the bars');
   }
 
   private buildAccessibilityPanel(panel: HTMLElement): void {
