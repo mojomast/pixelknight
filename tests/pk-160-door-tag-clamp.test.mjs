@@ -91,8 +91,11 @@ test('LabelClamp::test_live_check_uses_the_rule', () => {
 
 test('LabelClamp::test_hud_clamps_door_tags_and_exit_markers', () => {
   const src = read('src/hud.ts');
-  const door = src.slice(src.indexOf('setDoorLabels:'), src.indexOf('setExitMarkers:'));
-  const exit = src.slice(src.indexOf('setExitMarkers:'), src.indexOf('setExitMarkers:') + 2000);
+  // The implementations, not the Hud type declarations above them.
+  const at = (name) => src.indexOf(name + ': (');
+  const door = src.slice(src.lastIndexOf('setDoorLabels: ('), src.lastIndexOf('setExitMarkers: ('));
+  const exit = src.slice(src.lastIndexOf('setExitMarkers: ('), src.lastIndexOf('setExitMarkers: (') + 2000);
+  assert.ok(at('setDoorLabels') >= 0 && door.length > 0 && exit.length > 0);
   assert.match(door, /clampCentreOutOfZones/, 'door tags are clamped');
   assert.match(exit, /clampCentreOutOfZones/, 'exit markers are clamped');
 });
