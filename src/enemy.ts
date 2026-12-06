@@ -692,7 +692,7 @@ export function updateEnemy(
       if (e.stateT > 0.3) beginTele(e, 'dive', px, pz, pace);
     } else if (e.kind === 'seneschal') {
       faceTarget(e, px, pz);
-      if (inRoom && dist > 3.4) tryMove(e, e.facingX * 1.5 * speedMult * dt, e.facingZ * 1.5 * speedMult * dt, solids); // #126: close to a hold distance so the player can reach it; 3.4 / 1.5 are PLACEHOLDERS (phase 2 runs 2.0)
+      if (inRoom && dist > 3.4) tryMove(e, e.facingX * 1.5 * speedMult * dt, e.facingZ * 1.5 * speedMult * dt, solids); // #126: close to a hold distance (3.4 m) so the player can reach it; 3.4 / 1.5 are the shipped phase-1 design, measured at the #126 review (phase 2 runs 2.0)
       if (e.stateT > 0.7) {
         const mod = e.pattern % 3;
         e.pattern += 1;
