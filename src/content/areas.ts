@@ -1,4 +1,5 @@
 import type { RoomKind } from '../core/types.ts';
+import type { SaltRoadAreaId } from './saltroad.ts';
 
 /**
  * Fixed lock-and-key graph for one run. The seed changes foes and offers,
@@ -16,7 +17,8 @@ import type { RoomKind } from '../core/types.ts';
  * and Saltglass Cache behind an optional Hook gate.
  */
 
-export type AreaId =
+/** Rooms of the Sunlit Keep (the original 26-area region). The Salt Road's ids are in saltroad.ts. */
+export type KeepAreaId =
   | 'courtyard'
   | 'cloister'
   | 'forge'
@@ -43,6 +45,8 @@ export type AreaId =
   | 'gale-aerie'
   | 'gale-loft'
   | 'saltglass-cache';
+
+export type AreaId = KeepAreaId | SaltRoadAreaId;
 
 export type Dir = 'n' | 'e' | 's' | 'w';
 export type Verb = 'phase' | 'climb' | 'grapple';

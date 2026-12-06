@@ -1,3 +1,6 @@
+import { DEFAULT_REGION, REGION_IDS, type RegionId } from './content/regions.ts';
+import { CAMERA_MODES, type CameraMode } from './core/fpview.ts';
+
 export const ACTIONS = [
   'attack',
   'heavy',
@@ -15,6 +18,9 @@ export const ACTIONS = [
   'moveDown',
   'moveLeft',
   'moveRight',
+  'turnLeft',
+  'turnRight',
+  'view',
   'grade',
   'quality',
   'shake',
@@ -43,11 +49,25 @@ export type Settings = {
   shake: boolean;
   palette: Palette;
   textSize: TextSize;
+  /** Which map a new adventure starts in. A resumed adventure stays in the map its save belongs to. */
+  map: RegionId;
   damageNumbers: boolean;
   questTracker: boolean;
   glyphs: GlyphScheme;
   holdToSkip: boolean;
   reducedMotion: boolean;
+  /**
+   * Melee foes keep chasing around cover after losing sight (core/foenav.ts). Off by default:
+   * it changes how fights play, so it stays a playtest toggle until the owners decide (SPEC Open questions).
+   */
+  foeHunt: boolean;
+  /**
+   * Camera view: 'top' (the default diorama camera), or the opt-in 'first' (eyes) and 'third'
+   * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
+   */
+  cameraMode: CameraMode;
+  /** Card #155: widescreen 2.39:1 letterbox (bars top and bottom) with the HUD in the bars. Off by default; additive field, old saves parse to false. */
+  cinemaMode: boolean;
   binds: Record<Action, string[]>;
 };
 
@@ -68,6 +88,11 @@ const DEFAULT_BINDS: Record<Action, readonly string[]> = {
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
+  // [Claude] Placeholder keys for the optional first-person camera: U/O sit either side of I, above
+  // the J/K attack keys, so a keyboard-only player can turn without leaving the right-hand cluster.
+  turnLeft: ['KeyU'],
+  turnRight: ['KeyO'],
+  view: ['KeyT'],
   grade: ['KeyP'],
   quality: ['KeyV'],
   shake: ['KeyG'],
@@ -99,11 +124,15 @@ export function defaultSettings(): Settings {
     shake: true,
     palette: 'default',
     textSize: 'normal',
+    map: DEFAULT_REGION,
     damageNumbers: true,
     questTracker: true,
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
+    foeHunt: false,
+    cameraMode: 'top',
+    cinemaMode: false,
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -147,11 +176,16 @@ export function parseSettings(raw: unknown): Settings {
   base.shake = booleanValue(value.shake, base.shake);
   base.palette = enumValue(value.palette, ['default', 'deuteranopia', 'protanopia', 'tritanopia'], base.palette);
   base.textSize = enumValue(value.textSize, ['small', 'normal', 'large', 'xl'], base.textSize);
+  base.map = enumValue(value.map, REGION_IDS, base.map);
   base.damageNumbers = booleanValue(value.damageNumbers, base.damageNumbers);
   base.questTracker = booleanValue(value.questTracker, base.questTracker);
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
+  base.foeHunt = booleanValue(value.foeHunt, base.foeHunt);
+  const legacyMode: CameraMode = value.firstPerson === true ? 'first' : base.cameraMode;
+  base.cameraMode = enumValue(value.cameraMode, CAMERA_MODES, legacyMode);
+  base.cinemaMode = booleanValue(value.cinemaMode, base.cinemaMode);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {
