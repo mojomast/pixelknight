@@ -5,8 +5,12 @@
 
 /** The fixed gameplay aspect in cinema mode: 2.39:1 anamorphic widescreen. One constant for every room. */
 export const CINEMA_ASPECT = 2.39;
-/** A band thinner than this cannot hold the HUD: the layout degrades to today's overlay on top of the gameplay rect. */
-export const CINEMA_MIN_BAND_PX = 24;
+/**
+ * The thinnest band that holds the band HUD, measured in headless Chrome (card #158: 25 px bands at 740x360 clip
+ * every band element; 92 px at 1280x720 fit).
+ * A band thinner than this cannot hold the HUD: the layout degrades to today's overlay on top of the gameplay rect.
+ */
+export const CINEMA_MIN_BAND_PX = 92;
 
 /** Same shape as ports/viewport Viewport (content may not import ports). */
 export type Viewport = { w: number; h: number };
