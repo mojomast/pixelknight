@@ -19,7 +19,9 @@ const centred = (L, v) =>
 
 test('Letterbox::test_constants', () => {
   assert.equal(CINEMA_ASPECT, 2.39);
-  assert.equal(CINEMA_MIN_BAND_PX, 24);
+  // Card #158 (Kyle 2026-12-06): bands thinner than the HUD fall back to today's overlay; 24 -> 92 px, the measured
+  // band height the HUD needs (tests/pk-158-cinema-min-band.test.mjs).
+  assert.equal(CINEMA_MIN_BAND_PX, 92);
 });
 
 test('Letterbox::test_16x9_is_full_width_with_bars_top_and_bottom', () => {
