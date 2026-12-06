@@ -41,8 +41,13 @@ test('HudLiveGate::test_headless_linux_uses_xvfb_or_skips', () => {
   const withX = hudLivePlan({ env: {}, platform: 'linux', which: onPath({ ...chrome, 'xvfb-run': '/usr/bin/xvfb-run' }) });
   assert.equal(withX.run, true);
   assert.deepEqual(withX.wrap, ['/usr/bin/xvfb-run', '-a']);
+  // A set DISPLAY is not trusted when xvfb-run exists: a display without GL fails the check (card #162 bee run), xvfb always has WebGL.
   const display = hudLivePlan({ env: { DISPLAY: ':1' }, platform: 'linux', which: onPath({ ...chrome, 'xvfb-run': '/usr/bin/xvfb-run' }) });
-  assert.deepEqual(display.wrap, []);
+  assert.deepEqual(display.wrap, ['/usr/bin/xvfb-run', '-a']);
+  // With no xvfb-run, an ambient DISPLAY is used as is.
+  const bare = hudLivePlan({ env: { DISPLAY: ':1' }, platform: 'linux', which: onPath(chrome) });
+  assert.equal(bare.run, true);
+  assert.deepEqual(bare.wrap, []);
   const none = hudLivePlan({ env: {}, platform: 'linux', which: onPath(chrome) });
   assert.equal(none.run, false);
   assert.ok(none.reason.startsWith(HUD_LIVE_SKIP_PREFIX));

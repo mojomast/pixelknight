@@ -38,11 +38,14 @@ export function hudLivePlan({ env = process.env, platform = process.platform, wh
     return { run: false, reason: HUD_LIVE_SKIP_PREFIX + ' no browser found (install Chrome or set PK_CHROME)' };
   }
   let wrap = [];
-  if (platform === 'linux' && !env.DISPLAY) {
+  if (platform === 'linux') {
+    // The check needs WebGL, and a DISPLAY that happens to be set (CI sandboxes, ssh sessions) often cannot give it
+    // (measured: DISPLAY=:1 with no GL -> 'waitFor timeout: window.__pkE2E', every state unreached). A private
+    // xvfb-run display always can, so prefer it; use the ambient DISPLAY only when there is no xvfb-run.
     const xvfb = w('xvfb-run');
     if (xvfb) {
       wrap = [xvfb, '-a'];
-    } else {
+    } else if (!env.DISPLAY) {
       return { run: false, reason: HUD_LIVE_SKIP_PREFIX + ' no display and no xvfb-run for ' + browser };
     }
   }
