@@ -32,6 +32,7 @@ Done on `main`:
 - Expanded MIT `pixel_32` sprites/icons from `mojomast/assetrizz` under `public/px/` (see CREDITS.md).
 - Optional first- and third-person cameras (2026-12-04, PR #117): Settings → Display → Camera, or the view key (T) to cycle top-down → first → third. Camera placement now lives in `src/systems/camera-rig.ts` (top-down unchanged, plus the two opt-in modes); the maths are in `src/core/fpview.ts`. Top-down stays the default; the opt-in modes' numbers are placeholders (SPEC.md Open questions).
 - Gale wing: Gale Aerie, Windrelight Loft, and Saltglass Cache behind the Hook. New foes are the Rime Cantor, Aegis Charger, Gale Swooper, Salt Burrower, Glass Splitter, and the two-phase Gale Harrier. Gale Dash and the Heart Locket are meta-save pickups.
+- Game-polish pass (2026-12-05, PR `feat/game-polish`): foes no longer stay stuck on corners or walls (`src/core/foenav.ts` over a grid flow field in `src/core/navfield.ts`); hunting around cover is built but off by default (playtest toggle, SPEC Open question); the soft target needs sight and follows the stick (`src/core/softtarget.ts`); off-screen threat markers (`src/systems/threatmarkers.ts`); floor and wall tiles are mipmapped with anisotropy and vary per repeat (`src/core/texsampling.ts`).
 
 Still true for the repo:
 - **GitHub Pages may not be turned on.** The repo owner must set Settings → Pages → Source to **GitHub Actions**. Until then the deploy job fails; that's expected, not a code bug.

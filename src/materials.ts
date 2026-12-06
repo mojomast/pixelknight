@@ -13,6 +13,7 @@ import {
   cos,
   float,
   floor,
+  fract,
   mix,
   normalMap,
   normalView,
@@ -28,6 +29,7 @@ import {
   vec4,
 } from 'three/tsl';
 import type { LitTex } from './assets';
+import { TILE_VARIATION } from './core/texsampling.ts';
 
 /**
  * Normal-mapped tiled PBR node material (`MeshStandardNodeMaterial`) for dungeon floors,
@@ -51,7 +53,16 @@ export function tiledStandard(
   const mat = new MeshStandardNodeMaterial({ roughness, metalness });
   const tiledUv = uv().mul(vec2(rx, ry));
   const sampled = texture(tex.map, tiledUv);
-  mat.colorNode = sampled.rgb.mul(vec3(tint.r, tint.g, tint.b));
+  // Break up the grid of repeats (core/texsampling.ts TILE_VARIATION): a hashed brightness per
+  // repeat, times a slow interference pattern across several repeats.
+  const cell = floor(tiledUv);
+  const hashed = fract(sin(cell.x.mul(12.9898).add(cell.y.mul(78.233))).mul(43758.5453));
+  const perTile = hashed.mul(TILE_VARIATION.perTile).add(1 - TILE_VARIATION.perTile / 2);
+  const k = TILE_VARIATION.macroScale;
+  const wave = sin(tiledUv.x.mul(k).add(sin(tiledUv.y.mul(k * 0.71)).mul(1.7)))
+    .mul(sin(tiledUv.y.mul(k * 1.13).add(sin(tiledUv.x.mul(k * 0.53)).mul(1.3))));
+  const macro = wave.mul(TILE_VARIATION.macro / 2).add(1);
+  mat.colorNode = sampled.rgb.mul(vec3(tint.r, tint.g, tint.b)).mul(perTile).mul(macro);
   mat.normalNode = normalMap(texture(tex.normal, tiledUv).rgb, vec2(normalStrength, normalStrength));
   return mat;
 }
