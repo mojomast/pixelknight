@@ -65,6 +65,12 @@ scroll. The phone shop dialog is capped at 80% (`SHOP_MAX_VH_PHONE`). While a
 dialogue is open the touch pad and coach are hidden; while the shop is open the
 play HUD is behind its scrim and only the dialog is measured.
 
+**CSS estimate, not a browser measurement.** The table below is computed from
+the layout rules, not taken from a running browser. The 768x1024 and 1280x800
+rows are unchanged by the `<=599px` phone query. The two phone rows (360x640 and
+390x844) are superseded by the live numbers in the section "Phone tier, round 2
+(live browser, `npm run check:hud-live`)" further down this file.
+
 <!-- hud-coverage:after:start -->
 | viewport | courtyard | fight | dialogue | shop |
 |---|---:|---:|---:|---:|
@@ -76,8 +82,9 @@ play HUD is behind its scrim and only the dialog is measured.
 
 ## Per-tier facts
 
-- **Phone (below 600 px):** shows health pips, the room badge, the weapon box,
-  the touch pad and a one-line quest title. The full control legend is hidden
+- **Phone (below 600 px):** shows health pips, the ability ring (`#weapon-box`),
+  the touch pad and a one-line quest title. It hides the score, the room badge
+  (inside `.meta-pills`) and the other meta pills. The full control legend is hidden
   and the quest next-step line is collapsed; tapping the title reveals it. The
   coach hint docks at the top, below the phone HUD rows. Every touch-pad and HUD
   button is at least 44 x 44 CSS px (`MIN_TOUCH_PX`).
