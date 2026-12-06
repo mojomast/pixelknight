@@ -34,7 +34,7 @@ Stamina (100, +15 per secret, regen 22/s when idle) pays for **climb and hook on
 
 Verbs the foes have. Every foe has exactly one telegraphed attack family, shown by `teleKind` (lane, disc or ring): the charge (beetle, charger), the thrust (lancer, seneschal), the slam (golem, gargoyle, boss), the dive (swooper, harrier), the burrow (burrower), the blink (shade), the bolt or mine (wisp, moth, caster), the rune or chant (hexer, chanter: interrupt it). Three foes have a guard (bulwark, sentinel, charger) that is broken from the flank, by a spin or by the hook. None of the counters in `foes.ts` involve a foe dodging. Tells run from 0.35 s (ember mite) to 1.15 s (bell chanter), 0.62 s for the boss.
 
-**Decision.** Keep the twelve-verb set above as the v1 set and write it down as closed: nothing is added in v1. (Twelve verbs, twelve rows: Move, Light attack, Heavy attack, Dodge, Dash strike, Spin, Javelin, Riposte, Hook, Swap weapon, Phase, Climb. Hook, Phase and Climb are the three gate verbs.)
+**Decision.** Keep the twelve-verb set above as the v1 set, **reopened for changes to existing verbs only** (owner decision, Kyle, 2026-12-04): twelve rows, no new button, no thirteenth verb — a candidate may change how one of the twelve already behaves, and nothing else. (Twelve verbs, twelve rows: Move, Light attack, Heavy attack, Dodge, Dash strike, Spin, Javelin, Riposte, Hook, Swap weapon, Phase, Climb. Hook, Phase and Climb are the three gate verbs.) None of the four candidate changes in [TRAVERSAL-PROGRESSION.md](./TRAVERSAL-PROGRESSION.md) (V1–V4) is built off this general reopen: **V1 Phase Step (extend) is the one change accepted for v1** (owner decision, Kyle, 2026-12-04): the dodge passes through thin `phase` walls anywhere in a room, not only at an exit pad. **V2 Gale Dash as movement, V3 hook-zip and V4 mantle are rejected for v1** and stay in that page as the record, with their costs, so they are not re-derived. A candidate that widens a gate verb's reach (the three gate verbs above) is a scope change in disguise and needs the owners' word, not this page's; V1 is exactly that case, and it is built on its own card rather than under the reopen.
 - Combat verbs stay stamina-free; stamina stays an exploration resource (climb, hook).
 - **Riposte is the parry.** It is the defensive-counter verb, gated by a focus meter the player earns by playing well (perfect dodges fill the most: 26).
 - There is **no item verb**. The three shop consumables (hearth tonic, aegis draught, riposte philtre) are a pre-fight purchase, not a slot (see section 5).
@@ -80,6 +80,14 @@ Lengthen fights by foe health and encounter size (section 4), not by slowing the
 **Rejected.** (a) The A end (windup 1.5×, damage 2×, hit-stop 2×): M5 shows the latency is 139 ms (8 frames) before the first hit lands, a clear "late" feel in a game whose references (Hades, Death's Door) are responsive; and double damage halves fight length where we want it longer. (b) Today's numbers unchanged: latency 83 ms is already between the two and the fights are too short. (c) Variable windup chosen per weapon only: the halberd already carries the "heavy" identity (0.42 s swings), so it keeps the weapon-level weight.
 
 **Why.** The two variants are the two ends of one dial and the owners have not played them yet. Responsiveness is the cheaper regret (a slightly light-feeling game is easy to add weight to with hit-stop and recoveries; a heavy game is hard to make responsive without rewriting animations). **The owners should still play B and A back to back before this is final.**
+
+### Soft target and foe movement (game-polish pass, 2026-12-05)
+
+These are not feel targets; they are notes so the next pass knows they exist.
+
+- **Soft target** (`src/core/softtarget.ts`). With the mouse and right stick idle, the knight faces a foe within 5.2 m, as before. Two changes: the foe must be in sight (its centre or either flank, or within 2 m), so the knight no longer turns toward a foe through a wall; and a stick push prefers foes in that direction, so with two foes close by the push picks the target. A foe behind the knight can still win when it is the only one in reach.
+- **Foe movement** (`src/core/foenav.ts`, `src/core/navfield.ts`). A melee foe that can see the knight but is snagged on a corner now walks a short detour (0.7 s) around it. A wandering foe that stops making progress (for example, its random goal was inside a pillar) picks a new goal it can walk to. Both are always on.
+- **Hunting around cover** is built but off by default (Settings → Display → "Foes chase around cover (playtest)"). It is an open question in [SPEC.md](../../SPEC.md).
 
 ## 3. Damage model
 

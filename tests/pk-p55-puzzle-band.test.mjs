@@ -54,7 +54,9 @@ test('PuzzleBand::the committed vault row is a puzzle row inside its band, and n
   assert.equal(vault.outside, 0);
   // gale-aerie (card #88) is the one named elite in the follow-up, so it keeps the 'elite' band.
   // sanctum joined the follow-up in card #89 with the boss band.
-  for (const r of rows.filter((x) => x.area !== 'vault' && x.area !== 'gale-aerie' && x.area !== 'sanctum')) assert.equal(r.band, 'arena', r.area + ' is a wave arena (card #87)');
+  // saltglass-cache joined the follow-up in card #152 as a standard room (its #93 survivor cells).
+  for (const r of rows.filter((x) => x.area !== 'vault' && x.area !== 'gale-aerie' && x.area !== 'sanctum' && x.area !== 'saltglass-cache')) assert.equal(r.band, 'arena', r.area + ' is a wave arena (card #87)');
+  assert.equal(rows.find((x) => x.area === 'saltglass-cache').band, 'standard', 'saltglass-cache is a standard room (card #152)');
   assert.equal(rows.find((x) => x.area === 'gale-aerie').band, 'elite', 'gale-aerie is a named elite (card #87)');
   assert.equal(rows.find((x) => x.area === 'sanctum').band, 'boss', 'sanctum is the boss room (card #89)');
 });

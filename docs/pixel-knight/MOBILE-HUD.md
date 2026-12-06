@@ -65,6 +65,12 @@ scroll. The phone shop dialog is capped at 80% (`SHOP_MAX_VH_PHONE`). While a
 dialogue is open the touch pad and coach are hidden; while the shop is open the
 play HUD is behind its scrim and only the dialog is measured.
 
+**CSS estimate, not a browser measurement.** The table below is computed from
+the layout rules, not taken from a running browser. The 768x1024 and 1280x800
+rows are unchanged by the `<=599px` phone query. The two phone rows (360x640 and
+390x844) are superseded by the live numbers in the section "Phone tier, round 2
+(live browser, `npm run check:hud-live`)" further down this file.
+
 <!-- hud-coverage:after:start -->
 | viewport | courtyard | fight | dialogue | shop |
 |---|---:|---:|---:|---:|
@@ -76,8 +82,9 @@ play HUD is behind its scrim and only the dialog is measured.
 
 ## Per-tier facts
 
-- **Phone (below 600 px):** shows health pips, the room badge, the weapon box,
-  the touch pad and a one-line quest title. The full control legend is hidden
+- **Phone (below 600 px):** shows health pips, the ability ring (`#weapon-box`),
+  the touch pad and a one-line quest title. It hides the score, the room badge
+  (inside `.meta-pills`) and the other meta pills. The full control legend is hidden
   and the quest next-step line is collapsed; tapping the title reveals it. The
   coach hint docks at the top, below the phone HUD rows. Every touch-pad and HUD
   button is at least 44 x 44 CSS px (`MIN_TOUCH_PX`).
@@ -263,3 +270,45 @@ The shop dialog is the single largest surface at every size: 93.2% of the phone
 viewport at 360x640, 50.6% at 768x1024, and 51.7% at 1280x800. The dialogue panel
 is next at 52.9% of 360x640 and 40.1% of 390x844. These are measurements of the
 current panels, not proposals for shrinking them.
+
+## Phone tier, round 2 (live browser, `npm run check:hud-live`)
+
+Measured in headless Chrome with `scripts/hud-live-check.mjs`: the union of the
+on-screen boxes of every visible fixed or absolute HUD element, with the touch
+stick and the touch pad counted as their own boxes. Room-anchored labels
+(quest-marker, exit-marker, door-tag) are counted in coverage but not in the
+overlap check, because they follow the room rather than the HUD. **Before** is
+main at 3c4fe40 with only the check script added; **after** is this branch.
+
+| viewport | courtyard | fight | dialogue | shop |
+|---|---:|---:|---:|---:|
+| 360x640 | 71.7 → 53.3% | 78.2 → 58.0% | 70.4 → 43.8% | 100 → 100% |
+| 390x844 | 76.1 → 43.4% | 71.4 → 47.2% | 52.9 → 30.4% | 100 → 100% |
+
+The shop is a modal that owns the screen (its card list is capped by
+`SHOP_MAX_VH_PHONE`), so 100% is expected in both columns.
+
+- Before: the check reported 32 problems (its output is capped at 40 lines), among
+  them top-left over top-right, the 160 px minimap over the weapon box, objective
+  and touch pad, the coach over the objective, the touch pad over the build stamp,
+  and the coach at 159-295 px against a 20vh cap.
+- After: no HUD-HUD overlaps; the coach is at most 20vh (`COACH_MAX_VH_PHONE`) and
+  the talk panel at most 35vh (`TEXT_PANEL_MAX_VH`). The check fails if either
+  comes back.
+- Phone tier (`@media (max-width: 599px)` in `index.html`) shows health, the
+  ability ring (`#weapon-box`), the touch pad and a one-line quest title. It
+  hides the score, room badge, run tags, relics, corner minimap, build stamp and
+  the corner Journal and Settings buttons; Journal, Settings and the map stay
+  reachable from Pause, and Options stays in the corner. The objective banner
+  hides while a talk panel is open.
+- One-handed reach: the stick (bottom-left) and every touch-pad button
+  (bottom-right) sit inside the bottom 180 px band at both sizes, all at least
+  44 x 44 CSS px.
+- Open: on phones the courtyard door label can sit under the touch pad when the
+  door is low on screen. Keeping room labels out of the touch zone is a design
+  call and is not part of this change.
+
+Screenshots (before on main, after on this branch), in
+`docs/screenshots/135/phone-tier/`: `before-` and `after-` versions of
+`reach-360x640.png`, `reach-390x844.png`, `dialogue-360x640.png`,
+`dialogue-390x844.png`, `shop-360x640.png`, `shop-390x844.png`.

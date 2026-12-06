@@ -35,7 +35,8 @@ node --experimental-strip-types --test tests/pk-127-sanctum-adds.test.mjs
 
 The first command runs the six cells and the six traces and prints the JSON plus the two tables
 below. `--from-results` re-renders the tables from the committed
-[fight-length/results.jsonl](fight-length/results.jsonl) cells without booting the game.
+[fight-length/sanctum-adds-127.jsonl](fight-length/sanctum-adds-127.jsonl) cells without booting the game
+(the six pre-#140 sanctum survivor cells, frozen by card #152 when `results.jsonl` was regenerated with the post-#140 fight).
 
 ## Per-seed result
 
@@ -76,7 +77,7 @@ four pillar solids. The traced pass is what reports their closest approach; the 
 
 ## Answer
 
-> **2026-12-04, predates #140:** the tables and answer here are the committed pre-#140 cells. On the #140 build (eight-wave phases), live FL-5 under the survivor pilot clears in 78.43 s: the waves spawn 40 shades and all of them die (measured by frank-bot at 82f26fa). After the #145 harness clock fix and the three-shade phase-2 retune, live FL-5 clears in 80.82 s with 48 shades, all killed (check run G140qr at 9fbb8ec); `tests/pk-127-sanctum-adds.test.mjs` checks the live run.
+> **2026-12-04, predates #140:** the tables and answer here are the committed pre-#140 cells. On the #140 build (eight-wave phases), live FL-5 under the survivor pilot clears in 78.43 s: the waves spawn 40 shades and all of them die (measured by frank-bot at 82f26fa). After the #145 harness clock fix and the three-shade phase-2 retune, live FL-5 clears in 80.82 s with 48 shades, all killed (check run G140qr at 9fbb8ec); `tests/pk-127-sanctum-adds.test.mjs` checks the live run. After the game-polish pass (2026-12-05: snagged shades now route around corners, and the soft target needs sight), live FL-5 clears in 87.15 s and still no foe survives; [SANCTUM-LEN.md](SANCTUM-LEN.md) has the regenerated table.
 
 
 **reachable - FL-5 death is difficulty (numbers).** The shades are not stuck behind geometry: the

@@ -537,6 +537,27 @@
       body:has(.shopui-overlay:not([hidden])) #touch,
       body:has(.shopui-overlay:not([hidden])) #coach { display: none; }
       body:has(.shopui-overlay:not([hidden])) #hud { visibility: hidden; }
+      /* Card #135 round 2, phone tier (Kyle, Dec 4: option a). The phone shows
+         health, the ability ring (#weapon-box), the touch pad and a one-line
+         quest. Score, room badge, run tags, relics, the corner minimap and the
+         build stamp are hidden; Journal, Settings and the map stay reachable
+         from Pause, and Options stays in the corner. The coach is docked under
+         the top row and capped at COACH_MAX_VH_PHONE = 20 so it stays off the
+         middle of the room. */
+      @media (max-width: 599px) {
+        #score-bar, .meta-pills, #run-tags, #relic-tray, #build-stamp,
+        #journal-btn, #settings-btn,
+        .minimap-root.minimap-mini { display: none !important; }
+        #top-left { max-width: calc(100vw - 184px); }
+        #top-right { top: max(8px, env(safe-area-inset-top)); max-width: calc(100vw - 216px); }
+        #quest { width: auto; max-width: 100%; }
+        #quest-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body #coach { top: 112px; max-height: 20vh; max-height: 20dvh; }
+        body:has(#combo-wrap:not([hidden])) #coach,
+        body:has(#boss:not([hidden])) #coach { top: 251px; max-height: 12vh; max-height: 12dvh; }
+        /* The talk panel already says what to do; the objective banner sat under it. */
+        body:has(.dialogue-panel:not([hidden])) #objective { display: none; }
+      }
       /* Shop dialog on the phone tier: modal, scrolls, capped at SHOP_MAX_VH_PHONE = 80. */
       @media (max-width: 599px) {
         body .shopui-dialog { max-height: 80vh; max-height: 80dvh; }
@@ -598,6 +619,55 @@
         max-width: 34em; font-size: 13px; pointer-events: none;
       }
       .save-warning[hidden] { display: none; }
+
+      /* #155 cinema mode: fixed gameplay rect with the HUD moved into the bands. */
+      html:has(body.cinema-bands), html:has(body.cinema-overlay),
+      body.cinema-bands, body.cinema-overlay { background: #000; }
+      /* Only the game canvas (a direct child of body); the minimap canvas lives inside its own panel. */
+      body.cinema-bands > canvas, body.cinema-overlay > canvas {
+        position: fixed;
+        left: var(--cine-x);
+        top: var(--cine-y);
+        width: var(--cine-w);
+        height: var(--cine-h);
+      }
+      body.cinema-bands #top-left,
+      body.cinema-bands #top-center,
+      body.cinema-bands #top-right {
+        top: 0;
+        max-height: var(--cine-top);
+        overflow: hidden;
+      }
+      /* Bottom band: ability box left, objective/interact prompt centre, coach right, side by side so nothing stacks. */
+      body.cinema-bands #weapon-box,
+      body.cinema-bands #objective,
+      body.cinema-bands #coach {
+        bottom: 0;
+        max-height: var(--cine-bottom);
+        overflow-y: auto;
+      }
+      body.cinema-bands #coach {
+        left: auto; right: max(16px, env(safe-area-inset-right)); transform: none;
+        width: min(420px, 28vw);
+      }
+      body.cinema-bands #touch { max-height: var(--cine-bottom); }
+      /* World-projected layers use gameplay-rect coordinates, so they sit on the rect, not the window. */
+      body.cinema-bands #float-layer, body.cinema-overlay #float-layer,
+      body.cinema-bands #door-layer, body.cinema-overlay #door-layer,
+      body.cinema-bands #exit-marker-layer, body.cinema-overlay #exit-marker-layer {
+        inset: auto !important;
+        left: var(--cine-x) !important;
+        top: var(--cine-y) !important;
+        width: var(--cine-w) !important;
+        height: var(--cine-h) !important;
+      }
+      body.cinema-bands #quest-marker, body.cinema-overlay #quest-marker {
+        left: var(--cine-x);
+        top: var(--cine-y);
+      }
+      /* The corner minimap is a map, not a HUD readout: it sits on the picture just inside the bars, never across a bar. */
+      body.cinema-bands .minimap-mini.minimap-br, body.cinema-bands .minimap-mini.minimap-bl { bottom: calc(var(--cine-bottom) + 12px); }
+      body.cinema-bands .minimap-mini.minimap-tr, body.cinema-bands .minimap-mini.minimap-tl { top: calc(var(--cine-top) + 12px); }
     </style>
   </head>
   <body>

@@ -16,11 +16,13 @@ import { projectExitMarkers } from '../src/systems/exitindicator.ts';
 
 export const EDGE_MARGIN = 24;
 
-// No supported-viewport list is documented in docs/pixel-knight/, so these are the two
-// viewports the card names. See docs/pixel-knight/CAM-EXIT.md.
+// The supported viewports are the owner's list (Kyle 2026-12-04 19:38 ET, card #133): 360x640,
+// 1280x800 and 1920x1080. Wider and ultrawide ratios are card #155 (letterbox), not this card.
+// See docs/pixel-knight/CAM-EXIT.md.
 export const VIEWPORTS = [
   { id: '360x640', width: 360, height: 640 },
   { id: '1280x800', width: 1280, height: 800 },
+  { id: '1920x1080', width: 1920, height: 1080 },
 ];
 
 const DIR_ORDER = ['n', 'e', 's', 'w'];
@@ -144,7 +146,7 @@ export function renderReport(rows = measureExitVisibility()) {
   lines.push('### Summary');
   lines.push('');
   lines.push(`Viewports measured: ${VIEWPORTS.map((vp) => vp.id).join(', ')}. ` +
-    'No supported-viewport list is documented in the repo, so these are the two the card names.');
+    'These are the supported viewports Kyle set on 2026-12-04 (card #133); ultrawide is card #155.');
   lines.push('');
   lines.push('| viewport | hidden exits |');
   lines.push('|---|---:|');

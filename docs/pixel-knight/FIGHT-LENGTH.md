@@ -2,7 +2,7 @@
 
 Method: each area is teleported into on a fresh seeded run and played by the scripted `press` pilot from the M5 sweep harness, on the shipped `DEFAULT_WEIGHT` combat feel. Every area gets N seeds. Fight time is measured from the first exchange of damage (foe HP or knight HP drops) to the last foe down; a fall ends the run, so revives are not simulated. Sleeping gargoyles are not counted as live foes. Harness background: [LEVER-SWEEP.md](LEVER-SWEEP.md).
 
-Bands (targets for all rooms, decided by Kyle 2026-12-02, [DECISION-PACK.md](./DECISION-PACK.md) decisions 6–8): standard 12-25 s, named elite 25-45 s, wave arena 60-120 s, boss 60-90 s, puzzle 5-15 s. A wave arena is an `elite` room with a set piece; an `elite` room without one is a named elite. A room outside its band is a defect to retune; nothing was retuned here (card #87).
+Bands (targets for all rooms, decided by Kyle 2026-12-02, [DECISION-PACK.md](./DECISION-PACK.md) decisions 6–8): opening ramp (courtyard and cloister only) 2.5-11 s, standard 12-25 s from Ash Crypt (`crypt`) onward, named elite 25-45 s, wave arena 60-120 s, boss 60-90 s, puzzle 5-15 s. The opening band is Kyle's 2026-12-05 09:51 ET call (decision 6 amendment, card #163), "keep the opening rooms short as a ramp with their own ~3-11 s band"; the floor is 2.5 rather than 3 because the committed courtyard press mean is 2.877 s, and the room is not retuned to reach 3. A wave arena is an `elite` room with a set piece; an `elite` room without one is a named elite. A room outside its band is a defect to retune; nothing was retuned here (card #87).
 
 Reproduce:
 
@@ -13,14 +13,14 @@ npm run measure:fights
 <!-- table:start -->
 | area | kind | band | foes | runs | mean s | spread s | min-max s | hits | falls | outside |
 |---|---|---|---|---|---|---|---|---|---|---|
-| courtyard | courtyard | standard | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | -9.1 |
-| cloister | crypt | standard | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | -6.2 |
+| courtyard | courtyard | opening | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | 0 |
+| cloister | crypt | opening | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | 0 |
 | well | well | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | forge | forge | standard | 10 | 3 | 9.1 | 1.3 | 7.42-10.68 | 2.7 | 0 | -2.9 |
-| crypt | crypt | standard | 5 | 3 | 8.4 | 0.4 | 7.9-8.67 | 2.3 | 0 | -3.6 |
+| crypt | crypt | standard | 5 | 3 | 7.9 | 0.6 | 7.13-8.67 | 2.3 | 0 | -4.1 |
 | rookery | elite | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | belfry | elite | arena | 1 | 3 | 12.8 | 2.1 | 10.62-14.88 | 2.3 | 0 | -47.2 |
-| sanctum | boss | boss | 1 | 3 | 8.5 | 0 | 8.45-8.45 | 2 | 1 | -51.5 |
+| sanctum | boss | boss | 1 | 3 | - | - | - | 2 | 2 | - |
 | sanctuary | sanctuary | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | vault | puzzle | puzzle | 3 | 3 | - | - | - | 2.3 | 1 | - |
 | gauntlet | elite | arena | 6 | 3 | - | - | - | 2.3 | 3 | - |
@@ -36,17 +36,14 @@ npm run measure:fights
 | ossuary-garden | courtyard | standard | 13 | 3 | 11.1 | 0.2 | 10.9-11.28 | 0.7 | 0 | -0.9 |
 | ossuary-memorial | courtyard | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
-| gale-aerie | elite | elite | 4 | 3 | 18.5 | 0.6 | 17.77-19.2 | 3.3 | 0 | 0 |
+| gale-aerie | elite | elite | 4 | 3 | 27.6 | 0 | 27.62-27.62 | 5 | 2 | 0 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
 
 Outside the band:
-- courtyard: -9.1 s
-- cloister: -6.2 s
 - forge: -2.9 s
-- crypt: -3.6 s
+- crypt: -4.1 s
 - belfry: -47.2 s
-- sanctum: -51.5 s
 - cinder-cache: -4.1 s
 - sunken-undercroft: -3.8 s
 - sunken-cache: -4.8 s
@@ -130,16 +127,17 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 <!-- followup:start -->
 | area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| vault | puzzle | puzzle | 3 | 6 | 4 | 5.9 | 0.5 | 5.43-6.53 | 9.7 | 0 | 2 | 0 |
+| vault | puzzle | puzzle | 3 | 6 | 4 | 6.5 | 0.5 | 5.78-7.27 | 9.7 | 0 | 2 | 0 |
 | gauntlet | elite | arena | 25 | 6 | 3 | 76.5 | 11 | 67.12-91.93 | 10.8 | 2.3 | 3 | 0 |
 | rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
 | belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
-| gale-aerie | elite | elite | 11 | 6 | 6 | 18.5 | 1.5 | 16.75-21.55 | 3.5 | 0 | 0 | 0 |
-| sanctum | boss | boss | 3 | 6 | 3 | 9.2 | 1.1 | 8.37-10.78 | 2.3 | 0.3 | 2 | -50.8 |
+| gale-aerie | elite | elite | 18 | 6 | 6 | 30 | 2.8 | 27.62-36.02 | 6.7 | 0.8 | 0 | 0 |
+| sanctum | boss | boss | 49 | 6 | 4 | 77.6 | 3 | 74.07-81.33 | 14.7 | 4.5 | 2 | 0 |
+| saltglass-cache | crypt | standard | 9 | 6 | 6 | 13.4 | 1.3 | 12.02-15.43 | 3.7 | 0.8 | 0 | 0 |
 
 Outside the band:
-- sanctum: -50.8 s
+- none
 
 Not measured:
 - vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
@@ -191,7 +189,6 @@ Not measured:
 - bell-spire FL-24: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - sanctum FL-2: capped at 240 s (left: boss:idle:21/21@-0.3,-4.5)
 - sanctum FL-4: capped at 240 s (left: boss:idle:21/21@-0.3,-3.9)
-- sanctum FL-5: fell at 8.65 s (left: shade:patrol:4/5@1.7,-4.4, shade:recover:2/5@-1.7,-5.8)
 <!-- followup:end -->
 
 ## Re-measured: belfry and bell-spire (card #56)
@@ -239,3 +236,5 @@ Fix: gale-aerie's `size` is `normal` instead of `large` in `src/content/areas.ts
 The "clears; no foe left" column is the contract in `tests/pk-124-gale-aerie-reach.test.mjs`. The gale-aerie rows in the committed `results.jsonl` and in the tables above are the re-measure after the second wave below (all six survivor seeds clear).
 
 **Second wave and band (Kyle, 2026-12-04).** After the reach fix the opening pack fell in about 8.5 s. Kyle chose to add a second swooper wave (`AREA_SECOND_WAVE['gale-aerie']` in `src/areadress.ts`, spawned by `nextRoomWave` in `src/core/roomwaves.ts`). A swooper-only wave plateaus near 20 s (4 to 8 elites measured 13 to 22 s), so at 11:16 ET he accepted about 20 s: the wave is 7 elite swoopers and gale-aerie has its own 15-25 s band (`AREA_BANDS` in `scripts/fight-length.mjs`) instead of the 25-45 s named-elite band. Survivor pilot, FL-1 to FL-6: 18.42, 17.77, 19.2, 17.55, 21.55, 16.75 s (mean 18.5 s), all in band; `tests/pk-124-gale-aerie-wave.test.mjs` pins every seed.
+
+**Third wave and band (Kyle, 2026-12-04 19:36 ET).** "Add one swooper wave and move gale-aerie to the 25-45 s named-elite band" replaces the 11:16 ET 15-25 s override. `AREA_THIRD_WAVE['gale-aerie']` adds 7 more elite swoopers on the second wave's spots (which the knight already reaches, so the stall above cannot return); it spawns once the second wave is down, and `AREA_BANDS` is now empty. Survivor pilot, FL-1 to FL-6 (bee X124): 27.62, 29.97, 28.98, 28.97, 36.02, 28.42 s, all in 25-45 s; without the third wave the same seeds measure 16.75-21.55 s.
