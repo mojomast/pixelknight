@@ -288,6 +288,12 @@ main at 3c4fe40 with only the check script added; **after** is this branch.
 The shop is a modal that owns the screen (its card list is capped by
 `SHOP_MAX_VH_PHONE`), so 100% is expected in both columns.
 
+Card #162: `npm test` now runs this check through `tests/pk-162-hud-live.test.mjs` whenever
+a Chrome/Chromium is available (it reuses or sets `PK_CHROME` and, on Linux, wraps in
+`xvfb-run -a` even when `DISPLAY` is set, because an ambient display often has no
+WebGL). With no browser, or no `xvfb-run` and no `DISPLAY`, it skips with one
+`check:hud-live skipped:` log line instead of failing.
+
 - Before: the check reported 32 problems (its output is capped at 40 lines), among
   them top-left over top-right, the 160 px minimap over the weapon box, objective
   and touch pad, the coach over the objective, the touch pad over the build stamp,
