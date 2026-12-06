@@ -99,7 +99,9 @@ import { createArena, type PendingArenaSpawn } from './systems/arena';
 import { createBossWave } from './systems/bosswave';
 import { buildCodexTotals, buildCodexView } from './systems/codex';
 import { exitMarkersForRoom } from './systems/exitindicator';
+import { threatMarkers } from './systems/threatmarkers';
 import { createBlocks } from './systems/blocks';
+import { createCameraRig } from './systems/camera-rig';
 import { createDialogue } from './systems/dialogue';
 import { createGearRewards } from './systems/gear-rewards';
 import { createApiSetters } from './systems/api-setters';
@@ -163,6 +165,8 @@ import {
 } from './storyflow';
 import { BESTIARY } from './bestiary';
 import { counterTip } from './core/foerules.ts';
+import { softTarget } from './core/softtarget.ts';
+import { createFoeNav } from './core/foenav.ts';
 import { roomExtent } from './roomsize';
 import { buy, emptyWallet, MERCHANT, MERCHANTS, merchantAt, STOCK, type Merchant } from './shop.ts';
 import { ShopPanel } from './shopui.ts';
@@ -738,6 +742,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   };
   let arena: { piece: SetPiece; run: ArenaRun } | null = null;
   const arenaFoes = new Set<Enemy>();
+  const foeNav = createFoeNav(() => settings.foeHunt);
   let arenaPending: PendingArenaSpawn[] = [];
   let arenaEntryX = 0;
   let arenaEntryZ = 0;
@@ -834,6 +839,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       visible: projVec.z < 1 && projVec.x >= -1.15 && projVec.x <= 1.15 && projVec.y >= -1.15 && projVec.y <= 1.15,
     };
   };
+  const cameraRig = createCameraRig({ camera, sun, post, input, player, projectToScreen, getViewportH: () => viewport.h, getBounds: () => room?.bounds ?? null,
+    wantMode: () => (started && player.alive && !runOver ? settings.cameraMode : 'top'), getModeSetting: () => settings.cameraMode,
+    setModeSetting: (cameraMode) => { settings = { ...settings, cameraMode }; saveSettings(); } });
 
   const promptGlyph = (action: string): string => {
     const scheme = settings.glyphs === 'auto'
@@ -2182,9 +2190,9 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
 
     // Update enemies
-    const movers = solids.concat(blockBoxes());
+    const movers = foeNav.frame(solids.concat(blockBoxes()), room.enemies);
     for (const enemy of room.enemies) {
-      const see = lineClear(enemy.x, enemy.z, player.x, player.z, movers);
+      const see = foeNav.see(enemy, player.x, player.z, movers, dt); // line of sight + pathing (core/foenav.ts)
       updateEnemy(
         enemy,
         dt,
@@ -2630,19 +2638,9 @@ export async function createGame(hud: Hud): Promise<Game> {
       return { x: player.x + input.gpAimX * 4, z: player.z + input.gpAimZ * 4 };
     }
     if (input.aimFresh <= 0) {
-      // Soft target: no lock button. The swing faces the nearest foe when the mouse and right stick are idle.
-      if (!room) return null;
-      let best: Enemy | null = null;
-      let bestD = 5.2;
-      for (const enemy of room.enemies) {
-        if (!enemy.alive || (enemy.kind === 'gargoyle' && !enemy.awake)) continue;
-        const d = Math.hypot(enemy.x - player.x, enemy.z - player.z);
-        if (d < bestD) {
-          best = enemy;
-          bestD = d;
-        }
-      }
-      return best ? { x: best.x, z: best.z } : null;
+      // Soft target (core/softtarget.ts): a foe in sight, preferring the way the stick pushes. No lock button.
+      const wish = input.wish();
+      return room ? softTarget(player.x, player.z, wish.x, wish.z, room.enemies, activeSolids().concat(blockBoxes())) : null;
     }
     const size = input.canvasSize();
     ndc.set((input.mx / size.w) * 2 - 1, -(input.my / size.h) * 2 + 1);
@@ -2681,28 +2679,12 @@ export async function createGame(hud: Hud): Promise<Game> {
     focus.x += (aimX - focus.x) * blend;
     focus.z += (aimZ - focus.z) * blend;
 
-    const s = trauma * trauma * shakeScale;
-    const n = (seed: number) => Math.sin(elapsed * 43 + seed) * 0.55 + Math.sin(elapsed * 27 + seed * 1.6) * 0.45;
-    const sx = n(1) * 0.34 * s;
-    const sy = n(2) * 0.18 * s;
-    const sz = n(3) * 0.3 * s;
     ridge.position.x = focus.x * 0.22;
     moon.position.x = 14 + focus.x * 0.08;
     mist.position.x = player.x;
     mist.position.z = player.z;
-    camera.position.set(focus.x + sx, TUNE.camHeight + sy, focus.z + TUNE.camBack + sz);
-    camera.lookAt(focus.x + sx, TUNE.camPitchLook + sy, focus.z + sz);
-
-    // Keep Tilt-Shift sharp band centered on the hero's projected screen Y!
-    const heroProj = projectToScreen(player.x, 0.85, player.z);
-    post.setFocusY(1 - heroProj.y / Math.max(1, viewport.h));
-
-    // Directional shadow frustum tracks focus cleanly
-    sun.position.set(focus.x + 8.5, 17, focus.z + 5.5);
-    sun.target.position.set(focus.x, 0, focus.z);
-    const span = 14;
-    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
-    sun.shadow.camera.updateProjectionMatrix();
+    // Camera (top-down, or optional first/third person), tilt-shift focus and sun shadow: src/systems/camera-rig.ts.
+    cameraRig.place(focus, trauma * trauma * shakeScale, elapsed);
 
     // Cool HD-2D front fill follows the knight gently
     heroFill.position.set(player.x, 2.2, player.z + 2.1);
@@ -2739,6 +2721,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       player.rig.mesh.position.y = 0;
       player.rig.mesh.visible = player.iframes <= 0 || Math.floor(elapsed * 24) % 2 === 0;
     }
+    if (cameraRig.hidesKnight()) player.rig.mesh.visible = false;
     decayFlash(player.rig, dt);
 
     // Update room torches (organic flicker), props, enemies, boss ring, exit labels
@@ -2801,6 +2784,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       const flames = room.torches.map((t) => t.flame);
       updateFlipbooks([...flames, ...bursts], dt, camera.position.x, camera.position.z);
       hud.setExitMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? exitMarkersForRoom(camera, viewport, room.exits) : []);
+      hud.setThreatMarkers(started && !runOver && !mapOpen && modalMode === 'none' ? threatMarkers(camera, viewport, room.enemies, player.x, player.z) : []);
 
       // World-projected Door Reward Labels once gates unlock
       if (started && !runOver && roomCleared && roomRewardClaimed && modalMode === 'none') {
@@ -2940,6 +2924,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     shopCloseGuard = false;
     if (edges.grade) cycleGrade();
     if (edges.quality) cycleQuality();
+    if (edges.view) cameraRig.toggle();
     if (edges.shake) toggleOption('softShake');
     if (edges.mute) toggleOption('muted');
 
@@ -3181,11 +3166,12 @@ export async function createGame(hud: Hud): Promise<Game> {
       if (edges.grapple) castGrapple();
     }
 
+    cameraRig.look(rawDt);
     if (hitstop > 0) {
       hitstop = Math.max(0, hitstop - rawDt / weight.hitstop);
     } else if (!runOver) {
       acc += real;
-      const aim = aimPoint();
+      const aim = cameraRig.aim() ?? aimPoint();
       let steps = 0;
       while (acc >= TUNE.step && steps < 5) {
         sim(TUNE.step, aim);
