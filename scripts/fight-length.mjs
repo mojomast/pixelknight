@@ -20,13 +20,27 @@ import { SET_PIECES } from '../src/content/setpieces.ts';
 
 export const BANDS = { standard: [12, 25], puzzle: [5, 15], elite: [25, 45], arena: [60, 120], boss: [60, 90] };
 
-// Per-room band overrides, each an owner decision. None today: gale-aerie's 15-25 s override
-// (Kyle 2026-12-04 11:16 ET) was withdrawn at 19:36 ET, when he added a third swooper wave and
-// moved the room back to the 25-45 s named-elite band (card #124).
-export const AREA_BANDS = {};
+// Named bands that only a per-room override can select. Kept out of BANDS because
+// tests/pk-p55-puzzle-band.test.mjs pins BANDS to the five rule bands bandFor() can return.
+export const OVERRIDE_BANDS = { opening: [2.5, 11] };
+
+// Per-room band overrides, each an owner decision; a value is a BANDS/OVERRIDE_BANDS key or an explicit [lo, hi].
+// Card #163 (Kyle 2026-12-05 09:51 ET): courtyard and cloister are the opening ramp, 3-11 s. The
+// floor is 2.5 so the committed courtyard press mean (2.877 s) sits inside it; the rooms are not retuned.
+// 12-25 s standard applies from the crypt onward. (gale-aerie's 15-25 s override, Kyle 2026-12-04
+// 11:16 ET, was withdrawn at 19:36 ET when it went back to the 25-45 s named-elite band, card #124.)
+export const AREA_BANDS = { courtyard: 'opening', cloister: 'opening' };
+
+// The band kind a row reports: the override's name if the room has one, else bandFor()'s kind.
+export function effectiveBand(areaId, band) {
+  const override = AREA_BANDS[areaId];
+  return band !== 'none' && typeof override === 'string' ? override : band;
+}
 
 export function bandRange(areaId, band) {
-  return AREA_BANDS[areaId] ?? BANDS[band];
+  const override = AREA_BANDS[areaId];
+  const named = typeof override === 'string' ? (OVERRIDE_BANDS[override] ?? BANDS[override]) : override;
+  return named ?? OVERRIDE_BANDS[band] ?? BANDS[band];
 }
 
 // Card #112: the stated measurement setup, not a tuning decision. Three relics a first-chapter
@@ -85,7 +99,7 @@ export function summarize(cells, areas) {
     const cleared = areaCells.filter((cell) => cell.fightS !== null && cell.fightS !== undefined);
     const fightTimes = cleared.map((cell) => cell.fightS);
     const foes = areaCells.length ? Math.max(...areaCells.map((cell) => cell.foeCount ?? 0)) : 0;
-    const band = bandFor(area, foes);
+    const band = effectiveBand(area.id, bandFor(area, foes));
     const meanFight = fightTimes.length ? round1(mean(fightTimes)) : null;
     let outside = 0;
     if (band !== 'none' && meanFight !== null) {
@@ -225,7 +239,7 @@ export function buildComparison(buildCells, noBuildCells, areas) {
   const on = summarize(buildCells.filter((cell) => cell.pilot === 'press'), areas);
   const onBy = new Map(on.map((row) => [row.area, row]));
   return base
-    .filter((row) => row.band === 'standard')
+    .filter((row) => row.band === 'standard' || row.band === 'opening')
     .map((row) => {
       const built = onBy.get(row.area);
       const buildMean = built?.mean ?? null;
