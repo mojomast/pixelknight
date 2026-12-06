@@ -30,5 +30,5 @@ test('CinemaSetting::test_malformed_value_falls_back', () => {
 
 test('CinemaSetting::test_toggle_in_display_panel', () => {
   const src = readFileSync(resolve(here, '../src/settingsui.ts'), 'utf8');
-  assert.match(src, /addToggle\(panel, 'cinemaMode', 'Cinema mode — widescreen letterbox (2.39:1), HUD in the bars'\)/);
+  assert.match(src, /addToggle\(panel, 'cinemaMode', 'Cinema mode — widescreen letterbox \(2\.39:1\), HUD in the bars'\)/);
 });
