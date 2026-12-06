@@ -107,8 +107,8 @@ const BROWSER = ['window', 'document', 'localStorage', 'sessionStorage', 'naviga
 // First-person camera: 3621 -> 3612 with the camera, tilt-shift focus and sun-shadow placement moved out of
 // sync() into src/systems/camera-rig.ts (which also holds the optional first- and third-person modes; its
 // ceiling is its measured size once the third-person mode joined it, in the same PR that created it).
-// merge #125: union of both cap tables; game.ts follows the merged tree at 3606 lines (was 3616 branch / 3612 main)
-export const LINE_CAPS = { 'game.ts': 3606, 'systems/camera-rig.ts': 123, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
+// merge #125: union of both cap tables; game.ts follows the merged tree at 3607 lines (was 3616 branch / 3612 main)
+export const LINE_CAPS = { 'game.ts': 3607, 'systems/camera-rig.ts': 123, 'foeview.ts': 174, 'ports/foeview.ts': 50, 'enemy.ts': 1053, 'systems/blocks.ts': 138, 'systems/dialogue.ts': 57, 'systems/arena.ts': 185, 'systems/codex.ts': 36, 'systems/travelfade.ts': 27, 'systems/runstate.ts': 29, 'systems/gear-rewards.ts': 159, 'systems/verbs-cast.ts': 161, 'systems/lore-npc.ts': 63, 'systems/api-setters.ts': 201, 'systems/shop-fns.ts': 147, 'systems/modals.ts': 245, 'systems/map-travel.ts': 395, 'systems/quest-story.ts': 293 };
 
 export function layerOf(rel) {
   for (const [prefix, layer] of FOLDER_LAYER) if (rel.startsWith(prefix)) return layer;

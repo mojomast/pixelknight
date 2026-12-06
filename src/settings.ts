@@ -58,6 +58,7 @@ export type Settings = {
    * it changes how fights play, so it stays a playtest toggle until the owners decide (SPEC Open questions).
    */
   foeHunt: boolean;
+  /**
    * Camera view: 'top' (the default diorama camera), or the opt-in 'first' (eyes) and 'third'
    * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
    */
