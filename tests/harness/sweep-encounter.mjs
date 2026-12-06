@@ -193,6 +193,7 @@ async function runHere({ weight, encounter, seed, pilot, build = null, sidestep 
   const maxHp = h.e2e.state().maxHp;
   const setPiece = pilot === 'survivor' ? (SET_PIECES.find((p) => p.area === enc.area)?.id ?? null) : null;
   const solids = pilot === 'survivor' ? h.e2e.state().roomGeometry.solids : [];
+  if (process.env.PK_TRACE) console.log('SOLIDS ' + JSON.stringify(solids.map((b) => [b.minX, b.maxX, b.minZ, b.maxZ])));
   let revives = 0;
   let virtualHp = maxHp;
   const seen = new Set();
@@ -397,6 +398,11 @@ async function runHere({ weight, encounter, seed, pilot, build = null, sidestep 
         }
         cadenceT += 1;
       }
+    }
+    if (process.env.PK_TRACE && pilot === 'survivor' && live.length <= Number(process.env.PK_TRACE) && frames % 30 === 0) {
+      const objs = [...new Set(h.called('updateEnemy').map((r) => r.args[0]))];
+      const desc = live.map((f) => { const o = objs.find((q) => q.alive && Math.abs(q.x - f.x) < 0.01 && Math.abs(q.z - f.z) < 0.01); return `${f.kind}:${f.state}:${f.hp}@${f.x.toFixed(1)},${f.z.toFixed(1)}${o ? ' face ' + o.facingX.toFixed(2) + ',' + o.facingZ.toFixed(2) : ''}`; }).join(' | ');
+      console.log(`T f=${frames} p=${player.x.toFixed(2)},${player.z.toFixed(2)} st=${player.state} ax=${pad.axes.slice(0, 2).map((v) => v.toFixed(2))} btn=${pad.buttons[7] ? 1 : 0} sign=${sign} stuck=${stuck} live: ${desc}`);
     }
     h.pk.injectPad(pad);
     const sims = h.count('updatePlayer');
