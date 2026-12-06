@@ -40,8 +40,8 @@ export async function harnessImport(rel) {
 }
 
 /** `query` adds URL parameters (for example 'weight=a') after the e2e flag. */
-export async function bootGame({ e2e = true, storage, query = '', mathSeed } = {}) {
-  const env = setup({ e2e, storage, query, mathSeed });
+export async function bootGame({ e2e = true, storage, query = '', mathSeed, map = 'keep' } = {}) {
+  const env = setup({ e2e, storage, query, mathSeed, map });
   const { createGame } = await import('../../src/game.ts');
   const game = await createGame(recordingHud());
   return driver(env, game);
@@ -52,15 +52,17 @@ export async function bootGame({ e2e = true, storage, query = '', mathSeed } = {
  * (src/hud.ts) to the DOM built from index.html and then calls createGame. There is no Game
  * object here; drive it through the DOM (clicks, slider input) and the e2e hook.
  */
-export async function bootApp({ e2e = true, storage, query = '' } = {}) {
-  const env = setup({ e2e, storage, query });
+export async function bootApp({ e2e = true, storage, query = '', map = 'keep' } = {}) {
+  const env = setup({ e2e, storage, query, map });
   await import('../../src/main.ts');
   for (let i = 0; i < 200 && !env.window.__pkE2E; i++) await new Promise((r) => setImmediate(r));
   if (!env.window.__pkE2E) throw new Error('harness: createGame did not finish');
   return driver(env, null);
 }
 
-function setup({ e2e, storage, query = '', mathSeed = 0x9e3779b9 }) {
+const SETTINGS_KEY = 'pixel-knight-neon-settings-v1';
+
+function setup({ e2e, storage, query = '', mathSeed = 0x9e3779b9, map = 'keep' }) {
   if (!registered) {
     register(new URL('./hooks.mjs', import.meta.url));
     registered = true;
@@ -77,6 +79,16 @@ function setup({ e2e, storage, query = '', mathSeed = 0x9e3779b9 }) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   if (storage) for (const [k, v] of Object.entries(storage)) env.storage.setItem(k, v);
+  // The Salt Road is the game's default map. Suites written for the Sunlit Keep's rooms (the
+  // sanctum, the rookery, the forge fodder) start there unless they pass `map` or their own
+  // settings record: a stored record without a map field still loads the default.
+  if (!storage || storage[SETTINGS_KEY] === undefined) {
+    try {
+      env.storage.setItem(SETTINGS_KEY, JSON.stringify({ map }));
+    } catch {
+      // Suites that block storage on purpose (pk-w77) get the game's default map.
+    }
+  }
   resetCalls();
   return env;
 }

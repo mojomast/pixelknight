@@ -85,7 +85,7 @@ import {
 import {
   buildRoom,
   disposeObject,
-  disposeRoom,
+  disposeRoom, entryPoint,
   markSharedResource,
   roomRewardMeta,
   roomTitle,
@@ -119,8 +119,7 @@ import { readViewport, setCinemaMode, watchViewport } from './adapters/dom/viewp
 import { advanceLegacyRoomRolls } from './core/roomrolls';
 import { TUNE, WEAPONS } from './tune';
 import {
-  AREA_COUNT,
-  AREAS,
+  ACTIVE_QUESTS as QUESTS, ACTIVE_QUEST_IDS as QUEST_IDS, ALL_AREAS, enterRegionArea, regionAreaCount, regionOf, useRegion,
   areaById,
   auditReachability,
   gateHint,
@@ -134,13 +133,13 @@ import {
   type Verb,
 } from './region';
 import { loadBinds, savedBindsProblem, type Action, type Binds } from './pad';
-import { QUESTS, nextExit, questHint, questIndex } from './quest';
+import { nextExit, questHint, questIndex } from './quest';
 import { createPool, createRing, spawn, updateFlipbooks } from './vfx';
 import { AREA_CARDS, BARK_SPOTS, BARKS, BarkScheduler, SCRIPTS, SPEAKERS, type Line } from './story';
 import { DialoguePanel, showAreaCard, showBark } from './dialogue';
 import { completion, type CodexState } from './codex';
 import { JournalPanel, showPickup } from './journal';
-import { difficulty, foeBudget, INTENSITY, ngPlus, restDuration } from './pacing';
+import { difficulty, foeBudget, intensityOf, ngPlus, restDuration } from './pacing';
 import { ACHIEVEMENTS, emptyStats, evaluate, statsRows, type RunStats } from './achievements';
 import {
   showAchievementToast,
@@ -201,11 +200,10 @@ const GRADES: Grade[] = ['hd2d', 'pixel', 'crt', 'clean'];
 const QUALITIES: QualityTier[] = ['low', 'medium', 'high', 'ultra'];
 const BLOCKED_TEXT = 'Saving is off in this browser (private mode or storage blocked). Progress will not be kept after you close the tab.';
 const FAILED_TEXT = 'Could not save: browser storage is full or refused the write. Free up space, or this adventure may be lost when you close the tab.';
-const QUEST_IDS: readonly string[] = QUESTS.map((quest) => quest.id);
 const FOE_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
   BESTIARY.map((entry) => [entry.kind, entry.name]),
 );
-const ALL_AREA_IDS: ReadonlySet<AreaId> = new Set(AREAS.map((area) => area.id));
+const ALL_AREA_IDS: ReadonlySet<AreaId> = new Set(ALL_AREAS.map((area) => area.id));
 const SETTINGS_KEY = 'pixel-knight-neon-settings-v1';
 const FOG_KEY = 'pixel-knight-neon-map-fog-v1';
 const MARKER_KEY = 'pixel-knight-neon-map-markers-v1';
@@ -233,7 +231,7 @@ type E2EState = {
   roomCleared: boolean;
   items: string[];
   relicPickups: string[];
-  roomGeometry: { solids: { minX: number; maxX: number; minZ: number; maxZ: number }[]; lavaZones: { minX: number; maxX: number; minZ: number; maxZ: number }[]; exits: { x: number; z: number }[] };
+  roomGeometry: { solids: { minX: number; maxX: number; minZ: number; maxZ: number }[]; lavaZones: { minX: number; maxX: number; minZ: number; maxZ: number }[]; exits: { x: number; z: number }[]; foes: { kind: string; x: number; z: number; r: number }[] };
 };
 
 type E2EHook = {
@@ -983,7 +981,7 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     const bp: RoomBlueprint = {
       index: 0,
-      total: AREA_COUNT,
+      total: regionAreaCount(),
       kind: 'courtyard',
       title: roomTitle('courtyard'),
       reward: roomRewardMeta('courtyard').reward,
@@ -1013,7 +1011,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     roomTookDamage = false;
     lavaBurnCd = 0;
 
-    hud.room(0, AREA_COUNT, bp.title);
+    hud.room(0, regionAreaCount(), bp.title);
     pushTags();
   };
 
@@ -1254,7 +1252,7 @@ export async function createGame(hud: Hud): Promise<Game> {
   const enterArea = (id: AreaId, from: Dir | null) => {
     hallRng = rng.getState();
     resetArena();
-    const def = areaById(id);
+    const def = enterRegionArea(id);
     audio.setArea(id);
     disposeRoom(scene, room);
     resetBursts();
@@ -1262,7 +1260,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     advanceLegacyRoomRolls(rng, visited.size);
     const bp: RoomBlueprint = {
       index: visited.size,
-      total: AREA_COUNT,
+      total: regionAreaCount(),
       kind: def.kind,
       title: def.boss && use.ashWarden ? 'Ash Warden' : def.title,
       reward: roomRewardMeta(def.kind).reward,
@@ -1289,13 +1287,13 @@ export async function createGame(hud: Hud): Promise<Game> {
     }
     if (def.kind === 'well') wellPact = rollPact(rng);
     if (def.grant && !verbs.has(def.grant)) {
-      room.extras.push({ x: -6.4, z: 5.4, kind: 'grant', verb: def.grant, id: `${id}-grant` });
+      room.extras.push({ ...room.spots.grant, kind: 'grant', verb: def.grant, id: `${id}-grant` });
     }
     if (def.shrine && def.kind !== 'sanctuary') {
-      room.extras.push({ x: 0.2, z: 6.1, kind: 'shrine', id: `${id}-shrine` });
+      room.extras.push({ ...room.spots.shrine, kind: 'shrine', id: `${id}-shrine` });
     }
     if (def.secret && !meta.foundSecrets.includes(`${id}-${def.secret}`)) {
-      room.extras.push({ x: 6.6, z: 5.2, kind: 'secret', secret: def.secret, id: `${id}-${def.secret}` });
+      room.extras.push({ ...room.spots.secret, kind: 'secret', secret: def.secret, id: `${id}-${def.secret}` });
     }
     gearMarkers = [];
     relicMarkers = [];
@@ -1326,12 +1324,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       room.emberHex,
     );
 
-    const b = room.bounds;
-    const spawn = from === 'n' ? { x: 0, z: b.minZ + 2.2 }
-      : from === 's' ? { x: 0, z: b.maxZ - 2.2 }
-        : from === 'e' ? { x: b.maxX - 2.2, z: 0 }
-          : from === 'w' ? { x: b.minX + 2.2, z: 0 }
-            : { x: room.spawnX, z: room.spawnZ };
+    const spawn = entryPoint(room, from);
     refreshPlayerRoom(player, buildStats, spawn.x, spawn.z);
     focus.x = player.x;
     focus.z = player.z;
@@ -1347,7 +1340,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     if (!save.areas.includes(id)) {
       save = addArea(save, id);
       saveCodex();
-      const card = AREA_CARDS[id];
+      const card = AREA_CARDS[id] ?? { title: def.title, subtitle: def.subtitle };
       if (card) {
         const screen = activeScreen;
         if (screen) {
@@ -1380,7 +1373,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       if (boss) wakeBoss(boss);
     }
     if (def.boss || def.miniboss) audio.stinger('boss');
-    hud.room(Math.max(0, visited.size - 1), AREA_COUNT, bp.title);
+    hud.room(Math.max(0, visited.size - 1), regionAreaCount(), bp.title);
     if (started) {
       hud.flashRoomBanner(bp.title, def.grant && !verbs.has(def.grant)
         ? `${verbName(def.grant)} is in this hall.`
@@ -1421,7 +1414,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     won = didWin;
     if (!didWin) clearRun();
     if (didWin) {
-      roomsClearedCount = AREA_COUNT;
+      roomsClearedCount = regionAreaCount();
       const payout = winPayout({ scoreMult: runScoreMult(), shardMult: runShardMult() });
       score += payout.score;
       gainShards(payout.shards);
@@ -1451,7 +1444,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       score,
       bestScore: meta.bestScore,
       roomsCleared: roomsClearedCount,
-      totalRooms: AREA_COUNT,
+      totalRooms: regionAreaCount(),
       kills: killsCount,
       maxCombo,
       elapsedSec: runElapsed,
@@ -1599,7 +1592,7 @@ export async function createGame(hud: Hud): Promise<Game> {
     pendingTips.length = 0;
     tipDelay = 0;
     hud.tip(null);
-    checkpoint = 'courtyard';
+    checkpoint = useRegion(settings.map);
     questShown = -1;
     revives = SHRINE_REVIVES;
     map.reset();
@@ -1624,7 +1617,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       for (const verb of resume.verbs) verbs.add(verb);
       for (const id of resume.shortcuts) shortcuts.add(id);
       for (const name of resume.bosses) defeatedBosses.add(name);
-      checkpoint = resume.checkpoint ?? 'courtyard';
+      checkpoint = resume.checkpoint ?? regionOf(resume.area).start;
       revives = resume.revives;
       score = resume.score;
       runShards = resume.shards;
@@ -1648,7 +1641,7 @@ export async function createGame(hud: Hud): Promise<Game> {
       player.hp = resume.hp;
       player.maxShield = buildStats.roomShields;
     }
-    enterArea(resume ? resume.area : 'courtyard', resume ? resume.entry : null);
+    enterArea(resume ? resume.area : checkpoint, resume ? resume.entry : null);
     if (resume) {
       player.hp = Math.min(player.maxHp, resume.hp);
       // A hall that is already clear is safe to stand in: put the knight back where they were.
@@ -2538,7 +2531,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           spawn(heals, player.x, 0.1, player.z, 0.4);
         }
         if (room.blueprint.areaId) {
-          const intensity = INTENSITY[room.blueprint.areaId] ?? 0;
+          const intensity = intensityOf(room.blueprint.areaId);
           calmRemaining = Math.max(calmRemaining, restDuration(intensity));
         }
         audio.stinger('clear');
@@ -3342,7 +3335,7 @@ export async function createGame(hud: Hud): Promise<Game> {
           items: [...new Set([...extra.items, ...gear])],
           // #42: read-only views for the route test (clear-time relic pickup, #41 spot check on real halls)
           relicPickups: (room?.extras ?? []).filter((extra) => extra.kind === 'relic' && extra.relic !== undefined).map((extra) => extra.relic as string),
-          roomGeometry: { solids: (room?.solids ?? []).map((b) => ({ ...b })), lavaZones: (room?.lavaZones ?? []).map((b) => ({ ...b })), exits: (room?.exits ?? []).map((e) => ({ x: e.x, z: e.z })) },
+          roomGeometry: { solids: (room?.solids ?? []).map((b) => ({ ...b })), lavaZones: (room?.lavaZones ?? []).map((b) => ({ ...b })), exits: (room?.exits ?? []).map((e) => ({ x: e.x, z: e.z })), foes: (room?.enemies ?? []).map((e) => ({ kind: e.kind, x: e.x, z: e.z, r: e.r })) },
         };
       },
       teleport(where: string, x?: number, z?: number): boolean {
