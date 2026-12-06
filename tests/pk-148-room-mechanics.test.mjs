@@ -43,7 +43,7 @@ const vitals = (h) => { const s = h.pk.snap().player; return s.hp + (s.shield ??
 
 const NEW_FIVE = ['primed-egg-blast', 'saw-corridor-climb', 'grapple-ring-chain', 'parry-volley-riposte', 'barrel-on-plate'];
 
-test('every built element has a live adapter, and at least two of the five verb elements are placed', () => {
+test('every built element has a live adapter, and exactly the planned two of the five verb elements are placed', () => {
   // Four built elements are gallery-only on purpose (card #148 round 2): a core, a view and tests, no install.ts adapter.
   const galleryOnly = ['bash-launch-off-projectile', 'riposte-deathblow-duel', 'grapple-pull-block-bridge', 'rubble-pillar-drop'];
   for (const id of galleryOnly) {
@@ -52,8 +52,16 @@ test('every built element has a live adapter, and at least two of the five verb 
   }
   assert.deepEqual([...LIVE_ELEMENTS].sort(), MECHANICS.map((m) => m.id).filter((id) => !galleryOnly.includes(id)).sort(), 'live adapters = built elements minus the gallery-only four');
   const placed = new Set(ROOM_MECHANICS.flatMap((p) => p.placements.map((e) => e.element)));
-  // Card #151: the approved table places egg and volley; the ring chain (saltglass-cache) is held back, so two. Restore 3 when it lands.
-  assert.ok(NEW_FIVE.filter((id) => placed.has(id)).length >= 2, 'two or more of the five are in a room');
+  // Card #151: assert the exact set, not a bound — a lower bound can always be satisfied by deleting work.
+  // Placed: the egg (forge, cinder-foundry) and the volley (cinder-cache). Deliberately not placed:
+  // grapple-ring-chain (saltglass-cache is held back pending the owner's band decision), saw-corridor-climb
+  // and barrel-on-plate (no honest host room in the 26 as built). If a placement is added or removed, this
+  // list changes on purpose and a reviewer sees it.
+  assert.deepEqual(
+    NEW_FIVE.filter((id) => placed.has(id)).sort(),
+    ['parry-volley-riposte', 'primed-egg-blast'],
+    'the five verb elements that are placed, exactly',
+  );
 });
 
 test('install throws only on a genuinely unknown element id', async () => {
