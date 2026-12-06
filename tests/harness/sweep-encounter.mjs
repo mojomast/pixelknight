@@ -37,6 +37,8 @@ import { SET_PIECES } from '../../src/content/setpieces.ts';
 const FPS = 60;
 const PAD = () => ({ buttons: Array(17).fill(false), axes: [0, 0, 0, 0] });
 const ATTACK_STATES = new Set(['charge', 'slash', 'slam', 'cast']);
+// Card #174: the survivor pilot only circles a Prism Sentinel inside this range when `sidestep` is on.
+const CIRCLE_RANGE = 2.6;
 
 /**
  * The sweep's encounters: each is an area's own room roster (no foes are added or removed).
@@ -282,7 +284,9 @@ async function runHere({ weight, encounter, seed, pilot, build = null, sidestep 
             const rz = player.z - target.z;
             const dd = Math.hypot(rx, rz) || 1;
             const rear = (rx * obj.facingX + rz * obj.facingZ) / dd;
-            if (rear >= -0.2) {
+            // Card #174: with the opt-in sidestep, a sentinel farther than CIRCLE_RANGE is approached like any other foe
+            // (so a solid prop between the pilot and the sentinel is rounded) and circled only once the pilot is close.
+            if (rear >= -0.2 && !(sidestep && dd > CIRCLE_RANGE)) {
               circling = true;
               const dirFor = (sg) => {
                 const ux = (-rz / dd) * sg + (rx / dd) * (1.3 - dd);
@@ -309,7 +313,7 @@ async function runHere({ weight, encounter, seed, pilot, build = null, sidestep 
         if (!circling) {
           const dist = Math.hypot(tx, tz) || 1;
           if (dist > 1.75) {
-            const canSidestep = sidestep && target.kind !== 'sentinel';
+            const canSidestep = sidestep && (target.kind !== 'sentinel' || dist > CIRCLE_RANGE);
             if (canSidestep && sidestepLeft > 0) {
               sidestepLeft -= 1;
               pad.axes = [sidestepDir[0], sidestepDir[1], 0, 0];
