@@ -66,6 +66,8 @@ export type Settings = {
    * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
    */
   cameraMode: CameraMode;
+  /** Card #155: widescreen 2.39:1 letterbox (bars top and bottom) with the HUD in the bars. Off by default; additive field, old saves parse to false. */
+  cinemaMode: boolean;
   binds: Record<Action, string[]>;
 };
 
@@ -130,6 +132,7 @@ export function defaultSettings(): Settings {
     reducedMotion: false,
     foeHunt: false,
     cameraMode: 'top',
+    cinemaMode: false,
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -182,6 +185,7 @@ export function parseSettings(raw: unknown): Settings {
   base.foeHunt = booleanValue(value.foeHunt, base.foeHunt);
   const legacyMode: CameraMode = value.firstPerson === true ? 'first' : base.cameraMode;
   base.cameraMode = enumValue(value.cameraMode, CAMERA_MODES, legacyMode);
+  base.cinemaMode = booleanValue(value.cinemaMode, base.cinemaMode);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {

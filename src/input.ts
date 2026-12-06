@@ -254,13 +254,11 @@ export class Input implements InputSource {
     });
     window.addEventListener('mousemove', (e) => {
       if (this.pointerLocked()) this.lookDX += e.movementX ?? 0;
-      this.mx = e.clientX;
-      this.my = e.clientY;
+      this.setPointer(e.clientX, e.clientY);
       this.aimFresh = 1.6;
     });
     canvas.addEventListener('mousedown', (e) => {
-      this.mx = e.clientX;
-      this.my = e.clientY;
+      this.setPointer(e.clientX, e.clientY);
       this.aimFresh = 1.6;
       if (this.lockWanted && !this.pointerLocked()) this.requestLock();
       if (e.button === 0) this.leftEdge = true;
@@ -552,6 +550,13 @@ export class Input implements InputSource {
     this.leftEdge = false;
     this.rightEdge = false;
     this.midEdge = false;
+  }
+
+  /** #155: pointer in canvas-local pixels (the canvas is offset from the window in cinema mode). */
+  private setPointer(clientX: number, clientY: number): void {
+    const r = this.canvas?.getBoundingClientRect();
+    this.mx = clientX - (r?.left ?? 0);
+    this.my = clientY - (r?.top ?? 0);
   }
 
   /** Platform-layer read: falls back to the window only when no canvas is bound. */
