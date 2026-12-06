@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { bootGame } from './harness/game.mjs';
 
 const AREAS = (await import('../src/region.ts')).AREAS;
 const AREA_IDS = AREAS.map((a) => a.id);
@@ -12,6 +13,37 @@ const EDGES = AREAS.flatMap((a) => a.links.map((l) => [a.id, l.to]));
 const nbrs = (id) => EDGES.filter((e) => e[0] === id || e[1] === id).map((e) => (e[0] === id ? e[1] : e[0]));
 const src = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const A = await import('../src/achievements.ts');
+
+test('Ends::test_results_pad_navigation_moves_the_selected_action', async () => {
+  const h = await bootGame();
+  h.game.startRun('ENDS-NAV-1');
+  h.step(10);
+  await h.clearScreens();
+  await h.playToEnd();
+  assert.ok(h.e2e.state().ended, 'the run reaches its ending');
+  await h.finishEnding();
+  assert.ok(h.count('showStats') > 0, 'the results card is up');
+  const rows = h.env.document.getElementsByClassName('pk-ends-result-actions');
+  assert.equal(rows.length, 1, 'the results card has one action row');
+  const buttons = [...rows[0].children].filter((el) => el.tagName === 'BUTTON');
+  assert.equal(buttons.length, 2, 'two actions');
+  assert.equal(buttons[0].textContent.trim(), 'New Game+');
+  assert.equal(buttons[1].textContent.trim(), 'Title');
+  assert.equal(h.env.document.activeElement, buttons[0], 'New Game+ starts focused');
+  h.press(15); // d-pad right
+  assert.equal(h.env.document.activeElement, buttons[1], 'd-pad right moves focus to Title');
+  assert.ok(buttons[1].classList.contains('pk-ends-selected'), 'the selected class follows the model field');
+  h.press(14); // d-pad left
+  assert.equal(h.env.document.activeElement, buttons[0], 'd-pad left moves focus back');
+  buttons[1].click();
+  await h.flush();
+  h.step(5);
+});
+
+test('Ends::test_results_focus_is_model_state', () => {
+  assert.ok(!src('src/game.ts').includes('document.activeElement'));
+  assert.match(src('src/endscreens.ts'), /setNav/);
+});
 
 test('Ends::test_stats_and_time', () => {
   const s = A.emptyStats();

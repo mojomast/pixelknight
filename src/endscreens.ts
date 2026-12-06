@@ -8,6 +8,8 @@ export type Screen = {
   press(): void;
   /** Optional hold-to-skip stream for cutscenes. `held` is the confirm input. */
   hold?(dt: number, held: boolean): void;
+  /** Optional directional navigation for screens with a selectable action row; -1 = prev, +1 = next. */
+  nav?(direction: number): void;
   /** Resolves after the screen is dismissed and all of its DOM is removed. */
   done: Promise<void>;
 };
@@ -26,6 +28,7 @@ type ScreenSession = {
   finish(): void;
   setPress(handler: () => void): void;
   setEscape(handler: () => void): void;
+  setNav(handler: (direction: number) => void): void;
   addCleanup(cleanup: () => void): void;
 };
 
@@ -239,6 +242,7 @@ function createScreen(label: string, extraClass = '', backgroundPress = true): S
   let settled = false;
   let pressHandler = (): void => finish();
   let escapeHandler = (): void => finish();
+  let navHandler: ((direction: number) => void) | null = null;
   let resolveDone = (): void => undefined;
   const done = new Promise<void>((resolve) => {
     resolveDone = () => resolve();
@@ -287,6 +291,9 @@ function createScreen(label: string, extraClass = '', backgroundPress = true): S
       press: () => {
         if (!settled) pressHandler();
       },
+      nav: (direction) => {
+        if (!settled) navHandler?.(direction);
+      },
       done,
     },
     finish,
@@ -295,6 +302,9 @@ function createScreen(label: string, extraClass = '', backgroundPress = true): S
     },
     setEscape: (handler) => {
       escapeHandler = handler;
+    },
+    setNav: (handler) => {
+      navHandler = handler;
     },
     addCleanup: (cleanup) => {
       cleanups.push(cleanup);
@@ -626,6 +636,11 @@ export function showStats(
   };
   session.root.addEventListener('keydown', onNavigate);
   session.addCleanup(() => session.root.removeEventListener('keydown', onNavigate));
+  // `selected` is the source of truth; focus is rendered from it, never read back from the DOM (see #115).
+  session.setNav((direction) => {
+    highlight(selected + direction);
+    buttons[selected].focus({ preventScroll: true });
+  });
   session.setPress(() => choose(choices[selected]));
   session.setEscape(() => choose('title'));
   card.append(actions);
@@ -633,7 +648,8 @@ export function showStats(
   session.root.append(card);
   highlight(0);
   ngPlus.focus({ preventScroll: true });
-  return { press: session.screen.press, done: session.screen.done, choice };
+  // Spread so `nav` and `hold` survive: the host forwards pad direction through `nav`.
+  return { ...session.screen, choice };
 }
 
 /** Achievement collection grid. Locked hidden achievements never reveal their details. */
