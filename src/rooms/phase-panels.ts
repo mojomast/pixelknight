@@ -18,6 +18,20 @@ export const PHASE_PANELS: readonly PhasePanel[] = [
   { area: 'sanctuary', x: 6.5, z: -3, rot: Math.PI / 2 },
 ];
 
+/**
+ * Stone anchor walls (card #154 fix): each panel sits in a wall line so a player without `phase` must walk around.
+ * Room-local AABBs, 0.5 m thick, abutting a panel end; they run to the room perimeter (interior face) or an
+ * existing solid on one side and stop short on the other, so every exit pad stays reachable on foot.
+ */
+export const PHASE_ANCHORS: readonly { area: string; minX: number; maxX: number; minZ: number; maxZ: number }[] = [
+  { area: 'courtyard', minX: 8.3, maxX: 15, minZ: 7.75, maxZ: 8.25 }, // east end to the perimeter
+  { area: 'courtyard', minX: 1, maxX: 4.7, minZ: 7.75, maxZ: 8.25 }, // west stub, clear of the x=0 lane
+  { area: 'cloister', minX: -6.25, maxX: -5.75, minZ: 2.8, maxZ: 4.2 }, // north end meets the stone block
+  { area: 'cloister', minX: -6.25, maxX: -5.75, minZ: 7.8, maxZ: 12.6 }, // south end to the perimeter
+  { area: 'sanctuary', minX: 6.25, maxX: 6.75, minZ: -5.9, maxZ: -4.8 }, // south end meets the dais block
+  { area: 'sanctuary', minX: 6.25, maxX: 6.75, minZ: -1.2, maxZ: 3.5 }, // north stub
+];
+
 /** World AABB of a panel. Quarter turns only: an odd quarter swaps the two half-extents. */
 export function panelBox(p: PhasePanel, halfW = PANEL_HALF_W, halfD = PANEL_HALF_D): AABB {
   const turned = Math.round((p.rot ?? 0) / (Math.PI / 2)) % 2 !== 0;
@@ -76,6 +90,18 @@ function buildPanels(group: Group, solids: AABB[], areaId: string): number {
     group.add(g);
     solids.push(panelBox(p));
     n++;
+  }
+  if (n === 0) return 0;
+  const wall = new MeshStandardNodeMaterial();
+  wall.color.setHex(0x6b7280);
+  wall.roughness = 0.9;
+  for (const a of PHASE_ANCHORS) {
+    if (a.area !== areaId) continue;
+    const m = new Mesh(new BoxGeometry(a.maxX - a.minX, PANEL_H, a.maxZ - a.minZ), wall);
+    m.position.set((a.minX + a.maxX) / 2, PANEL_H / 2, (a.minZ + a.maxZ) / 2);
+    m.castShadow = true;
+    group.add(m);
+    solids.push({ minX: a.minX, maxX: a.maxX, minZ: a.minZ, maxZ: a.maxZ });
   }
   return n;
 }
