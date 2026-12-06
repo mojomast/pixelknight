@@ -335,7 +335,7 @@ async function runHere({ weight, encounter, seed, pilot, build = null, sidestep 
                 };
                 if (probeBlocked(approachSign)) approachSign = -approachSign;
                 sidestepDir = perp(approachSign);
-                sidestepLeft = 15;
+                sidestepLeft = target.kind === 'sentinel' ? 40 : 15; // card #174: a sentinel behind a prop needs a longer detour
                 approachStuck = 0;
                 pad.axes = [sidestepDir[0], sidestepDir[1], 0, 0];
                 cadenceT = 0;
