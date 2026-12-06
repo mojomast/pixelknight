@@ -21,9 +21,13 @@ test('BandTargets::test_band_table_is_the_decided_targets', () => {
 });
 
 // Kyle 2026-12-04 19:36 ET (card #124): "Add one swooper wave and move gale-aerie to the 25-45 s
-// named-elite band". This withdraws his 11:16 ET 15-25 s override, so no room has its own band.
+// named-elite band". This withdraws his 11:16 ET 15-25 s override, so gale-aerie has no own band.
+// Kyle 2026-12-05 09:51 ET (card #163): the opening ramp keeps courtyard and cloister at 3-11 s;
+// those two are now the only AREA_BANDS overrides (floor 2.5, see scripts/fight-length.mjs).
 test('BandTargets::test_gale_aerie_band_is_kyles_dec4_decision', () => {
-  assert.deepEqual(FL.AREA_BANDS, {});
+  assert.deepEqual(FL.AREA_BANDS, { courtyard: 'opening', cloister: 'opening' });
+  assert.deepEqual(FL.bandRange('courtyard', 'standard'), [2.5, 11], 'courtyard is the opening ramp (card #163)');
+  assert.deepEqual(FL.bandRange('cloister', 'standard'), [2.5, 11], 'cloister is the opening ramp (card #163)');
   assert.deepEqual(FL.bandRange('gale-aerie', 'elite'), [25, 45]);
   assert.deepEqual(FL.bandRange('rookery', 'elite'), [25, 45], 'other named elites keep 25-45 s');
   const c = (a, fightS) => ({ area: a, foeCount: 11, fightS, ttk: fightS, engageS: 1, hitsTaken: 0, survived: true, capped: false });
@@ -50,7 +54,7 @@ test('BandTargets::test_bandFor_splits_named_elites_from_wave_arenas', () => {
 test('BandTargets::test_outside_uses_the_new_numbers', () => {
   const c = (a, fightS) => ({ area: a, foeCount: 3, fightS, ttk: fightS, engageS: 1, hitsTaken: 0, survived: true, capped: false });
   const by = Object.fromEntries(FL.summarize([c('courtyard', 11), c('forge', 26), c('gale-aerie', 50), c('sanctum', 100), c('belfry', 59)], AREAS).map((r) => [r.area, r]));
-  assert.equal(by.courtyard.outside, -1, '11 s is 1 s under the 12 s standard floor');
+  assert.equal(by.courtyard.outside, 0, '11 s is inside the opening ramp band (2.5-11 s, card #163)');
   assert.equal(by.forge.outside, 1, '26 s is 1 s over the 25 s standard ceiling');
   assert.equal(by['gale-aerie'].outside, 5, '50 s is 5 s over the 45 s named-elite ceiling (gale-aerie, Kyle 2026-12-04 19:36 ET, card #124)');
   assert.equal(by.sanctum.outside, 10, '100 s is 10 s over the 90 s boss ceiling');

@@ -55,11 +55,11 @@ test('FightLength::summarize gives every area a row with mean and spread, and na
   const rows = FL.summarize(cells, AREAS);
   assert.equal(rows.length, 26, 'one row per area, measured or not');
   const by = Object.fromEntries(rows.map((r) => [r.area, r]));
-  assert.equal(by.cloister.band, 'standard');
+  assert.equal(by.cloister.band, 'opening', 'cloister is the opening ramp (Kyle 2026-12-05 09:51 ET, card #163)');
   assert.equal(by.cloister.runs, 3);
   assert.equal(by.cloister.mean, 12);
   assert.ok(by.cloister.spread > 0, 'spread is reported');
-  assert.equal(by.cloister.outside, 0, 'a 12 s cloister is on the 12 s standard floor (card #87)');
+  assert.equal(by.cloister.outside, 1, 'a 12 s cloister is 1 s over the 11 s opening-ramp ceiling (card #163)');
   assert.equal(by.belfry.band, 'arena', 'belfry is a wave arena (it has a set piece)');
   assert.equal(by.belfry.outside, 10, 'belfry is 10 s above the arena band (130 vs 120)');
   assert.equal(by.sanctum.band, 'boss');

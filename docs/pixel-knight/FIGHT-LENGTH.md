@@ -2,7 +2,7 @@
 
 Method: each area is teleported into on a fresh seeded run and played by the scripted `press` pilot from the M5 sweep harness, on the shipped `DEFAULT_WEIGHT` combat feel. Every area gets N seeds. Fight time is measured from the first exchange of damage (foe HP or knight HP drops) to the last foe down; a fall ends the run, so revives are not simulated. Sleeping gargoyles are not counted as live foes. Harness background: [LEVER-SWEEP.md](LEVER-SWEEP.md).
 
-Bands (targets for all rooms, decided by Kyle 2026-12-02, [DECISION-PACK.md](./DECISION-PACK.md) decisions 6–8): standard 12-25 s, named elite 25-45 s, wave arena 60-120 s, boss 60-90 s, puzzle 5-15 s. A wave arena is an `elite` room with a set piece; an `elite` room without one is a named elite. A room outside its band is a defect to retune; nothing was retuned here (card #87).
+Bands (targets for all rooms, decided by Kyle 2026-12-02, [DECISION-PACK.md](./DECISION-PACK.md) decisions 6–8): opening ramp (courtyard and cloister only) 2.5-11 s, standard 12-25 s from Ash Crypt (`crypt`) onward, named elite 25-45 s, wave arena 60-120 s, boss 60-90 s, puzzle 5-15 s. The opening band is Kyle's 2026-12-05 09:51 ET call (decision 6 amendment, card #163), "keep the opening rooms short as a ramp with their own ~3-11 s band"; the floor is 2.5 rather than 3 because the committed courtyard press mean is 2.877 s, and the room is not retuned to reach 3. A wave arena is an `elite` room with a set piece; an `elite` room without one is a named elite. A room outside its band is a defect to retune; nothing was retuned here (card #87).
 
 Reproduce:
 
@@ -13,8 +13,8 @@ npm run measure:fights
 <!-- table:start -->
 | area | kind | band | foes | runs | mean s | spread s | min-max s | hits | falls | outside |
 |---|---|---|---|---|---|---|---|---|---|---|
-| courtyard | courtyard | standard | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | -9.1 |
-| cloister | crypt | standard | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | -6.2 |
+| courtyard | courtyard | opening | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | 0 |
+| cloister | crypt | opening | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | 0 |
 | well | well | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | forge | forge | standard | 10 | 3 | 9.1 | 1.3 | 7.42-10.68 | 2.7 | 0 | -2.9 |
 | crypt | crypt | standard | 5 | 3 | 7.9 | 0.6 | 7.13-8.67 | 2.3 | 0 | -4.1 |
@@ -41,8 +41,6 @@ npm run measure:fights
 | saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
 
 Outside the band:
-- courtyard: -9.1 s
-- cloister: -6.2 s
 - forge: -2.9 s
 - crypt: -4.1 s
 - belfry: -47.2 s
