@@ -39,8 +39,8 @@ export function clampCentreOutOfZones(
 }
 
 /**
- * Card #160: which HUD overlaps the live check should count. Markers skip the
- * HUD and each other, except a door-tag / exit-marker over the touch stick or pad.
+ * Card #160: which HUD overlaps the live check should count. World-projected markers skip the
+ * HUD and each other, except a clamped label (door-tag / exit-marker) over the touch stick or pad.
  */
 export function hudOverlapCounts(a: string, b: string): boolean {
   const isMarker = (id: string) => /marker|door-tag/.test(id);
@@ -48,6 +48,8 @@ export function hudOverlapCounts(a: string, b: string): boolean {
   const bm = isMarker(b);
   if (!am && !bm) return true;
   if (am && bm) return false;
+  // Only the labels src/hud.ts clamps (door-tag, exit-marker); quest and threat markers stay skipped.
+  const label = am ? a : b;
   const other = am ? b : a;
-  return (TOUCH_ZONE_IDS as readonly string[]).includes(other);
+  return (label === 'door-tag' || label === 'exit-marker') && (TOUCH_ZONE_IDS as readonly string[]).includes(other);
 }
