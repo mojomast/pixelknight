@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-import { HUD_LIVE_SKIP_PREFIX, hudLivePlan, runHudLive } from '../scripts/hud-live-gate.mjs';
+import { HUD_LIVE_PROGRESS, HUD_LIVE_SKIP_PREFIX, HUD_LIVE_TIMEOUT_S, hudLivePlan, runHudLive, runProcess } from '../scripts/hud-live-gate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -78,4 +78,52 @@ test('HudLiveGate::test_live_hud_check_passes_when_a_browser_is_available', { ti
   assert.equal(res.build, 0, 'vite build for the live check');
   assert.equal(res.status, 0, 'check:hud-live exit code');
   assert.match(res.output, /ok: no HUD overlaps/);
+});
+
+// Card #162 rework (frank bounced the first version: npm test could hang). The wrapper must kill the whole
+// process tree on a timeout and leave nothing alive that keeps the test process running.
+test('HudLiveGate::test_opt_out_skips_with_its_reason', () => {
+  const plan = hudLivePlan({ env: { PK_HUD_LIVE: '0', DISPLAY: ':0' }, platform: 'linux', which: onPath({ 'google-chrome': '/usr/bin/google-chrome' }) });
+  assert.equal(plan.run, false);
+  assert.equal(plan.reason, 'check:hud-live skipped: disabled by PK_HUD_LIVE=0');
+});
+
+test('HudLiveGate::test_timeout_kills_the_whole_process_tree', { skip: process.platform === 'win32' ? 'posix process groups' : false, timeout: 30_000 }, async () => {
+  const t0 = Date.now();
+  // A child that starts a grandchild (like xvfb-run -> node -> Chrome) and then blocks.
+  const res = await runProcess('sh', ['-c', 'sleep 60 & echo "GRANDCHILD $!"; sleep 60'], { cwd: root, env: process.env, timeoutMs: 1500 });
+  assert.equal(res.code, 124);
+  assert.equal(res.timedOut, true);
+  assert.ok(Date.now() - t0 < 10_000, 'returns at the timeout, not when the tree exits');
+  const pid = Number(/GRANDCHILD (\d+)/.exec(res.output)?.[1]);
+  assert.ok(pid > 0, res.output);
+  await new Promise((r) => setTimeout(r, 300));
+  assert.throws(() => process.kill(pid, 0), /ESRCH/, 'the grandchild is dead too');
+  assert.match(res.output, /killed the process tree after 2s \(timeout\)/);
+});
+
+test('HudLiveGate::test_normal_exit_passes_progress_lines_through', { timeout: 30_000 }, async () => {
+  const seen = [];
+  const res = await runProcess(process.execPath, ['-e', "console.log('HUD STEP 0.1s 360x640 courtyard'); console.log('noise'); console.log('HUD ok: done')"], { cwd: root, env: process.env, timeoutMs: 20_000, onLine: (l) => { if (HUD_LIVE_PROGRESS.test(l)) seen.push(l); } });
+  assert.equal(res.code, 0);
+  assert.deepEqual(seen, ['HUD STEP 0.1s 360x640 courtyard', 'HUD ok: done']);
+});
+
+test('HudLiveGate::test_the_check_script_bounds_itself_and_cleans_up', () => {
+  const src = readFileSync(resolve(root, 'scripts/hud-live-check.mjs'), 'utf8');
+  assert.equal(HUD_LIVE_TIMEOUT_S, 900);
+  assert.match(src, /PK_HUD_TIMEOUT_S/, 'hard limit');
+  assert.match(src, /process\.exit\(124\)/, 'times out with 124');
+  for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) assert.ok(src.includes(`'${sig}'`), sig + ' handler');
+  assert.match(src, /process\.on\('exit', cleanup\)/);
+  assert.match(src, /process\.kill\(-c\.proc\.pid, 'SIGKILL'\)/, 'kills Chrome process groups');
+  assert.match(src, /process\.kill\(-vite\.pid, 'SIGKILL'\)/, 'kills the vite preview group');
+  assert.match(src, /detached: process\.platform !== 'win32'/, 'vite in its own group');
+  assert.match(src, /step\(`\$\{at\} courtyard`\)/, 'per-viewport progress');
+  assert.match(src, /log\('VIEWPORT', at/);
+  // No CDP call without a bound: raw sends go through withTimeout.
+  for (const m of src.matchAll(/\.s\.send\(/g)) {
+    const line = src.slice(src.lastIndexOf('\n', m.index) + 1, src.indexOf('\n', m.index));
+    assert.match(line, /withTimeout\(/, 'unbounded CDP send: ' + line.trim().slice(0, 120));
+  }
 });
