@@ -40,6 +40,8 @@ export type Buttons = {
   startBtn: boolean;
   pick4: boolean;
   journal: boolean;
+  /** Toggle the optional first-person camera. */
+  view: boolean;
 };
 
 /** A standard-layout pad fed in by headless checks. */
@@ -90,8 +92,14 @@ export interface InputSource {
   actionDown(action: Action): boolean;
   rumble(strong: number, weak: number, ms: number, enabled: boolean): void;
 
-  /** Wish direction on the ground. +x east, +z south (toward camera). */
+  /** Wish direction on the ground. +x east, +z south (toward camera). With a view yaw set, view-relative. */
   wish(): { x: number; z: number };
+  /** Optional first-person camera: the view yaw that makes wish() view-relative, or null for top-down. */
+  setViewYaw(yaw: number | null): void;
+  /** First-person look input since the last call: turn axis -1…1 (positive is right) and locked-mouse pixels. */
+  takeLook(): { axis: number; mouseDx: number };
+  /** Ask for, or release, pointer-locked mouse look. */
+  setPointerLock(want: boolean): void;
   /** Edges since the previous endFrame, combining keyboard, mouse and gamepad. */
   edges(): Buttons;
   endFrame(): void;
@@ -107,7 +115,7 @@ function blankButtons(): Buttons {
     restart: false, grade: false, quality: false, shake: false, mute: false, start: false,
     pick1: false, pick2: false, pick3: false, pick4: false,
     menuLeft: false, menuRight: false, menuUp: false, menuDown: false, menuConfirm: false,
-    riposte: false, grapple: false, map: false, pause: false, startBtn: false, journal: false,
+    riposte: false, grapple: false, map: false, pause: false, startBtn: false, journal: false, view: false,
   };
 }
 
@@ -133,6 +141,9 @@ export function createNullInput(): InputSource {
     actionDown(): boolean { return false; },
     rumble(): void {},
     wish(): { x: number; z: number } { return { x: 0, z: 0 }; },
+    setViewYaw(): void {},
+    takeLook(): { axis: number; mouseDx: number } { return { axis: 0, mouseDx: 0 }; },
+    setPointerLock(): void {},
     edges(): Buttons { return blankButtons(); },
     endFrame(): void {},
     clearHeld(): void {},

@@ -164,6 +164,8 @@ export type PostController = {
   pipeline: RenderPipeline;
   apply: (grade: Grade, quality: QualityTier) => void;
   setFocusY: (y: number) => void;
+  /** Tilt-shift blur on or off. The first-person camera turns it off: a diorama band makes no sense at eye level. */
+  setTiltShift: (on: boolean) => void;
 };
 
 export function createPost(
@@ -251,7 +253,11 @@ export function createPost(
   // We invoke `renderOutput()` explicitly before Lut3DNode (per r187 RenderPipeline guide)
   pipeline.outputColorTransform = false;
 
+  let tiltOn = true;
+  let tiltBase = tiltBlurU.value;
   const apply = (grade: Grade, quality: QualityTier) => {
+    // Restore the tier's blur before the tier picks; setTiltShift(false) only zeroes it on the way out.
+    tiltBlurU.value = tiltBase;
     if (grade === 'clean') {
       pipeline.outputNode = cleanOut;
     } else if (grade === 'pixel') {
@@ -281,6 +287,8 @@ export function createPost(
         pipeline.outputNode = hd2dUltraOut;
       }
     }
+    tiltBase = tiltBlurU.value;
+    if (!tiltOn) tiltBlurU.value = 0;
     pipeline.needsUpdate = true;
   };
 
@@ -290,6 +298,11 @@ export function createPost(
     apply,
     setFocusY: (y: number) => {
       focusYU.value = Math.max(0.28, Math.min(0.72, y));
+    },
+    setTiltShift: (on: boolean) => {
+      if (on === tiltOn) return;
+      tiltOn = on;
+      tiltBlurU.value = on ? tiltBase : 0;
     },
   };
 }

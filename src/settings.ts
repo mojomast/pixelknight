@@ -1,3 +1,5 @@
+import { CAMERA_MODES, type CameraMode } from './core/fpview.ts';
+
 export const ACTIONS = [
   'attack',
   'heavy',
@@ -15,6 +17,9 @@ export const ACTIONS = [
   'moveDown',
   'moveLeft',
   'moveRight',
+  'turnLeft',
+  'turnRight',
+  'view',
   'grade',
   'quality',
   'shake',
@@ -53,6 +58,10 @@ export type Settings = {
    * it changes how fights play, so it stays a playtest toggle until the owners decide (SPEC Open questions).
    */
   foeHunt: boolean;
+   * Camera view: 'top' (the default diorama camera), or the opt-in 'first' (eyes) and 'third'
+   * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
+   */
+  cameraMode: CameraMode;
   binds: Record<Action, string[]>;
 };
 
@@ -73,6 +82,11 @@ const DEFAULT_BINDS: Record<Action, readonly string[]> = {
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
+  // [Claude] Placeholder keys for the optional first-person camera: U/O sit either side of I, above
+  // the J/K attack keys, so a keyboard-only player can turn without leaving the right-hand cluster.
+  turnLeft: ['KeyU'],
+  turnRight: ['KeyO'],
+  view: ['KeyT'],
   grade: ['KeyP'],
   quality: ['KeyV'],
   shake: ['KeyG'],
@@ -110,6 +124,7 @@ export function defaultSettings(): Settings {
     holdToSkip: true,
     reducedMotion: false,
     foeHunt: false,
+    cameraMode: 'top',
     binds: cloneBinds(DEFAULT_BINDS),
   };
 }
@@ -159,6 +174,8 @@ export function parseSettings(raw: unknown): Settings {
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
   base.foeHunt = booleanValue(value.foeHunt, base.foeHunt);
+  const legacyMode: CameraMode = value.firstPerson === true ? 'first' : base.cameraMode;
+  base.cameraMode = enumValue(value.cameraMode, CAMERA_MODES, legacyMode);
 
   const savedBinds = recordValue(value.binds);
   if (savedBinds) {
