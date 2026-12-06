@@ -72,7 +72,7 @@ test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and th
 
 test('Remeasure::two pinned cells reproduce exactly, same seed same number', async () => {
   const a = await runCell({ encounter: 'area:belfry', seed: 'FL-1', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(a.fightS, 50.77); // 51.07 before the seneschal's phase 2 (card #88)
+  assert.equal(a.fightS, 50.48); // 50.77 before foe unstick/detour and the sighted soft target (game-polish pass); 51.07 before the seneschal's phase 2 (card #88)
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);

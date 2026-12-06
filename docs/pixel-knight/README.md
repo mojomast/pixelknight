@@ -15,6 +15,7 @@ Nothing here locks [SPEC.md](../../SPEC.md). The design notes are [docs/pilots/p
 | See the measured fight length against the designed intensity, and the pacing curve | [PACE-CURVE.md](./PACE-CURVE.md) |
 | See every area's measured fight length against its band, with deltas (card #98) | [FIGHT-LENGTH-TABLE.md](./FIGHT-LENGTH-TABLE.md) |
 | Decide which traversal verbs should replace the key-style gates (proposal, card #134) | [TRAVERSAL-PROGRESSION.md](./TRAVERSAL-PROGRESSION.md) |
+| Lay out a room or a map region by hand: the Salt Road, its layout format, the rules it is checked against, and the research behind them | [MAP-SERIES.md](./MAP-SERIES.md) |
 | Know what still ties the game to the browser, and how to port it | [PORT-AUDIT.md](./PORT-AUDIT.md) |
 | Know which layer a file belongs to, what it may import, and how a Godot or Unity port would go | [MODULARITY.md](./MODULARITY.md) |
 | See what each post-processing pass costs and the budget a new effect must fit | [POST-BUDGET.md](./POST-BUDGET.md) |

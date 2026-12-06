@@ -1,4 +1,4 @@
-import { AREAS } from '../content/areas.ts';
+import { ALL_AREAS as AREAS } from '../content/regions.ts';
 
 export type Theme = {
   id: string;

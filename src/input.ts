@@ -5,6 +5,7 @@ import type { TouchAction } from './core/types.ts';
 import { detectScheme, glyphFor } from './qol';
 import type { Buttons, InputSource } from './ports/input.ts';
 import { performanceClock } from './adapters/clock.ts';
+import { fpWishToWorld } from './core/fpview.ts';
 
 export type { Buttons } from './ports/input.ts';
 
@@ -28,6 +29,9 @@ const DEFAULT_KEY_BINDS: Record<string, string[]> = {
   moveDown: ['KeyS', 'ArrowDown'],
   moveLeft: ['KeyA', 'ArrowLeft'],
   moveRight: ['KeyD', 'ArrowRight'],
+  turnLeft: ['KeyU'],
+  turnRight: ['KeyO'],
+  view: ['KeyT'],
   grade: ['KeyP'],
   quality: ['KeyV'],
   shake: ['KeyG'],
@@ -83,6 +87,16 @@ export class Input implements InputSource {
   gpAimX = 0;
   gpAimZ = 0;
   gpAimFresh = 0;
+
+  // Optional first-person camera (src/systems/camera-rig.ts). While viewYaw is set, wish() is
+  // relative to the view: up walks forward and left/right strafe. Look input accumulates here.
+  private viewYaw: number | null = null;
+  private lookDX = 0;
+  private rightStickX = 0;
+  private lockWanted = false;
+  private wasLocked = false;
+  private lastEscAt = Number.NEGATIVE_INFINITY;
+  private lastLockLossAt = Number.NEGATIVE_INFINITY;
 
   private virt = {
     attack: false,
@@ -222,6 +236,12 @@ export class Input implements InputSource {
         return;
       }
       if (e.code === 'Escape' && this.capture) this.capture = null;
+      if (e.code === 'Escape') {
+        // Losing the pointer lock already paused (see pointerlockchange); one Esc must not toggle twice.
+        const now = performanceClock.now();
+        if (now - this.lastLockLossAt < 250) return;
+        this.lastEscAt = now;
+      }
       if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
       if (!this.held.has(e.code)) this.pressed.add(e.code);
       this.held.add(e.code);
@@ -233,14 +253,14 @@ export class Input implements InputSource {
       this.pressed.clear();
     });
     window.addEventListener('mousemove', (e) => {
-      this.mx = e.clientX;
-      this.my = e.clientY;
+      if (this.pointerLocked()) this.lookDX += e.movementX ?? 0;
+      this.setPointer(e.clientX, e.clientY);
       this.aimFresh = 1.6;
     });
     canvas.addEventListener('mousedown', (e) => {
-      this.mx = e.clientX;
-      this.my = e.clientY;
+      this.setPointer(e.clientX, e.clientY);
       this.aimFresh = 1.6;
+      if (this.lockWanted && !this.pointerLocked()) this.requestLock();
       if (e.button === 0) this.leftEdge = true;
       if (e.button === 1) {
         e.preventDefault();
@@ -255,6 +275,17 @@ export class Input implements InputSource {
       if (e.button === 2) this.rightHeld = false;
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('pointerlockchange', () => {
+      const locked = this.pointerLocked();
+      // The browser drops the lock on Esc or when the tab loses focus. If the game still wanted it,
+      // treat that as a pause so the run does not carry on without mouse look.
+      if (!locked && this.wasLocked && this.lockWanted) {
+        const now = performanceClock.now();
+        this.lastLockLossAt = now;
+        if (now - this.lastEscAt >= 250) this.virt.pause = true;
+      }
+      this.wasLocked = locked;
+    });
     window.addEventListener('gamepadconnected', () => {
       this.gamepadConnected = true;
     });
@@ -299,6 +330,43 @@ export class Input implements InputSource {
     return this.held.has(code);
   }
 
+  /** First-person view yaw, or null for the top-down camera (screen-relative movement). */
+  setViewYaw(yaw: number | null): void {
+    this.viewYaw = yaw;
+  }
+
+  /**
+   * First-person look input since the last call: `axis` (-1…1, positive turns right) from the turn
+   * keys or the right stick, and `mouseDx` (pixels) from mouse movement while the pointer is locked.
+   */
+  takeLook(): { axis: number; mouseDx: number } {
+    const keys = (this.keyDown('turnRight') ? 1 : 0) - (this.keyDown('turnLeft') ? 1 : 0);
+    const axis = Math.max(-1, Math.min(1, keys + this.rightStickX));
+    const mouseDx = this.lookDX;
+    this.lookDX = 0;
+    return { axis, mouseDx };
+  }
+
+  /** Ask for (or release) mouse look. The lock itself is taken on the next click on the canvas. */
+  setPointerLock(want: boolean): void {
+    this.lockWanted = want;
+    if (!want) this.lookDX = 0;
+    if (!want && this.pointerLocked()) document.exitPointerLock?.();
+  }
+
+  pointerLocked(): boolean {
+    return this.canvas !== null && document.pointerLockElement === this.canvas;
+  }
+
+  private requestLock(): void {
+    try {
+      const request: unknown = this.canvas?.requestPointerLock?.();
+      if (request instanceof Promise) request.catch(() => undefined);
+    } catch {
+      // Some embeds (sandboxed iframes) refuse pointer lock; the turn keys and right stick still work.
+    }
+  }
+
   /** Wish direction on the ground. +x east, +z south (toward camera). */
   wish(): { x: number; z: number } {
     const keyX = (this.keyDown('moveRight') ? 1 : 0) - (this.keyDown('moveLeft') ? 1 : 0);
@@ -310,6 +378,7 @@ export class Input implements InputSource {
     const pad = this.activePad();
     let stickX = 0;
     let stickZ = 0;
+    this.rightStickX = 0;
     if (pad) {
       const moved = radial(pad.axes[0] ?? 0, pad.axes[1] ?? 0, this.deadzone);
       stickX = moved.x;
@@ -323,6 +392,7 @@ export class Input implements InputSource {
         if (stickX !== 0 || stickZ !== 0) this.device = 'pad';
       }
       const aim = radial(pad.axes[2] ?? 0, pad.axes[3] ?? 0, Math.max(0.12, this.deadzone));
+      this.rightStickX = aim.x;
       if (aim.x !== 0 || aim.y !== 0) {
         const len = Math.hypot(aim.x, aim.y) || 1;
         this.gpAimX = aim.x / len;
@@ -343,8 +413,11 @@ export class Input implements InputSource {
       z = this.virt.wishZ;
     }
     const mag = Math.hypot(x, z);
-    if (mag > 1) return { x: x / mag, z: z / mag };
-    return { x, z };
+    if (mag > 1) {
+      x /= mag;
+      z /= mag;
+    }
+    return this.viewYaw === null ? { x, z } : fpWishToWorld(this.viewYaw, x, z);
   }
 
   /** Edges since previous endFrame, combining keyboard, mouse, and gamepad. */
@@ -443,6 +516,7 @@ export class Input implements InputSource {
       pause: boundKey('pause') || boundPad('pause') || this.virt.pause,
       startBtn: gpEdge(9),
       journal: boundKey('journal') || gpEdge(11),
+      view: boundKey('view'),
     };
   }
 
@@ -452,7 +526,7 @@ export class Input implements InputSource {
       restart: false, grade: false, quality: false, shake: false, mute: false, start: false,
       pick1: false, pick2: false, pick3: false, pick4: false,
       menuLeft: false, menuRight: false, menuUp: false, menuDown: false, menuConfirm: false,
-      riposte: false, grapple: false, map: false, pause: false, startBtn: false, journal: false,
+      riposte: false, grapple: false, map: false, pause: false, startBtn: false, journal: false, view: false,
     };
   }
 
@@ -476,6 +550,13 @@ export class Input implements InputSource {
     this.leftEdge = false;
     this.rightEdge = false;
     this.midEdge = false;
+  }
+
+  /** #155: pointer in canvas-local pixels (the canvas is offset from the window in cinema mode). */
+  private setPointer(clientX: number, clientY: number): void {
+    const r = this.canvas?.getBoundingClientRect();
+    this.mx = clientX - (r?.left ?? 0);
+    this.my = clientY - (r?.top ?? 0);
   }
 
   /** Platform-layer read: falls back to the window only when no canvas is bound. */
