@@ -61,6 +61,12 @@ test('CinemaDom::test_css_pins_world_layers_to_the_rect_and_keeps_bars_black', (
   assert.match(html, /width: var\(--cine-w\) !important;[\s\S]{0,80}height: var\(--cine-h\) !important;/);
 });
 
+test('CinemaDom::test_minimap_sits_inside_the_picture_not_across_a_bar', () => {
+  const html = read('index.html');
+  assert.match(html, /body\.cinema-bands \.minimap-mini\.minimap-br[^{]*\{ bottom: calc\(var\(--cine-bottom\) \+ 12px\); \}/);
+  assert.match(html, /body\.cinema-bands \.minimap-mini\.minimap-tl[^{]*\{ top: calc\(var\(--cine-top\) \+ 12px\); \}/);
+});
+
 test('CinemaDom::test_pointer_offset_is_vertical_aware', () => {
   // Input.setPointer subtracts the canvas rect's left AND top, so the letterbox top bar offsets the aim correctly.
   const src = read('src/input.ts');

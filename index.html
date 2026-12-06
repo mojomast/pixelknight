@@ -665,6 +665,9 @@
         left: var(--cine-x);
         top: var(--cine-y);
       }
+      /* The corner minimap is a map, not a HUD readout: it sits on the picture just inside the bars, never across a bar. */
+      body.cinema-bands .minimap-mini.minimap-br, body.cinema-bands .minimap-mini.minimap-bl { bottom: calc(var(--cine-bottom) + 12px); }
+      body.cinema-bands .minimap-mini.minimap-tr, body.cinema-bands .minimap-mini.minimap-tl { top: calc(var(--cine-top) + 12px); }
     </style>
   </head>
   <body>
