@@ -2949,19 +2949,9 @@ export async function createGame(hud: Hud): Promise<Game> {
 
     if (activeScreen) {
       if (input.device === 'pad' || edges.startBtn) {
-        const results = document.querySelector<HTMLElement>('.pk-ends-results-screen');
-        if (results && (edges.menuLeft || edges.menuRight || edges.menuUp || edges.menuDown)) {
-          const buttons = results.querySelectorAll<HTMLButtonElement>('.pk-ends-result-actions button');
-          if (buttons.length > 0) {
-            const focused = document.activeElement;
-            const current = Array.from(buttons).indexOf(focused as HTMLButtonElement);
-            const direction = edges.menuLeft || edges.menuUp ? -1 : 1;
-            const next = current < 0
-              ? (direction > 0 ? 0 : buttons.length - 1)
-              : (current + direction + buttons.length) % buttons.length;
-            buttons[next]!.focus({ preventScroll: true });
-          }
-        }
+        // The screen owns its selected action; the host only forwards the direction.
+        const direction = edges.menuLeft || edges.menuUp ? -1 : edges.menuRight || edges.menuDown ? 1 : 0;
+        if (direction !== 0) activeScreen.nav?.(direction);
         const confirmHeld = edges.menuConfirm || edges.interact || edges.attack || edges.startBtn;
         if (activeScreen.hold) activeScreen.hold(rawDt, confirmHeld);
         else if (confirmHeld) activeScreen.press();

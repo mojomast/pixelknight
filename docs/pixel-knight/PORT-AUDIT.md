@@ -29,7 +29,7 @@ Cost bands: trivial (under an hour), a day, a week. "Blocks" is what a port cann
 | L4 | Wall-clock reads in the loop and input | `game.ts:3859`, `input.ts:285`, minimap | **trivial**: inject a clock | deterministic replay in another host |
 | L5 | `window.setTimeout` for the travel fade, so a UI delay drives a game state change | `game.ts:1219`, `game.ts:1225` | **trivial to a day** | a clean room transition |
 | L6 | DOM reads of layout size feeding the camera and post focus | `game.ts:844`, `game.ts:3613` and others | **trivial**: pass a viewport through the view port | camera setup |
-| L7 | Gameplay state read from DOM (the results screen focus, the travel list buttons) | `game.ts:1156`, `game.ts:3911` | **a day**: keep the state in the model and let the UI render it | UI replacement |
+| L7 | Gameplay state read from DOM (the results screen focus, the travel list buttons) | travel list `src/systems/map-travel.ts:93` (`travelSelected`); results focus `src/endscreens.ts` (`selected` + `setNav`, host forwards at `src/game.ts:2976`) | **a day**: keep the state in the model and let the UI render it | UI replacement |
 
 Not leaks: the `ui` and `render` layers (replaced by design), and the three port implementations.
 
