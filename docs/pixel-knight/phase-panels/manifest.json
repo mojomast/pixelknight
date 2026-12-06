@@ -1,15 +1,21 @@
 {
   "card": 154,
-  "harness": "shot-panels6.mjs (headless Chrome via scripts/cdp.mjs, ?e2e=1, WebGL2/swiftshader)",
-  "dist": "built from 3d53029; src/rooms/phase-panels.ts and src/rooms.ts are byte-identical between 3d53029 and the merged head (git diff --stat empty), so the shots represent the merged tree",
+  "harness": "shot-panels8.mjs (headless Chrome via scripts/cdp.mjs, ?e2e=1, WebGL2/swiftshader), 1280x720 window",
+  "dist": "built from 3420a23 (the branch head at shoot time, 2026-12-05 22:06-22:23 ET); the panel boxes below are read live from __pkE2E.state().roomGeometry, not hardcoded",
   "stateSource": "__pkE2E.state() read in the same page session that wrote each image, immediately before the screenshot",
+  "method": "per room: teleport to 1.4 m off the panel face, shoot 'before' with no verb; grant('phase'), hold the walk key into the panel, dodge twice (real KeyW/KeyA/KeyD + Space key events) and shoot 'after'. The panel is solid on foot with or without the verb; only the dodge crosses it, so the after shot is where the dodge left the knight.",
+  "panels": [
+    { "area": "courtyard", "box": { "minX": 4.7, "maxX": 8.3, "minZ": 1.32, "maxZ": 1.68 }, "approach": "north face, from z=3.08 at x=5.5", "crossed": true },
+    { "area": "cloister", "box": { "minX": -6.18, "maxX": -5.82, "minZ": 4.2, "maxZ": 7.8 }, "approach": "east face, from x=-4.42 at z=7.0", "crossed": true },
+    { "area": "sanctuary", "box": { "minX": 6.32, "maxX": 6.68, "minZ": -4.8, "maxZ": -1.2 }, "approach": "west face, from x=4.92 at z=-2.0", "crossed": true }
+  ],
   "shots": [
     {
       "file": "courtyard-before-phase.jpg",
       "area": "courtyard",
       "verbs": [],
       "mode": "playing",
-      "note": "no phase verb: the panel is solid"
+      "note": "no phase verb: knight south of the panel, panel and both stone anchors in frame, HUD lists no Phase Step"
     },
     {
       "file": "courtyard-with-phase.jpg",
@@ -17,14 +23,14 @@
       "verbs": ["phase"],
       "mode": "playing",
       "grant": "__pkE2E.grant(\"phase\")",
-      "note": "after crossing the panel; HUD lists Phase Step"
+      "note": "after dodging through: knight north of the anchor wall line, HUD lists Phase Step"
     },
     {
       "file": "cloister-before-phase.jpg",
       "area": "cloister",
       "verbs": [],
       "mode": "playing",
-      "note": "no phase verb: the panel is solid"
+      "note": "no phase verb: knight east of the panel; both anchors run to the stone block and the perimeter"
     },
     {
       "file": "cloister-with-phase.jpg",
@@ -32,14 +38,14 @@
       "verbs": ["phase"],
       "mode": "playing",
       "grant": "__pkE2E.grant(\"phase\")",
-      "note": "after crossing the panel; HUD lists Phase Step"
+      "note": "after dodging through: knight west of the panel"
     },
     {
       "file": "sanctuary-before-phase.jpg",
       "area": "sanctuary",
       "verbs": [],
       "mode": "playing",
-      "note": "no phase verb: the panel is solid"
+      "note": "no phase verb: knight west of the panel; anchors meet the dais block and stop at the north stub"
     },
     {
       "file": "sanctuary-with-phase.jpg",
@@ -47,7 +53,7 @@
       "verbs": ["phase"],
       "mode": "playing",
       "grant": "__pkE2E.grant(\"phase\")",
-      "note": "after crossing the panel; HUD lists Phase Step"
+      "note": "after dodging through: knight east of the panel"
     }
   ]
 }
