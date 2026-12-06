@@ -54,6 +54,11 @@ export type Settings = {
   holdToSkip: boolean;
   reducedMotion: boolean;
   /**
+   * Melee foes keep chasing around cover after losing sight (core/foenav.ts). Off by default:
+   * it changes how fights play, so it stays a playtest toggle until the owners decide (SPEC Open questions).
+   */
+  foeHunt: boolean;
+  /**
    * Camera view: 'top' (the default diorama camera), or the opt-in 'first' (eyes) and 'third'
    * (behind the knight) views. Saves from the first-person-only build stored `firstPerson: true`.
    */
@@ -121,6 +126,7 @@ export function defaultSettings(): Settings {
     glyphs: 'auto',
     holdToSkip: true,
     reducedMotion: false,
+    foeHunt: false,
     cameraMode: 'top',
     cinemaMode: false,
     binds: cloneBinds(DEFAULT_BINDS),
@@ -171,6 +177,7 @@ export function parseSettings(raw: unknown): Settings {
   base.glyphs = enumValue(value.glyphs, ['auto', 'keyboard', 'xbox', 'playstation'], base.glyphs);
   base.holdToSkip = booleanValue(value.holdToSkip, base.holdToSkip);
   base.reducedMotion = booleanValue(value.reducedMotion, base.reducedMotion);
+  base.foeHunt = booleanValue(value.foeHunt, base.foeHunt);
   const legacyMode: CameraMode = value.firstPerson === true ? 'first' : base.cameraMode;
   base.cameraMode = enumValue(value.cameraMode, CAMERA_MODES, legacyMode);
   base.cinemaMode = booleanValue(value.cinemaMode, base.cinemaMode);

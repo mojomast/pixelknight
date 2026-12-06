@@ -16,7 +16,7 @@ import type { CameraMode } from './core/fpview.ts';
 
 type TabId = 'audio' | 'controls' | 'display' | 'accessibility';
 type VolumeKey = 'master' | 'music' | 'sfx';
-type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip' | 'cinemaMode';
+type BooleanKey = 'shake' | 'damageNumbers' | 'questTracker' | 'reducedMotion' | 'holdToSkip' | 'foeHunt' | 'cinemaMode';
 
 type SettingsMenuOptions = {
   onChange: (settings: Settings) => void;
@@ -638,6 +638,7 @@ export class SettingsMenu {
     this.addToggle(panel, 'damageNumbers', 'Damage numbers');
     this.addToggle(panel, 'questTracker', 'Quest tracker');
     this.addToggle(panel, 'cinemaMode', 'Cinema mode — widescreen letterbox (2.39:1), HUD in the bars');
+    this.addToggle(panel, 'foeHunt', 'Foes chase around cover (playtest)');
   }
 
   private buildAccessibilityPanel(panel: HTMLElement): void {
