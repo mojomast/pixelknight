@@ -76,12 +76,15 @@ test('Remeasure::two pinned cells reproduce exactly, same seed same number', asy
   // beetle charge, so both pinned cells move. These are the post-fix values on the merged tree; the 24-seed mean in
   // FIGHT-LENGTH.md (60.1 s belfry, 71.4 s bell-spire) is still the pre-fix baseline and is owed a re-measure if the
   // owners accept the fix. 50.77 was the pre-#126 value (51.07 before card #88).
-  assert.equal(a.fightS, 51.18); // +0.41 s vs main's 50.77
+  // The close is not line-of-sight gated: in the rookery arena the knight and the seneschal sit 3.5 m apart on
+  // opposite sides of cover, so an LOS-gated close left the last foe unreached and the arena never cleared.
+  // Pins below are the measured values with that change in place (rookery FL-1 clears at 92.02 s, 3 revives).
+  assert.equal(a.fightS, 50.55); // -0.22 s vs main's 50.77 (51.18 with the LOS-gated close)
   assert.equal(a.foesSeen, 18);
   assert.equal(a.setPiece, 'belfry-carillon-lockdown');
   assert.equal(a.arenaCleared, true);
   const b = await runCell({ encounter: 'area:bell-spire', seed: 'FL-3', weight: DEFAULT_WEIGHT, pilot: 'survivor' });
-  assert.equal(b.fightS, 54.13); // -4.12 s vs main's 58.25; under the doc's pre-fix minimum, see the note above
+  assert.equal(b.fightS, 49.05); // -9.20 s vs main's 58.25; under the doc's pre-fix minimum, see the note above
   assert.equal(b.foesSeen, 17);
   assert.equal(b.setPiece, 'bell-spire-last-watch');
   assert.equal(b.arenaCleared, true);

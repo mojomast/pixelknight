@@ -12345,6 +12345,7 @@
         "pk-s38-nodouble.test.mjs",
         "pk-s72-save-format.test.mjs",
         "pk-s94-room-rng.test.mjs",
+        "pk-seneschal-patrol.test.mjs",
         "pk-shrine-checkpoint.test.mjs",
         "pk-t111-systems.test.mjs",
         "pk-t66-playtest.test.mjs",
@@ -14704,6 +14705,7 @@
       "tests": [
         "pk-d54-fight-length-rest.test.mjs",
         "pk-p55-puzzle-band.test.mjs",
+        "pk-p56-remeasure.test.mjs",
         "pk-play-b-session.test.mjs",
         "pk-projectile-multiremove.test.mjs",
         "pk-s36-save.test.mjs",
