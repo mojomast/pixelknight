@@ -692,14 +692,14 @@ export function updateEnemy(
       if (e.stateT > 0.3) beginTele(e, 'dive', px, pz, pace);
     } else if (e.kind === 'seneschal') {
       faceTarget(e, px, pz);
+      if (inRoom && dist > 3.4) tryMove(e, e.facingX * 1.5 * speedMult * dt, e.facingZ * 1.5 * speedMult * dt, solids); // #126: close to a hold distance so the player can reach it; 3.4 / 1.5 are PLACEHOLDERS (phase 2 runs 2.0)
       if (e.stateT > 0.7) {
         const mod = e.pattern % 3;
         e.pattern += 1;
         beginTele(e, mod === 0 ? 'yank' : mod === 1 ? 'slam' : 'thrust', px, pz, pace);
       }
     } else {
-    // Boss decision loop. The Ash Warden leans on slams, a nova, and one moth summon.
-    // The Sovereign Beetle reads FOE_PHASES.boss (#89); the warden keeps this legacy AI.
+    // Boss decision loop. The Ash Warden leans on slams, a nova, and one moth summon; the Sovereign Beetle reads FOE_PHASES.boss (#89); the warden keeps this legacy AI.
     faceTarget(e, px, pz);
     const enraged = e.hp <= e.maxHp * 0.5;
     if (e.variant === 'warden' && enraged && !e.didSummon) {
@@ -850,7 +850,7 @@ export function updateEnemy(
     if (e.broken) e.view.flash.value = Math.max(e.view.flash.value, 0.5);
     if (e.stateT >= e.recoverDur) {
       e.broken = false;
-      e.state = e.kind === 'boss' ? 'idle' : 'patrol';
+      e.state = e.kind === 'boss' || (e.kind === 'seneschal' && !livePhase(e)) ? 'idle' : 'patrol'; // #126: phase-1 seneschal loops in idle
       e.stateT = 0;
     }
   } else if (e.state === 'hurt') {
@@ -873,7 +873,7 @@ export function updateEnemy(
     e.vx *= Math.exp(-8 * dt);
     e.vz *= Math.exp(-8 * dt);
     if (e.stateT >= 0.22) {
-      e.state = e.kind === 'boss' ? 'idle' : 'patrol';
+      e.state = e.kind === 'boss' || (e.kind === 'seneschal' && !livePhase(e)) ? 'idle' : 'patrol'; // #126: same as recover exit
       e.stateT = 0;
     }
   }
