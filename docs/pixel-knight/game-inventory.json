@@ -93,7 +93,7 @@
         "declarations": 2
       }
     ],
-    "sourceLines": 3600,
+    "sourceLines": 3590,
     "importedIdentifiers": 261,
     "cardClaim": 238,
     "total": 292,
@@ -107,9 +107,9 @@
     },
     "mutableLet": 104,
     "functionExpressionConsts": 60,
-    "nestedDeclarationsExcluded": 215,
+    "nestedDeclarationsExcluded": 210,
     "createGameStart": 281,
-    "createGameEnd": 3600,
+    "createGameEnd": 3590,
     "createGameNonRowLines": 412,
     "clusterCount": 22,
     "nonLooseClusters": 17,
@@ -553,7 +553,7 @@
         "presentEnding"
       ],
       "startLine": 247,
-      "endLine": 3295,
+      "endLine": 3285,
       "id": "cluster-18",
       "memberCount": 25,
       "foreignRefs": [
@@ -791,7 +791,7 @@
         "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}"
       ],
       "startLine": 653,
-      "endLine": 3232,
+      "endLine": 3222,
       "id": "cluster-19",
       "memberCount": 14,
       "foreignRefs": [
@@ -838,7 +838,6 @@
         "arena",
         "sanctuaryOptions",
         "modalSelected",
-        "focus",
         "pushTags",
         "enterArea",
         "handleEnemyDeath",
@@ -895,6 +894,7 @@
         "shopCritBonus",
         "shopSpeedMult",
         "shopShieldBonus",
+        "focus",
         "buffers",
         "cameraRig",
         "runScoreMult",
@@ -948,7 +948,7 @@
         "coachGlyphs"
       ],
       "startLine": 281,
-      "endLine": 3600,
+      "endLine": 3590,
       "id": "cluster-21",
       "memberCount": 5,
       "foreignRefs": [
@@ -6703,11 +6703,6 @@
       "weight": 1
     },
     {
-      "a": "focus",
-      "b": "frame",
-      "weight": 1
-    },
-    {
       "a": "buffers",
       "b": "beginRun",
       "weight": 1
@@ -10966,6 +10961,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
+        "pk-ends.test.mjs",
         "pk-game-polish.test.mjs"
       ],
       "tags": [
@@ -10979,8 +10975,8 @@
       "kind": "function",
       "scope": "module",
       "startLine": 281,
-      "endLine": 3600,
-      "loc": 3320,
+      "endLine": 3590,
+      "loc": 3310,
       "inbound": [],
       "inboundCount": 0,
       "outbound": [
@@ -15617,12 +15613,12 @@
         "beginRun",
         "buildTitleRoom",
         "enterArea",
-        "frame",
         "sync"
       ],
-      "inboundCount": 5,
+      "inboundCount": 4,
       "outbound": [],
       "tests": [
+        "pk-ends.test.mjs",
         "pk-first-person.test.mjs",
         "pk-p51-budget-doc.test.mjs",
         "pk-p51-dof-kernel.test.mjs"
@@ -17441,6 +17437,7 @@
         "pk-bestiary.test.mjs",
         "pk-content.test.mjs",
         "pk-dress.test.mjs",
+        "pk-ends.test.mjs",
         "pk-enemies-hook.test.mjs",
         "pk-f43-chapel-markers.test.mjs",
         "pk-first-person.test.mjs",
@@ -18387,8 +18384,8 @@
       "kind": "const",
       "scope": "createGame",
       "startLine": 2890,
-      "endLine": 3186,
-      "loc": 297,
+      "endLine": 3176,
+      "loc": 287,
       "inbound": [
         "paused",
         "sim",
@@ -18410,7 +18407,6 @@
         "enterArea",
         "extra",
         "floatAt",
-        "focus",
         "grade",
         "hitstop",
         "input",
@@ -18484,8 +18480,8 @@
       "name": "{castGrapple, castRiposte}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3188,
-      "endLine": 3204,
+      "startLine": 3178,
+      "endLine": 3194,
       "loc": 17,
       "inbound": [
         "frame"
@@ -18536,8 +18532,8 @@
       "name": "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3206,
-      "endLine": 3216,
+      "startLine": 3196,
+      "endLine": 3206,
       "loc": 11,
       "inbound": [
         "Game",
@@ -18596,8 +18592,8 @@
       "name": "{openSanctuaryModal, openShrineModal, openWellModal, pickModal}",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3218,
-      "endLine": 3232,
+      "startLine": 3208,
+      "endLine": 3222,
       "loc": 15,
       "inbound": [
         "Game",
@@ -18656,8 +18652,8 @@
       "name": "abandon",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3234,
-      "endLine": 3253,
+      "startLine": 3224,
+      "endLine": 3243,
       "loc": 20,
       "inbound": [
         "Game",
@@ -18705,8 +18701,8 @@
       "name": "presentEnding",
       "kind": "const",
       "scope": "createGame",
-      "startLine": 3255,
-      "endLine": 3295,
+      "startLine": 3245,
+      "endLine": 3285,
       "loc": 41,
       "inbound": [
         "{tickQuest, addStoryToRoom, questGlyphs}"
