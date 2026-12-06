@@ -12,6 +12,7 @@ import type { MapCell } from './region';
 import { ACTION_LABEL, ACTIONS, actionGlyph, type Action, type Binds } from './core/actions.ts';
 import type { TouchAction } from './core/types.ts';
 import { WEAPONS, type WeaponId } from './tune';
+import { clampCentreOutOfZones, TOUCH_ZONE_IDS, type ZoneRect } from './content/hudlayout.ts';
 
 export type RecapData = {
   won: boolean;
@@ -267,6 +268,19 @@ export function bindHud(cb: HudCallbacks): Hud {
   threatLayer.id = 'threat-marker-layer';
   threatLayer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;';
   document.getElementById('hud')!.append(threatLayer);
+  // Card #160: visible touch controls in a HUD layer's own coordinates.
+  const touchZones = (layer: HTMLElement): ZoneRect[] => {
+    const zones: ZoneRect[] = [];
+    const base = layer.getBoundingClientRect();
+    for (const id of TOUCH_ZONE_IDS) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      zones.push({ x: rect.left - base.left, y: rect.top - base.top, w: rect.width, h: rect.height });
+    }
+    return zones;
+  };
   const roomToast = document.getElementById('room-toast')!;
   const roomToastTitle = document.getElementById('room-toast-title')!;
   const roomToastSub = document.getElementById('room-toast-sub')!;
@@ -1119,16 +1133,18 @@ export function bindHud(cb: HudCallbacks): Hud {
         div.className = 'door-tag';
         doorLayer.append(div);
       }
+      const zones = touchZones(doorLayer);
       labels.forEach((label, idx) => {
         const el = doorLayer.children[idx] as HTMLElement;
-        el.style.left = `${Math.round(label.x)}px`;
-        el.style.top = `${Math.round(label.y)}px`;
         el.replaceChildren();
         const strong = document.createElement('strong');
         strong.textContent = label.title;
         const span = document.createElement('span');
         span.textContent = label.reward;
         el.append(strong, span);
+        const pos = clampCentreOutOfZones(label.x, label.y, el.offsetWidth, el.offsetHeight, zones);
+        el.style.left = `${Math.round(pos.x)}px`;
+        el.style.top = `${Math.round(pos.y)}px`;
       });
     },
 
@@ -1142,10 +1158,12 @@ export function bindHud(cb: HudCallbacks): Hud {
         el.style.cssText = 'position:absolute;left:0;top:0;color:#ffe29a;font-size:18px;line-height:1;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;';
         exitLayer.append(el);
       }
+      const zones = touchZones(exitLayer);
       markers.forEach((mark, idx) => {
         const el = exitLayer.children[idx] as HTMLElement;
         el.dataset.exitId = mark.exitId;
-        el.style.transform = `translate(${Math.round(mark.x)}px, ${Math.round(mark.y)}px) translate(-50%, -50%) rotate(${(mark.angle - Math.PI / 2).toFixed(2)}rad)`;
+        const pos = clampCentreOutOfZones(mark.x, mark.y, el.offsetWidth, el.offsetHeight, zones);
+        el.style.transform = `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -50%) rotate(${(mark.angle - Math.PI / 2).toFixed(2)}rad)`;
       });
     },
 
