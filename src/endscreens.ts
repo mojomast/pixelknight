@@ -542,7 +542,7 @@ export function showCredits(
   return session.screen;
 }
 
-/** Results card. Both done and choice settle after New Game+ or Title is chosen. */
+/** Results card. Both done and choice settle when Title is chosen. */
 export function showStats(
   s: RunStats,
   extra: { completion: number; newAchievements: readonly string[] },
@@ -611,10 +611,9 @@ export function showStats(
   };
 
   const actions = element('div', 'pk-ends-result-actions');
-  const ngPlus = makeButton('New Game+', true);
-  const title = makeButton('Title');
-  const buttons = [ngPlus, title];
-  const choices: readonly StatsChoice[] = ['ngplus', 'title'];
+  const title = makeButton('Title', true);
+  const buttons = [title];
+  const choices: readonly StatsChoice[] = ['title'];
   let selected = 0;
   const highlight = (index: number): void => {
     selected = (index + buttons.length) % buttons.length;
@@ -644,10 +643,10 @@ export function showStats(
   session.setPress(() => choose(choices[selected]));
   session.setEscape(() => choose('title'));
   card.append(actions);
-  card.append(element('p', 'pk-ends-hint', 'Arrow keys or Tab choose · Enter confirms · Esc returns to Title'));
+  card.append(element('p', 'pk-ends-hint', 'Enter confirms · Esc returns to Title'));
   session.root.append(card);
   highlight(0);
-  ngPlus.focus({ preventScroll: true });
+  title.focus({ preventScroll: true });
   // Spread so `nav` and `hold` survive: the host forwards pad direction through `nav`.
   return { ...session.screen, choice };
 }
