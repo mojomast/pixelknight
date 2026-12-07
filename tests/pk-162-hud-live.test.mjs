@@ -9,7 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-import { HUD_LIVE_PROGRESS, HUD_LIVE_SKIP_PREFIX, HUD_LIVE_TIMEOUT_S, hudLivePlan, runHudLive, runProcess } from '../scripts/hud-live-gate.mjs';
+import { HUD_LIVE_PROGRESS, HUD_LIVE_SKIP_PREFIX, HUD_LIVE_TIMEOUT_S, hudLivePlan, runProcess } from '../scripts/hud-live-gate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
@@ -62,22 +62,8 @@ test('HudLiveGate::test_no_workflow_changes', () => {
   assert.deepEqual(readdirSync(resolve(root, '.github/workflows')).sort(), ['deploy.yml']);
   const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts['check:hud-live'], 'node --experimental-strip-types --no-warnings scripts/hud-live-check.mjs');
-  assert.equal(pkg.scripts.test, 'node --experimental-strip-types --test tests/*.test.mjs');
-});
-
-test('HudLiveGate::test_live_hud_check_passes_when_a_browser_is_available', { timeout: 1_500_000 }, async (t) => {
-  const plan = hudLivePlan();
-  if (!plan.run) {
-    console.log(plan.reason);
-    t.skip(plan.reason);
-    return;
-  }
-  console.log(`check:hud-live running with ${plan.browser}${plan.wrap.length ? ' under ' + plan.wrap.join(' ') : ''}`);
-  const res = await runHudLive(plan, { cwd: root });
-  if (res.status !== 0) console.log(res.output.slice(-6000));
-  assert.equal(res.build, 0, 'vite build for the live check');
-  assert.equal(res.status, 0, 'check:hud-live exit code');
-  assert.match(res.output, /ok: no HUD overlaps/);
+  // Card #177: npm test is the budgeted runner over the same tests/*.test.mjs files; live-browser tests live in tests/live (npm run test:live).
+  assert.equal(pkg.scripts.test, 'node scripts/run-tests.mjs "tests/*.test.mjs"');
 });
 
 // Card #162 rework (frank bounced the first version: npm test could hang). The wrapper must kill the whole
