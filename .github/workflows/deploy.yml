@@ -26,6 +26,11 @@ jobs:
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - name: Test
         run: npm test
+      - name: Live browser tests
+        # Card #181 (Kyle 2026-12-06 23:41 ET): the HUD live check left npm test in #177; run it here as its own step.
+        # ubuntu-latest ships google-chrome and xvfb-run, which the check uses; with no browser it skips and prints why.
+        run: npm run test:live
+        timeout-minutes: 30
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
