@@ -76,9 +76,24 @@ test('TestBudget::test_judge_names_the_slowest_files_when_over_budget', () => {
   assert.doesNotMatch(slowestTable(files, 1), /b\.test\.mjs/);
 });
 
-const runner = (budget, env = {}) => spawnSync(process.execPath, ['scripts/run-tests.mjs', 'tests/fixtures/budget/*.test.mjs'], {
-  cwd: root, encoding: 'utf8', timeout: 60_000, env: { ...process.env, PK_TEST_BUDGET_S: String(budget), ...env },
+test('TestBudget::test_budget_is_advisory_in_ci_so_it_cannot_block_the_deploy', { timeout: 60_000 }, () => {
+  const files = [{ file: 'tests/a.test.mjs', ms: 90_000 }];
+  const warn = judge({ elapsedS: 500, budgetS: 480, files, advisory: true });
+  assert.equal(warn.ok, true);
+  assert.match(warn.message, /TEST BUDGET WARNING \(advisory in CI, not failing\)/);
+  assert.match(warn.message, /a\.test\.mjs/);
+  const r = runner(3, { PK_FIXTURE_SLEEP_MS: '4000', CI: 'true' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /advisory in CI/);
+  assert.match(r.stdout, /TEST BUDGET WARNING/);
 });
+
+const runner = (budget, env = {}) => {
+  const e = { ...process.env, PK_TEST_BUDGET_S: String(budget), ...env };
+  delete e.NODE_TEST_CONTEXT;
+  if (!('CI' in env)) delete e.CI; // the machine running this test may itself be CI; the budget tests need it enforced
+  return spawnSync(process.execPath, ['scripts/run-tests.mjs', 'tests/fixtures/budget/*.test.mjs'], { cwd: root, encoding: 'utf8', timeout: 60_000, env: e });
+};
 
 test('TestBudget::test_runner_fails_a_suite_over_budget_and_names_the_slow_file', { timeout: 60_000 }, () => {
   const r = runner(3, { PK_FIXTURE_SLEEP_MS: '4000' });
