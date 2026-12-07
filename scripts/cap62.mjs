@@ -64,7 +64,7 @@ writeFileSync(join(root, 'shot62.html'), `<!doctype html><html><head><meta chars
 <script type="module">
 import { showStats } from '/src/endscreens.ts';
 import { emptyStats, ACHIEVEMENTS } from '/src/achievements.ts';
-const s = { ...emptyStats(), time: 2843, deaths: 3, kills: 214, lore: 9, secrets: 4, maxCombo: 27, bossDown: true };
+const s = { ...emptyStats(), time: 2843, deaths: 3, kills: 214, lore: 9, secrets: 4, maxCombo: 27, damageTaken: 41, areas: 22, bossDown: true };
 window.__screen = showStats(s, { completion: 82, newAchievements: ACHIEVEMENTS.slice(0, 2).map((a) => a.id) });
 window.__ready = true;
 </script></body></html>`);
@@ -83,6 +83,8 @@ try {
   await page.goto(`http://127.0.0.1:${port}/shot62.html`);
   await page.waitFor('window.__ready === true', 60000);
   await sleep(1500);
+  if (process.env.CAP_SCROLL) await page.eval(`(() => { const c = document.querySelector('.pk-ends-results-card'); const r = document.querySelector('.pk-ends-results-screen'); for (const el of [c, r]) if (el) el.scrollTop = el.scrollHeight; return true; })()`);
+  await sleep(300);
   const info = await page.eval(`JSON.stringify({ dark: matchMedia('(prefers-color-scheme: dark)').matches, buttons: [...document.querySelectorAll('.pk-ends-result-actions button')].map((b) => b.textContent.trim() + (b.classList.contains('pk-ends-primary') ? '*' : '') + (document.activeElement === b ? '[focus]' : '')), hint: (document.querySelector('.pk-ends-hint') || {}).textContent })`);
   log('INFO', info);
   let buf = await page.screenshot(); const st = stats(buf);
