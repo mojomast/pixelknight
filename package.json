@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs \"tests/*.test.mjs\"",
     "test:live": "node scripts/run-tests.mjs \"tests/live/*.test.mjs\" --live",
+    "gates": "node scripts/gates.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:packet": "node --experimental-strip-types --no-warnings scripts/check-packet.mjs",
     "measure:weight": "node --experimental-strip-types --no-warnings scripts/measure-weight.mjs",
