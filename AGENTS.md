@@ -54,13 +54,14 @@ npm run build      # tsc --noEmit && vite build into dist/
 npm run build -- --base /pixelknight/
 npm run preview    # serve dist/ locally
 npm run typecheck  # tsc --noEmit
-npm test           # node --experimental-strip-types --test tests/*.test.mjs
+npm test           # scripts/run-tests.mjs over tests/*.test.mjs: spec output, slowest-10 table, 480 s budget (PK_TEST_BUDGET_S)
+npm run test:live  # the live-browser tests in tests/live/ (Chrome, xvfb-run on Linux); required by the merge checklist, not part of npm test
 node --experimental-strip-types --test tests/pk-quest.test.mjs   # one file
 node docs/pixel-knight/check-links.mjs   # docs path check
 npm run check:boundaries                 # layer rules (also part of npm test)
 ```
 
-Requires Node 22.6+ because `npm test` uses `--experimental-strip-types`. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
+Requires Node 22.6+ because `npm test` uses `--experimental-strip-types`. `npm test` fails when the suite takes longer than its budget (default 480 s, `PK_TEST_BUDGET_S`) and names the slowest files; at twice the budget it kills the whole process tree. **Live-browser tests** (anything that launches Chrome: the HUD live check today) live in `tests/live/`, never in `tests/`, and run with `npm run test:live` (budget `PK_TEST_LIVE_BUDGET_S`, default 1800 s). A live test must carry a hard `timeout`, skip cleanly with the reason printed when there is no browser, no display or `PK_HUD_LIVE=0`, and kill its whole process tree on a timeout; `tests/pk-177-test-budget.test.mjs` enforces the placement and the timeout/skip shape. `tsconfig.json` has `"strict": true`, `noUnusedLocals`, and `noUnusedParameters`. Do not weaken those flags to make a change compile.
 
 Pages for this repo: `/pixelknight/`. Asset URLs go through `pxUrl` in `src/assets.ts` (`import.meta.env.BASE_URL`). Vite `base` defaults to `./` in `vite.config.ts`.
 
@@ -109,7 +110,7 @@ The standing rule (owners, 2026-12-02): **a green PR merges without waiting for 
 
 **Merge when:** the gates pass on the branch, and the diff matches its card. **Merge step for the inventory:** if the branch adds or edits any `tests/*.test.mjs` file or adds a `src/` module, run `node scripts/pk-inventory-game.mjs` and commit the regenerated `docs/pixel-knight/GAME-INVENTORY.md` and `game-inventory.json` with the merge — the artifact lists the test files that mention each `src/game.ts` declaration, so it goes stale on any merge that touches `tests/`. `node scripts/pk-inventory-game.mjs --check` reports drift without writing, and a stale artifact makes the first `npm test` in a fresh checkout red.
 
-Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. Say so in the PR body.
+Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, **`npm run test:live`** (it skips with a printed reason when the machine has no browser; say so in the PR when it skipped), `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. `npm test` alone no longer launches a browser, so it does not replace `npm run test:live`. Say so in the PR body.
 
 `deploy.yml` runs `npm test` before it deploys, so a broken `main` blocks the deploy rather than shipping it: the live site keeps the last good build. That is a safety net, not a substitute for running the gates first.
 

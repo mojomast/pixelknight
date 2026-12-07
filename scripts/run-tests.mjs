@@ -1,6 +1,7 @@
 // Card #177: the test runner behind `npm test` and `npm run test:live`.
-//   node scripts/run-tests.mjs           the default suite: tests/*.test.mjs, budget PK_TEST_BUDGET_S (default 480 s)
-//   node scripts/run-tests.mjs --live    the live-browser suite: tests/live/*.test.mjs, budget PK_TEST_LIVE_BUDGET_S (default 1800 s)
+//   node scripts/run-tests.mjs "tests/*.test.mjs"                 the default suite (`npm test`), budget PK_TEST_BUDGET_S (default 480 s)
+//   node scripts/run-tests.mjs "tests/live/*.test.mjs" --live     the live-browser suite (`npm run test:live`), budget PK_TEST_LIVE_BUDGET_S (default 1800 s)
+// The patterns are passed quoted and expanded here (`dir/*.test.mjs` or a plain file path), so the same line works in sh and cmd.
 // It runs node:test over the same files `node --test tests/*.test.mjs` would, prints the usual spec output, then
 //   - a table of the ten slowest test files,
 //   - FAILS when the whole run took longer than the budget, naming the slowest files (`npm test` is for fast feedback;
@@ -20,6 +21,16 @@ export const DEFAULT_BUDGET_S = 480;
 export const DEFAULT_LIVE_BUDGET_S = 1800;
 /** The hard kill happens at this multiple of the budget. */
 export const HARD_FACTOR = 2;
+
+/** `dir/*.test.mjs` -> every such file in dir (sorted); anything else is taken as a file path. */
+export function expandPatterns(patterns, cwd = root) {
+  const out = [];
+  for (const p of patterns) {
+    const m = /^(.*)\/\*\.test\.mjs$/.exec(p.split('\\').join('/'));
+    if (m) out.push(...listTestFiles(m[1], cwd)); else out.push(p);
+  }
+  return out;
+}
 
 export function listTestFiles(dir, cwd = root) {
   return readdirSync(join(cwd, dir)).filter((f) => f.endsWith('.test.mjs')).sort().map((f) => `${dir}/${f}`);
@@ -61,10 +72,11 @@ export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [
 
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const live = argv.includes('--live');
-  const dir = live ? 'tests/live' : 'tests';
+  const patterns = argv.filter((a) => !a.startsWith('--'));
+  const dir = patterns.length ? patterns.join(' ') : live ? 'tests/live' : 'tests';
   const budgetS = Number(live ? env.PK_TEST_LIVE_BUDGET_S || DEFAULT_LIVE_BUDGET_S : env.PK_TEST_BUDGET_S || DEFAULT_BUDGET_S);
-  const files = listTestFiles(dir);
-  if (files.length === 0) { console.log(`run-tests: no test files in ${dir}`); return 0; }
+  const files = expandPatterns(patterns.length ? patterns : [`${dir}/*.test.mjs`]);
+  if (files.length === 0) { console.log(`run-tests: no test files for ${dir}`); return 0; }
   const tmp = mkdtempSync(join(tmpdir(), 'pk-test-'));
   const timing = join(tmp, 'timing.jsonl');
   writeFileSync(timing, '');
@@ -76,9 +88,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     ...files,
   ];
   const t0 = Date.now();
-  console.log(`run-tests: ${files.length} files from ${dir}/, budget ${budgetS}s (hard stop at ${budgetS * HARD_FACTOR}s)`);
+  console.log(`run-tests: ${files.length} files from ${dir}, budget ${budgetS}s (hard stop at ${budgetS * HARD_FACTOR}s)`);
+  // NODE_TEST_CONTEXT is set inside a node:test child; left in place, a nested `node --test` refuses to run files.
+  const childEnv = { ...env, PK_TEST_TIMING: timing };
+  delete childEnv.NODE_TEST_CONTEXT;
   const res = await runProcess(process.execPath, args, {
-    cwd: root, env: { ...env, PK_TEST_TIMING: timing }, timeoutMs: budgetS * HARD_FACTOR * 1000,
+    cwd: root, env: childEnv, timeoutMs: budgetS * HARD_FACTOR * 1000,
     onLine: (l) => console.log(l),
   });
   const elapsedS = (Date.now() - t0) / 1000;
