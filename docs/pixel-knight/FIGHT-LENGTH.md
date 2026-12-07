@@ -122,13 +122,13 @@ The follow-up table adds one row outside its band:
 
 ## Follow-up: vault, gauntlet, rookery, belfry and bell-spire (cards #54, #56)
 
-Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area, except belfry and bell-spire, which have 24 (see the card #56 section below). Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Raw cells: [results.jsonl](fight-length/results.jsonl).
+Method: the `survivor` pilot plays like `press`, but its health is refilled every frame and `revives` counts the shrine revives a real knight with no healing would have spent. It circles a Prism Sentinel until it is behind its frontal guard. In a set-piece room it walks to the room centre the way the area starts its arena, wakes sleeping arena foes, and the room is clear only when the arena is cleared (rookery: The Rooks' Last Vigil, gauntlet: The Third Bell Drill). Six seeds per area, except belfry and bell-spire, which have 24 (see the card #56 section below). Same fight-time definition (first exchange of damage to the clear); foes is the most foes seen in one run, arena waves included. Card #174: the gauntlet cells run with the pilot's opt-in `sidestep` (`FOLLOW_UP_SIDESTEP`), which rounds a prop between the pilot and a far Prism Sentinel; before it, 4 of 6 gauntlet seeds wedged on a prop and capped at 150 s with the sentinel untouched. No foe, HP or band value changed. Raw cells: [results.jsonl](fight-length/results.jsonl).
 
 <!-- followup:start -->
 | area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | vault | puzzle | puzzle | 3 | 6 | 4 | 6.5 | 0.5 | 5.78-7.27 | 9.7 | 0 | 2 | 0 |
-| gauntlet | elite | arena | 25 | 6 | 2 | 82.6 | 11.6 | 71.02-94.22 | 18.8 | 2.5 | 4 | 0 |
+| gauntlet | elite | arena | 25 | 6 | 6 | 69.4 | 7.5 | 57.03-81.08 | 11.7 | 2 | 0 | 0 |
 | rookery | elite | arena | 17 | 6 | 5 | 74 | 11.4 | 56.85-92.02 | 13.7 | 1.6 | 1 | 0 |
 | belfry | elite | arena | 18 | 24 | 9 | 64.7 | 10.9 | 50.55-89.18 | 10.9 | 1.1 | 15 | 0 |
 | bell-spire | elite | arena | 17 | 24 | 4 | 67 | 11.3 | 49.05-80.18 | 8.6 | 1 | 20 | 0 |
@@ -142,10 +142,6 @@ Outside the band:
 Not measured:
 - vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
 - vault FL-3: capped at 150 s (left: sentinel:recover:7/7@-8.2,-6.4)
-- gauntlet FL-1: capped at 150 s (left: mite:tele:1/2@11.0,9.9)
-- gauntlet FL-2: capped at 150 s (left: wisp:tele:3/3@-4.0,-3.3, seneschal:tele:18/18@-5.1,-9.1)
-- gauntlet FL-4: capped at 150 s (left: sentinel:patrol:7/7@12.1,-9.7)
-- gauntlet FL-6: capped at 150 s (left: sentinel:patrol:7/7@-1.4,-9.7, sentinel:tele:7/7@2.0,-10.0, bulwark:patrol:8/8@0.9,-9.2)
 - rookery FL-4: capped at 150 s (left: seneschal:recover:18/18@-7.1,-7.2)
 - belfry FL-3: capped at 150 s (left: skeleton:patrol:3/3@10.1,-8.3)
 - belfry FL-5: capped at 150 s (left: skeleton:patrol:3/3@10.1,-9.5)

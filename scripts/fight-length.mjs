@@ -66,6 +66,10 @@ export const FOLLOW_UP = {
   seedsFor: { belfry: 24, 'bell-spire': 24 },
 };
 
+// Card #174: areas whose survivor follow-up cells run with the pilot's opt-in sidestep, so the pilot rounds a solid prop
+// between it and a Prism Sentinel instead of wedging on it. Pilot capability only; no foe, HP or band value changes.
+export const FOLLOW_UP_SIDESTEP = ['gauntlet'];
+
 export function seedsFor(areaId) {
   return FOLLOW_UP.seedsFor[areaId] ?? FOLLOW_UP.seeds;
 }
@@ -414,11 +418,12 @@ async function main() {
   const survivorCells = [];
   const followUpTotal = FOLLOW_UP.areas.reduce((total, area) => total + seedsFor(area), 0);
   for (const area of FOLLOW_UP.areas) {
+    const sidestep = FOLLOW_UP_SIDESTEP.includes(area);
     for (let i = 1; i <= seedsFor(area); i++) {
       const seed = 'FL-' + i;
       const cell = build
-        ? await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot, build })
-        : await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot });
+        ? await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot, build, sidestep })
+        : await runCell({ encounter: 'area:' + area, seed, weight: DEFAULT_WEIGHT, pilot: FOLLOW_UP.pilot, sidestep });
       survivorCells.push(cell);
       console.log(
         `fight-length: ${area} seed ${seed} foes ${cell.foesSeen} fight ${cell.fightS === null ? '-' : cell.fightS + 's'} (follow-up ${survivorCells.length}/${followUpTotal})`,
