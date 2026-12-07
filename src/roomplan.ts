@@ -117,7 +117,27 @@ export const GRAND_SPAWN_NUDGE: Readonly<Record<string, Readonly<Record<number, 
   'sunken-undercroft': { 1: { dx: -0.8, dz: 0 } },
 };
 
+/**
+ * Spawn offsets for normal-size rooms, same shape as GRAND_SPAWN_NUDGE (card #151; kept apart because
+ * tests/pk-c117-spawn-nudge.test.mjs locks GRAND_SPAWN_NUDGE to the two grand rooms).
+ * Card #151: this table is empty. An ossuary-cache nudge (hexer west, chanter east off the x 0 column) was written to
+ * unblock a later element, then measured: with it the room stopped clearing on seed FL-2 (three guards left alive), so
+ * it was removed rather than shipped. The element stays out of that room until the squad is moved properly.
+ */
+export const ROOM_SPAWN_NUDGE: Readonly<Record<string, Readonly<Record<number, { dx: number; dz: number }>>>> = {
+};
+
+/**
+ * Offset for the blueprint.squad spawn (the chanter here) in final room units, keyed by area id (card #151).
+ */
+export const SQUAD_SPAWN_NUDGE: Readonly<Record<string, { dx: number; dz: number }>> = {
+};
+
+export function squadNudge(areaId: string | undefined): { dx: number; dz: number } | undefined {
+  return areaId ? SQUAD_SPAWN_NUDGE[areaId] : undefined;
+}
+
 /** Offset in final (already scaled) room units for one spawn entry; zero when the room needs none. */
 export function spawnNudge(areaId: string | undefined, entryIndex: number): { dx: number; dz: number } {
-  return areaId ? (GRAND_SPAWN_NUDGE[areaId]?.[entryIndex] ?? { dx: 0, dz: 0 }) : { dx: 0, dz: 0 };
+  return areaId ? (GRAND_SPAWN_NUDGE[areaId]?.[entryIndex] ?? ROOM_SPAWN_NUDGE[areaId]?.[entryIndex] ?? { dx: 0, dz: 0 }) : { dx: 0, dz: 0 };
 }
