@@ -45,3 +45,20 @@ test('HudLiveDmgPopup::test_live_check_judges_through_hudOverlapCounts', () => {
   assert.match(src, /if \(!hudOverlapCounts\(a, b\)\) continue;/);
   assert.doesNotMatch(src, /pk-qol-dmg['"`]\)?\s*\)?\s*continue/, 'no ad-hoc skip in the script; the rule lives in hudlayout.ts');
 });
+
+// Card #162 rework: a repeat run reported "fight 360x640: stick overlaps exit-marker by 44 px²". Exit markers are
+// rotated arrows; the #160 clamp used the unrotated box, so a diagonal arrow's corners could poke past the gap.
+test('HudLiveDmgPopup::test_exit_marker_clamp_uses_the_rotated_box', async () => {
+  const { rotatedBox, clampCentreOutOfZones, LABEL_ZONE_GAP_PX } = await import('../src/content/hudlayout.ts');
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  assert.deepEqual(rotatedBox(10, 20, 0), { w: 10, h: 20 });
+  const q = rotatedBox(10, 20, Math.PI / 2); assert.ok(near(q.w, 20) && near(q.h, 10));
+  const d = rotatedBox(12, 18, Math.PI / 4); assert.ok(near(d.w, 30 / Math.SQRT2) && near(d.h, 30 / Math.SQRT2));
+  // A 12x18 arrow turned 45 degrees, clamped with its rotated box, ends fully above the stick plus the gap.
+  const stick = { x: 0, y: 500, w: 120, h: 120 };
+  const pos = clampCentreOutOfZones(60, 505, d.w, d.h, [stick]);
+  assert.ok(pos.y + d.h / 2 <= stick.y - LABEL_ZONE_GAP_PX + 1e-9);
+  const src = readFileSync(new URL('../src/hud.ts', import.meta.url), 'utf8');
+  assert.match(src, /const box = rotatedBox\(el\.offsetWidth, el\.offsetHeight, turn\);/);
+  assert.match(src, /clampCentreOutOfZones\(mark\.x, mark\.y, box\.w, box\.h, zones\)/);
+});

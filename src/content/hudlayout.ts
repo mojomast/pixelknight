@@ -39,6 +39,17 @@ export function clampCentreOutOfZones(
 }
 
 /**
+ * The axis-aligned box a w x h element covers once rotated by `angle` radians about its centre.
+ * Exit markers are rotated arrows, so their clamp has to use this box, not the unrotated one
+ * (card #162 rework: a 360x640 fight run reported "stick overlaps exit-marker by 44 px²").
+ */
+export function rotatedBox(w: number, h: number, angle: number): { w: number; h: number } {
+  const c = Math.abs(Math.cos(angle));
+  const s = Math.abs(Math.sin(angle));
+  return { w: w * c + h * s, h: w * s + h * c };
+}
+
+/**
  * Transient world-projected damage numbers (src/qolui.ts DamageLayer spans). They float over the
  * fight for a moment, so the live check treats them like the room markers (Kyle 2026-12-06: the
  * check flaked on "objective overlaps pk-qol-dmg").

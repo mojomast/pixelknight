@@ -12,7 +12,7 @@ import type { MapCell } from './region';
 import { ACTION_LABEL, ACTIONS, actionGlyph, type Action, type Binds } from './core/actions.ts';
 import type { TouchAction } from './core/types.ts';
 import { WEAPONS, type WeaponId } from './tune';
-import { clampCentreOutOfZones, TOUCH_ZONE_IDS, type ZoneRect } from './content/hudlayout.ts';
+import { clampCentreOutOfZones, rotatedBox, TOUCH_ZONE_IDS, type ZoneRect } from './content/hudlayout.ts';
 
 export type RecapData = {
   won: boolean;
@@ -1162,8 +1162,10 @@ export function bindHud(cb: HudCallbacks): Hud {
       markers.forEach((mark, idx) => {
         const el = exitLayer.children[idx] as HTMLElement;
         el.dataset.exitId = mark.exitId;
-        const pos = clampCentreOutOfZones(mark.x, mark.y, el.offsetWidth, el.offsetHeight, zones);
-        el.style.transform = `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -50%) rotate(${(mark.angle - Math.PI / 2).toFixed(2)}rad)`;
+        const turn = Number((mark.angle - Math.PI / 2).toFixed(2));
+        const box = rotatedBox(el.offsetWidth, el.offsetHeight, turn);
+        const pos = clampCentreOutOfZones(mark.x, mark.y, box.w, box.h, zones);
+        el.style.transform = `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px) translate(-50%, -50%) rotate(${turn.toFixed(2)}rad)`;
       });
     },
 
