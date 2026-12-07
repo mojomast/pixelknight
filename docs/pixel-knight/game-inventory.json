@@ -10961,6 +10961,7 @@
         "{setPaused, cycleGrade, cycleQuality, setQuality, setGrade, setOath, toggleModifier, buySkill, respecSkills, toggleOption, setDifficulty, setTextSpeed, setDeadzone, armRebind, resetBinds, closeMap, setVolume, setMusicVolume, setSfxVolume}"
       ],
       "tests": [
+        "pk-62-results-title.test.mjs",
         "pk-ends.test.mjs",
         "pk-game-polish.test.mjs"
       ],
@@ -11236,6 +11237,7 @@
         "pk-160-door-tag-clamp.test.mjs",
         "pk-162-hud-live.test.mjs",
         "pk-174-gauntlet-reach.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
         "pk-b40-stays-empty.test.mjs",
@@ -11334,6 +11336,7 @@
       ],
       "tests": [
         "pk-146-save-opts.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-g83-meta-backup.test.mjs",
         "pk-g83-owned-relics.test.mjs",
@@ -12320,6 +12323,7 @@
         "pk-140-sanctum-phases.test.mjs",
         "pk-148-mechanics.test.mjs",
         "pk-148-room-mechanics.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-arena.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-c52-content-text.test.mjs",
@@ -15371,6 +15375,7 @@
         "pk-148-room-mechanics.test.mjs",
         "pk-162-hud-live.test.mjs",
         "pk-174-gauntlet-reach.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-93-band-retune.test.mjs",
         "pk-a80-check-packet.test.mjs",
         "pk-arena.test.mjs",
@@ -16613,6 +16618,7 @@
         "pk-148-room-mechanics.test.mjs",
         "pk-162-hud-live.test.mjs",
         "pk-174-gauntlet-reach.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-93-band-retune.test.mjs",
         "pk-areas-table.test.mjs",
         "pk-arena.test.mjs",
@@ -17446,6 +17452,7 @@
       ],
       "tests": [
         "pk-148-room-mechanics.test.mjs",
+        "pk-62-results-title.test.mjs",
         "pk-b40-stays-empty.test.mjs",
         "pk-b61-sanctum-gate.test.mjs",
         "pk-bestiary.test.mjs",

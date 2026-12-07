@@ -21,14 +21,17 @@ async function toResults(seed) {
   return h;
 }
 
-const resultsScreen = (h) => h.env.document.querySelector('.pk-ends-results-screen');
+const resultsScreen = (h) => h.env.document.getElementsByClassName('pk-ends-results-screen')[0] ?? null;
 const codex = (h) => JSON.parse(h.env.storage.getItem(SAVE_KEY) ?? 'null');
 
 function assertResultsHeld(h) {
   // Idle for two seconds: nothing leaves the results on its own.
   h.step(120);
   assert.ok(resultsScreen(h), 'the results stay visible until the player confirms');
-  const buttons = [...h.env.document.querySelectorAll('.pk-ends-result-actions button')];
+  // The harness DOM resolves single class names; read the action row's children like pk-ends.test.mjs does.
+  const rows = h.env.document.getElementsByClassName('pk-ends-result-actions');
+  assert.equal(rows.length, 1, 'the results card has one action row');
+  const buttons = [...rows[0].children].filter((el) => el.tagName === 'BUTTON');
   assert.deepEqual(buttons.map((b) => b.textContent.trim()), ['Title'], 'Title is the only action');
   assert.ok(buttons[0].classList.contains('pk-ends-primary'), 'Title is the primary action');
   assert.equal(h.env.document.activeElement, buttons[0], 'Title is focused (the default confirm target)');
