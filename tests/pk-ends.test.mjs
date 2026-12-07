@@ -26,16 +26,16 @@ test('Ends::test_results_pad_navigation_moves_the_selected_action', async () => 
   const rows = h.env.document.getElementsByClassName('pk-ends-result-actions');
   assert.equal(rows.length, 1, 'the results card has one action row');
   const buttons = [...rows[0].children].filter((el) => el.tagName === 'BUTTON');
-  assert.equal(buttons.length, 2, 'two actions');
-  assert.equal(buttons[0].textContent.trim(), 'New Game+');
-  assert.equal(buttons[1].textContent.trim(), 'Title');
-  assert.equal(h.env.document.activeElement, buttons[0], 'New Game+ starts focused');
+  // Card #62: New Game+ was deferred by the owners, so Title is the only (and primary) action.
+  assert.equal(buttons.length, 1, 'one action');
+  assert.equal(buttons[0].textContent.trim(), 'Title');
+  assert.equal(h.env.document.activeElement, buttons[0], 'Title starts focused');
   h.press(15); // d-pad right
-  assert.equal(h.env.document.activeElement, buttons[1], 'd-pad right moves focus to Title');
-  assert.ok(buttons[1].classList.contains('pk-ends-selected'), 'the selected class follows the model field');
+  assert.equal(h.env.document.activeElement, buttons[0], 'd-pad right keeps focus on the only action');
+  assert.ok(buttons[0].classList.contains('pk-ends-selected'), 'the selected class follows the model field');
   h.press(14); // d-pad left
-  assert.equal(h.env.document.activeElement, buttons[0], 'd-pad left moves focus back');
-  buttons[1].click();
+  assert.equal(h.env.document.activeElement, buttons[0], 'd-pad left keeps focus on the only action');
+  buttons[0].click();
   await h.flush();
   h.step(5);
 });
