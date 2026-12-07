@@ -11111,6 +11111,7 @@
         "pk-143-hud-overlap.test.mjs",
         "pk-155-cinema-dom.test.mjs",
         "pk-155-letterbox.test.mjs",
+        "pk-162-hud-live.test.mjs",
         "pk-game-polish.test.mjs"
       ],
       "tags": []
@@ -11261,6 +11262,7 @@
         "pk-g84-runstart.test.mjs",
         "pk-g85-find-once.test.mjs",
         "pk-game-inventory.test.mjs",
+        "pk-hudlive-dmg-popup.test.mjs",
         "pk-m1-mechanics.test.mjs",
         "pk-m112-build.test.mjs",
         "pk-m2-packet.test.mjs",
@@ -12534,6 +12536,7 @@
       "tests": [
         "pk-135-hud-caps.test.mjs",
         "pk-hook.test.mjs",
+        "pk-hudlive-dmg-popup.test.mjs",
         "pk-story.test.mjs",
         "pk-t111-systems.test.mjs"
       ],
@@ -13397,6 +13400,7 @@
         "pk-f43-chapel-markers.test.mjs",
         "pk-game-polish.test.mjs",
         "pk-hook4.test.mjs",
+        "pk-hudlive-dmg-popup.test.mjs",
         "pk-mod-storage.test.mjs",
         "pk-p51-budget-doc.test.mjs",
         "pk-p56-remeasure.test.mjs"
@@ -15387,6 +15391,7 @@
         "pk-hook.test.mjs",
         "pk-hook3.test.mjs",
         "pk-hook4.test.mjs",
+        "pk-hudlive-dmg-popup.test.mjs",
         "pk-m1-mechanics.test.mjs",
         "pk-m112-build.test.mjs",
         "pk-m2-packet.test.mjs",
@@ -18480,6 +18485,7 @@
         "pk-game-polish.test.mjs",
         "pk-hook3.test.mjs",
         "pk-hook4.test.mjs",
+        "pk-hudlive-dmg-popup.test.mjs",
         "pk-p51-perf-stats.test.mjs",
         "pk-seneschal-patrol.test.mjs",
         "pk-w78-render-matrix.test.mjs",
