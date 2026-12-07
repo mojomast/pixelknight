@@ -55,6 +55,7 @@ npm run build -- --base /pixelknight/
 npm run preview    # serve dist/ locally
 npm run typecheck  # tsc --noEmit
 npm test           # scripts/run-tests.mjs over tests/*.test.mjs: spec output, slowest-10 table, 480 s budget (PK_TEST_BUDGET_S)
+npm run gates      # the whole merge gate in one go: all of the below plus build/boundaries/links/inventory/gitleaks, per-step timeouts, pasteable summary
 npm run test:live  # the live-browser tests in tests/live/ (Chrome, xvfb-run on Linux); required by the merge checklist, not part of npm test
 node --experimental-strip-types --test tests/pk-quest.test.mjs   # one file
 node docs/pixel-knight/check-links.mjs   # docs path check
@@ -110,7 +111,7 @@ The standing rule (owners, 2026-12-02): **a green PR merges without waiting for 
 
 **Merge when:** the gates pass on the branch, and the diff matches its card. **Merge step for the inventory:** if the branch adds or edits any `tests/*.test.mjs` file or adds a `src/` module, run `node scripts/pk-inventory-game.mjs` and commit the regenerated `docs/pixel-knight/GAME-INVENTORY.md` and `game-inventory.json` with the merge — the artifact lists the test files that mention each `src/game.ts` declaration, so it goes stale on any merge that touches `tests/`. `node scripts/pk-inventory-game.mjs --check` reports drift without writing, and a stale artifact makes the first `npm test` in a fresh checkout red.
 
-Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, **`npm run test:live`** (it skips with a printed reason when the machine has no browser; say so in the PR when it skipped), `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. `npm test` alone no longer launches a browser, so it does not replace `npm run test:live`. Say so in the PR body.
+Run the gates **yourself** on the branch before merging — there is no pull-request workflow in this repo yet, only `deploy.yml` on push to `main`. So "green" means `npm test`, **`npm run test:live`** (it skips with a printed reason when the machine has no browser; say so in the PR when it skipped), `npm run typecheck`, `npm run build` and `npm run check:boundaries` passing on a worktree of the branch, not a checkmark on the PR. `npm test` alone no longer launches a browser, so it does not replace `npm run test:live`. **`npm run gates` runs the whole list for you** (`npm test`, `npm run test:live`, `npm run typecheck`, `npm run build -- --base /pixelknight/`, `npm run check:boundaries`, `node docs/pixel-knight/check-links.mjs`, `node scripts/pk-inventory-game.mjs --check`, and `gitleaks` when it is on PATH): each step has its own timeout, it stops at the first failure, and it ends with a summary block to paste into the PR (`npm run gates -- --no-live` skips the browser step for a fast loop and says so in the block). Keep running the commands by hand as the fallback when the script itself is broken, and fix the script in the same PR. Say so in the PR body.
 
 `deploy.yml` runs `npm test` before it deploys, so a broken `main` blocks the deploy rather than shipping it: the live site keeps the last good build. That is a safety net, not a substitute for running the gates first.
 
