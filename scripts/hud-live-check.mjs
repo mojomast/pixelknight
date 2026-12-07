@@ -4,8 +4,9 @@
 // game through vite preview, visits the courtyard, a fight (forge), a talk panel
 // and the shop, and reads the real on-screen boxes of every visible fixed or
 // absolute HUD element. It fails when
-//   - two HUD boxes overlap (world-projected markers such as quest-marker,
-//     exit-marker and door-tag are skipped, they follow the room, not the HUD), or
+//   - two HUD boxes overlap. World-projected markers (quest-marker, exit-marker,
+//     door-tag) are skipped against the HUD and each other, except a door-tag /
+//     exit-marker over the touch stick or pad, which fails (card #160); or
 //   - the coach box is taller than COACH_MAX_VH_PHONE of the viewport, or
 //   - the talk panel is taller than TEXT_PANEL_MAX_VH of the viewport.
 // The shop is a modal that owns the whole screen (SHOP_MAX_VH_PHONE caps its
@@ -17,7 +18,7 @@ import { createRequire } from 'node:module';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { COACH_MAX_VH_PHONE, TEXT_PANEL_MAX_VH } from '../src/content/hudlayout.ts';
+import { COACH_MAX_VH_PHONE, TEXT_PANEL_MAX_VH, hudOverlapCounts } from '../src/content/hudlayout.ts';
 
 const root = process.cwd();
 const { launchChrome } = await import(join(root, 'scripts/cdp.mjs'));
@@ -114,12 +115,11 @@ const COVER_JS = `(() => {
 })()`;
 
 const VIEWPORTS = [[360, 640], [390, 844]];
-const isMarker = (id) => /marker|door-tag/.test(String(id));
 const failures = [];
 function judge(state, vw, vh, cover) {
   log('COVER', state, `${vw}x${vh}`, `${cover.coverPct}%`, cover.boxes.map((b) => `${b.id}:${b.pct}`).join(' '));
   for (const [a, b, px] of cover.overlaps) {
-    if (isMarker(a) || isMarker(b)) continue;
+    if (!hudOverlapCounts(a, b)) continue;
     failures.push(`${state} ${vw}x${vh}: ${a} overlaps ${b} by ${px} px²`);
   }
   const cap = (id, vhPct) => {

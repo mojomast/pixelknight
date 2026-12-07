@@ -45,11 +45,15 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   // sanctum FL-1/FL-3 press (the #140 phases), so this hash is the #152 regeneration.
   // Card #124 (Kyle 2026-12-04 19:36 ET): gale-aerie's third 7-elite swooper wave re-measured its 3 press rows
   // (17.8-19.2 s -> FL-1 27.62 s; FL-2/FL-3 die at about 26-28 s, as the press pilot gets no health refill); no other press row changed.
-  assert.equal(sha(press), 'f9e4da58c75d5f603fae11f050094cfa06aed60813026da545388410360e5887', 'the press rows are the card #124 third-wave re-measure');
+  // Card #173: a full measure:fights on main bce09b9 (after #126's phase-1 seneschal hold) replaced stale rows: belfry and
+  // bell-spire press moved with #126; courtyard, forge, crypt, cinder-foundry, cinder-cache and the ossuary rooms had
+  // already moved on main 5977f74 (merges since #124). A re-run reproduces every row, so this hash is the #173 regeneration.
+  assert.equal(sha(press), '1039ab87ccc4307c6d0d8e79c50fb12adfbbed38a204613c22ace22b28103611', 'the press rows are the card #173 regeneration');
   const old = lines.filter((l) => { const c = JSON.parse(l); return c.pilot === 'survivor' && !NEW.includes(c.area) && c.area !== 'gale-aerie' && c.area !== 'sanctum' && c.area !== 'saltglass-cache'; }); // card #89: sanctum cells are new, not part of this hash; card #152: saltglass-cache cells are new too
   assert.equal(old.length, 18);
   // Card #152: the regeneration also replaced four stale vault survivor rows (FL-2, FL-4, FL-5, FL-6).
-  assert.equal(sha(old), '63064b208102631e02863fee70f65fbeba672414388ade0433d77f9978d1fcc8', 'the vault, gauntlet and rookery rows are the card #152 regeneration');
+  // Card #173: the bce09b9 regeneration moved the gauntlet and rookery survivor rows (both hold a Chain Seneschal; #126).
+  assert.equal(sha(old), '5ca3f6f8b1ecc5cbeca24aac97681c492671b85f34f4a699a5b2eaff179e9789', 'the vault, gauntlet and rookery rows are the card #173 regeneration');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {

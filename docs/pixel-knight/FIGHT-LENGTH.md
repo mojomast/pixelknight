@@ -13,29 +13,29 @@ npm run measure:fights
 <!-- table:start -->
 | area | kind | band | foes | runs | mean s | spread s | min-max s | hits | falls | outside |
 |---|---|---|---|---|---|---|---|---|---|---|
-| courtyard | courtyard | opening | 6 | 3 | 2.9 | 0.1 | 2.78-3.02 | 0 | 0 | 0 |
+| courtyard | courtyard | opening | 6 | 3 | 2.9 | 0 | 2.85-2.95 | 0 | 0 | 0 |
 | cloister | crypt | opening | 4 | 3 | 5.8 | 0.7 | 5.17-6.77 | 1 | 0 | 0 |
 | well | well | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| forge | forge | standard | 10 | 3 | 9.1 | 1.3 | 7.42-10.68 | 2.7 | 0 | -2.9 |
-| crypt | crypt | standard | 5 | 3 | 7.9 | 0.6 | 7.13-8.67 | 2.3 | 0 | -4.1 |
+| forge | forge | standard | 10 | 3 | 9.1 | 1.2 | 7.55-10.43 | 2.7 | 0 | -2.9 |
+| crypt | crypt | standard | 5 | 3 | 7.9 | 0.6 | 7.13-8.58 | 2 | 0 | -4.1 |
 | rookery | elite | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| belfry | elite | arena | 1 | 3 | 12.8 | 2.1 | 10.62-14.88 | 2.3 | 0 | -47.2 |
+| belfry | elite | arena | 1 | 3 | 14.4 | 1.8 | 12.52-16.22 | 1 | 0 | -45.6 |
 | sanctum | boss | boss | 1 | 3 | - | - | - | 2 | 2 | - |
 | sanctuary | sanctuary | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | vault | puzzle | puzzle | 3 | 3 | - | - | - | 2.3 | 1 | - |
 | gauntlet | elite | arena | 6 | 3 | - | - | - | 2.3 | 3 | - |
-| cinder-foundry | forge | standard | 13 | 3 | 12.7 | 0 | 12.68-12.68 | 4.3 | 1 | 0 |
+| cinder-foundry | forge | standard | 13 | 3 | 14.5 | 1.8 | 12.65-16.32 | 3.7 | 0 | 0 |
 | cinder-cooling | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| cinder-cache | forge | standard | 9 | 3 | 7.9 | 0.6 | 7.15-8.5 | 1.7 | 0 | -4.1 |
+| cinder-cache | forge | standard | 9 | 3 | 7.9 | 0.6 | 7.15-8.68 | 1.7 | 0 | -4.1 |
 | sunken-undercroft | crypt | standard | 5 | 3 | 8.2 | 0.4 | 7.57-8.62 | 1.3 | 0 | -3.8 |
 | sunken-mosaic | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | sunken-cache | crypt | standard | 5 | 3 | 7.2 | 1.2 | 5.58-8.45 | 0.3 | 0 | -4.8 |
-| bell-spire | elite | arena | 1 | 3 | 15.5 | 2.2 | 13.3-17.77 | 4.7 | 1 | -44.5 |
+| bell-spire | elite | arena | 1 | 3 | 13.2 | 2.9 | 10.32-16.05 | 3 | 1 | -46.8 |
 | bell-chapel | sanctuary | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | bell-cache | courtyard | standard | 8 | 3 | 4.4 | 0.2 | 4.23-4.68 | 0.7 | 0 | -7.6 |
-| ossuary-garden | courtyard | standard | 13 | 3 | 11.1 | 0.2 | 10.9-11.28 | 0.7 | 0 | -0.9 |
+| ossuary-garden | courtyard | standard | 13 | 3 | 11.5 | 0.7 | 10.58-12.25 | 1 | 0 | -0.5 |
 | ossuary-memorial | courtyard | none | 0 | 3 | - | - | - | 0 | 0 | - |
-| ossuary-cache | crypt | standard | 5 | 3 | 7.2 | 1 | 6.02-8.53 | 1 | 0 | -4.8 |
+| ossuary-cache | crypt | standard | 5 | 3 | 6.6 | 0.4 | 6.02-6.98 | 0.7 | 0 | -5.4 |
 | gale-aerie | elite | elite | 4 | 3 | 27.6 | 0 | 27.62-27.62 | 5 | 2 | 0 |
 | gale-loft | puzzle | none | 0 | 3 | - | - | - | 0 | 0 | - |
 | saltglass-cache | crypt | standard | 5 | 3 | - | - | - | 2 | 3 | - |
@@ -43,14 +43,14 @@ npm run measure:fights
 Outside the band:
 - forge: -2.9 s
 - crypt: -4.1 s
-- belfry: -47.2 s
+- belfry: -45.6 s
 - cinder-cache: -4.1 s
 - sunken-undercroft: -3.8 s
 - sunken-cache: -4.8 s
-- bell-spire: -44.5 s
+- bell-spire: -46.8 s
 - bell-cache: -7.6 s
-- ossuary-garden: -0.9 s
-- ossuary-cache: -4.8 s
+- ossuary-garden: -0.5 s
+- ossuary-cache: -5.4 s
 <!-- table:end -->
 
 ## Fight length with a build on (card #112)
@@ -128,12 +128,12 @@ Method: the `survivor` pilot plays like `press`, but its health is refilled ever
 | area | kind | band | foes | runs | cleared | mean s | spread s | min-max s | hits | revives | capped | outside |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | vault | puzzle | puzzle | 3 | 6 | 4 | 6.5 | 0.5 | 5.78-7.27 | 9.7 | 0 | 2 | 0 |
-| gauntlet | elite | arena | 25 | 6 | 3 | 76.5 | 11 | 67.12-91.93 | 10.8 | 2.3 | 3 | 0 |
-| rookery | elite | arena | 17 | 6 | 4 | 70.3 | 8.4 | 63.85-84.65 | 20.3 | 1.5 | 2 | 0 |
-| belfry | elite | arena | 18 | 24 | 5 | 60.1 | 5 | 50.77-65.27 | 16.8 | 1 | 19 | 0 |
-| bell-spire | elite | arena | 17 | 24 | 3 | 71.4 | 9.3 | 58.25-78.78 | 10.5 | 1.3 | 21 | 0 |
+| gauntlet | elite | arena | 25 | 6 | 2 | 82.6 | 11.6 | 71.02-94.22 | 18.8 | 2.5 | 4 | 0 |
+| rookery | elite | arena | 17 | 6 | 5 | 74 | 11.4 | 56.85-92.02 | 13.7 | 1.6 | 1 | 0 |
+| belfry | elite | arena | 18 | 24 | 9 | 64.7 | 10.9 | 50.55-89.18 | 10.9 | 1.1 | 15 | 0 |
+| bell-spire | elite | arena | 17 | 24 | 4 | 67 | 11.3 | 49.05-80.18 | 8.6 | 1 | 20 | 0 |
 | gale-aerie | elite | elite | 18 | 6 | 6 | 30 | 2.8 | 27.62-36.02 | 6.7 | 0.8 | 0 | 0 |
-| sanctum | boss | boss | 49 | 6 | 4 | 77.6 | 3 | 74.07-81.33 | 14.7 | 4.5 | 2 | 0 |
+| sanctum | boss | boss | 49 | 6 | 4 | 79.2 | 4.7 | 74.07-85.9 | 16.5 | 5 | 2 | 0 |
 | saltglass-cache | crypt | standard | 9 | 6 | 6 | 13.4 | 1.3 | 12.02-15.43 | 3.7 | 0.8 | 0 | 0 |
 
 Outside the band:
@@ -142,49 +142,44 @@ Outside the band:
 Not measured:
 - vault FL-1: capped at 150 s (left: sentinel:patrol:7/7@-8.2,-6.4)
 - vault FL-3: capped at 150 s (left: sentinel:recover:7/7@-8.2,-6.4)
-- gauntlet FL-4: capped at 150 s (left: sentinel:patrol:7/7@-12.1,9.7, bulwark:patrol:8/8@0.5,-5.8)
-- gauntlet FL-5: capped at 150 s (left: sentinel:patrol:7/7@-12.1,9.7, bulwark:patrol:8/8@-11.8,-7.0)
-- gauntlet FL-6: capped at 150 s (left: sentinel:patrol:7/7@-1.3,-9.7, sentinel:patrol:7/7@1.3,-9.7, bulwark:patrol:8/8@-0.1,-9.2)
-- rookery FL-4: capped at 150 s (left: moth:patrol:2/3@-10.5,3.5, seneschal:patrol:18/18@-1.5,-8.7)
-- rookery FL-6: capped at 150 s (left: moth:patrol:3/3@11.8,-0.6, moth:patrol:3/3@-3.2,8.3)
-- belfry FL-2: capped at 150 s (left: chanter:patrol:5/5@-0.2,-8.9)
-- belfry FL-3: capped at 150 s (left: wisp:patrol:3/3@12.4,8.6, wisp:patrol:3/3@2.2,5.0)
-- belfry FL-5: capped at 150 s (left: hexer:patrol:5/5@5.7,1.0, beetle:patrol:6/6@10.3,-8.2)
-- belfry FL-6: capped at 150 s (left: wisp:patrol:3/3@11.5,9.0, wisp:tele:3/3@3.3,2.1)
-- belfry FL-7: capped at 150 s (left: chanter:patrol:5/5@0.6,-8.9, skeleton:patrol:3/3@9.4,-8.8)
-- belfry FL-8: capped at 150 s (left: wisp:recover:3/3@-5.2,-3.3, wisp:patrol:3/3@-5.9,-11.1, wisp:patrol:3/3@-13.5,6.9, bulwark:patrol:8/8@-12.1,-9.7)
+- gauntlet FL-1: capped at 150 s (left: mite:tele:1/2@11.0,9.9)
+- gauntlet FL-2: capped at 150 s (left: wisp:tele:3/3@-4.0,-3.3, seneschal:tele:18/18@-5.1,-9.1)
+- gauntlet FL-4: capped at 150 s (left: sentinel:patrol:7/7@12.1,-9.7)
+- gauntlet FL-6: capped at 150 s (left: sentinel:patrol:7/7@-1.4,-9.7, sentinel:tele:7/7@2.0,-10.0, bulwark:patrol:8/8@0.9,-9.2)
+- rookery FL-4: capped at 150 s (left: seneschal:recover:18/18@-7.1,-7.2)
+- belfry FL-3: capped at 150 s (left: skeleton:patrol:3/3@10.1,-8.3)
+- belfry FL-5: capped at 150 s (left: skeleton:patrol:3/3@10.1,-9.5)
+- belfry FL-7: capped at 150 s (left: wisp:tele:3/3@12.3,6.8, wisp:patrol:3/3@-7.2,8.0)
+- belfry FL-8: capped at 150 s (left: skeleton:patrol:3/3@-11.3,-9.4)
 - belfry FL-9: capped at 150 s (left: skeleton:patrol:3/3@10.2,-9.3)
-- belfry FL-10: capped at 150 s (left: chanter:tele:5/5@-0.9,-11.3)
-- belfry FL-11: capped at 150 s (left: skeleton:slash:3/3@-1.1,-7.2)
-- belfry FL-12: capped at 150 s (left: skeleton:patrol:3/3@10.2,-8.5)
-- belfry FL-13: capped at 150 s (left: gargoyle:sleep:8/8@12.1,-9.7)
-- belfry FL-14: capped at 150 s (left: wisp:recover:3/3@3.4,-7.2)
-- belfry FL-15: capped at 150 s (left: skeleton:tele:3/3@5.5,-3.8)
-- belfry FL-16: capped at 150 s (left: beetle:tele:6/6@-12.4,-8.2)
-- belfry FL-17: capped at 150 s (left: skeleton:patrol:3/3@11.4,9.8, skeleton:patrol:3/3@-10.7,-8.4)
-- belfry FL-19: capped at 150 s (left: wisp:recover:3/3@-0.3,-11.8, wisp:tele:3/3@4.4,-3.3, wisp:patrol:3/3@-4.2,-3.3)
-- belfry FL-20: capped at 150 s (left: chanter:tele:5/5@-0.7,-11.3, gargoyle:sleep:8/8@9.6,-10.1, seneschal:tele:18/18@5.7,-6.7)
-- belfry FL-21: capped at 150 s (left: gargoyle:sleep:8/8@12.1,-9.7)
-- belfry FL-22: capped at 150 s (left: wisp:patrol:3/3@10.7,5.7, wisp:patrol:3/3@10.6,7.5)
+- belfry FL-11: capped at 150 s (left: skeleton:patrol:3/3@4.1,2.5, skeleton:patrol:3/3@10.2,-8.9)
+- belfry FL-13: capped at 150 s (left: skeleton:tele:3/3@5.5,-3.6)
+- belfry FL-14: capped at 150 s (left: wisp:patrol:3/3@-0.9,-11.8, wisp:patrol:3/3@2.1,0.0, wisp:patrol:3/3@1.9,0.9)
+- belfry FL-15: capped at 150 s (left: gargoyle:sleep:8/8@12.7,-10.2)
+- belfry FL-16: capped at 150 s (left: wisp:recover:3/3@-14.2,-0.7, wisp:patrol:3/3@-9.5,6.1, wisp:patrol:3/3@-9.5,7.1)
+- belfry FL-17: capped at 150 s (left: skeleton:patrol:3/3@10.9,9.8, skeleton:patrol:3/3@-10.7,-9.0)
+- belfry FL-20: capped at 150 s (left: chanter:patrol:5/5@-1.1,-7.0, gargoyle:sleep:8/8@12.7,-10.2)
+- belfry FL-22: capped at 150 s (left: skeleton:patrol:3/3@10.1,-9.2)
+- belfry FL-23: capped at 150 s (left: gargoyle:sleep:8/8@12.1,-9.7)
+- belfry FL-24: capped at 150 s (left: skeleton:patrol:3/3@10.2,-8.8)
 - bell-spire FL-1: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3)
-- bell-spire FL-2: capped at 150 s (left: moth:cast:2/3@0.6,-8.9)
-- bell-spire FL-4: capped at 150 s (left: lancer:patrol:5/5@13.1,-9.0, sentinel:patrol:7/7@15.0,-12.3, sentinel:patrol:7/7@16.1,-12.3)
-- bell-spire FL-5: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
-- bell-spire FL-7: capped at 150 s (left: lancer:patrol:5/5@5.5,1.3, sentinel:patrol:7/7@15.0,-12.3, sentinel:patrol:7/7@16.1,-12.3)
-- bell-spire FL-8: capped at 150 s (left: gargoyle:sleep:8/8@-15.6,-12.3)
+- bell-spire FL-2: capped at 150 s (left: moth:patrol:3/3@-3.9,-5.5, moth:patrol:3/3@-0.3,-8.9)
+- bell-spire FL-4: capped at 150 s (left: sentinel:patrol:7/7@15.0,-12.3, sentinel:patrol:7/7@16.1,-12.3)
+- bell-spire FL-5: capped at 150 s (left: shade:patrol:5/5@13.1,-10.3)
+- bell-spire FL-7: capped at 150 s (left: gargoyle:slam:4/8@14.2,-10.6)
+- bell-spire FL-8: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-9: capped at 150 s (left: sentinel:patrol:7/7@15.0,-12.3, sentinel:patrol:7/7@16.1,-12.3)
-- bell-spire FL-10: capped at 150 s (left: moth:patrol:3/3@14.2,13.4)
+- bell-spire FL-10: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-11: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
-- bell-spire FL-12: capped at 150 s (left: moth:patrol:3/3@-15.8,4.6)
+- bell-spire FL-12: capped at 150 s (left: shade:patrol:5/5@13.1,-12.9)
 - bell-spire FL-13: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-14: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
-- bell-spire FL-15: capped at 150 s (left: lancer:tele:5/5@12.4,10.6, sentinel:patrol:7/7@15.0,-12.3, sentinel:patrol:7/7@16.1,-12.3)
 - bell-spire FL-16: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-17: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
-- bell-spire FL-18: capped at 150 s (left: moth:patrol:3/3@-5.4,2.1, moth:patrol:3/3@-6.3,2.3)
-- bell-spire FL-19: capped at 150 s (left: chanter:patrol:5/5@0.9,-11.3, sentinel:patrol:7/7@-16.5,13.0, sentinel:patrol:7/7@-15.7,12.4)
-- bell-spire FL-20: capped at 150 s (left: moth:patrol:3/3@-10.2,8.3, shade:patrol:5/5@13.1,-8.9)
-- bell-spire FL-21: capped at 150 s (left: shade:patrol:5/5@13.1,-10.8, shade:patrol:5/5@-9.8,-7.6)
+- bell-spire FL-18: capped at 150 s (left: moth:patrol:3/3@0.8,-8.9)
+- bell-spire FL-19: capped at 150 s (left: lancer:tele:5/5@3.8,4.0)
+- bell-spire FL-20: capped at 150 s (left: moth:patrol:3/3@-10.2,8.3, shade:patrol:5/5@13.1,-12.0)
+- bell-spire FL-21: capped at 150 s (left: shade:patrol:5/5@13.1,-10.8)
 - bell-spire FL-22: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - bell-spire FL-24: capped at 150 s (left: gargoyle:sleep:8/8@15.6,-12.3, gargoyle:sleep:8/8@-15.6,-12.3)
 - sanctum FL-2: capped at 240 s (left: boss:idle:21/21@-0.3,-4.5)
@@ -199,13 +194,13 @@ Seeds: these two rooms use 24 seeds each (`FL-1` to `FL-24`), not the 6 of the o
 
 Result: where the survivor pilot clears the room, belfry takes 59.7 s on average (6 of 24 runs, 51.07-65.35 s) and bell-spire 72.4 s (3 of 24 runs, 58.93-79.52 s). Against the wave-one rows that is about 4.7x as long in both rooms. Both sit in the elite band (60-120 s) or at its edge: belfry is 0.3 s under 60 s, bell-spire inside the band. This card only re-measures; it changes no room, foe or tuning.
 
-Caveats. Most runs stall: 18 of 24 belfry runs and 21 of 24 bell-spire runs hit the 150 s cap, and the capped lists above show why. The pilot leaves a wisp or a patrolling skeleton, moth or sentinel it cannot reach, or never wakes the sleeping gargoyles. Those are pilot stalls, not proof that the rooms take longer than 150 s, and they are not counted in the means. The means are therefore survivorship-biased: they only describe the runs the pilot finished, which are probably the easier ones, so treat 60-72 s as an estimate for a competent player, not a measured average. Bell-spire has only 3 cleared runs, enough for the card's check but a thin sample. The pilot stall itself is a pilot limit and is not fixed here.
+Caveats. Most runs stall: 15 of 24 belfry runs and 20 of 24 bell-spire runs hit the 150 s cap, and the capped lists above show why. The pilot leaves a wisp or a patrolling skeleton, moth or sentinel it cannot reach, or never wakes the sleeping gargoyles. Those are pilot stalls, not proof that the rooms take longer than 150 s, and they are not counted in the means. The means are therefore survivorship-biased: they only describe the runs the pilot finished, which are probably the easier ones, so treat 65-67 s as an estimate for a competent player, not a measured average. Bell-spire has only 4 cleared runs, enough for the card's check but a thin sample. The pilot stall itself is a pilot limit and is not fixed here.
 
 <!-- waveone:start -->
 | area | band | #47 press foes | #47 press mean s | survivor foes seen | survivor cleared/runs | survivor mean s | survivor / press |
 |---|---|---|---|---|---|---|---|
-| belfry | arena | 1 | 12.8 | 18 | 5/24 | 60.1 | 4.7x |
-| bell-spire | arena | 1 | 15.5 | 17 | 3/24 | 71.4 | 4.6x |
+| belfry | arena | 1 | 14.4 | 18 | 9/24 | 64.7 | 4.5x |
+| bell-spire | arena | 1 | 13.2 | 17 | 4/24 | 67 | 5.1x |
 <!-- waveone:end -->
 
 ## Plate Vault: a puzzle room, not a combat room (card #55)
