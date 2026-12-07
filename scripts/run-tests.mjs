@@ -53,7 +53,7 @@ export function slowestTable(files, count = 10) {
 }
 
 /** Pure verdict, so the rule is testable without running a suite. */
-export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [], reported = [] }) {
+export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [], reported = [], advisory = false }) {
   const slow = slowestTable(files, 5);
   if (timedOut) {
     const done = new Set(files.map((f) => f.file));
@@ -71,7 +71,8 @@ export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [
     };
   }
   if (elapsedS > budgetS) {
-    return { ok: false, message: `TEST BUDGET EXCEEDED: the suite took ${elapsedS.toFixed(1)}s, over the ${budgetS}s budget.\nSlowest files:\n${slow}` };
+    // advisory (CI): say so loudly but pass, so a slow shared runner can never block the deploy workflow.
+    return { ok: advisory, message: `TEST BUDGET ${advisory ? 'WARNING (advisory in CI, not failing)' : 'EXCEEDED'}: the suite took ${elapsedS.toFixed(1)}s, over the ${budgetS}s budget.\nSlowest files:\n${slow}` };
   }
   return { ok: true, message: `test budget ok: ${elapsedS.toFixed(1)}s of ${budgetS}s (${Math.round((elapsedS / budgetS) * 100)}%)` };
 }
@@ -80,6 +81,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const live = argv.includes('--live');
   const patterns = argv.filter((a) => !a.startsWith('--'));
   const dir = patterns.length ? patterns.join(' ') : live ? 'tests/live' : 'tests';
+  // CI (GitHub Actions sets CI=true; .github/workflows/deploy.yml runs `npm test` on a shared runner) only warns about the
+  // budget and gets a looser hard stop, so a slow runner cannot block a deploy. The budget is enforced on the dev box.
+  const ci = !!env.CI && env.CI !== '0' && env.CI !== 'false';
   const budgetS = Number(live ? env.PK_TEST_LIVE_BUDGET_S || DEFAULT_LIVE_BUDGET_S : env.PK_TEST_BUDGET_S || DEFAULT_BUDGET_S);
   const files = expandPatterns(patterns.length ? patterns : [`${dir}/*.test.mjs`]);
   if (files.length === 0) { console.log(`run-tests: no test files for ${dir}`); return 0; }
@@ -94,12 +98,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     ...files,
   ];
   const t0 = Date.now();
-  console.log(`run-tests: ${files.length} files from ${dir}, budget ${budgetS}s (hard stop at ${budgetS * HARD_FACTOR}s)`);
+  console.log(`run-tests: ${files.length} files from ${dir}, budget ${budgetS}s${ci ? ' (advisory in CI)' : ''} (hard stop at ${Math.max(budgetS * HARD_FACTOR, ci ? 1800 : 0)}s)`);
   // NODE_TEST_CONTEXT is set inside a node:test child; left in place, a nested `node --test` refuses to run files.
   const childEnv = { ...env, PK_TEST_TIMING: timing };
   delete childEnv.NODE_TEST_CONTEXT;
   const res = await runProcess(process.execPath, args, {
-    cwd: root, env: childEnv, timeoutMs: budgetS * HARD_FACTOR * 1000,
+    cwd: root, env: childEnv, timeoutMs: Math.max(budgetS * HARD_FACTOR, ci ? 1800 : 0) * 1000,
     onLine: (l) => console.log(l),
   });
   const elapsedS = (Date.now() - t0) / 1000;
@@ -110,7 +114,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (env.PK_TEST_REPORT) {
     writeFileSync(env.PK_TEST_REPORT, JSON.stringify({ dir, elapsedS, counts: t.summary?.counts ?? null, files: t.files, tests: t.tests }, null, 1));
   }
-  const verdict = judge({ elapsedS, budgetS, files: t.files, timedOut: res.timedOut, expected: files, reported: [...new Set(t.tests.map((x) => x.file))] });
+  const verdict = judge({ elapsedS, budgetS, files: t.files, timedOut: res.timedOut, expected: files, advisory: ci, reported: [...new Set(t.tests.map((x) => x.file))] });
   console.log(verdict.message);
   if (res.timedOut) return 124;
   if (res.code !== 0) { console.log(`run-tests: node --test exited ${res.code}`); return res.code; }
