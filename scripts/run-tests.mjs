@@ -53,15 +53,21 @@ export function slowestTable(files, count = 10) {
 }
 
 /** Pure verdict, so the rule is testable without running a suite. */
-export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [] }) {
+export function judge({ elapsedS, budgetS, files, timedOut = false, expected = [], reported = [] }) {
   const slow = slowestTable(files, 5);
   if (timedOut) {
     const done = new Set(files.map((f) => f.file));
+    const seen = new Set(reported);
     const unfinished = expected.filter((f) => !done.has(f));
+    // A file whose tests have all reported nothing is the likely culprit; the others may only be waiting for Node to
+    // report them complete, so they are listed second.
+    const silent = unfinished.filter((f) => !seen.has(f));
+    const waiting = unfinished.filter((f) => seen.has(f));
     return {
       ok: false,
       message: `TEST BUDGET EXCEEDED: killed at ${Math.round(elapsedS)}s, the hard limit of ${HARD_FACTOR}x the ${budgetS}s budget.\n` +
-        `Files that had not finished (${unfinished.length}): ${unfinished.slice(0, 10).join(', ') || 'none recorded'}\nSlowest finished files:\n${slow}`,
+        `No test finished in (${silent.length}): ${silent.slice(0, 10).join(', ') || 'none'}\n` +
+        `Not yet reported complete (${waiting.length}): ${waiting.slice(0, 10).join(', ') || 'none'}\nSlowest finished files:\n${slow}`,
     };
   }
   if (elapsedS > budgetS) {
@@ -104,7 +110,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (env.PK_TEST_REPORT) {
     writeFileSync(env.PK_TEST_REPORT, JSON.stringify({ dir, elapsedS, counts: t.summary?.counts ?? null, files: t.files, tests: t.tests }, null, 1));
   }
-  const verdict = judge({ elapsedS, budgetS, files: t.files, timedOut: res.timedOut, expected: files });
+  const verdict = judge({ elapsedS, budgetS, files: t.files, timedOut: res.timedOut, expected: files, reported: [...new Set(t.tests.map((x) => x.file))] });
   console.log(verdict.message);
   if (res.timedOut) return 124;
   if (res.code !== 0) { console.log(`run-tests: node --test exited ${res.code}`); return res.code; }

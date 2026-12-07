@@ -5,7 +5,7 @@
 //   {"t":"test","file":"tests/x.test.mjs","n":1,"name":"A::b","s":"pass|fail|skip"}
 //   {"t":"summary","counts":{...}}                        the run total, written once at the end
 import { appendFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { basename, relative } from 'node:path';
 
 const rel = (f) => (f ? relative(process.cwd(), f).split('\\').join('/') : '');
 
@@ -18,8 +18,9 @@ export default async function* testReport(source) {
   const written = new Set();
   for await (const ev of source) {
     const d = ev.data;
-    if (ev.type === 'test:complete' && d.nesting === 0 && d.file && !d.entryFile) {
-      // The file as a whole (module load + all of its tests): Node 24 and later.
+    if (ev.type === 'test:complete' && d.nesting === 0 && d.file && d.name === basename(d.file)) {
+      // The file as a whole (module load + all of its tests): Node 24 and later. (A test() named like its file would
+      // confuse this; none is.) Node 22 has no such event and falls back to the per-file summary below.
       const f = rel(d.file);
       fileMs.set(f, d.details?.duration_ms ?? 0);
       written.add(f);

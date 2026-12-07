@@ -3,12 +3,13 @@
 // not left to prose. Run: node --experimental-strip-types --test tests/pk-177-test-budget.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 
-import { DEFAULT_BUDGET_S, expandPatterns, judge, listTestFiles, slowestTable } from '../scripts/run-tests.mjs';
+import { DEFAULT_BUDGET_S, expandPatterns, judge, listTestFiles, readTiming, slowestTable } from '../scripts/run-tests.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(resolve(root, f), 'utf8');
@@ -66,10 +67,11 @@ test('TestBudget::test_judge_names_the_slowest_files_when_over_budget', () => {
   assert.equal(over.ok, false);
   assert.match(over.message, /TEST BUDGET EXCEEDED: the suite took 500\.0s, over the 480s budget/);
   assert.match(over.message, /1\s+90\.0s\s+tests\/a\.test\.mjs/);
-  const killed = judge({ elapsedS: 961, budgetS: 480, files, timedOut: true, expected: ['tests/a.test.mjs', 'tests/stuck.test.mjs'] });
+  const killed = judge({ elapsedS: 961, budgetS: 480, files, timedOut: true, expected: ['tests/a.test.mjs', 'tests/stuck.test.mjs', 'tests/half.test.mjs'], reported: ['tests/a.test.mjs', 'tests/half.test.mjs'] });
   assert.equal(killed.ok, false);
   assert.match(killed.message, /killed at 961s.*hard limit of 2x/);
-  assert.match(killed.message, /had not finished \(1\): tests\/stuck\.test\.mjs/);
+  assert.match(killed.message, /No test finished in \(1\): tests\/stuck\.test\.mjs/);
+  assert.match(killed.message, /Not yet reported complete \(1\): tests\/half\.test\.mjs/);
   assert.match(slowestTable(files, 1), /a\.test\.mjs/);
   assert.doesNotMatch(slowestTable(files, 1), /b\.test\.mjs/);
 });
@@ -99,5 +101,21 @@ test('TestBudget::test_runner_kills_a_hung_suite_at_twice_the_budget', { timeout
   assert.equal(r.status, 124, r.stdout + r.stderr);
   assert.ok(Date.now() - t0 < 30_000, 'returns at the hard limit, not when the hung test ends');
   assert.match(r.stdout, /TEST BUDGET EXCEEDED: killed at \d+s/);
-  assert.match(r.stdout, /had not finished \(1\): tests\/fixtures\/budget\/slow\.test\.mjs/);
+  assert.match(r.stdout, /No test finished in \(1\): tests\/fixtures\/budget\/slow\.test\.mjs/);
+});
+
+test('TestBudget::test_reporter_writes_one_timing_row_per_file', { timeout: 60_000 }, () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'pk177-')), 'timing.jsonl');
+  writeFileSync(out, '');
+  const env = { ...process.env, PK_TEST_TIMING: out, PK_FIXTURE_SLEEP_MS: '50' };
+  delete env.NODE_TEST_CONTEXT;
+  const r = spawnSync(process.execPath, ['--experimental-strip-types', '--test', '--test-reporter=spec', '--test-reporter-destination=stdout',
+    `--test-reporter=${pathToFileURL(resolve(root, 'scripts/test-report.mjs')).href}`, '--test-reporter-destination=stdout',
+    'tests/fixtures/budget/fast.test.mjs', 'tests/fixtures/budget/slow.test.mjs'], { cwd: root, encoding: 'utf8', env, timeout: 50_000 });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const t = readTiming(out);
+  assert.deepEqual(t.files.map((f) => f.file).sort(), ['tests/fixtures/budget/fast.test.mjs', 'tests/fixtures/budget/slow.test.mjs'], 'exactly one row per file');
+  assert.ok(t.files.every((f) => f.ms >= 0));
+  assert.deepEqual(t.tests.map((x) => x.name).sort(), ['BudgetFixture::fast', 'BudgetFixture::slow']);
+  assert.equal(t.summary.counts.tests, 2);
 });
