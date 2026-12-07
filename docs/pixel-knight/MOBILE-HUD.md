@@ -288,15 +288,15 @@ main at 3c4fe40 with only the check script added; **after** is this branch.
 The shop is a modal that owns the screen (its card list is capped by
 `SHOP_MAX_VH_PHONE`), so 100% is expected in both columns.
 
-Card #162: `npm test` now runs this check through `tests/pk-162-hud-live.test.mjs` whenever
+Card #162 (moved by card #177): `npm run test:live` runs this check through `tests/live/pk-162-hud-live-run.test.mjs` whenever
 a Chrome/Chromium is available (it reuses or sets `PK_CHROME` and, on Linux, wraps in
 `xvfb-run -a` even when `DISPLAY` is set, because an ambient display often has no
 WebGL). With no browser, or no `xvfb-run` and no `DISPLAY`, it skips with one
 `check:hud-live skipped:` log line instead of failing.
 The run is bounded: the check stops itself after `PK_HUD_TIMEOUT_S` (default 900 s) with exit
 124 and SIGKILLs the Chrome and vite process groups it started (also on SIGTERM/SIGINT/SIGHUP),
-and the `npm test` wrapper kills the whole process tree 60 s after that as a backstop, so `npm
-test` cannot hang on it. It prints `HUD STEP <t>s <viewport> <state>` and `HUD VIEWPORT ... done
+and the wrapper kills the whole process tree 60 s after that as a backstop, so the run
+cannot hang. (Card #177: it no longer runs inside `npm test`; the merge checklist requires `npm run test:live`.) It prints `HUD STEP <t>s <viewport> <state>` and `HUD VIEWPORT ... done
 in <t>s` lines as it goes. `PK_HUD_LIVE=0` skips it with a reason. Transient damage numbers
 (`pk-qol-dmg`) are excluded from the overlap check like the room markers.
 
