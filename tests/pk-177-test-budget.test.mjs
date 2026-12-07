@@ -134,3 +134,16 @@ test('TestBudget::test_reporter_writes_one_timing_row_per_file', { timeout: 60_0
   assert.deepEqual(t.tests.map((x) => x.name).sort(), ['BudgetFixture::fast', 'BudgetFixture::slow']);
   assert.equal(t.summary.counts.tests, 2);
 });
+
+// Card #181 (Kyle 2026-12-06 23:41 ET, "OK to add npm run test:live as its own step in deploy.yml"): CI keeps running
+// the live check after #177 moved it out of npm test. Text check, so no YAML dependency.
+test('TestBudget::test_deploy_runs_test_live_as_its_own_blocking_step', () => {
+  const wf = read('.github/workflows/deploy.yml');
+  const test = wf.indexOf('run: npm test\n');
+  const live = wf.indexOf('run: npm run test:live\n');
+  const build = wf.indexOf('run: npm run build');
+  assert.ok(test > 0 && live > test && build > live, 'npm test, then test:live, then build');
+  const step = wf.slice(wf.lastIndexOf('- name:', live), wf.indexOf('- ', live));
+  assert.match(step, /timeout-minutes: \d+/, 'the live step has its own limit');
+  assert.doesNotMatch(step, /continue-on-error/, 'blocking, like it was inside npm test');
+});
