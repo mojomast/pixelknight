@@ -293,6 +293,12 @@ a Chrome/Chromium is available (it reuses or sets `PK_CHROME` and, on Linux, wra
 `xvfb-run -a` even when `DISPLAY` is set, because an ambient display often has no
 WebGL). With no browser, or no `xvfb-run` and no `DISPLAY`, it skips with one
 `check:hud-live skipped:` log line instead of failing.
+The run is bounded: the check stops itself after `PK_HUD_TIMEOUT_S` (default 900 s) with exit
+124 and SIGKILLs the Chrome and vite process groups it started (also on SIGTERM/SIGINT/SIGHUP),
+and the `npm test` wrapper kills the whole process tree 60 s after that as a backstop, so `npm
+test` cannot hang on it. It prints `HUD STEP <t>s <viewport> <state>` and `HUD VIEWPORT ... done
+in <t>s` lines as it goes. `PK_HUD_LIVE=0` skips it with a reason. Transient damage numbers
+(`pk-qol-dmg`) are excluded from the overlap check like the room markers.
 
 - Before: the check reported 32 problems (its output is capped at 40 lines), among
   them top-left over top-right, the 160 px minimap over the weapon box, objective
