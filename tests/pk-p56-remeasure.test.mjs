@@ -53,7 +53,8 @@ test('Remeasure::the #47 press cells and the #54 survivor cells are byte-identic
   assert.equal(old.length, 18);
   // Card #152: the regeneration also replaced four stale vault survivor rows (FL-2, FL-4, FL-5, FL-6).
   // Card #173: the bce09b9 regeneration moved the gauntlet and rookery survivor rows (both hold a Chain Seneschal; #126).
-  assert.equal(sha(old), '5ca3f6f8b1ecc5cbeca24aac97681c492671b85f34f4a699a5b2eaff179e9789', 'the vault, gauntlet and rookery rows are the card #173 regeneration');
+  // Card #174: the gauntlet survivor rows re-measured with the pilot's sidestep (FOLLOW_UP_SIDESTEP); vault and rookery rows are unchanged.
+  assert.equal(sha(old), '736b2c7c9bdcf00a31d0699477a621c7e50c0980799e4af00c7c7836f9965a0f', 'the vault, gauntlet and rookery rows are the card #174 regeneration');
 });
 
 test('Remeasure::each new area has 24 survivor cells, at least 3 cleared, and the clears span the arena waves', () => {
