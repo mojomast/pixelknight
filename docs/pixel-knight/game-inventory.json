@@ -12001,9 +12001,7 @@
         "bank",
         "createPool"
       ],
-      "tests": [
-        "pk-swe21-t2-assetpath.test.mjs"
-      ],
+      "tests": [],
       "tags": []
     },
     {
@@ -12362,6 +12360,7 @@
         "pk-s94-room-rng.test.mjs",
         "pk-seneschal-patrol.test.mjs",
         "pk-shrine-checkpoint.test.mjs",
+        "pk-swe21-t3c-proj.test.mjs",
         "pk-t111-systems.test.mjs",
         "pk-t66-playtest.test.mjs",
         "pk-w77-storage-warning.test.mjs"
