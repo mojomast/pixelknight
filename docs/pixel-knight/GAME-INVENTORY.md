@@ -300,7 +300,7 @@ Full table; the JSON has the inbound/outbound lists. Tests are `tests/*.test.mjs
 | `bank` | createGame | 418 | 1 | 16 | - | pk-148-room-mechanics.test.mjs, pk-d86-persistent-gear.test.mjs, pk-t111-systems.test.mjs |
 | `particles` | createGame | 420 | 1 | 13 | frame | pk-mod-types.test.mjs |
 | `projectiles` | createGame | 424 | 1 | 3 | - | pk-mod-projsim.test.mjs, pk-projectile-multiremove.test.mjs |
-| `slashes` | createGame | 427 | 1 | 3 | - | - |
+| `slashes` | createGame | 427 | 1 | 3 | - | pk-swe21-t2-assetpath.test.mjs |
 | `dusts` | createGame | 428 | 1 | 3 | - | - |
 | `impacts` | createGame | 429 | 1 | 3 | - | - |
 | `sparks` | createGame | 430 | 1 | 2 | - | - |

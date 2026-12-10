@@ -12001,7 +12001,9 @@
         "bank",
         "createPool"
       ],
-      "tests": [],
+      "tests": [
+        "pk-swe21-t2-assetpath.test.mjs"
+      ],
       "tags": []
     },
     {
